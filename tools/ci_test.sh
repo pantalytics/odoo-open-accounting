@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Install the modules of this repository in a fresh database and run their
+# tests, on a real Odoo Community of the manifest's series, with the OCA
+# dependencies at the commits in tools/oca.txt.
+#
+# Default: Docker (the official odoo:<series> image and postgres:16), the
+# same in CI and on a laptop. With ODOO_SRC set (a checkout of odoo/odoo) it
+# runs that Odoo instead, against the Postgres in DB_HOST/DB_USER/DB_PASSWORD
+# (defaults localhost/odoo/odoo); ODOO_PYTHON picks its interpreter.
+# OCA_DIR reuses existing clones (one folder per repository) instead of
+# fetching them.
+set -euo pipefail
+here="$(cd "$(dirname "$0")/.." && pwd)"
+series="$(python3 -c "import ast;print('.'.join(ast.literal_eval(open('$here/pan_l10n_nl_books/__manifest__.py').read())['version'].split('.')[:2]))")"
+modules="pan_l10n_nl_books"
+tags="/pan_l10n_nl_books,/l10n_nl_xaf_auditfile_export"
+work="$(mktemp -d)"
+log="$work/odoo.log"
+db="nlbooks_ci_$$"
+net="nlbooks-ci-$$"
+cleanup() {
+  if [[ -n "${ODOO_SRC:-}" ]]; then
+    PGPASSWORD="${DB_PASSWORD:-odoo}" dropdb --if-exists -h "${DB_HOST:-localhost}" -U "${DB_USER:-odoo}" "$db" 2>/dev/null || true
+  else
+    docker rm -f "$net-db" >/dev/null 2>&1 || true
+    docker network rm "$net" >/dev/null 2>&1 || true
+  fi
+  rm -rf "$work"
+}
+trap cleanup EXIT
+
+# The OCA repositories, at the pinned commits.
+oca_paths=()
+while read -r repo branch commit; do
+  [[ -z "$repo" || "$repo" == \#* ]] && continue
+  if [[ -n "${OCA_DIR:-}" && -d "$OCA_DIR/$repo" ]]; then
+    oca_paths+=("$OCA_DIR/$repo")
+    continue
+  fi
+  git clone -q --branch "$branch" "https://github.com/OCA/$repo.git" "$work/oca/$repo"
+  git -C "$work/oca/$repo" checkout -q "$commit"
+  oca_paths+=("$work/oca/$repo")
+done < "$here/tools/oca.txt"
+
+args=(--test-enable --test-tags="$tags" --without-demo=all --stop-after-init --log-level=test -i "$modules")
+
+if [[ -n "${ODOO_SRC:-}" ]]; then
+  addons="$ODOO_SRC/addons,$(IFS=,; echo "${oca_paths[*]}"),$here"
+  (cd "$ODOO_SRC" && "${ODOO_PYTHON:-python3}" odoo-bin -d "$db" \
+    --db_host="${DB_HOST:-localhost}" --db_user="${DB_USER:-odoo}" --db_password="${DB_PASSWORD:-odoo}" \
+    --http-port="${HTTP_PORT:-18569}" --addons-path="$addons" "${args[@]}") 2>&1 | tee "$log"
+else
+  docker network create "$net" >/dev/null
+  docker run -d --name "$net-db" --network "$net" \
+    -e POSTGRES_USER=odoo -e POSTGRES_PASSWORD=odoo -e POSTGRES_DB=postgres "${PG_IMAGE:-postgres:16}" >/dev/null
+  for _ in $(seq 1 30); do docker exec "$net-db" pg_isready -U odoo >/dev/null 2>&1 && break; sleep 1; done
+  mounts=(-v "$here:/mnt/repo:ro")
+  container_paths="/usr/lib/python3/dist-packages/odoo/addons"
+  for path in "${oca_paths[@]}"; do
+    name="$(basename "$path")"
+    mounts+=(-v "$path:/mnt/oca/$name:ro")
+    container_paths+=",/mnt/oca/$name"
+  done
+  docker run --rm --network "$net" "${mounts[@]}" \
+    -e HOST="$net-db" -e USER=odoo -e PASSWORD=odoo "${ODOO_IMAGE:-odoo:$series}" \
+    odoo -d "$db" --addons-path="$container_paths,/mnt/repo" "${args[@]}" 2>&1 | tee "$log"
+fi
+
+summary="$(grep -E "[0-9]+ failed, [0-9]+ error\(s\) of [0-9]+ tests" "$log" | tail -1 || true)"
+echo "summary: ${summary:-none}"
+[[ -n "$summary" ]] || { echo "No test summary: the tests did not run."; exit 1; }
+[[ "$summary" =~ \ 0\ failed,\ 0\ error ]] || exit 1
+[[ ! "$summary" =~ of\ 0\ tests ]] || { echo "Zero tests ran."; exit 1; }
