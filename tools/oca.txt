@@ -1,0 +1,6 @@
+# OCA repositories this module depends on: repository, branch, the commit CI
+# installs. Bump a commit on purpose, after running tools/ci_test.sh.
+l10n-netherlands 19.0 2eee813571613235ab657587acf155e8540ddf7b
+account-financial-reporting 19.0 cb29a0138464ee2d0fb5cce410059b72b94a9e7d
+reporting-engine 19.0 8f62a3d52835a88cdb0256660dcd916a7662fe99
+server-ux 19.0 853b47844aabccd6b716db0ea518a67b95bfbd7b
