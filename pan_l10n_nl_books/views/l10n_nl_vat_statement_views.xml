@@ -67,6 +67,58 @@
                         </list>
                     </field>
                 </page>
+                <page
+                    name="pan_compare"
+                    string="Compare with Odoo"
+                    invisible="parent_id"
+                >
+                    <div
+                        class="alert alert-success"
+                        role="status"
+                        invisible="not pan_compare_equal"
+                    >
+                        <field name="pan_compare_verdict" nolabel="1" />
+                    </div>
+                    <div
+                        class="alert alert-warning"
+                        role="status"
+                        invisible="pan_compare_equal"
+                    >
+                        <field name="pan_compare_verdict" nolabel="1" />
+                    </div>
+                    <field name="pan_compare_equal" invisible="1" />
+                    <group>
+                        <group>
+                            <field name="pan_compare_source" />
+                        </group>
+                        <group>
+                            <field name="pan_compare_date" />
+                        </group>
+                    </group>
+                    <button
+                        name="pan_compare_update"
+                        string="Compare with Odoo"
+                        type="object"
+                        invisible="state == 'final'"
+                    />
+                    <field name="pan_compare_line_ids">
+                        <list
+                            create="false"
+                            delete="false"
+                            decoration-danger="differs"
+                            decoration-bf="differs"
+                        >
+                            <field name="code" />
+                            <field name="column" />
+                            <field name="currency_id" column_invisible="1" />
+                            <field name="amount_ours" />
+                            <field name="amount_odoo" />
+                            <field name="difference" />
+                            <field name="differs" column_invisible="1" />
+                            <field name="note" />
+                        </list>
+                    </field>
+                </page>
             </xpath>
         </field>
     </record>

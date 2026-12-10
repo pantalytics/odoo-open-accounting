@@ -24,6 +24,12 @@ Netherlands.
   that do not add up to rubriek 3b, an EU customer without a VAT number, a
   customer outside the EU, VAT on a tax with no Dutch rubriek, an amount in
   5d to 5f.
+- **Compare with Odoo.** A tab on the return: per rubriek our amount next to
+  the one Odoo's own Dutch tax report gives for the same company and period,
+  and the difference. For running the module in shadow before anyone files
+  with it; see [docs/shadow-run.md](docs/shadow-run.md). In Community this
+  module evaluates Odoo's report definition itself; with Enterprise's
+  `account_reports` installed, Odoo's engine computes it.
 - **XAF audit file.** XML Auditfile Financieel 3.2, validated against the
   official schema on export, for the accountant or the Belastingdienst.
 - **General ledger and trial balance**, from OCA's `account_financial_report`.
@@ -88,7 +94,8 @@ The rules are in `pan_l10n_nl_books/models/filing.py`, each with its quote:
 2. Rubrieken 5d, 5e and 5f: the 2026 Toelichting does not explain them, OCA
    still has them, and OCA's "5g" is 5c + 5d while Odoo's tax report computes
    5c - 5d - 5e - 5f. Which is right, and should 5d (the old KOR reduction)
-   still exist?
+   still exist? OCA also counts 5d to 5f with the opposite sign of Odoo's
+   report (`tests/test_compare.py`, `test_5g_differs`).
 3. Is Odoo's `3bt` tax ("A-B-C supply chain transactions within the EU",
    0% EX EU T) the simplified ABC scheme that goes at ICP question 3b, or
    the general rules that go at 3a?
@@ -121,4 +128,7 @@ The test books a quarter on Odoo's real Dutch chart (sales at 21% and 9%, a
 credit note, goods and services to EU customers, a Dutch bill and an intra-EU
 purchase, and one invoice outside the period) and checks every rubriek, the
 whole-euro amounts, the ICP lines, the checks and an XAF export of the same
-entries. The OCA commits CI installs are pinned in `tools/oca.txt`.
+entries. `tests/test_compare.py` books a period (21%, 9%, a credit note, EU
+goods and services, a reverse-charge and a non-EU purchase) and checks that
+Compare with Odoo finds every rubriek equal, that it shows 5d, 5e and 5g apart
+once they carry an amount, and that it writes no journal entry. The OCA commits CI installs are pinned in `tools/oca.txt`.

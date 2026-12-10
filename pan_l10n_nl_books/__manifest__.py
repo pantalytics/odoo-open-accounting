@@ -3,7 +3,7 @@
 {
     "name": "Dutch Bookkeeping",
     "summary": "VAT return, ICP declaration and XAF audit file for Odoo Community",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Accounting/Localizations",
     "author": "Pantalytics",
     "website": "https://github.com/pantalytics/pan_l10n_nl_books",
