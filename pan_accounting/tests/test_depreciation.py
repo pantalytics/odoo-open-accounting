@@ -3,6 +3,8 @@
 
 """Assets: who may change them, and depreciation in a locked period."""
 
+import random
+from calendar import monthrange
 from datetime import date, timedelta
 
 from odoo import Command
@@ -98,6 +100,77 @@ class TestDepreciation(AccountTestInvoicingCommon):
     def test_a_part_of_the_first_month(self):
         amounts = self.board(date(2024, 4, 16)).mapped("amount")
         self.assertEqual(amounts, [50.0] + [100.0] * 59 + [50.0])
+
+    def test_a_fiscal_year_that_ends_within_a_month(self):
+        for month, day in ((7, 15), (4, 5), (2, 28), (12, 30)):
+            self.company.write(
+                {"fiscalyear_last_month": str(month), "fiscalyear_last_day": day}
+            )
+            for start in (1, 4, 7, 12):
+                amounts = self.board(date(2025, start, 1)).mapped("amount")
+                self.assertEqual(amounts, [100.0] * 60, f"{day}-{month} from {start}")
+
+    def test_random_years_starts_and_lives(self):
+        rnd = random.Random(2026)
+        for _number in range(150):
+            month = rnd.randint(1, 12)
+            day = rnd.randint(1, monthrange(2025, month)[1])
+            self.company.write(
+                {"fiscalyear_last_month": str(month), "fiscalyear_last_day": day}
+            )
+            start = date(2023, 1, 1) + timedelta(days=rnd.randrange(1200))
+            years = rnd.randint(1, 10)
+            value = rnd.choice((1200.0 * years, round(rnd.uniform(50, 90000), 2)))
+            amounts = self.board(start, years, value).mapped("amount")
+            what = f"year ends {day}-{month}, from {start}, {years} years, {value}"
+            self.assertAlmostEqual(sum(amounts), value, 2, what)
+            self.assertGreaterEqual(min(amounts), 0, what)
+            per_month = value / years / 12
+            # the last line of a fiscal year has the half cents of twelve months
+            for amount in amounts[1:-1]:
+                self.assertAlmostEqual(amount, per_month, delta=0.07, msg=what)
+            # the first and the last are a part of a month
+            self.assertLessEqual(max(amounts[0], amounts[-1]), per_month + 0.7, what)
+            if start.day == 1:
+                self.assertEqual(len(amounts), years * 12, what)
+
+    def test_per_quarter_in_any_fiscal_year(self):
+        for month, day in ((12, 31), (1, 31), (7, 15), (5, 31)):
+            self.company.write(
+                {"fiscalyear_last_month": str(month), "fiscalyear_last_day": day}
+            )
+            for start in (1, 4, 7, 10):
+                lines = self.board(date(2025, start, 1), method_period="quarter")
+                self.assertEqual(
+                    lines.mapped("amount"), [300.0] * 20, f"{day}-{month} from {start}"
+                )
+
+    def test_until_an_end_date(self):
+        rnd = random.Random(7)
+        for number in range(300):
+            month = rnd.choice((12, 12, 6, 7))
+            self.company.write(
+                {
+                    "fiscalyear_last_month": str(month),
+                    "fiscalyear_last_day": rnd.choice((15, 30, 31))
+                    if month in (7, 12)
+                    else 30,
+                }
+            )
+            start = date(2024, 1, 1) + timedelta(days=rnd.randrange(900))
+            end = start + timedelta(days=rnd.choice((1, 20, 45, 90, 200, 366, 900)))
+            vals = {
+                "method_period": rnd.choice(("month", "quarter", "year")),
+                "days_calc": rnd.random() < 0.3,
+                "prorata": rnd.random() < 0.7,
+                "use_leap_years": rnd.random() < 0.3,
+            }
+            what = f"{number}: {start} to {end}, year ends in {month}, {vals}"
+            with self.subTest(what):
+                lines = self.board(start, 0, 1000.0, method_end=end, **vals)
+                amounts = lines.mapped("amount")
+                self.assertAlmostEqual(sum(amounts), 1000.0, 2)
+                self.assertGreaterEqual(min(amounts), 0)
 
     def test_every_way_adds_up(self):
         """All of the value and not more, on days that only go up"""

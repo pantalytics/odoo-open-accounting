@@ -4,26 +4,82 @@
 import calendar
 from collections import defaultdict
 
+from dateutil.relativedelta import relativedelta
+
 from odoo import SUPERUSER_ID, models
 from odoo.tools import html2plaintext
+
+from odoo.addons.account_asset_management.models.account_asset import DummyFy
 
 
 class AccountAsset(models.Model):
     _inherit = "account.asset"
 
+    def _get_fy_info(self, date):
+        """The fiscal year as the depreciation lines divide it. They are at the end of a
+        month or a quarter, so with a fiscal year to 15 July the line of 31 July is in the
+        next one, with all of July in it. OCA gave each year its days, and set the
+        difference off on the last line of the year."""
+        info = super()._get_fy_info(date)
+        months = {"month": 1, "quarter": 3}.get(self.method_period)
+        if not months:
+            return info
+
+        def last_line(day):
+            """The last day up to this one that has a line"""
+            ends = day + relativedelta(days=1)
+            return ends - relativedelta(months=(ends.month - 1) % months, day=1, days=1)
+
+        if date > last_line(info["date_to"]):
+            info = super()._get_fy_info(info["date_to"] + relativedelta(days=1))
+        start = last_line(info["date_from"] - relativedelta(days=1))
+        start += relativedelta(days=1)
+        stop = last_line(info["date_to"])
+        return dict(
+            info,
+            date_from=start,
+            date_to=stop,
+            record=DummyFy(date_from=start, date_to=stop),
+        )
+
     def _get_fy_duration_factor(self, entry, firstyear):
-        """A first year in months, and the first month in days, as the amount per month is
-        the same all year. OCA took days for the year: 1200 a year from 1 February on was
-        98.08 in February and 100 in the months after it."""
+        """A year in months, and the first and the last month in days, as the amount per
+        month is the same all year. OCA took days for the year: 1200 a year from 1 February
+        on was 98.08 in February and 100 in the months after it."""
         if not self.prorata or self.days_calc or self.use_leap_years:
             return super()._get_fy_duration_factor(entry, firstyear)
         start = entry["fy"].date_from
         end = entry["date_stop"]
         if firstyear and self.date_start > start:
             start = self.date_start
-        month = calendar.monthrange(start.year, start.month)[1]
+        first = calendar.monthrange(start.year, start.month)[1]
+        last = calendar.monthrange(end.year, end.month)[1]
         months = (end.year - start.year) * 12 + end.month - start.month
-        return (months + (month - start.day + 1) / month) / 12
+        return (months - 1 + (first - start.day + 1) / first + end.day / last) / 12
+
+    def _compute_depreciation_table(self):
+        """An asset until an end date, with a year amount from the days: a few short or
+        long months, and the first or the last line was below zero. Then per day."""
+        table = super()._compute_depreciation_table()
+        currency = self.company_id.currency_id
+        sign = -1 if self.depreciation_base < 0 else 1
+        if self.method == "linear" and any(
+            currency.compare_amounts(sign * line["amount"], 0) < 0
+            for entry in table
+            for line in entry["lines"]
+        ):
+            asset = self.with_context(pan_depreciate_per_day=True)
+            table = super(AccountAsset, asset)._compute_depreciation_table()
+        return table
+
+    def _compute_depreciation_amount_per_fiscal_year(self, table, dates, start, stop):
+        table = super()._compute_depreciation_amount_per_fiscal_year(
+            table, dates, start, stop
+        )
+        if self.env.context.get("pan_depreciate_per_day"):
+            for entry in table:
+                entry["day_amount"] = self.depreciation_base / ((stop - start).days + 1)
+        return table
 
     def _compute_entries(self, date_end, check_triggers=False):
         """Post Depreciation, by hand or at night, leaves a locked period alone and says so.
