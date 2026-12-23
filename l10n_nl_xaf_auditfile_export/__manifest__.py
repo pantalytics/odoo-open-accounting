@@ -4,7 +4,7 @@
 
 {
     "name": "XAF auditfile export",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.2.0",
     "author": "Therp BV, Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/l10n-netherlands",
     "license": "AGPL-3",

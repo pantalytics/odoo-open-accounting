@@ -12,8 +12,8 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 series="$(python3 -c "import ast;print('.'.join(ast.literal_eval(open('$here/pan_l10n_nl_books/__manifest__.py').read())['version'].split('.')[:2]))")"
-modules="pan_l10n_nl_books"
-tags="/pan_l10n_nl_books,/l10n_nl_xaf_auditfile_export"
+modules="pan_accounting_prepare,pan_accounting,pan_l10n_nl_books"
+tags="/pan_accounting,/pan_l10n_nl_books,/l10n_nl_xaf_auditfile_export"
 work="$(mktemp -d)"
 log="$work/odoo.log"
 db="nlbooks_ci_$$"

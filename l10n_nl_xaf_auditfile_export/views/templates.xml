@@ -146,7 +146,7 @@
         </customersSuppliers>
         <generalLedger>
             <ledgerAccount t-foreach="self.get_accounts()" t-as="a">
-                <accID><t t-esc="a.code" /></accID>
+                <accID><t t-esc="self.get_account_code(a)" /></accID>
                 <accDesc><t
                                 t-esc="a.name"
                                 t-options='{"widget": "auditfile.string999"}'
@@ -247,11 +247,11 @@
                     <userID />
                     /-->
                     <trLine
-                                t-foreach="m.line_ids.filtered(lambda l: l.display_type not in ('line_section', 'line_note'))"
+                                t-foreach="m.line_ids.filtered(lambda l: l.display_type not in ('line_section', 'line_subsection', 'line_note'))"
                                 t-as="l"
                             >
                         <nr><t t-esc="l.id" /></nr>
-                        <accID><t t-esc="l.account_id.code" /></accID>
+                        <accID><t t-esc="self.get_account_code(l.account_id)" /></accID>
                         <docRef><t
                                         t-esc="l.ref and l.ref[:35] if self.unit4 == True else l.ref"
                                         t-options='{"widget": "auditfile.string999"}'

@@ -1,0 +1,138 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+
+from markupsafe import Markup
+
+from odoo import models
+from odoo.exceptions import UserError
+
+
+class AccountMove(models.Model):
+    _inherit = "account.move"
+
+    def create_account_payment_line(self):
+        """Add to Payment Order: a bill without a payment method takes the company's
+        SEPA credit transfer, instead of an error on every bill of a new vendor.
+        A bill with a payment on its way is refused: OCA looks at open orders only."""
+        paid = self.filtered(
+            lambda m: (
+                m.state == "posted"
+                and m.is_invoice(include_receipts=True)
+                and m.payment_state not in ("not_paid", "partial")
+            )
+        )
+        if paid:
+            raise UserError(
+                self.env._(
+                    "These are paid, blocked or have a payment that is not matched with "
+                    "the bank yet: %s.",
+                    ", ".join(paid.mapped("display_name")),
+                )
+            )
+        for move in self.filtered(
+            lambda m: (
+                m.state == "posted"
+                and m.move_type == "in_invoice"
+                and not m.preferred_payment_method_line_id
+            )
+        ):
+            line = self.env["account.payment.method.line"].search(
+                [
+                    ("company_id", "=", move.company_id.id),
+                    ("payment_type", "=", "outbound"),
+                    ("code", "=", "sepa_credit_transfer"),
+                ],
+                limit=1,
+            )
+            if line:
+                move.preferred_payment_method_line_id = line
+        return super().create_account_payment_line()
+
+    # Assets --------------------------------------------------------------------
+
+    def _pan_with_asset_rights(self):
+        """Who may only invoice may not change assets. Posting a bill for a machine still
+        makes its asset, and resetting that bill still takes it away."""
+        if self.env.su or self.env["account.asset"].has_access("write"):
+            return self
+        if not self.line_ids.filtered(lambda ln: ln.asset_profile_id or ln.asset_id):
+            return self
+        self.check_access("write")
+        return self.sudo()
+
+    def action_post(self):
+        """OCA makes the assets here, and here only: not for a bill confirmed from the
+        list, or posted on its date. So it is told not to, and _post makes them."""
+        if not self.env.context.get("skip_asset_creation_on_post"):
+            self = self.with_context(
+                skip_asset_creation_on_post=True, pan_make_assets=True
+            )
+        return super().action_post()
+
+    def _post(self, soft=True):
+        posted = super()._post(soft)
+        context = self.env.context
+        if context.get("pan_make_assets") or not context.get(
+            "skip_asset_creation_on_post"
+        ):
+            for move in posted:
+                move._pan_with_asset_rights()._pan_make_assets()
+        return posted
+
+    def _pan_make_assets(self):
+        self.ensure_one()
+        lines = self.line_ids.filtered(
+            lambda ln: ln.asset_profile_id and not ln.tax_line_id and not ln.asset_id
+        )
+        if not lines or self._pan_takes_asset_back(lines):
+            return
+        Asset = (
+            self.env["account.asset"]
+            .with_company(self.company_id)
+            .with_context(create_asset_from_move_line=True, move_id=self.id)
+        )
+        for line in lines:
+            if not line.name:
+                raise UserError(
+                    self.env._(
+                        "%s: fill in the label of the line, it becomes the name of the "
+                        "asset.",
+                        self.display_name,
+                    )
+                )
+            asset = Asset.create(self._prepare_asset_vals(line))
+            asset.analytic_distribution = line.analytic_distribution
+            line.with_context(
+                allow_asset=True, allow_asset_removal=True
+            ).asset_id = asset
+        self.message_post(
+            body=self.env._(
+                "This made the assets: %s",
+                Markup(", ").join(a._get_html_link() for a in lines.asset_id),
+            )
+        )
+
+    def _pan_takes_asset_back(self, lines):
+        """The whole bill of a machine is reversed: its draft asset goes, and the credit
+        note does not make a negative one."""
+        bill = self.reversed_entry_id
+        if (
+            not bill.is_purchase_document()
+            or self.currency_id != bill.currency_id
+            or self.currency_id.compare_amounts(self.amount_total, bill.amount_total)
+        ):
+            return False
+        assets = bill.line_ids.asset_id
+        if any(asset.state != "draft" for asset in assets):
+            return False
+        assets.unlink()
+        lines.asset_profile_id = False
+        return True
+
+    def button_draft(self):
+        return super(AccountMove, self._pan_with_asset_rights()).button_draft()
+
+    def _reverse_move_vals(self, default_values, cancel=True):
+        return super(AccountMove, self._pan_with_asset_rights())._reverse_move_vals(
+            default_values, cancel
+        )

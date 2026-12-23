@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 from lxml import etree
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.tests import Form, tagged
 from odoo.tools import mute_logger
 
@@ -345,3 +345,79 @@ class TestXafAuditfileExport(AccountTestInvoicingCommon):
             self.test_02_export_success()
             run.side_effect = subprocess.CalledProcessError(-1, "xmllint")
             self.test_03_export_error()
+
+    def test_12_branch(self):
+        """A branch books on the accounts, taxes and journals of its parent"""
+        root = self.company_data["company"]
+        branch = self.env["res.company"].create(
+            {
+                "name": "Branch",
+                "parent_id": root.id,
+                "country_id": root.country_id.id,
+                "vat": "NL000099998B57",
+            }
+        )
+        self.env.user.company_ids |= branch
+        self.env = self.env(
+            context=dict(self.env.context, allowed_company_ids=branch.ids)
+        )
+        self.partner_a.with_company(
+            branch
+        ).property_account_receivable_id = self.company_data[
+            "default_account_receivable"
+        ]
+        last_year = fields.Date.today() - timedelta(days=370)
+        moves = self.env["account.move"]
+        for day in (last_year, fields.Date.today()):
+            moves |= moves.create(
+                {
+                    "move_type": "out_invoice",
+                    "company_id": branch.id,
+                    "partner_id": self.partner_a.id,
+                    "invoice_date": day,
+                    "invoice_line_ids": [
+                        Command.create(
+                            {
+                                "name": "Work",
+                                "price_unit": 100.0,
+                                "account_id": self.company_data[
+                                    "default_account_revenue"
+                                ].id,
+                                "tax_ids": self.company_data["default_tax_sale"].ids,
+                            }
+                        )
+                    ],
+                }
+            )
+        moves.action_post()
+        self.assertEqual(moves.company_id, branch)
+        self.env.flush_all()
+        record = self.env["xaf.auditfile.export"].create({"company_id": branch.id})
+        record.button_generate()
+        self.assertTrue(record.auditfile_success)
+
+        def texts(path):
+            return [node.text for node in xaf_xpath(record.auditfile, path)]
+
+        accounts = texts("//a:ledgerAccount/a:accID")
+        used = texts("//a:trLine/a:accID")
+        self.assertTrue(accounts and used)
+        self.assertTrue(all(accounts), "every account has a code")
+        self.assertLessEqual(set(used), set(accounts))
+        self.assertLessEqual(set(texts("//a:obLine/a:accID")), set(accounts))
+        self.assertTrue(texts("//a:vatCodes/a:vatCode/a:vatID"))
+        self.assertEqual(
+            len(used), int(texts("//a:transactions/a:linesCount")[0]), "none left out"
+        )
+        # and the file of the parent holds what its own totals count
+        parent = (
+            self.env["xaf.auditfile.export"]
+            .with_context(allowed_company_ids=root.ids)
+            .create({"company_id": root.id})
+        )
+        parent.button_generate()
+        self.assertTrue(parent.auditfile_success)
+        self.assertEqual(
+            get_transaction_line_count_from_xml(parent.auditfile),
+            parent.get_move_line_count(),
+        )
