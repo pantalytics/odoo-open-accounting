@@ -60,39 +60,28 @@ class AccountBankStatementLine(models.Model):
         oca = [clause for clause in query._where_clauses if "ILIKE" in clause.code]
         if len(oca) != 1:
             raise NotImplementedError("account_reconcile_oca matches in another way")
-        label = SQL.identifier(self._table, "payment_ref")
-        texts = [
-            SQL.identifier(table, column)
-            for table, column in (
-                ("account_move", "payment_reference"),
-                ("account_move", "name"),
-                ("account_move_line", "ref"),
-            )
-        ]
+        query._where_clauses.remove(oca[0])
+        query.add_join(
+            "JOIN",
+            "pan_match",
+            SQL("(%s)", self._pan_match_query()),
+            SQL(
+                "pan_match.line_id = %s AND pan_match.item_id = %s",
+                SQL.identifier(self._table, "id"),
+                SQL.identifier("account_move_line", "id"),
+            ),
+        )
+        if self.env.context.get("pan_auto_reconcile"):
+            query.having = SQL("%s AND bool_and(pan_match.certain)", query.having)
+        return query
+
+    def _pan_match_query(self):
+        """Each bank line with each open item its text is about, and if that is certain.
+        What is the same for all items of a line is worked out once, and the other way
+        around: a file of 300 lines and 4000 open items is a million pairs."""
 
         def plain(text):
             return SQL("regexp_replace(lower(%s), '[^[:alnum:]]', '', 'g')", text)
-
-        def pays(compare):
-            """The same currency, and what is open or a part of it"""
-            return SQL(
-                """EXISTS (
-                    SELECT 1 FROM account_bank_statement_line st
-                      JOIN account_journal j ON j.id = st.journal_id
-                      JOIN res_company c ON c.id = st.company_id
-                     WHERE st.id = %(line)s
-                       AND COALESCE(st.foreign_currency_id, j.currency_id, c.currency_id)
-                           = %(currency)s
-                       AND abs(CASE WHEN st.foreign_currency_id IS NULL
-                                    THEN st.amount ELSE st.amount_currency END)
-                           %(compare)s abs(%(residual)s))""",
-                line=SQL.identifier(self._table, "id"),
-                currency=SQL.identifier("account_move_line", "currency_id"),
-                residual=SQL.identifier(
-                    "account_move_line", "amount_residual_currency"
-                ),
-                compare=compare,
-            )
 
         def is_number(text):
             """Letters alone, or a few digits, are in the text by chance"""
@@ -112,57 +101,94 @@ class AccountBankStatementLine(models.Model):
                 rf"\m({DATE_WORDS})\M",
             )
 
-        exact, part = pays(SQL("=")), pays(SQL("<="))
-        contact = SQL(
-            "%s = %s",
-            SQL.identifier(self._table, "partner_id"),
-            SQL.identifier("account_move", "partner_id"),
+        label = SQL.identifier("st", "payment_ref")
+        text = SQL.identifier("t", "label")
+        return SQL(
+            """
+            WITH line AS MATERIALIZED (
+                SELECT st.id, st.company_id, st.partner_id,
+                       lower(st.payment_ref) AS label,
+                       %(line_plain)s AS plain,
+                       %(line_number)s AS is_number,
+                       -- "00012", and not a year or a date
+                       (%(line_clear)s OR st.payment_ref ~ '[0-9]{5,}[^0-9]*$')
+                           AS is_clear,
+                       COALESCE(st.foreign_currency_id, j.currency_id, c.currency_id)
+                           AS currency_id,
+                       abs(CASE WHEN st.foreign_currency_id IS NULL
+                                THEN st.amount ELSE st.amount_currency END) AS amount
+                  FROM account_bank_statement_line st
+                  JOIN account_journal j ON j.id = st.journal_id
+                  JOIN res_company c ON c.id = st.company_id
+                 WHERE st.id IN %(ids)s
+            ), item AS MATERIALIZED (
+                SELECT ml.id, ml.company_id, ml.currency_id, m.partner_id,
+                       abs(ml.amount_residual_currency) AS amount,
+                       t.own,
+                       %(item_plain)s AS plain,
+                       %(item_number)s AS is_number,
+                       %(item_clear)s AS is_clear,
+                       -- INV/2026/0001 also as "inv 2026 0001", not in INV/2026/00012
+                       '(^|[^[:alnum:]])' || regexp_replace(
+                           lower(t.label), '[^[:alnum:]]+', '[^[:alnum:]]*', 'g'
+                       ) || '($|[^[:alnum:]])' AS pattern
+                  FROM account_move_line ml
+                  JOIN account_account a ON a.id = ml.account_id AND a.reconcile
+                  JOIN account_move m ON m.id = ml.move_id
+            CROSS JOIN LATERAL (VALUES (m.payment_reference, FALSE),
+                                       (m.name, TRUE),
+                                       (ml.ref, FALSE)) AS t(label, own)
+                 WHERE ml.parent_state = 'posted'
+                   AND NOT ml.reconciled
+                   AND ml.company_id IN %(companies)s
+                   AND %(item_plain)s != ''
+            ), pair AS MATERIALIZED (
+                SELECT line.id AS line_id, item.id AS item_id,
+                       item.own, item.is_clear,
+                       line.is_clear AS is_clear_end,
+                       line.plain = item.plain AS is_same,
+                       CASE WHEN item.is_number AND strpos(line.plain, item.plain) > 0
+                            THEN line.label ~ item.pattern
+                            ELSE FALSE END AS is_inside,
+                       line.is_number
+                           AND right(item.plain, length(line.plain)) = line.plain
+                           AS is_end,
+                       COALESCE(line.partner_id = item.partner_id, FALSE) AS is_contact,
+                       line.currency_id = item.currency_id
+                           AND line.amount = item.amount AS is_exact,
+                       line.currency_id = item.currency_id
+                           AND line.amount <= item.amount AS is_part
+                  FROM line
+                  JOIN item
+                    ON item.company_id = line.company_id
+                   AND (strpos(line.plain, item.plain) > 0
+                        OR strpos(item.plain, line.plain) > 0)
+                 WHERE line.plain != ''
+            )
+            SELECT line_id, item_id,
+                   bool_or(
+                       -- nobody else uses our own number
+                       (is_same AND is_clear AND (own OR is_exact OR is_contact))
+                       OR (is_inside AND is_clear AND is_exact)
+                       OR (is_inside AND is_clear AND is_part AND is_contact)
+                       OR (is_end AND is_clear AND is_clear_end AND is_exact)
+                       OR ((is_same OR is_inside) AND is_exact AND is_contact)
+                   ) AS certain
+              FROM pair
+             WHERE (is_same AND is_clear)
+                OR (is_inside AND is_clear AND is_part)
+                OR ((is_same OR is_inside OR is_end) AND is_exact)
+          GROUP BY line_id, item_id
+            """,
+            ids=tuple(self.ids),
+            companies=tuple(self.company_id.ids),
+            line_plain=plain(label),
+            line_number=is_number(label),
+            line_clear=is_clear(label),
+            item_plain=plain(text),
+            item_number=is_number(text),
+            item_clear=is_clear(text),
         )
-        # "00012", and not a year or a date
-        clear_end = SQL("(%s OR %s ~ '[0-9]{5,}[^0-9]*$')", is_clear(label), label)
-        matched, certain = [], []
-        for text in texts:
-            same = SQL("%s = %s", plain(label), plain(text))
-            # INV/2026/0001 also as "inv 2026 0001", and not in INV/2026/00012
-            inside = SQL(
-                "(%s AND lower(%s) ~ ('(^|[^[:alnum:]])' || regexp_replace(lower(%s), "
-                "'[^[:alnum:]]+', '[^[:alnum:]]*', 'g') || '($|[^[:alnum:]])'))",
-                is_number(text),
-                label,
-                text,
-            )
-            end = SQL(
-                "(%(number)s AND right(%(text)s, length(%(label)s)) = %(label)s)",
-                number=is_number(label),
-                text=plain(text),
-                label=plain(label),
-            )
-            clear = is_clear(text)
-            matched += [
-                SQL("(%s AND %s)", same, clear),
-                SQL("(%s AND %s AND %s)", inside, clear, part),
-                SQL("((%s OR %s OR %s) AND %s)", same, inside, end, exact),
-            ]
-            certain += [
-                SQL("(%s AND %s AND (%s OR %s))", same, clear, exact, contact),
-                SQL("(%s AND %s AND %s)", inside, clear, exact),
-                SQL("(%s AND %s AND %s AND %s)", inside, clear, contact, part),
-                SQL("(%s AND %s AND %s AND %s)", end, clear, clear_end, exact),
-                SQL("((%s OR %s) AND %s AND %s)", same, inside, contact, exact),
-            ]
-        # Nobody else uses our own number, so any amount with it is for that invoice
-        own = SQL.identifier("account_move", "name")
-        certain.append(SQL("(%s = %s AND %s)", plain(label), plain(own), is_clear(own)))
-        query._where_clauses[query._where_clauses.index(oca[0])] = SQL(
-            "(%s != '' AND (%s))", plain(label), SQL(" OR ").join(matched)
-        )
-        if self.env.context.get("pan_auto_reconcile"):
-            query.having = SQL(
-                "%s AND bool_and(COALESCE(%s, FALSE))",
-                query.having,
-                SQL(" OR ").join(certain),
-            )
-        return query
 
     def _auto_reconcile(self):
         """What is not certain enough to book is ready for the user to validate"""

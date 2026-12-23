@@ -79,6 +79,7 @@ What people do with these modules, and what has to come out. Covered by:
 | R16 | bookkeeper | Bank Fees | on bank costs | unit TestBookkeeperMonth |
 | R17 | bookkeeper, phone | picks an invoice, Reconcile | paid | browser T1 |
 | R18 | bookkeeper | a reference of digits or a date | booked only with the contact and the exact amount | unit TestAutoReconcile |
+| R19 | bookkeeper | 300 bank lines against 4000 open items | matched within a second | by hand |
 
 ## Paying and reminding
 
