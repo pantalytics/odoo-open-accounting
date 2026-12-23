@@ -7,6 +7,7 @@
                 <field name="name" />
                 <field name="date_start" />
                 <field name="date_end" />
+                <field name="version" />
                 <field name="date_generated" />
             </list>
         </field>
@@ -24,6 +25,13 @@
                         invisible="auditfile_success"
                     />
                 </header>
+                <div
+                    class="alert alert-danger"
+                    role="alert"
+                    invisible="not date_generated or auditfile_success"
+                >
+                    This file does not follow the standard. The message below says why.
+                </div>
                 <sheet>
                     <group name="input_data">
                         <group>
@@ -40,6 +48,7 @@
                         </group>
                     </group>
                     <group name="input_options">
+                        <field name="version" readonly="auditfile" />
                         <field name="unit4" readonly="auditfile" />
                     </group>
                     <group name="output_data" invisible="auditfile == False">

@@ -6,6 +6,7 @@ from . import (
     account_move,
     account_payment_line,
     account_payment_method_line,
+    account_reconcile_model,
     account_statement_import_camt_parser,
     account_statement_import_sheet_mapping,
     arrange,

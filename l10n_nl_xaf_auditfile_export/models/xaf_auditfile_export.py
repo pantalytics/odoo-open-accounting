@@ -1,9 +1,11 @@
 # Copyright 2015 Therp BV <https://therp.nl>
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
+import calendar
 import collections
 import logging
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -13,11 +15,11 @@ from datetime import datetime, timedelta
 from tempfile import mkdtemp
 
 import psutil
-from dateutil.rrule import MONTHLY, rrule
+from dateutil.relativedelta import relativedelta
 from lxml import etree
 
 from odoo import _, api, exceptions, fields, models, release
-from odoo.tools import file_path
+from odoo.tools import SQL, file_path
 from odoo.tools.constants import PREFETCH_MAX
 
 
@@ -71,6 +73,15 @@ for low, high in ILLEGAL_RANGES:
         UNICODE_SANITIZE_TRANSLATION[c] = ord(" ")
 
 
+# Journal items that are only text on an invoice
+NO_AMOUNT = ("line_section", "line_subsection", "line_note")
+
+SCHEMAS = {
+    "4.0": "l10n_nl_xaf_auditfile_export/data/XmlAuditfileFinancieel4.0.xsd",
+    "3.2": "l10n_nl_xaf_auditfile_export/data/XmlAuditfileFinancieel3.2.xsd",
+}
+
+
 class XafAuditfileExport(models.Model):
     _name = "xaf.auditfile.export"
     _description = "XAF auditfile export"
@@ -86,12 +97,30 @@ class XafAuditfileExport(models.Model):
                 if (attachment.mimetype or "").endswith("zip"):
                     item.auditfile_name += ".zip"
 
+    @api.depends("date_start", "date_end", "company_id")
     def _compute_fiscalyear_name(self):
+        """2026, or 2026-2027 for a fiscal year in two calendar years"""
         for auditfile in self:
-            if auditfile.date_start:
-                auditfile.fiscalyear_name = auditfile.date_start.year
+            start, end = auditfile.date_start, auditfile.date_end
+            if start and end:
+                year = auditfile._get_fiscal_year(start)
+                if year["date_from"] <= start and end <= year["date_to"]:
+                    start, end = year["date_from"], year["date_to"]
+                years = dict.fromkeys((start.year, end.year))
+                auditfile.fiscalyear_name = "-".join(str(y) for y in years)
+            else:
+                auditfile.fiscalyear_name = False
 
-    name = fields.Char()
+    def _get_fiscal_year(self, day):
+        return (self.company_id or self.env.company).compute_fiscalyear_dates(day)
+
+    name = fields.Char(required=True)
+    version = fields.Selection(
+        [("4.0", "XAF 4.0"), ("3.2", "XAF 3.2")],
+        required=True,
+        default="4.0",
+        help="From 1 January 2027 the Belastingdienst only accepts XAF 4.0.",
+    )
     date_start = fields.Date("Start date", required=True)
     date_end = fields.Date("End date", required=True)
     fiscalyear_name = fields.Char(compute="_compute_fiscalyear_name")
@@ -148,6 +177,13 @@ class XafAuditfileExport(models.Model):
         """return the qweb template to be rendered"""
         return "l10n_nl_xaf_auditfile_export.auditfile_template"
 
+    def _get_xml_iterator(self):
+        if self.version == "4.0":
+            return self._xaf4_iterator()
+        return self._render_qweb_iterator(
+            self._get_auditfile_template(), {"self": self}, minimal_qcontext=True
+        )
+
     @api.model
     def _render_qweb_iterator(self, template, values=None, **options):
         """
@@ -196,19 +232,19 @@ class XafAuditfileExport(models.Model):
         t0 = time.time()
         m0 = memory_info()
         self.date_generated = fields.Datetime.now()
-        auditfile_template = self._get_auditfile_template()
-        xml_iterator = self._render_qweb_iterator(
-            auditfile_template, {"self": self}, minimal_qcontext=True
-        )
-        filename = self.name + ".xaf"
-        filename = filename.replace(os.sep, " ")
+        # The totals are read with SQL
+        self.env.flush_all()
+        xml_iterator = self._get_xml_iterator()
+        # Any name makes a file, also one of 500 characters or with a colon in it
+        filename = re.sub(r'[\\/:*?"<>|\s]+', " ", self.name).strip(" .")[:60]
+        filename = (filename or "auditfile") + ".xaf"
         tmpdir = mkdtemp()
         auditfile = os.path.join(tmpdir, filename)
         archivedir = mkdtemp()
         archive = os.path.join(archivedir, filename)
         self.auditfile_success = False
         try:
-            with open(auditfile, "w+") as tmphandle:
+            with open(auditfile, "w+", encoding="utf-8") as tmphandle:
                 # prepend XML encoding declaration
                 tmphandle.write('<?xml version="1.0" encoding="UTF-8"?>')
                 # remove invalid characters from xml if not asked not to
@@ -243,9 +279,7 @@ class XafAuditfileExport(models.Model):
             )
 
             # Validate the generated XML
-            schema_file = file_path(
-                "l10n_nl_xaf_auditfile_export/data/XmlAuditfileFinancieel3.2.xsd",
-            )
+            schema_file = file_path(SCHEMAS[self.version])
             xmllint = shutil.which("xmllint")
             if xmllint:
                 subprocess.run(
@@ -289,12 +323,22 @@ class XafAuditfileExport(models.Model):
         ) as e:
             logging.getLogger(__name__).error(e)
             logging.getLogger(__name__).info(traceback.format_exc())
-            self.message_post(body=e)
+            self.message_post(body=self._get_error_text(e, auditfile))
             self.auditfile_success = False
 
         finally:
             shutil.rmtree(tmpdir)
             shutil.rmtree(archivedir)
+
+    @staticmethod
+    def _get_error_text(error, auditfile):
+        """What the schema refuses, instead of the command that found it"""
+        output = (getattr(error, "stderr", None) or b"").decode(errors="replace")
+        lines = [line for line in output.splitlines() if "error" in line]
+        lines = lines[:5] or [getattr(error, "msg", None) or str(error)]
+        return _("The file does not follow the standard: %s") % "\n".join(
+            re.sub(r"\{[^}]*\}", "", line.replace(auditfile, "")) for line in lines
+        )
 
     @staticmethod
     def get_odoo_version():
@@ -303,7 +347,7 @@ class XafAuditfileExport(models.Model):
 
     def get_partners(self):
         """return a generator over partners"""
-        partner_ids = (
+        partner_ids = set(
             self.env["res.partner"]
             .with_context(active_test=False)
             .search(
@@ -318,18 +362,42 @@ class XafAuditfileExport(models.Model):
             )
             .ids
         )
+        # An employee or a bank with entries has no rank, but the entries refer to it
+        partner_ids.update(self._get_used_ids("partner_id"))
         self.env["res.partner"].invalidate_model()
-        for chunk in chunks(partner_ids):
+        for chunk in chunks(sorted(partner_ids)):
             yield from self.env["res.partner"].browse(chunk)
             self.env["res.partner"].invalidate_model()
 
+    def _get_used_ids(self, column):
+        """The contacts, accounts or taxes that the entries up to the end refer to"""
+        self.env.cr.execute(
+            SQL(
+                "SELECT DISTINCT %(column)s FROM account_move_line "
+                "WHERE company_id = %(company)s AND parent_state = 'posted' "
+                "AND date <= %(end)s AND %(column)s IS NOT NULL",
+                column=SQL.identifier(column),
+                company=self.company_id.id,
+                end=self.date_end,
+            )
+        )
+        return [row[0] for row in self.env.cr.fetchall()]
+
     def get_accounts(self):
         """return recordset of accounts, archived ones too: they can have entries"""
-        return (
+        accounts = (
             self.env["account.account"]
             .with_context(active_test=False)
             .search([("company_ids", "in", self._get_company_and_parents().ids)])
         )
+        used = [line["account_id"] for line in self.get_ob_lines()]
+        used += self._get_used_ids("account_id")
+        return accounts | accounts.browse(used)
+
+    @api.model
+    def get_country_code(self, country):
+        """Odoo has a country Northern Ireland (XI), for the VAT. ISO 3166 has not."""
+        return "GB" if country.code == "XI" else country.code
 
     def _get_company_and_parents(self):
         """A branch books on the accounts, taxes and journals of its parents"""
@@ -347,36 +415,22 @@ class XafAuditfileExport(models.Model):
         return year + month
 
     def get_periods(self):
-        def month_end_date(date_start):
-            month = date_start.month
-            year = date_start.year
-            month += 1
-            if month == 13:
-                month = 1
-                year += 1
-
-            start_date_next_month = date_start.replace(month=month, year=year)
-            return start_date_next_month - timedelta(days=1)
-
+        """The calendar months of the file, the first and the last as far as they go"""
         self.ensure_one()
-        months = rrule(
-            freq=MONTHLY, bymonth=(), dtstart=self.date_start, until=self.date_end
-        )
-
         Period = collections.namedtuple("Period", "number name date_start date_end")
         periods = []
-        for dt_start in list(months):
-            date_start = dt_start.date()
-            date_end = month_end_date(dt_start.date())
+        day = self.date_start
+        while day <= self.date_end:
+            month_end = day + relativedelta(day=31)
             periods.append(
                 Period(
-                    number=self.get_period_number(date_start),
-                    name=dt_start.strftime("%B") + " " + self.fiscalyear_name,
-                    date_start=date_start,
-                    date_end=date_end,
+                    number=self.get_period_number(day),
+                    name=f"{calendar.month_name[day.month]} {day.year}",
+                    date_start=day,
+                    date_end=min(month_end, self.date_end),
                 )
             )
-
+            day = month_end + timedelta(days=1)
         return periods
 
     def get_taxes(self):
@@ -400,29 +454,49 @@ class XafAuditfileExport(models.Model):
         return result
 
     def get_ob_lines(self):
-        """return opening balance entries"""
+        """return opening balance entries
+
+        Odoo books no entry to close a year. So the result of the years before is added
+        to the account that shows it on the balance sheet, or debit and credit would not
+        be equal. Revenue and costs since the start of the fiscal year, in a file that
+        starts later, stay on their own accounts."""
+        year_start = self._get_fiscal_year(self.date_start)["date_from"]
         self.env.cr.execute(
-            "select a.id, a.code_store->>%(root_id)s as code, sum(l.balance) "
+            "select l.account_id, "
+            "split_part(a.account_type, '_', 1) in ('income', 'expense') "
+            "and l.date < %(year_start)s as closed, "
+            "sum(l.balance) "
             "from account_move_line l, account_account a "
             "where a.id = l.account_id and l.date < %(date_start)s "
             "and l.company_id=%(company_id)s "
             "and l.parent_state = 'posted' "
-            "and l.display_type NOT IN ('line_section', 'line_subsection', 'line_note') "
-            # Select by unstored, computed field include_initial_balance
-            "and split_part(a.account_type, '_', 1) not in ('income', 'expense') "
-            "group by a.id, a.code_store->>%(root_id)s ",
+            "and l.display_type NOT IN %(no_amount)s "
+            "group by 1, 2 order by 1",
             {
                 "date_start": self.date_start,
+                "year_start": year_start,
                 "company_id": self.company_id.id,
-                "root_id": str(self.company_id.sudo().root_id.id),
+                "no_amount": NO_AMOUNT,
             },
         )
-        for result in self.env.cr.fetchall():
-            yield dict(
-                account_id=result[0],
-                account_code=result[1],
-                balance=round(result[2], 2),
-            )
+        balances, result = {}, 0.0
+        for account_id, closed, balance in self.env.cr.fetchall():
+            if closed:
+                result += float(balance)
+            else:
+                balances[account_id] = balances.get(account_id, 0.0) + float(balance)
+        if round(result, 2):
+            root = self.company_id.sudo().root_id
+            unaffected = root.get_unaffected_earnings_account().id
+            balances[unaffected] = balances.get(unaffected, 0.0) + result
+        for account in self.env["account.account"].browse(balances):
+            balance = round(balances[account.id], 2)
+            if balance:
+                yield dict(
+                    account_id=account.id,
+                    account_code=self.get_account_code(account),
+                    balance=balance,
+                )
 
     def get_move_line_count(self):
         """return amount of move lines"""
@@ -438,9 +512,10 @@ class XafAuditfileExport(models.Model):
         return self.env.cr.fetchall()[0][0]
 
     def get_move_line_total_debit(self):
-        """return total debit of move lines"""
+        """return total debit of move lines, by the sign of the balance: in storno
+        accounting a debit can be negative, and that line is a credit in the file"""
         self.env.cr.execute(
-            "select sum(debit) from account_move_line "
+            "select sum(balance) filter (where balance > 0) from account_move_line "
             "where date >= %s "
             "and date <= %s "
             "and parent_state = 'posted' "
@@ -453,7 +528,7 @@ class XafAuditfileExport(models.Model):
     def get_move_line_total_credit(self):
         """return total credit of move lines"""
         self.env.cr.execute(
-            "select sum(credit) from account_move_line "
+            "select -sum(balance) filter (where balance < 0) from account_move_line "
             "where date >= %s "
             "and date <= %s "
             "and parent_state = 'posted' "
