@@ -11,6 +11,7 @@ from . import (
     test_fiscal_years,
     test_paid_once,
     test_prepare,
+    test_random_books,
     test_reports,
     test_upgrade,
 )

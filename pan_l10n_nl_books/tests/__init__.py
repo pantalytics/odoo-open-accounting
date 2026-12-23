@@ -1,1 +1,1 @@
-from . import test_compare, test_dutch_books
+from . import test_compare, test_dutch_books, test_random_return

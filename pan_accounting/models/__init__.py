@@ -18,4 +18,5 @@ from . import (
     mis_report_instance_period,
     registered_payment,
     res_company,
+    vat_report,
 )

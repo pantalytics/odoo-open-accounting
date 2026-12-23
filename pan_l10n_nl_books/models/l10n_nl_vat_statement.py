@@ -118,6 +118,22 @@ class VatStatement(models.Model):
         self.pan_icp_update()
         return res
 
+    def _finalize_lines(self, lines):
+        """The turnover of a rubriek has the sign of Odoo's own Dutch tax report: sales
+        (1a to 1d) are credits, what was bought (2a, 4a, 4b) is a debit.
+
+        OCA gave it the sign of its VAT. So a period in which the two differ, by a
+        correction of the VAT or more credit notes than sales in a 0% period, reported
+        the turnover with the wrong sign."""
+        turnover = {
+            code: lines[code]["omzet"]
+            for code in ("1a", "1b", "1c", "1d", "2a", "4a", "4b")
+        }
+        lines = super()._finalize_lines(lines)
+        for code, amount in turnover.items():
+            lines[code]["omzet"] = amount if code[0] == "1" else -amount
+        return lines
+
     def reset(self):
         moves = self.env["account.move"].search(
             [("l10n_nl_vat_statement_id", "in", self.ids)]
