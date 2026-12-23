@@ -190,14 +190,12 @@ class TestDutchBooks(DutchBooksCommon):
         self.assertFalse(statement.pan_check_messages)
 
     def test_one_menu_per_screen(self):
-        for name in ("VAT returns and ICP", "XAF audit files"):
-            menu = self.env["ir.ui.menu"].search([("name", "=", name)])
-            self.assertEqual(
-                self.env["ir.ui.menu"].search(
-                    [("action", "=", f"{menu.action._name},{menu.action.id}")]
-                ),
-                menu,
-            )
+        ours = self.env.ref("pan_l10n_nl_books.menu_dutch_audit_file")
+        theirs = self.env.ref("l10n_nl_xaf_auditfile_export.menu_auditfiles")
+        self.assertEqual(ours.action, theirs.action)
+        self.assertIn(theirs.id, self.env["ir.ui.menu"]._load_menus_blacklist())
+        ours.unlink()
+        self.assertNotIn(theirs.id, self.env["ir.ui.menu"]._load_menus_blacklist())
 
     def test_upgrade_after_a_menu_was_deleted(self):
         name = "pan_l10n_nl_books"

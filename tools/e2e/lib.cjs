@@ -9,7 +9,7 @@ const URL = process.argv[2] || "http://127.0.0.1:8069";
 const ONLY = process.argv[3];
 const LOGIN = process.env.E2E_LOGIN || "admin";
 const PASSWORD = process.env.E2E_PASSWORD || "admin";
-const files = fs.mkdtempSync(path.join(os.tmpdir(), "e2e-"));
+const files = fs.mkdtempSync(path.join(os.tmpdir(), "acc-e2e-"));
 const shots = process.env.E2E_SHOTS;
 let browser;
 const results = [];

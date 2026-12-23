@@ -59,6 +59,15 @@ What this module adds itself:
   date format as `DD-MM-YYYY`. A sheet says nothing about the bank account, so
   with more than one bank journal the import starts from the journal on the
   dashboard.
+- A file that is cut off, damaged, empty or of another kind is refused with what to do
+  about it. An MT940 file is refused too: download CAMT.053 instead. A sheet is read in
+  the encoding it has; a number that does not fit the separators of the mapping, or a word
+  for debit or credit that the mapping does not know, is refused.
+- Imported transactions match an invoice by its number or reference. A number inside a
+  sentence counts as a whole word only, and a part of a number only with exactly the
+  amount that is open.
+- A credit note of a vendor goes on a payment order with the bills, and is taken off what
+  the vendor gets.
 - A bill is paid once. A payment order refuses a bill that is paid, or on its way to the
   bank by another order or by Register Payment, and says so again when the file is made.
   Of a partly paid bill it takes what is left.
@@ -107,15 +116,15 @@ Worked around here, to report to the OCA:
 |---|---|
 | `mis_builder` | A branch (a company with a parent) got an empty report. A column over a fiscal year's end left out part of the earlier results. The journal items behind a figure did not add up to it. "Last fiscal year" stepped by calendar years |
 | `account_fiscal_year` | Read-only and invoicing users got an error on the reports, and a branch did not see its parent's fiscal years |
-| `account_financial_report` | The trial balance of a branch had no opening balances, and its open items were empty |
+| `account_financial_report` | The trial balance of a branch had no opening balances, and its open items were empty. The VAT report left out taxes without a tag. The ledgers asked for both dates |
 | `account_budget_oca` | A budget on an analytic account outside the first plan stayed at zero, and drafts showed in the details |
-| `account_statement_import_sheet_file` | With dot for thousands, 1234.56 became 123456. A file with the newest transaction first got the wrong opening and closing balance. A UTF-8 file with one € in it was read as Windows-1252. "(12,00)" became plus 12 |
-| `account_statement_import_camt` | With two bank accounts in one file, everything went to the last one. A batch of which the payments have no amounts was booked once per payment, for the whole amount each |
+| `account_statement_import_sheet_file` | With dot for thousands, 1234.56 became 123456. A file with the newest transaction first got the wrong opening and closing balance. A UTF-8 file with one € in it was read as Windows-1252. "(12,00)" became plus 12. Without a thousands separator 1234.56 became 123456, and 1234.5 in an Excel cell 12345. The column names were read as a transaction. The columns Debit and Credit had their names the wrong way round for a bank statement |
+| `account_statement_import_camt` | With two bank accounts in one file, everything went to the last one. A batch of which the payments have no amounts was booked once per payment, for the whole amount each. Of half a file it booked the half |
 | `account_statement_import_file` | The key against double imports held the statement's name and a translated text, so another download or another language booked the same transactions again |
-| `account_payment_batch_oca` | Add to Payment Order took a bill that was already in payment |
+| `account_payment_batch_oca` | Add to Payment Order took a bill that was already in payment, was not on a bill without a payment method, and put our own bank account on a vendor's credit note |
 | `account_credit_control` | It ignored No Follow-Up, customers with manual reminders and payments not matched yet. A reminder asked for the amount of the day it was made, not of the day it was sent |
-| `account_asset_management` | Depreciation of a locked period moved to the first open day without a word. A bill posted from the list made no asset, and a credit note left the draft one |
-| `account_reconcile_oca` | A customer who pays more than the invoice: Reconcile stayed grey. Dropping an invoice in a foreign currency left its exchange difference behind |
+| `account_asset_management` | Depreciation of a locked period moved to the first open day without a word. A bill posted from the list made no asset, and a credit note left the draft one. With pro rata the first month from the 1st was another amount than the others |
+| `account_reconcile_oca` | A customer who pays more than the invoice: Reconcile stayed grey. Dropping an invoice in a foreign currency left its exchange difference behind. A text like "1" paid the invoice with that digit in its number. An invoice paid twice in one file stopped the import. Rules for amounts between two values, and for a percentage of the bank line, booked the wrong amount |
 | `account_payment_base_oca` | Not installable once a used payment method had lost its journal |
 
 Repositories and commits: `tools/oca.txt`. No Python packages beyond Odoo's own
@@ -169,8 +178,9 @@ ledger and a trial balance. Everything sits under Reporting > Netherlands.
   with it; see [docs/shadow-run.md](docs/shadow-run.md). In Community this
   module evaluates Odoo's report definition itself; with Enterprise's
   `account_reports` installed, Odoo's engine computes it.
-- **XAF audit file.** XML Auditfile Financieel 3.2, validated against the
-  official schema on export, for the accountant or the Belastingdienst.
+- **XAF audit file.** XML Auditfile Financieel 4.0 or 3.2, validated against the
+  official schema on export, for the accountant or the Belastingdienst. From 1 January
+  2027 the Belastingdienst [takes 4.0 only](https://odb.belastingdienst.nl/belangrijke-update-uitfasering-oude-auditfiles-financieel-xaf-per-01-01-2027/).
 - **General ledger and trial balance**, from OCA's `account_financial_report`.
 
 ## What the OCA covered, and what this repository adds
@@ -179,10 +189,11 @@ ledger and a trial balance. Everything sits under Reporting > Netherlands.
 |---|---|---|
 | VAT return screen, rubrieken 1a to 5g, posting and locking | OCA `l10n_nl_tax_statement` 19.0 (AGPL-3) | Dependency, unchanged |
 | General ledger, trial balance, aged balance | OCA `account_financial_report` 19.0 (AGPL-3) | Dependency, unchanged; needs `date_range` (OCA/server-ux) and `report_xlsx` (OCA/reporting-engine) |
-| XAF 3.2 audit file | OCA `l10n_nl_xaf_auditfile_export` 18.0 (AGPL-3) | **No 19.0 port upstream.** Ported here in `l10n_nl_xaf_auditfile_export/`, OCA licence and authors kept. Changed for 19.0: the QWeb streaming renderer (`_render_iterall`), `PREFETCH_MAX` from `odoo.tools.constants`, and subsections of an invoice, new in 19.0, are left out as sections are. Fixed: archived accounts, taxes and contacts with entries are on the lists, and a branch exports the accounts, codes, taxes and journals of its parent. All 11 OCA tests pass. Meant to go back upstream as the 19.0 migration |
+| XAF audit file | OCA `l10n_nl_xaf_auditfile_export` 18.0 (AGPL-3) | **No 19.0 port upstream.** Ported here in `l10n_nl_xaf_auditfile_export/`, OCA licence and authors kept. Changed for 19.0: the QWeb streaming renderer (`_render_iterall`), `PREFETCH_MAX` from `odoo.tools.constants`, and subsections of an invoice, new in 19.0, are left out as sections are. Fixed: archived accounts, taxes and contacts with entries are on the lists, and a branch exports the accounts, codes, taxes and journals of its parent. The OCA tests pass, test_09 with another expectation: an opening balance has to balance. Version 4.0 is new here, from the [specification](https://odb.belastingdienst.nl/documentatie/xml-auditfile-financieel-xaf-4-0-3/). Also fixed: the opening balance left out the result of earlier years. Meant to go back upstream as the 19.0 migration |
 | ICP declaration | OCA `l10n_nl_tax_statement_icp` 18.0 has one, **no 19.0 port** | Built here instead (LGPL-3). OCA's splits goods from services by product type and tax name; Odoo 19's `l10n_nl` already tags rubriek 3b as `3bg` goods, `3bs` services and `3bt` ABC, so this one reads those tags |
 | Whole euros, ICP deadline, checks before filing, menu | Not in the OCA | Built here (LGPL-3) |
 | Fix: Reset to draft left entries linked | Bug in OCA `l10n_nl_tax_statement` 19.0.1.1.0 | Its `reset()` clears the link on journal items with SQL but not on the entries, so the next Update found nothing. Worked around in `pan_l10n_nl_books`; to report upstream |
+| Fix: the sign of turnover | Bug in OCA `l10n_nl_tax_statement` | A quarter with more credit notes than invoices got a positive turnover. Now as in Odoo's own report |
 
 Not here and not in the OCA for 19.0: filing straight to the Belastingdienst
 (SBR/Digipoort), the KOR, OSS returns, the RGS chart mapping, and
@@ -244,7 +255,7 @@ The rules are in `pan_l10n_nl_books/models/filing.py`, each with its quote:
    Odoo's templates put the right amounts in both the rubriek and 5b?
 6. Monthly ICP when goods exceed EUR 50,000 a quarter ([ICP] "Opgaaf ICP per
    kwartaal"): the return does not warn about it yet.
-7. Is the XAF 3.2 file as exported accepted by the accountant's software
+7. Is the XAF 4.0 file as exported accepted by the accountant's software
    (OCA notes Unit4 wants `docRef` of at most 35 characters)?
 
 ## Licence

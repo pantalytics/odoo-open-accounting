@@ -9,7 +9,7 @@ from freezegun import freeze_time
 
 from odoo import Command
 from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
@@ -132,9 +132,9 @@ class TestReports(AccountTestInvoicingCommon):
         for name in ("general.ledger", "trial.balance", "journal.ledger", "vat"):
             wizard = self.env[f"{name}.report.wizard"].with_company(self.company)
             with freeze_time("2025-03-04"):
-                dates = wizard.default_get(["date_from", "date_to"])
+                form = Form(wizard)
             self.assertEqual(
-                (dates["date_from"], dates["date_to"]),
+                (form.date_from, form.date_to),
                 (date(2024, 7, 1), date(2025, 3, 4)),
                 name,
             )

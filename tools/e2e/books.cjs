@@ -49,7 +49,7 @@ async function make(page) {
         const ids = [await group(page, "base.group_user")];
         for (const name of groups) ids.push(await group(page, name));
         await call(page, "res.users", "create", [
-            [{ name: `E2E ${role}`, login, password: login, company_id: company, company_ids: [[6, 0, [company]]], group_ids: [[6, 0, ids]] }],
+            [{ name: `E2E ${role}`, odoobot_state: "disabled", login, password: login, company_id: company, company_ids: [[6, 0, [company]]], group_ids: [[6, 0, ids]] }],
         ]);
         books.users[role] = login;
     }
