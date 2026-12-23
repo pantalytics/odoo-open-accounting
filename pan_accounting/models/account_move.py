@@ -12,7 +12,8 @@ class AccountMove(models.Model):
 
     def create_account_payment_line(self):
         """Add to Payment Order: a bill without a payment method takes the company's
-        SEPA credit transfer, instead of an error on every bill of a new vendor.
+        SEPA credit transfer, instead of an error on every bill of a new vendor. So does
+        a credit note, that is taken off what the vendor gets.
         A bill with a payment on its way is refused: OCA looks at open orders only."""
         paid = self.filtered(
             lambda m: (
@@ -32,7 +33,7 @@ class AccountMove(models.Model):
         for move in self.filtered(
             lambda m: (
                 m.state == "posted"
-                and m.move_type == "in_invoice"
+                and m.move_type in ("in_invoice", "in_refund")
                 and not m.preferred_payment_method_line_id
             )
         ):

@@ -62,6 +62,64 @@ class TestDepreciation(AccountTestInvoicingCommon):
             company_ids=[Command.set(company.ids)],
         )
 
+    # Amounts --------------------------------------------------------------------
+
+    def board(self, start, years=5, value=6000.0, **vals):
+        asset = self.env["account.asset"].create(
+            {
+                "name": "Press",
+                "profile_id": self.profile.id,
+                "purchase_value": value,
+                "date_start": start,
+                "method_time": "year",
+                "method_number": years,
+                "prorata": True,
+                **vals,
+            }
+        )
+        asset.compute_depreciation_board()
+        lines = asset.depreciation_line_ids.filtered(lambda ln: ln.type == "depreciate")
+        return lines.sorted("line_date")
+
+    def test_the_same_amount_every_month(self):
+        """From the first of a month, also in leap years and a fiscal year from July"""
+        for last_month in ("12", "6"):
+            self.company.write(
+                {
+                    "fiscalyear_last_month": last_month,
+                    "fiscalyear_last_day": 31 if last_month == "12" else 30,
+                }
+            )
+            for month in range(1, 13):
+                for year in (2023, 2024):
+                    amounts = self.board(date(year, month, 1)).mapped("amount")
+                    self.assertEqual(amounts, [100.0] * 60, f"{year}-{month}")
+
+    def test_a_part_of_the_first_month(self):
+        amounts = self.board(date(2024, 4, 16)).mapped("amount")
+        self.assertEqual(amounts, [50.0] + [100.0] * 59 + [50.0])
+
+    def test_every_way_adds_up(self):
+        """All of the value and not more, on days that only go up"""
+        for start in (date(2024, 1, 1), date(2024, 2, 29), date(2025, 12, 31)):
+            for period in ("month", "quarter", "year"):
+                for vals in (
+                    {},
+                    {"days_calc": True},
+                    {"method_time": "number"},
+                    {"salvage_value": 99.99},
+                    {"method": "degressive", "method_progress_factor": 0.4},
+                    {"method": "degr-linear", "method_progress_factor": 0.4},
+                ):
+                    lines = self.board(start, 3, 1000.0, method_period=period, **vals)
+                    what = f"{start} {period} {vals}"
+                    expected = 1000.0 - vals.get("salvage_value", 0.0)
+                    self.assertAlmostEqual(
+                        sum(lines.mapped("amount")), expected, 2, what
+                    )
+                    self.assertGreater(min(lines.mapped("amount")), 0, what)
+                    self.assertEqual(len(set(lines.mapped("line_date"))), len(lines))
+
     # Rights --------------------------------------------------------------------
 
     def test_each_company_its_own_lines(self):

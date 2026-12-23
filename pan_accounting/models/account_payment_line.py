@@ -8,6 +8,27 @@ from odoo.exceptions import UserError
 class AccountPaymentLine(models.Model):
     _inherit = "account.payment.line"
 
+    def _compute_partner_bank_id(self):
+        """The bank account on a vendor's credit note is ours, to receive money on. Taken
+        off a payment it goes with the bills, to the account they are paid to."""
+        result = super()._compute_partner_bank_id()
+        for line in self:
+            bank = line.partner_bank_id
+            if (
+                bank
+                and line.order_id.payment_type == "outbound"
+                and line.move_line_id.move_id.move_type == "in_refund"
+                and bank.partner_id == line.company_id.partner_id != line.partner_id
+            ):
+                paid_to = (line.order_id.payment_line_ids - line).filtered(
+                    lambda ln, vendor=line.partner_id: ln.partner_id == vendor
+                )
+                accounts = paid_to.partner_bank_id or line.partner_id.bank_ids.sorted(
+                    lambda account: not account.allow_out_payment
+                )
+                line.partner_bank_id = accounts[:1]
+        return result
+
     def _pan_paid_already(self):
         """What changed since the line was added: another payment of the same bill, or
         less left to pay than the line says."""

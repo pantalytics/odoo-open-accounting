@@ -1,6 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
+import calendar
 from collections import defaultdict
 
 from odoo import SUPERUSER_ID, models
@@ -9,6 +10,20 @@ from odoo.tools import html2plaintext
 
 class AccountAsset(models.Model):
     _inherit = "account.asset"
+
+    def _get_fy_duration_factor(self, entry, firstyear):
+        """A first year in months, and the first month in days, as the amount per month is
+        the same all year. OCA took days for the year: 1200 a year from 1 February on was
+        98.08 in February and 100 in the months after it."""
+        if not self.prorata or self.days_calc or self.use_leap_years:
+            return super()._get_fy_duration_factor(entry, firstyear)
+        start = entry["fy"].date_from
+        end = entry["date_stop"]
+        if firstyear and self.date_start > start:
+            start = self.date_start
+        month = calendar.monthrange(start.year, start.month)[1]
+        months = (end.year - start.year) * 12 + end.month - start.month
+        return (months + (month - start.day + 1) / month) / 12
 
     def _compute_entries(self, date_end, check_triggers=False):
         """Post Depreciation, by hand or at night, leaves a locked period alone and says so.

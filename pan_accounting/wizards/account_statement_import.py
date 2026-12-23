@@ -2,6 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
 import hashlib
+import re
 import zipfile
 from collections import Counter, defaultdict
 from io import BytesIO
@@ -16,6 +17,10 @@ NO_REFERENCE = ("", "/", "NOTPROVIDED", "NONREF")
 
 # What a zip can hold besides statements.
 NO_STATEMENT = (".pdf", ".png", ".jpg", ".jpeg", ".html", ".txt")
+
+
+# The first fields of the old SWIFT format. Banks are replacing it by CAMT.053.
+MT940 = re.compile(rb":20:.{0,60}?\r?\n(?:.{0,80}\r?\n)??:25:")
 
 
 def _text(value):
@@ -70,6 +75,13 @@ class AccountStatementImport(models.TransientModel):
                 self.env._(
                     "Choose the mapping of this file: which column is the date, the "
                     "description and the amount."
+                )
+            )
+        if not self.sheet_mapping_id and MT940.search(data_file):
+            raise UserError(
+                self.env._(
+                    "This is an MT940 file. Download the statement from your bank as "
+                    "CAMT.053 instead."
                 )
             )
         if kind not in (".csv", ".xlsx") and zipfile.is_zipfile(BytesIO(data_file)):
