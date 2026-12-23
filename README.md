@@ -193,7 +193,7 @@ ledger and a trial balance. Everything sits under Reporting > Netherlands.
 | ICP declaration | OCA `l10n_nl_tax_statement_icp` 18.0 has one, **no 19.0 port** | Built here instead (LGPL-3). OCA's splits goods from services by product type and tax name; Odoo 19's `l10n_nl` already tags rubriek 3b as `3bg` goods, `3bs` services and `3bt` ABC, so this one reads those tags |
 | Whole euros, ICP deadline, checks before filing, menu | Not in the OCA | Built here (LGPL-3) |
 | Fix: Reset to draft left entries linked | Bug in OCA `l10n_nl_tax_statement` 19.0.1.1.0 | Its `reset()` clears the link on journal items with SQL but not on the entries, so the next Update found nothing. Worked around in `pan_l10n_nl_books`; to report upstream |
-| Fix: the sign of turnover | Bug in OCA `l10n_nl_tax_statement` | A quarter with more credit notes than invoices got a positive turnover. Now as in Odoo's own report |
+| Fix: the sign of turnover | Bug in OCA `l10n_nl_tax_statement` | Turnover got the sign of its VAT, so a correction of the VAT, or credit notes in a rubriek without VAT, could turn it around. Now as in Odoo's own report |
 
 Not here and not in the OCA for 19.0: filing straight to the Belastingdienst
 (SBR/Digipoort), the KOR, OSS returns, the RGS chart mapping, and
