@@ -17,6 +17,6 @@ from . import (
     mis_report,
     mis_report_instance_period,
     registered_payment,
+    report_wizards,
     res_company,
-    vat_report,
 )

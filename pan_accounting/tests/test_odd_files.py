@@ -220,6 +220,20 @@ class TestOddFiles(AccountTestInvoicingCommon):
                 text = self.refused(content, name)
                 self.assertEqual("CAMT.053" in text, name == "statement.sta")
 
+    def test_half_a_file(self):
+        """Cut anywhere, also where every balance and some transactions are still whole"""
+        for kind in ("camt.053.001.02", "camt.054.001.02"):
+            good = camt(statement(FIRST, "1", 0, 30, entry(10), entry(20)))
+            good = good.replace("camt.053.001.02", kind)
+            for end in range(200, len(good) - 5, 41):
+                with self.subTest(kind=kind, end=end):
+                    text = self.refused(good[:end], "a.xml")
+                    self.assertIn("damaged", text)
+
+    def test_a_value_that_is_missing(self):
+        good = camt(statement(FIRST, "1", 0, 10, entry(10)))
+        self.refused(good.replace(">10.00<", "><"), "a.xml")
+
     def test_the_wrong_bank_account(self):
         text = self.refused(
             camt(statement("DE89370400440532013000", "1", 0, 10, entry(10))), "a.xml"

@@ -39,6 +39,7 @@
         "security/rules.xml",
         "data/mis_reports.xml",
         "views/menus.xml",
+        "views/account_move_views.xml",
         "views/labels.xml",
         "views/account_statement_import_views.xml",
     ],

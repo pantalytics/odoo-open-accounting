@@ -5,6 +5,8 @@
 
 from datetime import date
 
+from freezegun import freeze_time
+
 from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import tagged
@@ -125,6 +127,17 @@ class TestReports(AccountTestInvoicingCommon):
             )
         self.assertAlmostEqual(sheet["assets"], sheet["passiva"], 2)
         return sheet
+
+    def test_the_ledgers_open_on_this_fiscal_year(self):
+        for name in ("general.ledger", "trial.balance", "journal.ledger", "vat"):
+            wizard = self.env[f"{name}.report.wizard"].with_company(self.company)
+            with freeze_time("2025-03-04"):
+                dates = wizard.default_get(["date_from", "date_to"])
+            self.assertEqual(
+                (dates["date_from"], dates["date_to"]),
+                (date(2024, 7, 1), date(2025, 3, 4)),
+                name,
+            )
 
     def test_fiscal_year_from_july(self):
         sheet = self.check_balance(self.company)

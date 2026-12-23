@@ -1,12 +1,16 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
+import re
+
 from odoo import models
 from odoo.exceptions import UserError
 from odoo.tools import float_compare
 from odoo.tools.misc import formatLang
 
 NOT_BOOKED = ("PDNG", "INFO")
+CAMT = re.compile(rb"camt\.05\d\.")
+END = re.compile(rb"</([\w.-]+:)?Document\s*>\s*(<!--.*-->\s*)?$", re.DOTALL)
 
 
 class CamtParser(models.AbstractModel):
@@ -78,9 +82,20 @@ class CamtParser(models.AbstractModel):
             )
         return result
 
+    def _pan_damaged(self):
+        return self.env._(
+            "This file is damaged or incomplete. Download it again from your bank."
+        )
+
     def parse(self, data):
-        """A file can hold several bank accounts. OCA books all of it on the last one."""
-        currency, account, statements = super().parse(data)
+        """A file can hold several bank accounts. OCA books all of it on the last one.
+        And it reads what is left of half a file, as if that is all that happened."""
+        if CAMT.search(data[:2000]) and not END.search(data[-200:]):
+            raise UserError(self._pan_damaged())
+        try:
+            currency, account, statements = super().parse(data)
+        except (AttributeError, IndexError, KeyError, TypeError) as error:
+            raise UserError(self._pan_damaged()) from error
         accounts = {}
         for statement in statements:
             accounts.setdefault(statement.pop("pan_account"), []).append(statement)

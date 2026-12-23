@@ -189,6 +189,16 @@ class TestDutchBooks(DutchBooksCommon):
         self.assertEqual(statement.pan_icp_total, 1050.0)
         self.assertFalse(statement.pan_check_messages)
 
+    def test_one_menu_per_screen(self):
+        for name in ("VAT returns and ICP", "XAF audit files"):
+            menu = self.env["ir.ui.menu"].search([("name", "=", name)])
+            self.assertEqual(
+                self.env["ir.ui.menu"].search(
+                    [("action", "=", f"{menu.action._name},{menu.action.id}")]
+                ),
+                menu,
+            )
+
     def test_upgrade_after_a_menu_was_deleted(self):
         name = "pan_l10n_nl_books"
         for menu in ("menu_dutch_audit_file", "menu_dutch_bookkeeping"):

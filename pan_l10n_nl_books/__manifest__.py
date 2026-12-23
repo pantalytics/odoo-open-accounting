@@ -22,7 +22,9 @@
         "security/rules.xml",
         "views/l10n_nl_vat_statement_views.xml",
         "views/menus.xml",
+        "views/oca_menus.xml",
     ],
+    "uninstall_hook": "uninstall_hook",
     "installable": True,
     "application": False,
 }
