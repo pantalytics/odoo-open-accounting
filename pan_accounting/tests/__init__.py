@@ -13,6 +13,7 @@ from . import (
     test_paid_once,
     test_payment_run,
     test_prepare,
+    test_random_bank,
     test_random_books,
     test_reports,
     test_upgrade,
