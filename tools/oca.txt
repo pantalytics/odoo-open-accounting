@@ -1,6 +1,14 @@
-# OCA repositories this module depends on: repository, branch, the commit CI
+# OCA repositories the modules here depend on: repository, branch, the commit CI
 # installs. Bump a commit on purpose, after running tools/ci_test.sh.
 l10n-netherlands 19.0 2eee813571613235ab657587acf155e8540ddf7b
-account-financial-reporting 19.0 cb29a0138464ee2d0fb5cce410059b72b94a9e7d
+account-financial-reporting 19.0 d3a9a99cb8d481a699ba8c930ffb5f492ab73125
 reporting-engine 19.0 8f62a3d52835a88cdb0256660dcd916a7662fe99
-server-ux 19.0 853b47844aabccd6b716db0ea518a67b95bfbd7b
+server-ux 19.0 c3fa728084c68a8611b4bb547783123b8dc6911d
+account-reconcile 19.0 3878aff3c54b6a8777dcb9cd0d1b6f77e3d1283d
+bank-statement-import 19.0 07eb94658742a824069db3d6490f88197fede5a4
+mis-builder 19.0 ed6414a11555ac4abf1d5c8f90a57b9a62e00925
+account-financial-tools 19.0 82487e50882332ce164d6095416c7000066badc9
+credit-control 19.0 c78edd997bd14310b092ec775e5afefb0c99d1fb
+bank-payment-alternative 19.0 add93d00240dbe63a2f05e05c943a57ca35eb741
+account-budgeting 19.0 1b8dc8ca65eba9a3cc7d0edb2201a9a8cb0e8856
+account-payment 19.0 12a3d1dbb0ce40951516dd3984d0ee91e893c889

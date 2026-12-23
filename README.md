@@ -1,10 +1,145 @@
+# Open Accounting
+
+Two apps for Odoo 19 Community, one on top of the other:
+
+- **Accounting** (`pan_accounting`): what a bookkeeper needs besides
+  Community's invoices and journal entries, for any country.
+- **Dutch Bookkeeping** (`pan_l10n_nl_books`): VAT return, ICP declaration and
+  XAF audit file for a Dutch company. It installs with or without the first.
+
+# Accounting (`pan_accounting`)
+
+One install brings the OCA modules below, puts them in one Accounting menu and
+sets them up, so a user with the access right **Accounting: Bookkeeper** can
+work through a month:
+
+| Work | Menu | Module (OCA, 19.0) |
+|---|---|---|
+| Import a bank statement: CAMT.053, OFX, CSV and Excel | Accounting > Import Bank Statement | `account_statement_import_camt`, `_ofx`, `_sheet_file` (bank-statement-import) |
+| Match it with invoices and bills | Accounting > Bank Transactions, Reconcile | `account_reconcile_oca` (account-reconcile) |
+| Remind customers who pay late | Follow-up | `account_credit_control` (credit-control) |
+| Pay vendors with one SEPA file | Vendors > Payment Orders | `account_payment_sepa_credit_transfer` (bank-payment-alternative) |
+| Assets and their depreciation | Accounting > Assets, Post Depreciation | `account_asset_management` (account-financial-tools) |
+| Budgets | Accounting > Budgets | `account_budget_oca` (account-budgeting) |
+| Balance sheet, profit and loss | Reporting | `mis_builder` (mis-builder), the reports are ours |
+| General ledger, trial balance, journal ledger, open items, aged balance, VAT report | Reporting | `account_financial_report` (account-financial-reporting) |
+| Fiscal years and lock dates | Accounting > Lock Dates | `account_fiscal_year`, `account_lock_date_update` (account-financial-tools) |
+
+What this module adds itself:
+
+- The balance sheet and the profit and loss, built on account types, so they
+  work on any chart of accounts, with columns for a fiscal year that does not
+  start in January. With several companies selected they add them up. The fiscal
+  year is then that of the first company, and companies that keep their books in
+  different currencies are refused.
+- The access rights Read-only and Bookkeeper on the user form. Community has
+  the groups but hides them.
+- Follow-up works at once: the default reminder levels get the company's
+  receivable accounts. A bank journal with an IBAN in euros gets the SEPA
+  credit transfer, and a bill without a payment method uses it.
+- The scheduled action that posts due depreciation is switched on, unless the books
+  have depreciation waiting from before the install: then Accounting > Post
+  Depreciation does it when you are ready.
+- The same bank transaction again is ignored, and the import names it. It is the same when
+  all that the bank wrote is: day, amount, reference, description, name, account and the
+  bank's own numbers. A CAMT transaction without a reference is only ignored in the same
+  statement, a row of a sheet in a later download too. An OFX transaction is the same when
+  its bank id is. Two equal transactions in one file both stay. Everything else is
+  booked. Is there a transaction of the same day and amount in that journal from before,
+  whatever its description, then the import warns: it names a few, and says it in one
+  sentence when that goes for three or more and for over half of what it booked, as when a
+  period comes in as CSV first and as CAMT later. A repeat with another date or amount
+  gives no warning.
+- A CAMT file, or a zip of them, with several bank accounts: each statement goes to the
+  journal of its own account. A statement of which the transactions do not add up to its
+  closing balance is refused. A batch of which the payments have no amounts of their own
+  is booked as one transaction, and the import says so. PDFs and macOS leftovers in a zip
+  are skipped by name.
+- CSV and Excel: a bookkeeper makes the mapping (which column is what), with a
+  date format as `DD-MM-YYYY`. A sheet says nothing about the bank account, so
+  with more than one bank journal the import starts from the journal on the
+  dashboard.
+- A bill is paid once. A payment order refuses a bill that is paid, or on its way to the
+  bank by another order or by Register Payment, and says so again when the file is made.
+  Of a partly paid bill it takes what is left.
+- Follow-up passes over an invoice with No Follow-Up on it, a customer with manual
+  reminders, and an invoice that is covered by registered payments not matched with the
+  bank yet, with the credit notes that were paid along. Is less registered, or did less
+  arrive, then it reminds of the rest. When it cannot tell which payment arrived, it does
+  not remind. The run says how many invoices it passed over because of a payment. When the reminders are sent
+  it looks again, and asks for what is due that day.
+- Fiscal years of another length, long or short, step by fiscal year in the reports. A
+  branch has the fiscal year of its parent.
+- Post Depreciation, by hand or at night, leaves a locked period alone and puts an
+  activity on the journal of the assets. Posted from the asset itself, the entry goes on
+  the first open day.
+- A bill for a machine makes its asset however it is posted: with the button, from the
+  list, or on its date. A credit note for the whole bill takes a draft asset away.
+- Assets belong to their company. A user with the access right Invoicing reads them, and
+  still posts the bill that makes one.
+- Budgets are read by accounting users only.
+- The button Bank Fees books on the account for bank fees, charges or costs, when the
+  chart has one. Community takes the first expense account, on the Dutch chart Gross
+  wages.
+- One set of names: Follow-up instead of Credit Control.
+
+Closing a year needs no closing entry: the balance sheet shows the result of
+earlier years on its own line. Book the allocation of the result as a journal
+entry, and set the lock dates. That menu is for the access right Accounting:
+Administrator, which needs no right on Settings.
+
+**Opening balances and reminders.** Community marks every item of a journal entry as No
+Follow-Up, also an open invoice that came in with the opening balance. That is kept: an
+entry has no invoice to send along, and often no due date either. To remind for one, untick
+No Follow-Up on the item (Journal Items, optional column). Open invoices brought in as
+invoices are reminded like any other.
+
+An upgrade leaves the two reports as you changed them, and does not bring back one you
+deleted.
+
+`pan_accounting_prepare` comes along by itself. It is there for a database where a
+payment method was once removed from a bank journal: OCA's payment module does not
+install there.
+
+Worked around here, to report to the OCA:
+
+| Module | What was wrong |
+|---|---|
+| `mis_builder` | A branch (a company with a parent) got an empty report. A column over a fiscal year's end left out part of the earlier results. The journal items behind a figure did not add up to it. "Last fiscal year" stepped by calendar years |
+| `account_fiscal_year` | Read-only and invoicing users got an error on the reports, and a branch did not see its parent's fiscal years |
+| `account_financial_report` | The trial balance of a branch had no opening balances, and its open items were empty |
+| `account_budget_oca` | A budget on an analytic account outside the first plan stayed at zero, and drafts showed in the details |
+| `account_statement_import_sheet_file` | With dot for thousands, 1234.56 became 123456. A file with the newest transaction first got the wrong opening and closing balance. A UTF-8 file with one € in it was read as Windows-1252. "(12,00)" became plus 12 |
+| `account_statement_import_camt` | With two bank accounts in one file, everything went to the last one. A batch of which the payments have no amounts was booked once per payment, for the whole amount each |
+| `account_statement_import_file` | The key against double imports held the statement's name and a translated text, so another download or another language booked the same transactions again |
+| `account_payment_batch_oca` | Add to Payment Order took a bill that was already in payment |
+| `account_credit_control` | It ignored No Follow-Up, customers with manual reminders and payments not matched yet. A reminder asked for the amount of the day it was made, not of the day it was sent |
+| `account_asset_management` | Depreciation of a locked period moved to the first open day without a word. A bill posted from the list made no asset, and a credit note left the draft one |
+| `account_reconcile_oca` | A customer who pays more than the invoice: Reconcile stayed grey. Dropping an invoice in a foreign currency left its exchange difference behind |
+| `account_payment_base_oca` | Not installable once a used payment method had lost its journal |
+
+Repositories and commits: `tools/oca.txt`. No Python packages beyond Odoo's own
+are needed.
+
+## Not there yet
+
+- Bank feeds that fetch transactions from the bank by themselves.
+- SEPA direct debit (collecting from customers) and its mandates. OCA has it
+  for 19.0 (`account_payment_sepa_direct_debit`); it is not part of this set.
+- Deferred revenue and expenses: the spread entries are made by hand.
+- Loans, and automatic transfers between accounts.
+- A cash flow statement.
+- Tax returns outside the Netherlands; the VAT report shows the amounts.
+- Reading bills with OCR, and cheque printing beyond Community's own.
+- Pausing an asset, and changing its value while it runs.
+- Budget amounts beside the actuals in the profit and loss.
+
 # Dutch Bookkeeping for Odoo Community (`pan_l10n_nl_books`)
 
 Keep the books of a Dutch company in Odoo 19 Community instead of Exact:
 the VAT return (btw-aangifte, rubrieken 1a to 5g), the ICP declaration
 (opgaaf intracommunautaire prestaties) and the XAF audit file, plus a general
-ledger and a trial balance. Everything sits under Invoicing > Reporting >
-Netherlands.
+ledger and a trial balance. Everything sits under Reporting > Netherlands.
 
 > **To be checked by an accountant.** Nothing in this repository has been
 > reviewed by an accountant yet. Do not file a return with it until one has
@@ -23,7 +158,11 @@ Netherlands.
 - **Before you file.** A list on the return of what to fix first: ICP lines
   that do not add up to rubriek 3b, an EU customer without a VAT number, a
   customer outside the EU, VAT on a tax with no Dutch rubriek, an amount in
-  5d to 5f.
+  5d to 5f, and entries with VAT from an earlier period that are on no return, however
+  old. That last one looks back to the first return posted here: history from before it
+  was reported elsewhere and gives no warning, unless it was entered after that return
+  was posted. So post the first return here, also when
+  the year started in another program.
 - **Compare with Odoo.** A tab on the return: per rubriek our amount next to
   the one Odoo's own Dutch tax report gives for the same company and period,
   and the difference. For running the module in shadow before anyone files
@@ -40,7 +179,7 @@ Netherlands.
 |---|---|---|
 | VAT return screen, rubrieken 1a to 5g, posting and locking | OCA `l10n_nl_tax_statement` 19.0 (AGPL-3) | Dependency, unchanged |
 | General ledger, trial balance, aged balance | OCA `account_financial_report` 19.0 (AGPL-3) | Dependency, unchanged; needs `date_range` (OCA/server-ux) and `report_xlsx` (OCA/reporting-engine) |
-| XAF 3.2 audit file | OCA `l10n_nl_xaf_auditfile_export` 18.0 (AGPL-3) | **No 19.0 port upstream.** Ported here in `l10n_nl_xaf_auditfile_export/`, OCA licence and authors kept. Two changes for 19.0: the QWeb streaming renderer (`_render_iterall`) and `PREFETCH_MAX` from `odoo.tools.constants`. All 11 OCA tests pass. Meant to go back upstream as the 19.0 migration |
+| XAF 3.2 audit file | OCA `l10n_nl_xaf_auditfile_export` 18.0 (AGPL-3) | **No 19.0 port upstream.** Ported here in `l10n_nl_xaf_auditfile_export/`, OCA licence and authors kept. Changed for 19.0: the QWeb streaming renderer (`_render_iterall`), `PREFETCH_MAX` from `odoo.tools.constants`, and subsections of an invoice, new in 19.0, are left out as sections are. Fixed: archived accounts, taxes and contacts with entries are on the lists, and a branch exports the accounts, codes, taxes and journals of its parent. All 11 OCA tests pass. Meant to go back upstream as the 19.0 migration |
 | ICP declaration | OCA `l10n_nl_tax_statement_icp` 18.0 has one, **no 19.0 port** | Built here instead (LGPL-3). OCA's splits goods from services by product type and tax name; Odoo 19's `l10n_nl` already tags rubriek 3b as `3bg` goods, `3bs` services and `3bt` ABC, so this one reads those tags |
 | Whole euros, ICP deadline, checks before filing, menu | Not in the OCA | Built here (LGPL-3) |
 | Fix: Reset to draft left entries linked | Bug in OCA `l10n_nl_tax_statement` 19.0.1.1.0 | Its `reset()` clears the link on journal items with SQL but not on the entries, so the next Update found nothing. Worked around in `pan_l10n_nl_books`; to report upstream |
@@ -110,7 +249,7 @@ The rules are in `pan_l10n_nl_books/models/filing.py`, each with its quote:
 
 ## Licence
 
-`pan_l10n_nl_books` is LGPL-3. It depends on AGPL-3 OCA modules, and
+`pan_accounting` and `pan_l10n_nl_books` are LGPL-3. They depend on AGPL-3 OCA modules, and
 `l10n_nl_xaf_auditfile_export/` here is AGPL-3 (OCA's). A database running
 them together runs AGPL code; whether the store may offer the bundle as is
 is a question for whoever decides licensing. Odoo Enterprise's code was not
@@ -124,7 +263,15 @@ ODOO_SRC=~/odoo ODOO_PYTHON=~/venv/bin/python OCA_DIR=~/oca19 tools/ci_test.sh  
 ruff check . && ruff format --check .
 ```
 
-The test books a quarter on Odoo's real Dutch chart (sales at 21% and 9%, a
+`pan_accounting`'s tests walk a month as a user with the right Bookkeeper: a CAMT, an
+OFX and a CSV file in and matched, reminders, a SEPA file, an asset from its bill to its
+posted depreciation, a budget and the lock dates. `test_reports.py` compares the balance
+sheet with sums from SQL: a fiscal year from July, results of earlier years with and
+without an allocation, two companies and a branch. `test_camt.py`, `test_paid_once.py`,
+`test_fiscal_years.py` and `test_depreciation.py` cover the bank files, double payments
+and reminders, long and short years, and locked periods and rights.
+
+`pan_l10n_nl_books`'s test books a quarter on Odoo's real Dutch chart (sales at 21% and 9%, a
 credit note, goods and services to EU customers, a Dutch bill and an intra-EU
 purchase, and one invoice outside the period) and checks every rubriek, the
 whole-euro amounts, the ICP lines, the checks and an XAF export of the same
@@ -132,3 +279,5 @@ entries. `tests/test_compare.py` books a period (21%, 9%, a credit note, EU
 goods and services, a reverse-charge and a non-EU purchase) and checks that
 Compare with Odoo finds every rubriek equal, that it shows 5d, 5e and 5g apart
 once they carry an amount, and that it writes no journal entry. The OCA commits CI installs are pinned in `tools/oca.txt`.
+
+Written by Rutger's AI agent (Pantalytics), not reviewed by a human.

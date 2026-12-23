@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <!-- One word for one thing: the menu says Follow-up, so the forms do too. -->
+    <record id="view_move_form_follow_up" model="ir.ui.view">
+        <field name="name">account.move.form.follow.up</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account_credit_control.view_move_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='credit_policy_id']/ancestor::page[1]" position="attributes">
+                <attribute name="string">Follow-up</attribute>
+            </xpath>
+            <field name="credit_policy_id" position="after">
+                <field name="no_followup" invisible="move_type == 'entry'" />
+            </field>
+        </field>
+    </record>
+    <!-- Community has No Follow-Up on every journal item, and shows it nowhere. -->
+    <record id="view_move_line_tree" model="ir.ui.view">
+        <field name="name">account.move.line.list.follow.up</field>
+        <field name="model">account.move.line</field>
+        <field name="inherit_id" ref="account.view_move_line_tree" />
+        <field name="arch" type="xml">
+            <field name="matching_number" position="after">
+                <field name="no_followup" optional="hide" invisible="account_type != 'asset_receivable'" />
+            </field>
+        </field>
+    </record>
+    <record id="account_journal_dashboard_import" model="ir.ui.view">
+        <field name="name">account.journal.dashboard.import</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account_statement_import_file.journal_dashboard_view_inherit" />
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='import_account_statement']/span" position="replace">
+                <span>Import Statement</span>
+            </xpath>
+        </field>
+    </record>
+    <record id="credit_control_run_form" model="ir.ui.view">
+        <field name="name">credit.control.run.form.labels</field>
+        <field name="model">credit.control.run</field>
+        <field name="inherit_id" ref="account_credit_control.credit_control_run_form" />
+        <field name="arch" type="xml">
+            <button name="generate_credit_lines" position="attributes">
+                <attribute name="string">Find Overdue Items</attribute>
+            </button>
+            <button name="set_to_ready_lines" position="attributes">
+                <attribute name="string">Approve All</attribute>
+                <attribute name="confirm">Approve every item of this run for sending?</attribute>
+            </button>
+            <button name="run_channel_action" position="attributes">
+                <attribute name="string">Send Reminders</attribute>
+                <attribute name="confirm">Send the reminders of all approved items?</attribute>
+            </button>
+        </field>
+    </record>
+    <record id="partner_followup_form_view" model="ir.ui.view">
+        <field name="name">res.partner.form.follow.up</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="account_credit_control.partner_followup_form_view" />
+        <field name="arch" type="xml">
+            <page name="credit_control" position="attributes">
+                <attribute name="string">Follow-up</attribute>
+            </page>
+        </field>
+    </record>
+    <record id="account_asset_compute_view_form" model="ir.ui.view">
+        <field name="name">account.asset.compute.labels</field>
+        <field name="model">account.asset.compute</field>
+        <field name="inherit_id" ref="account_asset_management.account_asset_compute_view_form" />
+        <field name="arch" type="xml">
+            <button name="asset_compute" position="attributes">
+                <attribute name="string">Post</attribute>
+            </button>
+        </field>
+    </record>
+</odoo>

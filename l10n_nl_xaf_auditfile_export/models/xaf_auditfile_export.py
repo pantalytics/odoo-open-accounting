@@ -305,6 +305,7 @@ class XafAuditfileExport(models.Model):
         """return a generator over partners"""
         partner_ids = (
             self.env["res.partner"]
+            .with_context(active_test=False)
             .search(
                 [
                     "|",
@@ -312,7 +313,7 @@ class XafAuditfileExport(models.Model):
                     ("supplier_rank", ">", 0),
                     "|",
                     ("company_id", "=", False),
-                    ("company_id", "=", self.company_id.id),
+                    ("company_id", "in", self._get_company_and_parents().ids),
                 ]
             )
             .ids
@@ -323,10 +324,21 @@ class XafAuditfileExport(models.Model):
             self.env["res.partner"].invalidate_model()
 
     def get_accounts(self):
-        """return recordset of accounts"""
-        return self.env["account.account"].search(
-            [("company_ids", "=", self.company_id.id)]
+        """return recordset of accounts, archived ones too: they can have entries"""
+        return (
+            self.env["account.account"]
+            .with_context(active_test=False)
+            .search([("company_ids", "in", self._get_company_and_parents().ids)])
         )
+
+    def _get_company_and_parents(self):
+        """A branch books on the accounts, taxes and journals of its parents"""
+        return self.company_id.sudo().parent_ids
+
+    def get_account_code(self, account):
+        """The code is kept in the root company"""
+        root = self.company_id.sudo().root_id
+        return account.sudo().with_company(root).code
 
     @api.model
     def get_period_number(self, date):
@@ -368,8 +380,12 @@ class XafAuditfileExport(models.Model):
         return periods
 
     def get_taxes(self):
-        """return taxes"""
-        return self.env["account.tax"].search([("company_id", "=", self.company_id.id)])
+        """return taxes, archived ones too"""
+        return (
+            self.env["account.tax"]
+            .with_context(active_test=False)
+            .search([("company_id", "in", self._get_company_and_parents().ids)])
+        )
 
     def get_ob_totals(self):
         """return totals of opening balance"""
@@ -386,18 +402,19 @@ class XafAuditfileExport(models.Model):
     def get_ob_lines(self):
         """return opening balance entries"""
         self.env.cr.execute(
-            "select a.id, a.code_store->>%(company_id)s as code, sum(l.balance) "
+            "select a.id, a.code_store->>%(root_id)s as code, sum(l.balance) "
             "from account_move_line l, account_account a "
             "where a.id = l.account_id and l.date < %(date_start)s "
             "and l.company_id=%(company_id)s "
             "and l.parent_state = 'posted' "
-            "and l.display_type NOT IN ('line_section', 'line_note') "
+            "and l.display_type NOT IN ('line_section', 'line_subsection', 'line_note') "
             # Select by unstored, computed field include_initial_balance
             "and split_part(a.account_type, '_', 1) not in ('income', 'expense') "
-            "group by a.id, a.code_store->>%(company_id)s ",
+            "group by a.id, a.code_store->>%(root_id)s ",
             {
                 "date_start": self.date_start,
                 "company_id": self.company_id.id,
+                "root_id": str(self.company_id.sudo().root_id.id),
             },
         )
         for result in self.env.cr.fetchall():
@@ -414,7 +431,7 @@ class XafAuditfileExport(models.Model):
             "where date >= %s "
             "and date <= %s "
             "and parent_state = 'posted' "
-            "and display_type NOT IN ('line_section', 'line_note') "
+            "and display_type NOT IN ('line_section', 'line_subsection', 'line_note') "
             "and company_id=%s",
             (self.date_start, self.date_end, self.company_id.id),
         )
@@ -427,7 +444,7 @@ class XafAuditfileExport(models.Model):
             "where date >= %s "
             "and date <= %s "
             "and parent_state = 'posted' "
-            "and display_type NOT IN ('line_section', 'line_note') "
+            "and display_type NOT IN ('line_section', 'line_subsection', 'line_note') "
             "and company_id=%s",
             (self.date_start, self.date_end, self.company_id.id),
         )
@@ -440,7 +457,7 @@ class XafAuditfileExport(models.Model):
             "where date >= %s "
             "and date <= %s "
             "and parent_state = 'posted' "
-            "and display_type NOT IN ('line_section', 'line_note') "
+            "and display_type NOT IN ('line_section', 'line_subsection', 'line_note') "
             "and company_id=%s",
             (self.date_start, self.date_end, self.company_id.id),
         )
@@ -451,7 +468,7 @@ class XafAuditfileExport(models.Model):
         return (
             self.env["account.journal"]
             .with_context(active_test=False)
-            .search([("company_id", "=", self.company_id.id)])
+            .search([("company_id", "in", self._get_company_and_parents().ids)])
         )
 
     def get_moves(self, journal):
@@ -463,6 +480,7 @@ class XafAuditfileExport(models.Model):
                     ("date", ">=", self.date_start),
                     ("date", "<=", self.date_end),
                     ("journal_id", "=", journal.id),
+                    ("company_id", "=", self.company_id.id),
                     ("state", "=", "posted"),
                 ]
             )

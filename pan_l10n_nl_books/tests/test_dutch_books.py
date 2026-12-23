@@ -12,7 +12,8 @@ from datetime import date
 from lxml import etree
 
 from odoo import Command
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
+from odoo.tools.convert import convert_file
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
@@ -233,3 +234,206 @@ class TestDutchBooks(AccountTestInvoicingCommon):
             float(transactions.findtext("x:totalDebit", namespaces=ns)),
             float(transactions.findtext("x:totalCredit", namespaces=ns)),
         )
+
+    def test_each_company_its_own(self):
+        """An accountant of another company sees no return, no customer on it, no file."""
+        self._book_quarter()
+        statement = self._statement()
+        export = self.env["xaf.auditfile.export"].create(
+            {
+                "name": "Q1 2026",
+                "company_id": self.company.id,
+                "date_start": date(2026, 1, 1),
+                "date_end": date(2026, 3, 31),
+            }
+        )
+        other = self.env["res.company"].create({"name": "Other company"})
+        stranger, own = (
+            new_test_user(
+                self.env,
+                login=f"pan_accountant_{company.id}",
+                groups="base.group_user,account.group_account_manager",
+                company_id=company.id,
+                company_ids=company.ids,
+            )
+            for company in (other, self.company)
+        )
+        self.assertTrue(statement.pan_icp_line_ids)
+        for record in (statement, statement.pan_icp_line_ids[0], export):
+            found = self.env[record._name].with_user(own).search([])
+            self.assertIn(record, found)
+            self.assertFalse(self.env[record._name].with_user(stranger).search([]))
+
+    def test_second_company_only(self):
+        """An accountant of this company alone makes the return, the ICP and the file."""
+        self._book_quarter()
+        user = new_test_user(
+            self.env,
+            login="pan_second_company",
+            groups="base.group_user,account.group_account_manager",
+            company_id=self.company.id,
+            company_ids=self.company.ids,
+        )
+        self.assertNotEqual(self.company, self.env.ref("base.main_company"))
+        env = self.env(user=user, context={"allowed_company_ids": self.company.ids})
+        statement = env["l10n.nl.vat.statement"].create(
+            {"from_date": date(2026, 1, 1), "to_date": date(2026, 3, 31)}
+        )
+        statement.statement_update()
+        self.assertEqual(statement.pan_icp_total, 1050.0)
+        self.assertFalse(statement.pan_check_messages)
+
+    def test_upgrade_after_a_menu_was_deleted(self):
+        name = "pan_l10n_nl_books"
+        for menu in ("menu_dutch_audit_file", "menu_dutch_bookkeeping"):
+            self.env.ref(f"{name}.{menu}").unlink()
+        self.env.ref("account_financial_report.action_trial_balance_wizard").unlink()
+        for path in self.env["ir.module.module"].get_module_info(name)["data"]:
+            convert_file(self.env, name, path, {}, mode="update")
+        for menu in ("menu_dutch_audit_file", "menu_dutch_bookkeeping"):
+            self.assertFalse(
+                self.env.ref(f"{name}.{menu}", raise_if_not_found=False), menu
+            )
+
+    def test_left_out_of_every_return(self):
+        """History from before the first return is reported elsewhere. What was posted
+        later in a period that is closed is told, however old it is."""
+        old = self._book(
+            "out_invoice", self.customer_nl, 70, self.tax["btw_21"], date(2022, 5, 1)
+        )
+        first = self.env["l10n.nl.vat.statement"].create(
+            {"from_date": date(2024, 1, 1), "to_date": date(2024, 3, 31)}
+        )
+        first.statement_update()
+        self.assertFalse(first.pan_check_messages, "years of history are no warning")
+        first.post()
+        late = self._book(
+            "out_invoice", self.customer_nl, 100, self.tax["btw_21"], date(2024, 2, 1)
+        )
+        self._book("out_invoice", self.customer_nl, 10, self.tax["btw_21"])
+        statement = self._statement()
+        self.assertFalse(statement.pan_ready)
+        self.assertIn(late.name, statement.pan_check_messages)
+        self.assertNotIn(old.name, statement.pan_check_messages)
+
+        statement.unreported_move_from_date = date(2024, 1, 1)
+        statement.add_all_undeclared_invoices()
+        statement.statement_update()
+        statement.invalidate_recordset()
+        self.assertTrue(statement.pan_ready, statement.pan_check_messages)
+        statement.post()
+        following = self.env["l10n.nl.vat.statement"].create(
+            {"from_date": date(2026, 4, 1), "to_date": date(2026, 6, 30)}
+        )
+        following.statement_update()
+        self.assertTrue(following.pan_ready, following.pan_check_messages)
+
+    def test_older_than_the_first_return_and_entered_later(self):
+        first = self.env["l10n.nl.vat.statement"].create(
+            {"from_date": date(2024, 1, 1), "to_date": date(2024, 3, 31)}
+        )
+        first.statement_update()
+        first.post()
+        late = self._book(
+            "out_invoice", self.customer_nl, 100, self.tax["btw_21"], date(2023, 12, 1)
+        )
+        self.env.flush_all()
+        self.env.cr.execute(
+            "UPDATE account_move SET create_date = %s + interval '1 day' WHERE id = %s",
+            [first.date_posted, late.id],
+        )
+        self.env.invalidate_all()
+        statement = self._statement()
+        self.assertFalse(statement.pan_ready)
+        self.assertIn(late.name, statement.pan_check_messages)
+
+    def test_xaf_archived_account_and_subsection(self):
+        account = self.company_data["default_account_revenue"].copy(
+            {"name": "Old shop", "code": "899999"}
+        )
+        invoice = self.env["account.move"].create(
+            {
+                "move_type": "out_invoice",
+                "partner_id": self.customer_nl.id,
+                "invoice_date": date(2026, 2, 10),
+                "invoice_line_ids": [
+                    Command.create({"display_type": "line_section", "name": "A"}),
+                    Command.create({"display_type": "line_subsection", "name": "B"}),
+                    Command.create({"display_type": "line_note", "name": "C"}),
+                    Command.create(
+                        {
+                            "name": "Chairs",
+                            "price_unit": 100,
+                            "account_id": account.id,
+                            "tax_ids": [Command.set(self.tax["btw_21"].ids)],
+                        }
+                    ),
+                ],
+            }
+        )
+        invoice.action_post()
+        account.active = False
+        export = self.env["xaf.auditfile.export"].create(
+            {
+                "name": "Q1 2026",
+                "company_id": self.company.id,
+                "date_start": date(2026, 1, 1),
+                "date_end": date(2026, 3, 31),
+            }
+        )
+        self.env.flush_all()  # the counts are read with SQL
+        export.button_generate()
+        self.assertTrue(export.auditfile_success)
+        archive = zipfile.ZipFile(io.BytesIO(base64.b64decode(export.auditfile)))
+        root = etree.fromstring(archive.read(archive.namelist()[0]))
+        ns = {"x": "http://www.auditfiles.nl/XAF/3.2"}
+        ledger = root.xpath("//x:ledgerAccount/x:accID/text()", namespaces=ns)
+        used = [line.text for line in root.xpath("//x:trLine/x:accID", namespaces=ns)]
+        self.assertIn("899999", ledger)
+        self.assertFalse(set(used) - set(ledger), "an account that is not on the list")
+        self.assertEqual(len(used), 3)
+        self.assertEqual(root.findtext(".//x:transactions/x:linesCount", None, ns), "3")
+
+    def test_cash_basis(self):
+        """Kasstelsel: the VAT is owed when the customer pays."""
+        wait = self.env["account.account"].create(
+            {
+                "name": "VAT not received yet",
+                "code": "159999",
+                "account_type": "liability_current",
+                "reconcile": True,
+            }
+        )
+        self.company.tax_exigibility = True
+        tax = self.tax["btw_21"]
+        tax.write(
+            {"tax_exigibility": "on_payment", "cash_basis_transition_account_id": wait}
+        )
+        invoice = self._book("out_invoice", self.customer_nl, 1000, tax)
+        first = self._statement()
+        amounts = {ln.code: (ln.omzet, ln.btw) for ln in first.line_ids}
+        self.assertEqual(amounts["1a"], (0.0, 0.0))
+        self.assertTrue(first.pan_ready, first.pan_check_messages)
+        first.post()
+
+        bank = self.env["account.bank.statement.line"].create(
+            {
+                "journal_id": self.company_data["default_journal_bank"].id,
+                "date": date(2026, 5, 6),
+                "payment_ref": invoice.name,
+                "partner_id": self.customer_nl.id,
+                "amount": 1210.0,
+            }
+        )
+        _liquidity, suspense, _other = bank._seek_for_lines()
+        item = invoice.line_ids.filtered(lambda ln: ln.display_type == "payment_term")
+        suspense.account_id = item.account_id
+        (suspense + item).reconcile()
+        self.assertEqual(invoice.payment_state, "paid")
+        second = self.env["l10n.nl.vat.statement"].create(
+            {"from_date": date(2026, 4, 1), "to_date": date(2026, 6, 30)}
+        )
+        second.statement_update()
+        amounts = {ln.code: (ln.omzet, ln.btw) for ln in second.line_ids}
+        self.assertEqual(amounts["1a"], (1000.0, 210.0))
+        self.assertTrue(second.pan_ready, second.pan_check_messages)

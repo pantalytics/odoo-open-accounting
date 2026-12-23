@@ -5,8 +5,9 @@ built from Odoo's own 3bg/3bs/3bt tags, the return in whole euros, the ICP
 deadline, and the checks to run before filing. Sources in ``filing.py``."""
 
 from odoo import api, fields, models
+from odoo.fields import Domain
 from odoo.tools import float_compare
-from odoo.tools.misc import formatLang
+from odoo.tools.misc import format_date, formatLang
 
 from . import filing
 
@@ -176,11 +177,17 @@ class VatStatement(models.Model):
                 )
         # A VAT amount with no rubriek lands nowhere on the return. (A base
         # line may: Dutch purchases report only their VAT, at 5b.)
-        untagged = self._get_all_statement_move_lines().filtered(
-            lambda ml: (
-                ml.tax_line_id
-                and not ml.tax_tag_ids.filtered(lambda t: t.country_id.code == "NL")
+        # Kasstelsel: the VAT of an unpaid invoice comes on a return once it is paid.
+        due = self.env["account.move.line"]._get_tax_exigible_domain()
+        untagged = (
+            self._get_all_statement_move_lines()
+            .filtered(
+                lambda ml: (
+                    ml.tax_line_id
+                    and not ml.tax_tag_ids.filtered(lambda t: t.country_id.code == "NL")
+                )
             )
+            .filtered_domain(due)
         )
         if untagged:
             messages.append(
@@ -189,6 +196,7 @@ class VatStatement(models.Model):
                     moves=", ".join(sorted(set(untagged.move_id.mapped("name")))),
                 )
             )
+        messages += self._pan_check_left_out()
         # 5d to 5f are not in the 2026 Toelichting bij de btw-aangifte.
         odd = self.line_ids.filtered(
             lambda ln: ln.code in ("5d", "5e", "5f") and ln.btw
@@ -202,3 +210,60 @@ class VatStatement(models.Model):
                 )
             )
         return messages
+
+    def _pan_check_left_out(self):
+        """Entries with VAT from before this period that are on no return, whatever their
+        age: OCA's tab shows the last three months. The books start with the first return
+        that was posted here. What is older was reported elsewhere, unless it was entered
+        after that return was posted."""
+        first = self.search(
+            [
+                ("company_id", "=", self.company_id.id),
+                ("state", "in", ("posted", "final")),
+                ("from_date", "<", self.from_date),
+            ],
+            order="from_date",
+            limit=1,
+        )
+        if not first or self.state != "draft":
+            return []
+        day = "move_id.invoice_date" if self.is_invoice_basis else "date"
+        since = Domain(day, ">=", first.from_date) & Domain(day, "<", self.from_date)
+        if self.is_invoice_basis:
+            since |= (
+                Domain(day, "=", False)
+                & Domain("date", ">=", first.from_date)
+                & Domain("date", "<", self.from_date)
+            )
+        if first.date_posted:
+            older = Domain(day, "<", first.from_date)
+            if self.is_invoice_basis:
+                older |= Domain(day, "=", False) & Domain("date", "<", first.from_date)
+            since |= older & Domain("move_id.create_date", ">", first.date_posted)
+        moves = (
+            self.env["account.move.line"]
+            .search(
+                self._init_move_line_domain()
+                & since
+                & Domain(self.env["account.move.line"]._get_tax_exigible_domain())
+            )
+            .move_id
+        )
+        # Ticked on the tab, so this return has them.
+        moves -= self.unreported_move_ids.filtered("l10n_nl_vat_statement_include")
+        if not moves:
+            return []
+        moves = moves.sorted(lambda move: (move.date, move.id))
+        names = ", ".join(moves[:10].mapped("name")) + (
+            ", ..." if len(moves) > 10 else ""
+        )
+        return [
+            self.env._(
+                "%(count)s entries with VAT from before this period are on no return: "
+                "%(names)s. Set From Date under Include Undeclared Invoices to %(day)s, "
+                "and add them.",
+                count=len(moves),
+                names=names,
+                day=format_date(self.env, min(m.invoice_date or m.date for m in moves)),
+            )
+        ]
