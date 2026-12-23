@@ -129,6 +129,7 @@ class XafAuditfileExport(models.Model):
         "Auditfile filename", compute="_compute_auditfile_name"
     )
     company_id = fields.Many2one("res.company", required=True)
+    company_vat = fields.Char(related="company_id.vat", string="Company Tax ID")
 
     unit4 = fields.Boolean(
         help="The Unit4 system expects a value for "
@@ -330,6 +331,16 @@ class XafAuditfileExport(models.Model):
             shutil.rmtree(tmpdir)
             shutil.rmtree(archivedir)
 
+    def _note_old_version(self):
+        for item in self:
+            item.message_post(
+                body=_(
+                    "This file is %s. From 1 January 2027 the Belastingdienst only "
+                    "accepts XAF 4.0. Create a new auditfile for the same period."
+                )
+                % dict(self._fields["version"].selection)[item.version]
+            )
+
     @staticmethod
     def _get_error_text(error, auditfile):
         """What the schema refuses, instead of the command that found it"""
@@ -366,7 +377,7 @@ class XafAuditfileExport(models.Model):
         partner_ids.update(self._get_used_ids("partner_id"))
         self.env["res.partner"].invalidate_model()
         for chunk in chunks(sorted(partner_ids)):
-            yield from self.env["res.partner"].browse(chunk)
+            yield from self.env["res.partner"].sudo().browse(chunk)
             self.env["res.partner"].invalidate_model()
 
     def _get_used_ids(self, column):
@@ -392,7 +403,8 @@ class XafAuditfileExport(models.Model):
         )
         used = [line["account_id"] for line in self.get_ob_lines()]
         used += self._get_used_ids("account_id")
-        return accounts | accounts.browse(used)
+        # One that left the company is not for the user to read, but it has entries
+        return (accounts | accounts.browse(used)).sudo()
 
     @api.model
     def get_country_code(self, country):

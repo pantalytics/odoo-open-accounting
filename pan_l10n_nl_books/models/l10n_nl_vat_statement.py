@@ -4,6 +4,8 @@
 built from Odoo's own 3bg/3bs/3bt tags, the return in whole euros, the ICP
 deadline, and the checks to run before filing. Sources in ``filing.py``."""
 
+from dateutil.relativedelta import relativedelta
+
 from odoo import api, fields, models
 from odoo.fields import Domain
 from odoo.tools import float_compare
@@ -41,6 +43,47 @@ class VatStatement(models.Model):
         string="Before you file", compute="_compute_pan_check_messages"
     )
     pan_ready = fields.Boolean(compute="_compute_pan_check_messages")
+
+    @api.model
+    def default_get(self, fields_list):
+        """The last month, quarter or year that is over, as long as the return before it.
+        OCA proposes the fiscal year. Without a return yet it is the quarter, which is
+        what the Belastingdienst gives most entrepreneurs."""
+        values = super().default_get(fields_list)
+        if "from_date" not in fields_list or "to_date" not in fields_list:
+            return values
+        if {"default_from_date", "default_to_date"} & set(self.env.context):
+            return values
+        last = self.search(
+            [("company_id", "=", self.env.company.id)], order="to_date desc", limit=1
+        )
+        months = 3
+        if last:
+            days = (last.to_date - last.from_date).days
+            months = 1 if days < 45 else 3 if days < 150 else 12
+        today = fields.Date.context_today(self)
+        start = today + relativedelta(months=-((today.month - 1) % months), day=1)
+        values["from_date"] = start - relativedelta(months=months)
+        values["to_date"] = start - relativedelta(days=1)
+        if "name" in values and not self.env.context.get("default_name"):
+            values["name"] = self._statement_display_name(
+                self.env.company.name, values["from_date"], values["to_date"]
+            )
+        return values
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """OCA names a return after the fiscal year, whatever its dates are"""
+        company = self.env["res.company"]
+        for vals in vals_list:
+            if not vals.get("name") and vals.get("from_date") and vals.get("to_date"):
+                own = company.browse(vals.get("company_id")) or self.env.company
+                vals["name"] = self._statement_display_name(
+                    own.name,
+                    fields.Date.to_date(vals["from_date"]),
+                    fields.Date.to_date(vals["to_date"]),
+                )
+        return super().create(vals_list)
 
     @api.depends("pan_icp_line_ids.amount_total")
     def _compute_pan_icp_total(self):
@@ -134,6 +177,33 @@ class VatStatement(models.Model):
             lines[code]["omzet"] = amount if code[0] == "1" else -amount
         return lines
 
+    def _pan_note_turnover_sign(self):
+        """Posted before this module gave the turnover its own sign: say what it would be
+        now. The return itself stays as it was filed."""
+        for statement in self:
+            items = statement.move_line_ids.filtered(
+                lambda ml: ml.tax_ids or ml.tax_line_id
+            )
+            lines = statement._prepare_lines()
+            statement._set_statement_lines(lines, items)
+            statement._finalize_lines(lines)
+            currency = statement.currency_id
+            turned = [
+                f"{line.code} {formatLang(self.env, line.omzet)} -> "
+                f"{formatLang(self.env, lines[line.code]['omzet'])}"
+                for line in statement.line_ids.sorted("code")
+                if not currency.is_zero(line.omzet)
+                and currency.is_zero(line.omzet + lines[line.code].get("omzet", 0.0))
+            ]
+            if turned:
+                statement.message_post(
+                    body=self.env._(
+                        "The turnover on this return has the wrong sign: %(lines)s. "
+                        "The return is not changed. Check if a correction is needed.",
+                        lines=", ".join(turned),
+                    )
+                )
+
     def reset(self):
         moves = self.env["account.move"].search(
             [("l10n_nl_vat_statement_id", "in", self.ids)]
@@ -212,6 +282,15 @@ class VatStatement(models.Model):
                     moves=", ".join(sorted(set(untagged.move_id.mapped("name")))),
                 )
             )
+        if by_hand := self._pan_tagged_by_hand():
+            messages.append(
+                self.env._(
+                    "Entries with a Dutch rubriek but without a tax, so not on this "
+                    "return: %(moves)s. Set the tax on the item, or file the amount "
+                    "yourself.",
+                    moves=", ".join(sorted(set(by_hand.move_id.mapped("name")))),
+                )
+            )
         messages += self._pan_check_left_out()
         # 5d to 5f are not in the 2026 Toelichting bij de btw-aangifte.
         odd = self.line_ids.filtered(
@@ -226,6 +305,28 @@ class VatStatement(models.Model):
                 )
             )
         return messages
+
+    def _pan_tagged_by_hand(self):
+        """A correction by hand, such as private use at 1d: only a tax grid on the item.
+        OCA reads the items with a tax, so nobody would know that this one is missing."""
+        day = "move_id.invoice_date" if self.is_invoice_basis else "date"
+        period = Domain(day, ">=", self.from_date) & Domain(day, "<=", self.to_date)
+        if self.is_invoice_basis:
+            period |= (
+                Domain(day, "=", False)
+                & Domain("date", ">=", self.from_date)
+                & Domain("date", "<=", self.to_date)
+            )
+        return self.env["account.move.line"].search(
+            period
+            & Domain("company_id", "in", self._get_company_ids_full_list())
+            & Domain("parent_state", "=", "posted")
+            & Domain("l10n_nl_vat_statement_id", "in", [False, *self.ids])
+            & Domain("tax_ids", "=", False)
+            & Domain("tax_line_id", "=", False)
+            & Domain("tax_tag_ids", "in", list(self._get_tags_map()))
+            & Domain("balance", "!=", 0)
+        )
 
     def _pan_check_left_out(self):
         """Entries with VAT from before this period that are on no return, whatever their

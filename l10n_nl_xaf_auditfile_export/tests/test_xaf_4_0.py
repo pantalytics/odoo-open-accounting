@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 import random
+import runpy
 from datetime import date
 from decimal import Decimal
 from io import BytesIO
@@ -200,6 +201,22 @@ class TestXaf40(AccountTestInvoicingCommon):
                 if line.findtext(f"{{{namespace}}}accID") == revenue.code
             ]
             self.assertEqual(sorted(sides), ["C", "D"], version)
+            # the totals are of the same amounts, not of the negative debits
+            sums = {"D": Decimal(0), "C": Decimal(0)}
+            for line in root.iter(f"{{{namespace}}}trLine"):
+                amount = Decimal(line.findtext(f"{{{namespace}}}amnt"))
+                self.assertGreaterEqual(amount, 0)
+                sums[line.findtext(f"{{{namespace}}}amntTp")] += amount
+            block = root.find(f".//{{{namespace}}}transactions")
+            self.assertGreater(sums["D"], 200, version)
+            self.assertEqual(
+                [
+                    Decimal(block.findtext(f"{{{namespace}}}total{side}"))
+                    for side in ("Debit", "Credit")
+                ],
+                [sums["D"], sums["C"]],
+                version,
+            )
 
     def test_vat_on_the_items_adds_up_to_what_was_booked(self):
         invoice = self._invoice("2026-02-01", [0.33, 0.33, 0.33, 10.01, -2.22])
@@ -214,6 +231,89 @@ class TestXaf40(AccountTestInvoicingCommon):
         )
         self.assertEqual(total, Decimal(f"{booked:.2f}"))
         self.assertEqual(set(self._texts(root, "//a:vat/a:vatPerc")), {"21.000"})
+
+    def test_vat_without_a_base(self):
+        """The bill of a carrier with only the VAT of an import on it"""
+        tax = self.company_data["default_tax_purchase"]
+        repartition = tax.invoice_repartition_line_ids.filtered("account_id")[:1]
+        self._entry(
+            "2026-02-01",
+            (
+                self.company_data["default_account_expense"],
+                0.0,
+                {"tax_ids": tax.ids},
+            ),
+            (
+                repartition.account_id,
+                55.55,
+                {"tax_repartition_line_id": repartition.id},
+            ),
+            (self.company_data["default_account_payable"], -55.55, {}),
+        )
+        self.assertEqual(
+            self._texts(self._export(), "//a:vat/a:vatAmnt|//a:vat/a:vatAmntTp"),
+            ["55.55", "D"],
+        )
+
+    def test_the_number_of_the_vendor(self):
+        bill = self._invoice("2026-02-01", [100], "in_invoice", ref="F-778")
+        invoice = self._invoice("2026-02-01", [100], ref="PO-9")
+        root = self._export()
+        found = set(self._texts(root, "//a:trLine/a:invRef"))
+        self.assertEqual(found, {"F-778", invoice.name})
+        self.assertIn(bill.name, self._texts(root, "//a:trLine/a:docRef"))
+
+    def test_an_account_that_left_the_company(self):
+        """It has entries, so the file needs it on its list"""
+        account = self.company_data["default_account_expense"].copy()
+        self._entry(
+            "2026-02-01",
+            (account, 10, {}),
+            (self.company_data["default_account_revenue"], -10, {}),
+        )
+        code = account.with_company(self.company).code
+        self.env.flush_all()
+        self.env.cr.execute(
+            "DELETE FROM account_account_res_company_rel WHERE account_account_id = %s",
+            [account.id],
+        )
+        self.env.invalidate_all()
+        # the rules in _export: what an entry refers to is on the list
+        self.assertIn(code, self._texts(self._export(), "//a:ledgerAccount/a:accID"))
+
+    def test_note_on_a_file_from_before_the_upgrade(self):
+        self._invoice("2025-02-01", [100])
+        old, new, empty = self.env["xaf.auditfile.export"].create(
+            [
+                {
+                    "name": name,
+                    "version": version,
+                    "date_start": "2025-01-01",
+                    "date_end": "2025-12-31",
+                }
+                for name, version in (("Old", "3.2"), ("New", "4.0"), ("Empty", "3.2"))
+            ]
+        )
+        (old | new).mapped(lambda item: item.button_generate())
+        before = [len(item.message_ids) for item in (old, new, empty)]
+        content = old.auditfile
+        script = runpy.run_path(
+            file_path(
+                "l10n_nl_xaf_auditfile_export/migrations/19.0.1.3.0/post-migrate.py"
+            )
+        )
+        script["migrate"](self.env.cr, "19.0.1.2.0")
+        after = [len(item.message_ids) for item in (old, new, empty)]
+        self.assertEqual(after, [before[0] + 1, before[1], before[2]])
+        self.assertIn("This file is XAF 3.2.", old.message_ids[0].body)
+        self.assertEqual(old.auditfile, content)
+
+    def test_no_tax_id(self):
+        record = self.env["xaf.auditfile.export"].create({"name": "A"})
+        self.assertTrue(record.company_vat)
+        self.company.vat = False
+        self.assertFalse(record.company_vat)
+        self._export()
 
     def test_reverse_charge_and_zero_rate_say_their_vat_code(self):
         reverse = self.env["account.tax"].search(
@@ -285,6 +385,8 @@ class TestXaf40(AccountTestInvoicingCommon):
             (expense, 50, {}),
             (payable, -50, {"partner_id": person.id}),
         )
+        person.write({"customer_rank": 0, "supplier_rank": 0})
+        self.env.flush_all()
         for version in ("4.0", "3.2"):
             record = self.env["xaf.auditfile.export"].create(
                 {
@@ -333,7 +435,11 @@ class TestXaf40(AccountTestInvoicingCommon):
         record = self.env["xaf.auditfile.export"].create({"name": "A"})
         record.button_generate()
         self.assertFalse(record.auditfile_success)
-        self.assertIn("taxRegistrationCountry", record.message_ids[:1].body)
+        body = record.message_ids[:1].body
+        self.assertIn("taxRegistrationCountry", body)
+        self.assertIn("The file does not follow the standard", body)
+        for noise in ("xmllint", "non-zero exit", "{http", ".xaf", "/tmp"):
+            self.assertNotIn(noise, body)
 
     def test_random_books(self):
         """Two hundred random entries over three years: the file is the ledger"""

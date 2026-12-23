@@ -6,13 +6,16 @@ audit file."""
 
 import base64
 import io
+import runpy
 import zipfile
 from datetime import date
 
+from freezegun import freeze_time
 from lxml import etree
 
 from odoo import Command
-from odoo.tests import new_test_user, tagged
+from odoo.tests import Form, new_test_user, tagged
+from odoo.tools import file_path
 from odoo.tools.convert import convert_file
 
 from ..models import filing
@@ -90,6 +93,98 @@ class TestDutchBooks(DutchBooksCommon):
             "VAT without a Dutch rubriek, so not on this return: INV/",
             statement.pan_check_messages,
         )
+
+    def test_a_tax_grid_without_a_tax(self):
+        """Private use at 1d, corrected by hand: not counted, so it is said"""
+        self._book("out_invoice", self.customer_nl, 100, self.tax["btw_21"])
+        tag = self.env["account.account.tag"].search(
+            [("name", "=", "1d (BTW)"), ("country_id.code", "=", "NL")], limit=1
+        )
+        self.assertTrue(tag)
+        accounts = self.company_data
+        entry = self.env["account.move"].create(
+            {
+                "date": date(2026, 3, 31),
+                "line_ids": [
+                    Command.create(
+                        {
+                            "account_id": accounts["default_account_revenue"].id,
+                            "balance": -42.0,
+                            "tax_tag_ids": [Command.set(tag.ids)],
+                        }
+                    ),
+                    Command.create(
+                        {
+                            "account_id": accounts["default_account_expense"].id,
+                            "balance": 42.0,
+                        }
+                    ),
+                ],
+            }
+        )
+        statement = self._statement()
+        self.assertTrue(statement.pan_ready, "a draft is no entry yet")
+        entry.action_post()
+        statement.statement_update()
+        for basis in (False, True):
+            self.company.l10n_nl_tax_invoice_basis = basis
+            statement.invalidate_recordset()
+            self.assertFalse(statement.pan_ready)
+            self.assertIn(entry.name, statement.pan_check_messages)
+        statement.post()
+        self.assertIn(entry.name, statement.pan_check_messages)
+
+    def test_the_period_of_a_new_return(self):
+        Statement = self.env["l10n.nl.vat.statement"]
+
+        def proposed():
+            form = Form(Statement)
+            return form.from_date, form.to_date, form.name
+
+        with freeze_time("2026-05-20"):
+            start, end, name = proposed()
+            self.assertEqual((start, end), (date(2026, 1, 1), date(2026, 3, 31)))
+            self.assertIn("2026-01-01 2026-03-31", name)
+            for old, expected in (
+                (("2025-01-01", "2025-12-31"), ("2025-01-01", "2025-12-31")),
+                (("2026-01-01", "2026-03-31"), ("2026-01-01", "2026-03-31")),
+                (("2026-03-01", "2026-04-01"), ("2026-04-01", "2026-04-30")),
+            ):
+                made = Statement.create({"from_date": old[0], "to_date": old[1]})
+                self.assertIn(" ".join(old), made.name)
+                self.assertEqual(
+                    tuple(map(str, proposed()[:2])), expected, "as the one before"
+                )
+        with freeze_time("2027-01-01"):
+            self.assertEqual(proposed()[0], date(2026, 12, 1))
+
+    def test_note_on_a_return_with_the_old_sign(self):
+        """The upgrade says it, and does not touch a posted return"""
+        self._book("out_invoice", self.customer_nl, 100, self.tax["btw_21"])
+        self._book("in_refund", self.vendor_de, 100, self.tax["btw_I_21"])
+        fine = self._statement()
+        fine.post()
+        script = runpy.run_path(
+            file_path("pan_l10n_nl_books/migrations/19.0.1.4.0/post-migrate.py")
+        )
+        before = len(fine.message_ids)
+        script["migrate"](self.env.cr, "19.0.1.3.0")
+        fine.invalidate_recordset()
+        self.assertEqual(len(fine.message_ids), before)
+
+        line = fine.line_ids.filtered(lambda ln: ln.code == "4b")
+        self.env.cr.execute(
+            "UPDATE l10n_nl_vat_statement_line SET omzet = -omzet WHERE id = %s",
+            [line.id],
+        )
+        self.env.invalidate_all()
+        amounts = [(ln.code, ln.omzet, ln.btw) for ln in fine.line_ids]
+        script["migrate"](self.env.cr, "19.0.1.3.0")
+        self.env.invalidate_all()
+        self.assertEqual(len(fine.message_ids), before + 1)
+        self.assertRegex(fine.message_ids[0].body, r"4b 100.00 -&gt; -100.00")
+        self.assertEqual([(ln.code, ln.omzet, ln.btw) for ln in fine.line_ids], amounts)
+        self.assertEqual(fine.state, "posted")
 
     def test_filing_rules(self):
         self.assertEqual(filing.whole_euros(10.99, "payable"), 10)
