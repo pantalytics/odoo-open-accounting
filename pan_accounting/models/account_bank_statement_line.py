@@ -6,6 +6,14 @@ from odoo.tools import SQL, float_compare
 
 # So many letters and digits, or it is not an invoice number or a part of one
 MIN_PART = 4
+# "december 2026", "week 50" and "Q4-2026" say when, not which invoice
+DATE_WORDS = (
+    "jan(uari|uary)?|feb(ruari|ruary)?|maart|mrt|mar(ch)?|apr(il)?|mei|may|juni?|june"
+    "|juli?|july|aug(ustus|ust)?|sept?(ember)?|o[kc]t(ober)?|nov(ember)?|de[ck](ember)?"
+    "|weeknummer|weeknr|weken|weeks?|wk|kwartaal|kwart|kw|quarter|q|jaar|year"
+    "|maand|month|periode|period|dag|day|e|ste|de|st|nd|rd|th|t|m|tm|van|of|en|and"
+    "|the|het|per|datum|date"
+)
 
 
 class AccountBankStatementLine(models.Model):
@@ -34,16 +42,20 @@ class AccountBankStatementLine(models.Model):
         return res
 
     def _do_auto_reconcile_invoices_query(self):
-        """An invoice is matched, and at the import also booked, only when the bank's text
-        is about that invoice.
+        """An invoice is matched only when the bank's text is about that invoice, and
+        booked by itself only when there is no doubt.
 
         OCA takes any open invoice of which the number, the payment reference or the
         label *contains* the bank's text. A bank that sends no text sends "/", and that is
         in every invoice number: with one open invoice any receipt paid it. And "Invoice
-        INV/2026/00012, thanks" was matched with nothing. Here:
-        - the text is the number or the reference, spaces and signs aside
-        - or it has the whole number in it, and pays that invoice in full or in part
-        - or it is a part of the number, and pays exactly what is open"""
+        INV/2026/00012, thanks" was matched with nothing. Booked by itself is:
+        - a text that is our own number, spaces and signs aside
+        - a text with the number or the reference in it: what is open exactly, or a part
+          of it when the contact of the line is the one of the invoice
+        - a text that is the end of the number, for exactly what is open
+        A reference without letters, or a date, is in many texts by chance. That needs the
+        contact and the exact amount, also when it is all the text there is. What misses
+        only the contact is a suggestion for the user (without pan_auto_reconcile)."""
         query = super()._do_auto_reconcile_invoices_query()
         oca = [clause for clause in query._where_clauses if "ILIKE" in clause.code]
         if len(oca) != 1:
@@ -61,8 +73,8 @@ class AccountBankStatementLine(models.Model):
         def plain(text):
             return SQL("regexp_replace(lower(%s), '[^[:alnum:]]', '', 'g')", text)
 
-        def pays(whole):
-            """The same currency and direction, and not more than what is open"""
+        def pays(compare):
+            """The same currency, and what is open or a part of it"""
             return SQL(
                 """EXISTS (
                     SELECT 1 FROM account_bank_statement_line st
@@ -79,7 +91,7 @@ class AccountBankStatementLine(models.Model):
                 residual=SQL.identifier(
                     "account_move_line", "amount_residual_currency"
                 ),
-                compare=SQL("=") if whole else SQL("<="),
+                compare=compare,
             )
 
         def is_number(text):
@@ -90,42 +102,81 @@ class AccountBankStatementLine(models.Model):
                 min=MIN_PART,
             )
 
-        ways = []
+        def is_clear(text):
+            """A number with letters in it that are not a date"""
+            return SQL(
+                "(%s AND regexp_replace(regexp_replace(lower(%s), '[^[:alpha:]]+', ' ', "
+                "'g'), %s, '', 'g') ~ '[[:alpha:]]')",
+                is_number(text),
+                text,
+                rf"\m({DATE_WORDS})\M",
+            )
+
+        exact, part = pays(SQL("=")), pays(SQL("<="))
+        contact = SQL(
+            "%s = %s",
+            SQL.identifier(self._table, "partner_id"),
+            SQL.identifier("account_move", "partner_id"),
+        )
+        # "00012", and not a year or a date
+        clear_end = SQL("(%s OR %s ~ '[0-9]{5,}[^0-9]*$')", is_clear(label), label)
+        matched, certain = [], []
         for text in texts:
-            ways.append(SQL("%s = %s", plain(label), plain(text)))
+            same = SQL("%s = %s", plain(label), plain(text))
             # INV/2026/0001 also as "inv 2026 0001", and not in INV/2026/00012
-            pattern = SQL(
-                "'(^|[^[:alnum:]])' || regexp_replace(lower(%s), '[^[:alnum:]]+', "
-                "'[^[:alnum:]]*', 'g') || '($|[^[:alnum:]])'",
+            inside = SQL(
+                "(%s AND lower(%s) ~ ('(^|[^[:alnum:]])' || regexp_replace(lower(%s), "
+                "'[^[:alnum:]]+', '[^[:alnum:]]*', 'g') || '($|[^[:alnum:]])'))",
+                is_number(text),
+                label,
                 text,
             )
-            ways.append(
-                SQL(
-                    "(%s AND lower(%s) ~ (%s) AND %s)",
-                    is_number(text),
-                    label,
-                    pattern,
-                    pays(whole=False),
-                )
+            end = SQL(
+                "(%(number)s AND right(%(text)s, length(%(label)s)) = %(label)s)",
+                number=is_number(label),
+                text=plain(text),
+                label=plain(label),
             )
-            ways.append(
-                SQL(
-                    "(%s AND strpos(%s, %s) > 0 AND %s)",
-                    is_number(label),
-                    plain(text),
-                    plain(label),
-                    pays(whole=True),
-                )
-            )
+            clear = is_clear(text)
+            matched += [
+                SQL("(%s AND %s)", same, clear),
+                SQL("(%s AND %s AND %s)", inside, clear, part),
+                SQL("((%s OR %s OR %s) AND %s)", same, inside, end, exact),
+            ]
+            certain += [
+                SQL("(%s AND %s AND (%s OR %s))", same, clear, exact, contact),
+                SQL("(%s AND %s AND %s)", inside, clear, exact),
+                SQL("(%s AND %s AND %s AND %s)", inside, clear, contact, part),
+                SQL("(%s AND %s AND %s AND %s)", end, clear, clear_end, exact),
+                SQL("((%s OR %s) AND %s AND %s)", same, inside, contact, exact),
+            ]
+        # Nobody else uses our own number, so any amount with it is for that invoice
+        own = SQL.identifier("account_move", "name")
+        certain.append(SQL("(%s = %s AND %s)", plain(label), plain(own), is_clear(own)))
         query._where_clauses[query._where_clauses.index(oca[0])] = SQL(
-            "(%s != '' AND (%s))", plain(label), SQL(" OR ").join(ways)
+            "(%s != '' AND (%s))", plain(label), SQL(" OR ").join(matched)
         )
+        if self.env.context.get("pan_auto_reconcile"):
+            query.having = SQL(
+                "%s AND bool_and(COALESCE(%s, FALSE))",
+                query.having,
+                SQL(" OR ").join(certain),
+            )
         return query
 
     def _auto_reconcile(self):
-        return super(
+        """What is not certain enough to book is ready for the user to validate"""
+        result = super(
             AccountBankStatementLine, self.with_context(pan_auto_reconcile=True)
         )._auto_reconcile()
+        waiting = self.filtered(
+            lambda line: (
+                not line.is_reconciled
+                and not line.reconcile_data_info.get("counterparts")
+            )
+        )
+        waiting._do_auto_reconcile_invoices()
+        return result
 
     def reconcile_bank_line(self):
         """At an import OCA looks up all matches first and books them after that. So when

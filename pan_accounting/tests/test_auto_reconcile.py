@@ -8,6 +8,105 @@ from odoo.tests import tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
+BILLS = [
+    ("12-2026", 1500.0),
+    ("2026-12", 900.0),
+    ("2026", 750.0),
+    ("1234", 640.0),
+    ("1001", 330.0),
+    ("7", 500.0),
+    ("50", 85.0),
+    ("december 2026", 1250.0),
+    ("Q4-2026", 610.0),
+    ("week 51", 480.0),
+    ("20261223", 222.0),
+    ("F-2026-12", 999.0),
+    ("Huur 12-2026", 1111.0),
+    ("Order 1001", 1700.0),
+    ("Factuur 7", 800.0),
+]
+INVOICES = [
+    ("4500", 2000.0),
+    ("2025-12", 700.0),
+    ("9876", 60.0),
+    ("Offerte 12", 350.0),
+]
+# (text, amount), as Dutch banks write them. Invented shops and people.
+BANK_TEXTS = [
+    # the reviewer's
+    ("Betaalautomaat 23-12-2026 14:05 Kantoorhuis Delft Pas 012", -12.40),
+    ("Transactie 2026-12-23T14:05:11 Term AB12C3", -18.95),
+    ("Bankkosten december 2026", -9.95),
+    ("Tankstation Weg 7 1234 AB Delft", -61.20),
+    ("Order 1001", -12.40),
+    ("Loon 4500 week 50", 25.0),
+    ("7", -12.0),
+    # card
+    ("BEA, Betaalpas Bakker Jansen,PAS123 NR:1234, 23.12.26/09:14 DELFT", -7.35),
+    ("GEA, Geldautomaat Markt 7 NR:1001, 22-12-2026/18:22", -50.0),
+    ("Pinbetaling 21-12-2026 12:07 Pasvolgnr 007 Transactie 1234", -23.10),
+    ("Contactloos Lunchhoek 2026-12-19 12:31 Term 9876", -14.50),
+    ("Apple Pay Supermarkt 1001 Rotterdam 20-12-2026", -33.33),
+    ("Creditcard afrekening 12-2026", -412.18),
+    # direct debit
+    (
+        "SEPA Incasso algemeen doorlopend Incassant: NL12ZZZ123456780000 "
+        "Kenmerk: 2026-12 Machtiging: 1234 Energie december 2026",
+        -189.0,
+    ),
+    ("Incasso Water 4e kwartaal 2026 klantnr 4500", -61.05),
+    ("Telecom Zakelijk factuur dec-2026 klant 1001", -45.0),
+    ("Verzekering polis 1234 periode 01-12-2026 t/m 31-12-2026", -88.12),
+    ("Lease termijn 7 van 60 contract 2026-12", -299.0),
+    ("Software abonnement 12-2026 user 50", -29.0),
+    ("Contributie 2026", -125.0),
+    # salary
+    ("Salaris december 2026", -2150.33),
+    ("Loon week 51 2026", -480.0),
+    ("Loon periode 12-2026 pers.nr 1001", -1875.0),
+    ("Vakantiegeld 2026 medewerker 7", -640.0),
+    ("Reiskosten 12-2026 50 km", -11.50),
+    ("Voorschot loon december 2026", -300.0),
+    # rent
+    ("Huur december 2026", -1450.0),
+    ("Huur 12-2026 bedrijfsruimte Kade 7", -975.0),
+    ("Huur Q4-2026 opslag box 50", -210.0),
+    ("Servicekosten 2026 unit 1234", -240.0),
+    # tax office
+    (
+        "Belastingdienst Omzetbelasting 4e kwartaal 2026 "
+        "betalingskenmerk 1234 5678 9012 3456",
+        -3120.0,
+    ),
+    ("Loonheffingen 2026-12 kenmerk 0012345678901234", -899.0),
+    ("Teruggaaf omzetbelasting 11-2026", 512.0),
+    ("Motorrijtuigenbelasting 23-12-2026 AB-123-C", -77.0),
+    # iDEAL
+    ("iDEAL 23-12-2026 11:02 0050001234567890 Webwinkel bestelling 1001", -54.90),
+    ("iDEAL betaling Order 1001 Boekenshop", -21.99),
+    ("NL53 Betaling via iDEAL 2026-12 ref 9876", 12.0),
+    ("Donatie actie 2026", -10.0),
+    # refunds, and customers
+    ("Retour bestelling 1234 22-12-2026", 34.95),
+    ("Terugboeking incasso 12-2026 reden MD06", 189.0),
+    ("Creditnota 9876 retour", 20.0),
+    ("Refund 4500", 15.0),
+    ("Betaling lidnr 9876 december", 30.0),
+    ("Offerte 12 aanbetaling", 100.0),
+    ("Afrekening 2025-12 verrekend", 88.0),
+    # bank
+    ("Kosten zakelijk pakket 12-2026", -14.95),
+    ("Rente 01-10-2026 t/m 31-12-2026", 3.21),
+    ("Spaarrekening overboeking 20261223", -1000.0),
+    ("Provisie valuta 2026-12-23 F-2026-12", -2.50),
+    # the same amount as a bill, by chance
+    ("Betaalautomaat 23-12-2026 Bouwmarkt 1001", -1500.0),
+    ("Bonus december 2026", -1250.0),
+    ("Verkeersboete 2026", -750.0),
+    ("Parkeren week 51", -480.0),
+    ("Overboeking 4500", 2000.0),
+]
+
 
 @tagged("post_install", "-at_install")
 class TestAutoReconcile(AccountTestInvoicingCommon):
@@ -98,7 +197,13 @@ class TestAutoReconcile(AccountTestInvoicingCommon):
 
     def test_a_part_of_the_amount(self):
         invoice = self.invoice(100.0, "INV/2026/00012")
-        self.assertTrue(self.imported(("INV/2026/00012 part 1", 40.0)).is_reconciled)
+        text = "INV/2026/00012 part 1"
+        # booked for the customer who pays, else ready for the user to validate
+        waiting = self.imported((text, 40.0))
+        self.assertFalse(waiting.is_reconciled)
+        self.assertTrue(waiting.reconcile_data_info["counterparts"])
+        line = self.imported((text, 40.0), partner_id=self.partner_a.id)
+        self.assertTrue(line.is_reconciled)
         self.assertEqual(invoice.amount_residual, 60.0)
         # more than what is open is for a person
         self.assertFalse(self.imported(("INV/2026/00012 rest", 75.0)).is_reconciled)
@@ -123,6 +228,54 @@ class TestAutoReconcile(AccountTestInvoicingCommon):
         lines = self.imported(("INV/2026/00012", 40.0), ("INV/2026/00012", 60.0))
         self.assertEqual(lines.mapped("is_reconciled"), [True, True])
         self.assertEqual(invoice.payment_state, "paid")
+
+    def test_bank_texts_that_only_look_like_a_reference(self):
+        """Bills and invoices with short references are open. What the bank says about
+        other payments books nothing on them, also not when the amount is the same."""
+        bills = self.env["account.move"]
+        for reference, amount in BILLS:
+            bills += self.invoice(
+                amount, move_type="in_invoice", payment_reference=reference
+            )
+        for reference, amount in INVOICES:
+            bills += self.invoice(amount, payment_reference=reference)
+        left = bills.mapped("amount_residual")
+        lines = self.imported(*BANK_TEXTS)
+        self.assertGreaterEqual(len(BANK_TEXTS), 46)
+        self.assertEqual([line.payment_ref for line in lines if line.is_reconciled], [])
+        self.assertEqual(bills.mapped("amount_residual"), left)
+
+    def test_a_short_reference_with_contact_and_amount(self):
+        for text in ("Factuur 1001", "1001"):
+            bill = self.invoice(50.0, move_type="in_invoice", payment_reference="1001")
+            for amount, contact, booked in (
+                (-12.0, self.partner_a, False),
+                (-50.0, self.partner_b, False),
+                (-50.0, self.env["res.partner"], False),
+                (-50.0, self.partner_a, True),
+            ):
+                line = self.imported((text, amount), partner_id=contact.id)
+                self.assertEqual(line.is_reconciled, booked, (text, amount))
+                # Only the contact is missing: the user can validate it
+                if not booked:
+                    ready = bool(line.reconcile_data_info["counterparts"])
+                    self.assertEqual(ready, not contact, (text, amount))
+            self.assertEqual(bill.payment_state, "paid")
+
+    def test_the_reference_of_a_vendor_with_another_amount(self):
+        """Two shops can both have an Order 1001"""
+        bill = self.invoice(
+            500.0, move_type="in_invoice", payment_reference="Order 1001"
+        )
+        self.assertFalse(self.imported(("Order 1001", -12.4)).is_reconciled)
+        self.assertEqual(bill.amount_residual, 500.0)
+        line = self.imported(("Order 1001", -12.4), partner_id=self.partner_a.id)
+        self.assertTrue(line.is_reconciled)
+
+    def test_the_end_of_a_number_that_is_a_date(self):
+        self.invoice(100.0, payment_reference="INV-12-2026")
+        lines = self.imported(("2026", 100.0), ("12-2026", 100.0))
+        self.assertEqual(lines.mapped("is_reconciled"), [False, False])
 
     def test_a_bill(self):
         bill = self.invoice(
