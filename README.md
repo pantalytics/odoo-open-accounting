@@ -166,8 +166,8 @@ ledger and a trial balance. Everything sits under Reporting > Netherlands.
   with the date the declaration is due.
 - **Before you file.** A list on the return of what to fix first: ICP lines
   that do not add up to rubriek 3b, an EU customer without a VAT number, a
-  customer outside the EU, VAT on a tax with no Dutch rubriek, an amount in
-  5d to 5f, and entries with VAT from an earlier period that are on no return, however
+  customer outside the EU, VAT on a tax with no Dutch rubriek, an entry with a
+  Dutch rubriek but no tax (it is not counted), an amount in 5d to 5f, and entries with VAT from an earlier period that are on no return, however
   old. That last one looks back to the first return posted here: history from before it
   was reported elsewhere and gives no warning, unless it was entered after that return
   was posted. So post the first return here, also when

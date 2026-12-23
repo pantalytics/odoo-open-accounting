@@ -258,6 +258,25 @@ const { URL, call, check, done, equal, file, message, on, open, scenario, settle
         equal(order.state, "generated", "the order");
         check(order.payment_file_id, "no file");
     }));
+    await scenario("P14", "two bills on two bank accounts of one vendor", on(page, async () => {
+        const context = { context: books.context };
+        const make = async (model, values) => (await call(admin, model, "create", [[values]], context))[0];
+        const vendor = await make("res.partner", { name: "Two Accounts", company_id: books.company });
+        const accounts = [];
+        for (const acc_number of ["NL20INGB0001234567", "NL39RABO0300065264"]) {
+            accounts.push(await make("res.partner.bank", { acc_number, partner_id: vendor, allow_out_payment: true }));
+        }
+        const bills = [];
+        for (const [i, partner_bank_id] of [...accounts].reverse().entries()) {
+            const bill = await invoice(admin, books, 10 + i, { move_type: "in_invoice", ref: `T-${i}`, partner_id: vendor, partner_bank_id });
+            bills.push(bill.id);
+            await open(page, `vendor-bills/${bill.id}`);
+            await page.locator("button[name=create_account_payment_line]:visible").first().click();
+            await settled(page);
+        }
+        const lines = await call(admin, "account.payment.line", "search_read", [[["partner_id", "=", vendor]], ["partner_bank_id"]], { ...context, order: "id" });
+        equal(lines.map((line) => line.partner_bank_id[0]), [...accounts].reverse(), "accounts on the order");
+    }));
     await scenario("P2", "Pay with a double click pays once", on(page, async () => {
         const move = await invoice(admin, books, 77);
         await open(page, `customer-invoices/${move.id}`);
@@ -309,7 +328,10 @@ const { URL, call, check, done, equal, file, message, on, open, scenario, settle
 
     await scenario("N1", "VAT return from new to done", on(page, async () => {
         const vat = await call(admin, "account.tax", "search_read", [[["type_tax_use", "=", "sale"], ["amount", "=", 21], mine], ["id"]], { limit: 1, context: books.context });
-        await invoice(admin, books, 1000, { taxes: [vat[0].id] });
+        // New opens on the last quarter that is over
+        const [year, month] = DAY.split("-").map(Number);
+        const quarter = new Date(Date.UTC(year, Math.floor((month - 1) / 3) * 3, 0)).toISOString().slice(0, 10);
+        await invoice(admin, books, 1000, { taxes: [vat[0].id], invoice_date: quarter });
         await open(page, `${await action("l10n_nl_tax_statement.action_account_vat_statement_nl")}/new`);
         const name = page.locator("[name=name] input").first();
         if ((await name.count()) && !(await name.inputValue())) await name.fill("E2E");
