@@ -262,6 +262,15 @@ class TestAutoReconcile(AccountTestInvoicingCommon):
                     self.assertEqual(ready, not contact, (text, amount))
             self.assertEqual(bill.payment_state, "paid")
 
+    def test_a_reference_without_a_digit(self):
+        """A word is in many texts, also of this vendor and for this amount"""
+        bill = self.invoice(
+            50.0, move_type="in_invoice", payment_reference="Contributie"
+        )
+        line = self.imported(("Contributie club", -50.0), partner_id=self.partner_a.id)
+        self.assertFalse(line.is_reconciled)
+        self.assertEqual(bill.amount_residual, 50.0)
+
     def test_the_reference_of_a_vendor_with_another_amount(self):
         """Two shops can both have an Order 1001"""
         bill = self.invoice(
@@ -287,9 +296,11 @@ class TestAutoReconcile(AccountTestInvoicingCommon):
 
     def test_another_currency(self):
         """100 dollars do not pay an invoice of 100 euros"""
-        other = self.setup_other_currency("EUR")
+        other = self.setup_other_currency("EUR", rates=[("1900-01-01", 0.5)])
         invoice = self.invoice(100.0, "INV/2026/00012", currency_id=other.id)
-        self.assertFalse(self.imported(("Thanks INV/2026/00012", 100.0)).is_reconciled)
+        for contact in (False, self.partner_a.id):
+            line = self.imported(("Thanks INV/2026/00012", 100.0), partner_id=contact)
+            self.assertFalse(line.is_reconciled)
         self.assertEqual(invoice.amount_residual, 100.0)
 
     def test_two_users_at_once(self):

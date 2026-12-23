@@ -14,6 +14,14 @@ from odoo.exceptions import UserError
 from odoo.tools import float_compare
 
 UTF16 = (codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)
+# 1.234,56 and -12.00 and 12,00- and (12,00), with or without € or EUR
+AMOUNT = re.compile(
+    r"(EUR|[A-Z]{3}|[^\w\s.,'()+-])?\s*\(?\s*[-+]?\s*(EUR|[^\w\s.,'()+-])?\s*"
+    r"[.,]?\d[\d.,'\s]*[-+]?\s*\)?\s*([A-Z]{3}|[^\w\s.,'()+-])?"
+)
+
+
+SIDE = "debit_credit_column"
 
 
 class AccountStatementImportSheetParser(models.TransientModel):
@@ -22,11 +30,11 @@ class AccountStatementImportSheetParser(models.TransientModel):
     def _get_sheet_type(self, data_file):
         """OCA asks what kind of file this is, and does not know a text in Windows-1252,
         which is what many banks and Excel write."""
+        if not data_file.strip():
+            raise UserError(self.env._("This file is empty."))
         kind = super()._get_sheet_type(data_file)
         if kind:
             return kind
-        if not data_file.strip():
-            raise UserError(self.env._("This file is empty."))
         if b"\0" in data_file and not data_file.startswith(UTF16):
             raise UserError(
                 self.env._("Import a CSV or an XLSX file. Save another sheet as XLSX.")
@@ -109,9 +117,54 @@ class AccountStatementImportSheetParser(models.TransientModel):
         return super()._get_column_indexes(header, column_name, mapping)
 
     def _parse_one_line(self, mapping, currency_code, values, columns):
+        """Say on which line of the file it is"""
+        try:
+            return self._pan_parse_one_line(mapping, currency_code, values, columns)
+        except UserError as error:
+            rows = self.env.context.get("pan_rows") or []
+            if values not in rows:
+                raise
+            line = rows.index(values) + mapping.header_lines_skip_count + 1
+            raise UserError(
+                self.env._("Line %(line)s: %(error)s", line=line, error=error)
+            ) from error
+
+    def _pan_check_amounts(self, values, columns):
+        """OCA drops what is no digit: "1e3" was 13, and nothing at all was 0"""
+        found = {
+            name: self._get_values_from_column(values, columns, name)
+            for name in (
+                "amount_column",
+                "amount_debit_column",
+                "amount_credit_column",
+                "balance_column",
+                "original_amount_column",
+            )
+        }
+        for name, value in found.items():
+            if not isinstance(value, str) or not value.strip():
+                continue
+            # "-" in the column for paid or received: nothing was
+            if value.strip() in ("-", "--") and name != "amount_column":
+                continue
+            if not AMOUNT.fullmatch(value.replace("\N{MINUS SIGN}", "-").strip()):
+                raise UserError(self.env._("%s is not an amount.", value))
+        if not any(
+            value.strip() if isinstance(value, str) else value is not None
+            for name, value in found.items()
+            if name.startswith("amount_")
+        ):
+            raise UserError(self.env._("There is no amount."))
+
+    def _pan_parse_one_line(self, mapping, currency_code, values, columns):
         """Any other word than the one for debit was money that came in"""
-        side = self._get_values_from_column(values, columns, "debit_credit_column")
+        side = self._get_values_from_column(values, columns, SIDE)
         words = (mapping.debit_value, mapping.credit_value)
+        # The mapping says Af, and the file says AF
+        same = [w for w in words if w and side and w.lower() == side.lower()]
+        if side not in words and len(same) == 1 and len(columns[SIDE]) == 1:
+            values = list(values)
+            values[columns[SIDE][0]] = side = same[0]
         if side is not None and any(values) and side not in words:
             raise UserError(
                 self.env._(
@@ -135,6 +188,7 @@ class AccountStatementImportSheetParser(models.TransientModel):
                         mapping=mapping.name,
                     )
                 ) from error
+        self._pan_check_amounts(values, columns)
         return super()._parse_one_line(mapping, currency_code, values, columns)
 
     def _parse_decimal(self, value, mapping):
@@ -146,6 +200,9 @@ class AccountStatementImportSheetParser(models.TransientModel):
             value = value.replace("\N{MINUS SIGN}", "-")
             if between := re.search(r"\(([^()]*\d[^()]*)\)", value):
                 return -abs(self._parse_decimal(between[1], mapping))
+            if after := re.fullmatch(r"([^-+]*\d[^-+]*)([-+])[^\d]*", value):
+                amount = self._parse_decimal(after[1], mapping)
+                return -amount if after[2] == "-" else amount
         thousands, decimal = mapping._get_float_separators()
         # A mapping without one: OCA drops the other sign, so 1234.56 became 123456
         thousands = thousands or {",": ".", ".": ","}.get(decimal)
@@ -169,7 +226,14 @@ class AccountStatementImportSheetParser(models.TransientModel):
         """Many banks put the newest transaction first. OCA sorts by day only, and then
         takes the balance of the wrong transaction as the opening and closing balance."""
         rows = list(data[0])
-        lines = super()._parse_rows(mapping, currency_code, (rows, *data[1:]), columns)
+        stripped = [
+            [value.strip() if isinstance(value, str) else value for value in row]
+            for row in rows
+        ]
+        parser = self.with_context(pan_rows=stripped)
+        lines = super(AccountStatementImportSheetParser, parser)._parse_rows(
+            mapping, currency_code, (rows, *data[1:]), columns
+        )
         if not lines and columns["currency_column"]:
             found = {
                 self._get_values_from_column(row, columns, "currency_column").strip()

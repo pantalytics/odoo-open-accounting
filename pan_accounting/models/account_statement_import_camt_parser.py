@@ -90,7 +90,7 @@ class CamtParser(models.AbstractModel):
     def parse(self, data):
         """A file can hold several bank accounts. OCA books all of it on the last one.
         And it reads what is left of half a file, as if that is all that happened."""
-        if CAMT.search(data[:2000]) and not END.search(data[-200:]):
+        if CAMT.search(data[:2000]) and not END.search(data.rstrip()[-200:]):
             raise UserError(self._pan_damaged())
         try:
             currency, account, statements = super().parse(data)

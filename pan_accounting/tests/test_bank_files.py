@@ -209,13 +209,22 @@ class TestBankFiles(AccountTestInvoicingCommon):
         text = HEAD + "".join(
             f"1{day}-09-2024;{amount};0;Costs {day}\n"
             for day, amount in enumerate(
-                ("(12,00)", "€ (1.250,50)", "\N{MINUS SIGN}7,25")
+                (
+                    "(12,00)",
+                    "€ (1.250,50)",
+                    "\N{MINUS SIGN}7,25",
+                    "13,00-",
+                    "1.300,75 - EUR",
+                    "14,00+",
+                    "EUR -15,00",
+                )
             )
         )
         self.mapping.balance_column = False
         statement = self.load(text, mapping=self.mapping)
         self.assertEqual(
-            sorted(statement.line_ids.mapped("amount")), [-1250.5, -12.0, -7.25]
+            sorted(statement.line_ids.mapped("amount")),
+            [-1300.75, -1250.5, -15.0, -13.0, -12.0, -7.25, 14.0],
         )
 
     def test_csv_after_a_manual_entry(self):

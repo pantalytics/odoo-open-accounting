@@ -119,6 +119,40 @@ class TestOddFiles(AccountTestInvoicingCommon):
         lines = self.load("Date;Amount;Name\n05-09-2024;1,234.56;A\n", mapping=mapping)
         self.assertEqual(lines.amount, 1234.56)
 
+    def test_an_amount_that_is_none(self):
+        """Never booked as 0, or as the digits that are in it"""
+        good = "Date;Amount;Name\n05-09-2024;10,00;A\n"
+        for bad in (";B", "abc;B", "1e3;B", "10,00 D;B", "--5,00;B", "12-34;B", "-;B"):
+            text = self.refused(good + f"06-09-2024;{bad}\n", mapping=self.mapping)
+            self.assertIn("Line 3:", text, bad)
+        text = self.refused(good + "\n06-09-2024\n", mapping=self.mapping)
+        self.assertRegex(text, "Line [34]: There is no amount")
+        lines = self.load(good + "06-09-2024;0,00;B\n", mapping=self.mapping)
+        self.assertEqual(sorted(lines.mapped("amount")), [0.0, 10.0])
+
+    def test_what_the_message_says(self):
+        for content in (b"", b"\n \n"):
+            text = self.refused(content, mapping=self.mapping)
+            self.assertIn("This file is empty.", text)
+        for day in ("2024/09/05", "09-31-2024", "5 sep"):
+            text = self.refused(
+                f"Date;Amount;Name\n05-09-2024;1,00;A\n{day};10,00;A\n",
+                mapping=self.mapping,
+            )
+            self.assertIn("Line 3:", text)
+            self.assertIn(f"{day} does not fit the date format %d-%m-%Y", text)
+
+    def test_upper_and_lower_case_for_debit(self):
+        mapping = self.make_mapping(
+            debit_credit_column="Side", debit_value="Af", credit_value="Bij"
+        )
+        text = "Date;Amount;Name;Side\n" + "".join(
+            f"0{day}-09-2024;{day},00;A;{word}\n"
+            for day, word in enumerate(("Af", "af", "AF", "Bij", "bij", "BIJ"), 1)
+        )
+        lines = self.load(text, mapping=mapping)
+        self.assertEqual(sorted(lines.mapped("amount")), [-3, -2, -1, 4, 5, 6])
+
     def excel(self, *rows):
         book, content = openpyxl.Workbook(), BytesIO()
         for row in rows:
@@ -229,6 +263,11 @@ class TestOddFiles(AccountTestInvoicingCommon):
                 with self.subTest(kind=kind, end=end):
                     text = self.refused(good[:end], "a.xml")
                     self.assertIn("damaged", text)
+
+    def test_blanks_after_the_end(self):
+        good = camt(statement(FIRST, "1", 0, 10, entry(10)))
+        lines = self.load(good + " \r\n" * 200, "a.xml")
+        self.assertEqual(lines.mapped("amount"), [10.0])
 
     def test_a_value_that_is_missing(self):
         good = camt(statement(FIRST, "1", 0, 10, entry(10)))

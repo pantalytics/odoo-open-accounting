@@ -129,6 +129,48 @@ class TestPaymentRun(AccountTestInvoicingCommon):
         self.assertEqual(bills.mapped("partner_bank_id"), second | first)
         self.assertEqual(bills[0].partner_bank_id, second)
 
+    def test_the_text_for_the_vendor(self):
+        """The vendor's number, and never the number of our entry"""
+        vendor = self.vendors[0]
+        with_ref = self.book(vendor, 100.0, ref="F-778")
+        without = self.book(self.vendors[1], 50.0, ref=False)
+        self.pay_part(with_ref, 30.0)
+        _order, xml, paid = self.run_order(with_ref | without)
+        self.assertEqual(sorted(paid.values()), [50.0, 70.0])
+        texts = [node.text for node in xml.iterfind(".//{*}RmtInf/{*}Ustrd")]
+        self.assertEqual(texts[0], "F-778")
+        self.assertRegex(texts[1], r"^Invoice .*20\d\d")
+        ours = (with_ref | without).mapped("name")
+        self.assertFalse([t for t in texts for name in ours if name in t])
+
+    def pay_part(self, bill, amount):
+        """A correction by hand, matched with the bill"""
+        item = bill.line_ids.filtered(lambda ln: ln.display_type == "payment_term")
+        entry = self.env["account.move"].create(
+            {
+                "date": self.today,
+                "line_ids": [
+                    Command.create(
+                        {
+                            "account_id": item.account_id.id,
+                            "partner_id": bill.partner_id.id,
+                            "balance": amount,
+                        }
+                    ),
+                    Command.create(
+                        {
+                            "account_id": self.company_data[
+                                "default_account_expense"
+                            ].id,
+                            "balance": -amount,
+                        }
+                    ),
+                ],
+            }
+        )
+        entry.action_post()
+        (item | entry.line_ids[0]).reconcile()
+
     def test_an_account_that_may_not_be_paid_any_more(self):
         """Archived or not trusted after the order was confirmed"""
         for number, vals in enumerate(

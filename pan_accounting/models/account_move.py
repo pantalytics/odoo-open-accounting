@@ -5,6 +5,7 @@ from markupsafe import Markup
 
 from odoo import models
 from odoo.exceptions import UserError
+from odoo.tools.misc import format_date
 
 
 class AccountMove(models.Model):
@@ -52,6 +53,23 @@ class AccountMove(models.Model):
                 if account and move.partner_bank_id != account:
                     move.partner_bank_id = account
         return super().create_account_payment_line()
+
+    def _get_payment_order_communication_direct(self):
+        """The vendor does not know the number of our entry. Without one of the vendor the
+        text for the bank has the date of the bill, and of a payment or a correction that
+        was taken off it has nothing."""
+        text = self.payment_reference or self.ref
+        if text or self.is_sale_document(include_receipts=True):
+            return super()._get_payment_order_communication_direct()
+        if not self.is_purchase_document(include_receipts=True):
+            return ""
+        day = format_date(self.env, self.invoice_date or self.date)
+        if self.move_type == "in_refund":
+            return self.env._("Credit note %s", day)
+        return self.env._("Invoice %s", day)
+
+    def _get_payment_order_communication_full(self):
+        return " ".join(super()._get_payment_order_communication_full().split())
 
     # Assets --------------------------------------------------------------------
 
