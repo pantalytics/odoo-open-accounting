@@ -46,7 +46,11 @@ class AccountMove(models.Model):
                 limit=1,
             )
             if line:
+                # Odoo puts the vendor's first account on the bill with that
+                account = move.partner_bank_id
                 move.preferred_payment_method_line_id = line
+                if account and move.partner_bank_id != account:
+                    move.partner_bank_id = account
         return super().create_account_payment_line()
 
     # Assets --------------------------------------------------------------------

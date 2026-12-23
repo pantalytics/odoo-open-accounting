@@ -61,7 +61,9 @@ class TestPaymentRun(AccountTestInvoicingCommon):
             )
         cls.today = fields.Date.context_today(cls.company)
 
-    def book(self, vendor, amount, move_type="in_invoice", days=0, ref="BILL"):
+    def book(
+        self, vendor, amount, move_type="in_invoice", days=0, ref="BILL", bank=None
+    ):
         due = self.today + timedelta(days=days)
         move = self.env["account.move"].create(
             {
@@ -71,7 +73,7 @@ class TestPaymentRun(AccountTestInvoicingCommon):
                 "invoice_payment_term_id": False,
                 "invoice_date_due": due,
                 "ref": ref,
-                "partner_bank_id": vendor.bank_ids.id,
+                "partner_bank_id": (bank or vendor.bank_ids).id,
                 "invoice_line_ids": [
                     Command.create({"name": "A", "price_unit": amount, "tax_ids": []})
                 ],
@@ -99,6 +101,53 @@ class TestPaymentRun(AccountTestInvoicingCommon):
             sum(paid.values()), float(xml.findtext(".//{*}GrpHdr/{*}CtrlSum")), 2
         )
         return order, xml, paid
+
+    def second_account(self, vendor):
+        return self.env["res.partner.bank"].create(
+            {
+                "acc_number": "NL02ABNA0123456789",
+                "partner_id": vendor.id,
+                "allow_out_payment": True,
+                "sequence": 99,
+            }
+        )
+
+    def test_the_account_on_the_bill(self):
+        """A vendor with two accounts: each bill is paid to its own"""
+        vendor = self.vendors[0]
+        first = vendor.bank_ids
+        second = self.second_account(vendor)
+        self.assertEqual(vendor.bank_ids[0], first)
+        bills = self.env["account.move"]
+        for bank, amount in ((second, 60.0), (first, 40.0), (second, 5.0)):
+            bills |= self.book(vendor, amount, ref=f"T{amount}", bank=bank)
+        _order, _xml, paid = self.run_order(bills)
+        self.assertEqual(
+            paid,
+            {first.sanitized_acc_number: 40.0, second.sanitized_acc_number: 65.0},
+        )
+        self.assertEqual(bills.mapped("partner_bank_id"), second | first)
+        self.assertEqual(bills[0].partner_bank_id, second)
+
+    def test_an_account_that_may_not_be_paid_any_more(self):
+        """Archived or not trusted after the order was confirmed"""
+        for number, vals in enumerate(
+            ({"active": False}, {"allow_out_payment": False})
+        ):
+            vendor = self.vendors[number + 1]
+            bill = self.book(vendor, 10.0, ref=f"U{number}")
+            order = self.env["account.payment.order"].browse(
+                bill.create_account_payment_line()["res_id"]
+            )
+            order.draft2open()
+            bank = vendor.bank_ids
+            bank.write(vals)
+            with self.assertRaisesRegex(UserError, vendor.name):
+                order.open2generated()
+            self.assertFalse(order.payment_file_id)
+            bank.write(dict.fromkeys(vals, True))
+            order.open2generated()
+            self.assertTrue(order.payment_file_id)
 
     def test_random_runs(self):
         for seed in range(6):
