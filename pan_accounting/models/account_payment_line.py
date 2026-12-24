@@ -30,12 +30,18 @@ class AccountPaymentLine(models.Model):
         return result
 
     def _pan_paid_already(self):
-        """What changed since the line was added: another payment of the same bill, or
-        less left to pay than the line says."""
+        """What changed since the line was added: the bill is no longer posted, there is
+        another payment of it, or less left to pay than the line says."""
         self.ensure_one()
         item = self.move_line_id
         if not item:
             return False
+        if item.parent_state != "posted":
+            return self.env._(
+                "%(bill)s is not posted. Remove payment line %(line)s, or post the bill.",
+                bill=item.move_id.display_name,
+                line=self.name,
+            )
         others = (item.payment_line_ids - self).filtered(
             lambda ln: (
                 ln.order_id == self.order_id

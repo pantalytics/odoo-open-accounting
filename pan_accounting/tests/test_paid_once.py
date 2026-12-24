@@ -134,6 +134,23 @@ class TestPaidOnce(AccountTestInvoicingCommon):
         with self.assertRaisesRegex(UserError, "paid already"):
             order.open2generated()
 
+    def test_no_longer_posted(self):
+        """Back in draft or cancelled, before and after the order was confirmed"""
+        for cancel, confirmed in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            bill = self.book("in_invoice", 100.0, f"BILL {cancel}{confirmed}")
+            order = self.order(bill)
+            if confirmed:
+                order.draft2open()
+            bill.button_draft()
+            if cancel:
+                bill.button_cancel()
+            with (
+                self.assertRaisesRegex(UserError, "not posted"),
+                self.env.cr.savepoint(),
+            ):
+                order.open2generated() if confirmed else order.draft2open()
+            order.action_cancel()
+
     def test_partly_paid(self):
         bill = self.book("in_invoice", 100.0)
         refund = bill._reverse_moves(
@@ -170,6 +187,15 @@ class TestPaidOnce(AccountTestInvoicingCommon):
         quiet, late = self.book("out_invoice", 100.0), self.book("out_invoice", 50.0)
         quiet.no_followup = True
         self.assertEqual(self.reminded()[1], late)
+
+    def test_invoice_back_in_draft(self):
+        """Between approving and sending"""
+        invoice = self.book("out_invoice", 100.0)
+        run, _moves = self.reminded()
+        run.set_to_ready_lines()
+        invoice.button_draft()
+        run.run_channel_action()
+        self.assertEqual(run.line_ids.state, "ignored")
 
     def test_customer_followed_up_by_hand(self):
         self.book("out_invoice", 100.0)
