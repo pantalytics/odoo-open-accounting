@@ -87,7 +87,7 @@ class TestBankFiles(AccountTestInvoicingCommon):
                     f"{n}.csv",
                     "Date;Amount;Description\n" + "".join(rows[3 * n : 3 * n + 3]),
                 )
-        for limit, later in ((9, 0), (5, 6)):
+        for limit, later in ((9, 0), (5, 9)):
             with (
                 patch(
                     f"{MODULE}.wizards.account_statement_import.MATCH_AT_ONCE", limit
@@ -96,7 +96,9 @@ class TestBankFiles(AccountTestInvoicingCommon):
                     type(self.env["ir.cron"]), "_trigger", autospec=True
                 ) as trigger,
             ):
-                _count, told = self.told(archive.getvalue(), "all.zip")
+                _count, told = self.told(
+                    archive.getvalue(), "all.zip", _test_account_reconcile_oca=True
+                )
             lines = self.env["account.bank.statement.line"].search(
                 [("journal_id", "=", self.bank.id)]
             )
@@ -205,12 +207,13 @@ class TestBankFiles(AccountTestInvoicingCommon):
         with self.assertRaisesRegex(UserError, "Ann Order 1"):
             self.load(head + ann + bob + cor, "3.csv", self.mapping)
 
-    def told(self, text, name):
+    def told(self, text, name, **context):
         """The number of transactions booked, and the notifications"""
         wizard = (
             self.env["account.statement.import"]
             .with_user(self.bookkeeper)
             .with_company(self.company)
+            .with_context(**context)
             .create(
                 {
                     "statement_file": base64.b64encode(
