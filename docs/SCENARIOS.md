@@ -122,6 +122,8 @@ What people do with these modules, and what has to come out. Covered by:
 | P19 | customer | the invoice goes back to draft between approving and sending | no reminder | unit TestPaidOnce |
 | P20 | customer | the email of a reminder failed, or it was never sent | | ✗ it counts as sent, so the next run makes the second reminder: to be decided |
 | P21 | bookkeeper | a follow-up run with a date in the next year, by mistake | refused after that until the run is deleted; not possible once its reminders are sent | by hand, 24-12-2026 |
+| P22 | bookkeeper | a bill on a payment order gets another vendor, or the bank account another owner | refused at Confirm and at the file, names both; a contact of the vendor is fine | unit TestPaidOnce |
+| P23 | bookkeeper | a bill on a payment order goes from 100 to 500 | | ✗ the order pays 100 and says nothing; the rest stays open |
 
 ## Reports, assets and budgets
 
@@ -183,7 +185,7 @@ What people do with these modules, and what has to come out. Covered by:
 | N27 | webshop | a paid order with reverse charge, the customer has no VAT number | order confirmed, payment posted, invoice in draft with an activity; other orders invoiced | unit TestVatNumber |
 | N28 | bookkeeper | confirms 5 invoices together, 1 without the VAT number | 4 posted, asked about 1 | unit TestVatNumber |
 | N29 | shop | sells with invoice to a customer without the VAT number that the tax needs | the sale goes on, the invoice waits in draft and is not sent | by hand in the till at 1440, 24-12-2026, unit TestVatNumber |
-| N30 | shop | closes the till with such an invoice | | ✗ Odoo refuses until the invoice is posted: to be decided |
+| N30 | shop | closes the register with such an invoice, paid with cash and card, or refunded; posts it later | closed, the to-do stays; then paid, nothing open. Another invoice in draft still stops it | by hand in the till, 24-12-2026, unit TestPosSession |
 | N31 | nightly job, three times | posts an invoice without the VAT number | in draft, one activity; the others are posted | by hand, 24-12-2026, unit TestVatNumber |
 | N32 | bookkeeper | an invoice line without a product and without a tax | posted | by hand, 24-12-2026 |
 

@@ -134,9 +134,9 @@ Worked around here, to report to the OCA:
 | `account_statement_import_sheet_file` | With dot for thousands, 1234.56 became 123456. A file with the newest transaction first got the wrong opening and closing balance. A UTF-8 file with one € in it was read as Windows-1252. "(12,00)" became plus 12. Without a thousands separator 1234.56 became 123456, and 1234.5 in an Excel cell 12345. The column names were read as a transaction. The columns Debit and Credit had their names the wrong way round for a bank statement |
 | `account_statement_import_camt` | With two bank accounts in one file, everything went to the last one. A batch of which the payments have no amounts was booked once per payment, for the whole amount each. Of half a file it booked the half |
 | `account_statement_import_file` | The key against double imports held the statement's name and a translated text, so another download or another language booked the same transactions again |
-| `account_payment_batch_oca` | Add to Payment Order took a bill that was already in payment, was not on a bill without a payment method, and put our own bank account on a vendor's credit note It also paid a bill that was back in draft or cancelled |
-| `account_credit_control` | It ignored No Follow-Up, customers with manual reminders and payments not matched yet. A reminder asked for the amount of the day it was made, not of the day it was sent A reminder also went out for an invoice that was back in draft |
-| `account_asset_management` | Depreciation of a locked period moved to the first open day without a word. A bill posted from the list made no asset, and a credit note left the draft one. With pro rata the first month from the 1st was another amount than the others Removing an asset left its salvage value on the asset account, and could be done twice. Delete/Reverse Move failed on a draft, with the audit trail, and in the dialog itself |
+| `account_payment_batch_oca` | Add to Payment Order took a bill that was already in payment, was not on a bill without a payment method, and put our own bank account on a vendor's credit note. It also paid a bill that was back in draft or cancelled, and the first vendor of a bill that got another one |
+| `account_credit_control` | It ignored No Follow-Up, customers with manual reminders and payments not matched yet. A reminder asked for the amount of the day it was made, not of the day it was sent. A reminder also went out for an invoice that was back in draft |
+| `account_asset_management` | Depreciation of a locked period moved to the first open day without a word. A bill posted from the list made no asset, and a credit note left the draft one. With pro rata the first month from the 1st was another amount than the others. Removing an asset left its salvage value on the asset account, and could be done twice. Delete/Reverse Move failed on a draft, with the audit trail, and in the dialog itself |
 | `account_reconcile_oca` | A customer who pays more than the invoice: Reconcile stayed grey. Dropping an invoice in a foreign currency left its exchange difference behind. A text like "1" paid the invoice with that digit in its number. An invoice paid twice in one file stopped the import. Rules for amounts between two values, and for a percentage of the bank line, booked the wrong amount |
 | `account_payment_base_oca` | Not installable once a used payment method had lost its journal |
 
@@ -291,6 +291,10 @@ can then not be deleted, nor its PDF, nor the log of what was changed. It does n
 e-invoice (XML) or a photo (JPG, PNG) that came with a bill, or a draft that was never
 posted, and an entry can still be reset to draft and changed: the log says so. An administrator can switch it off. It
 is not the lock of a period: that is Post on the return, and the lock dates.
+
+`pan_l10n_nl_books_pos` installs by itself where Dutch Bookkeeping and Point of Sale both
+are. A sale with an invoice that waits for the customer's VAT number then does not keep
+the register open: the invoice stays in draft with its to-do.
 
 **In a database that has the Dutch chart already**, installing this module or upgrading to
 19.0.1.6.0 does this once, per company with that chart:
