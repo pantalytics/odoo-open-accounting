@@ -16,13 +16,13 @@
                 <field
                     name="pan_filing_omzet"
                     string="Turnover to file"
-                    width="120px"
+                    width="115px"
                     invisible="not format_omzet"
                 />
                 <field
                     name="pan_filing_btw"
                     string="VAT to file"
-                    width="100px"
+                    width="85px"
                     invisible="not format_btw"
                 />
             </xpath>
@@ -71,13 +71,29 @@
                 expr="//field[@name='line_ids']/list/field[@name='omzet']"
                 position="attributes"
             >
-                <attribute name="width">100px</attribute>
+                <attribute name="width">85px</attribute>
             </xpath>
             <xpath
                 expr="//field[@name='line_ids']/list/field[@name='btw']"
                 position="attributes"
             >
-                <attribute name="width">100px</attribute>
+                <attribute name="width">85px</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='name']"
+                position="attributes"
+            >
+                <attribute name="width">285px</attribute>
+            </xpath>
+            <!-- Two buttons side by side are one column, so there is room for the names -->
+            <xpath
+                expr="//field[@name='line_ids']/list/button[@name='view_tax_lines']"
+                position="before"
+            >
+                <xpath
+                    expr="//field[@name='line_ids']/list/button[@name='view_base_lines']"
+                    position="move"
+                />
             </xpath>
             <!-- Something open: the same button, that asks first -->
             <xpath expr="//button[@name='post']" position="attributes">
