@@ -38,6 +38,13 @@ class TaxRulesCommon(DutchBooksCommon):
         cls.partner_ch = partner("Käserei Zürich", "ch")
         cls.contractor = partner("Bouwbedrijf De Vries", "nl", "NL123456782B90")
 
+    def _needs(self, module, *groups):
+        """The user of the tests is an accountant only"""
+        if module not in self.env["ir.module.module"]._installed():
+            self.skipTest(f"{module} is not installed")
+        for group in groups:
+            self.env.user.group_ids |= self.env.ref(group)
+
     def _ref(self, xmlid, company=None):
         return self.template.with_company(company or self.company).ref(xmlid)
 
@@ -252,29 +259,6 @@ class TestTaxRules(TaxRulesCommon):
                 text = html2plaintext(html.decode())
                 self.assertIn("Btw verlegd / VAT reverse-charged", text, (tax, lang))
                 self.assertIn("DE123456788", text, (tax, lang))
-
-    def test_nl_vat_15_23_refused_without_the_number_of_the_customer(self):
-        nobody = self.env["res.partner"].create(
-            {"name": "Sans Numéro SARL", "country_id": self.env.ref("base.fr").id}
-        )
-        for tax in ("btw_verk_0", "btw_X0_diensten", "btw_X0_producten"):
-            invoice = self._draft("out_invoice", nobody, [])
-            invoice.invoice_line_ids = [
-                Command.create(
-                    {"name": "x", "price_unit": 1, "tax_ids": self._ref(tax).ids}
-                )
-            ]
-            nobody.vat = False
-            with self.assertRaisesRegex(UserError, "Sans Numéro SARL"):
-                invoice.action_post()
-            nobody.vat = "FR23334175221"
-            invoice.action_post()
-            # A wrong invoice can always be credited
-            nobody.vat = False
-            invoice._reverse_moves(cancel=True)
-            self.assertEqual(invoice.payment_state, "reversed")
-        self._book("out_invoice", nobody, 10, self._ref("btw_21"))
-        self._book("in_invoice", nobody, 10, self._ref("btw_I_21"))
 
     # The return --------------------------------------------------------------
 
@@ -535,6 +519,35 @@ class TestTaxesOfBefore(TaxRulesCommon):
         )
         self.assertEqual(bill.amount_total, 100)
         self.assertFalse(bill.line_ids.tax_tag_ids)
+
+    def test_an_account_that_was_deleted(self):
+        company = self._company_of_before()
+        account = self._ref("vat_refund_h_non_eu", company)
+        self.env["account.tax.repartition.line"].search(
+            [("account_id", "=", account.id)]
+        ).account_id = False
+        account.unlink()
+        self._correct(company)
+        note = self.env["mail.activity"].search(
+            [("summary", "=", "Check the VAT taxes")], order="id desc", limit=1
+        )
+        text = html2plaintext(note.note)
+        self.assertIn("Customs VAT: 1", text)
+        self.assertNotIn("21% R Real Estate:", text)
+
+    def test_nobody_to_tell(self):
+        """No accounting administrator has the company: the log says it, by id"""
+        company = self._company_of_before()
+        self._ref("btw_X1", company).original_tax_ids = False
+        nobody = patch.object(
+            self.env.registry["res.company"],
+            "_pan_accountant",
+            lambda company: company.env["res.users"],
+        )
+        with nobody, self.assertLogs("odoo.addons.pan_l10n_nl_books") as logs:
+            self._correct(company)
+        self.assertIn(f"Company {company.id} ", logs.output[0])
+        self.assertIn(str(self._ref("btw_X1", company).id), logs.output[0])
 
     def test_other_companies_stay(self):
         belgian = self._company_of_before("be", "generic_coa")

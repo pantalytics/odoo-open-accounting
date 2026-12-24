@@ -3,7 +3,7 @@
 "","","","","","","","","","","tax","invoice","","","","","","","","","",""
 "","","","","","","","","","","base","refund","","","","","","","","","",""
 "","","","","","","","","","","tax","refund","","","","","","","","","",""
-"pan_btw_X1_d","20","0% EX S","Sales of services outside EU","0% Non-EU","0.0","percent","sale","","tax_group_0","base","invoice","","","","Verkopen diensten buiten EU","0% Buiten-EU","fiscal_position_template_non_eu","btw_0_d,btw_9_d,btw_21_d,btw_overig_d","","O","VATEX-EU-O"
+"pan_btw_X1_d","20","0% EX S","Sales of services outside EU","0% Non-EU","0.0","percent","sale","","tax_group_0","base","invoice","","","","Verkopen diensten buiten EU","0% Buiten-EU","fiscal_position_template_non_eu","btw_0_d,btw_9_d,btw_21_d,btw_overig_d","","G","VATEX-EU-G"
 "","","","","","","","","","","tax","invoice","","","","","","","","","",""
 "","","","","","","","","","","base","refund","","","","","","","","","",""
 "","","","","","","","","","","tax","refund","","","","","","","","","",""

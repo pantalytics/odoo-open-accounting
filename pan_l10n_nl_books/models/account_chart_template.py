@@ -15,6 +15,7 @@ MODULE = "pan_l10n_nl_books"
 # permit. Without one it is GOODS_AT_CUSTOMS: the VAT is on the bill of the customs.
 GOODS = {"btw_9_buy": "btw_E1_9", "btw_21_buy": "btw_E2"}
 GOODS_AT_CUSTOMS = "pan_btw_invoer"
+CUSTOMS_VAT = "pan_btw_douane"
 
 
 class AccountChartTemplate(models.AbstractModel):
@@ -103,6 +104,7 @@ class AccountChartTemplate(models.AbstractModel):
         }
         if has_entries and GOODS_AT_CUSTOMS in new:
             new[GOODS_AT_CUSTOMS]["original_tax_ids"] = False
+        gone = self._pan_gone_accounts(new)
         sources |= self._pan_create_taxes(new)
         for tax, wanted in sources.items():
             tax.original_tax_ids -= chart - wanted
@@ -111,7 +113,19 @@ class AccountChartTemplate(models.AbstractModel):
         self._load_translations(companies=company)
         if not has_entries:
             company.restrictive_audit_trail = True
-        company._pan_tell_accountant(kept, bool(new) and has_entries)
+        company._pan_tell_accountant(kept, bool(new) and has_entries, gone)
+
+    def _pan_gone_accounts(self, new):
+        """["tax: account"] of the accounts that somebody deleted"""
+        accounts = self._parse_csv("nl", "account.account")
+        gone = {}
+        for values in new.values():
+            for _command, _id, line in values["repartition_line_ids"]:
+                account = line.get("account_id")
+                if account and not self.ref(account, raise_if_not_found=False):
+                    code, name = accounts[account]["code"], accounts[account]["name"]
+                    gone[f"{values['name']}: {code} {name}"] = True
+        return list(gone)
 
     def _pan_create_taxes(self, new):
         """Without the taxes they replace: {tax: those}"""

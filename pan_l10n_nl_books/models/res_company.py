@@ -1,11 +1,15 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
+import logging
+
 from markupsafe import Markup
 
 from odoo import SUPERUSER_ID, Command, api, fields, models
 
 from .account_chart_template import GOODS, GOODS_AT_CUSTOMS
+
+_logger = logging.getLogger(__name__)
 
 
 class ResCompany(models.Model):
@@ -59,16 +63,29 @@ class ResCompany(models.Model):
                 old.original_tax_ids = [Command.unlink(goods.id)]
                 new._pan_replace(goods)
 
-    def _pan_tell_accountant(self, kept, asks_permit):
+    def _pan_accountant(self):
+        """The first accounting administrator who has this company"""
+        self.ensure_one()
+        return self.env.ref("account.group_account_manager").all_user_ids.filtered(
+            lambda u: u.active and u.id != SUPERUSER_ID and self in u.company_ids
+        )[:1]
+
+    def _pan_tell_accountant(self, kept, asks_permit, gone):
         """One activity with what an upgrade did not decide"""
         self.ensure_one()
         journal = self.env["account.journal"].search(
             [("company_id", "=", self.id), ("type", "=", "sale")], limit=1
         )
-        user = self.env.ref("account.group_account_manager").all_user_ids.filtered(
-            lambda u: u.active and u.id != SUPERUSER_ID and self in u.company_ids
-        )[:1]
+        user = self._pan_accountant()
         if not journal or not user:
+            _logger.warning(
+                "Company %s has no sales journal or no accounting administrator to "
+                "tell: check its VAT taxes. Changed by somebody, so not corrected: %s. "
+                "Without their account: %s",
+                self.id,
+                kept.ids,
+                gone,
+            )
             return
         self = self.with_context(lang=user.lang)  # noqa: PLW0642
         lines = []
@@ -85,6 +102,14 @@ class ResCompany(models.Model):
                     "These taxes were not corrected, because somebody changed them: "
                     "%(taxes)s",
                     taxes=", ".join(kept.mapped("name")),
+                )
+            )
+        if gone:
+            lines.append(
+                self.env._(
+                    "These accounts are not in the chart of accounts, so choose "
+                    "another one on the tax: %(accounts)s",
+                    accounts=", ".join(gone),
                 )
             )
         if not self.restrictive_audit_trail:
