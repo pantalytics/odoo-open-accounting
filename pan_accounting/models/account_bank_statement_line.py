@@ -5,7 +5,7 @@ import logging
 from collections import defaultdict
 
 from odoo import api, fields, models
-from odoo.tools import SQL, float_compare
+from odoo.tools import SQL, float_compare, split_every
 
 from .bank_text import (
     LOWER,
@@ -26,6 +26,7 @@ _logger = logging.getLogger(__name__)
 # More transactions than this in one import are matched by a scheduled action
 MATCH_AT_ONCE = 200
 MATCH_PER_BATCH = 50
+CREATE_PER_BATCH = 250
 
 
 class AccountBankStatementLine(models.Model):
@@ -38,6 +39,18 @@ class AccountBankStatementLine(models.Model):
         copy=False,
     )
     pan_to_match = fields.Boolean(string="Waiting to Be Matched", copy=False)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Odoo gets slower for each line the more it makes in one go"""
+        if len(vals_list) <= CREATE_PER_BATCH:
+            return super().create(vals_list)
+        self = self.with_context(pan_match_later=True)
+        lines = self.browse()
+        for vals in split_every(CREATE_PER_BATCH, vals_list, list):
+            lines += super().create(vals)
+            self.env.flush_all()
+        return lines
 
     def write(self, vals):
         if "partner_id" in vals and "pan_contact_guessed" not in vals:

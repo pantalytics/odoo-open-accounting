@@ -42,7 +42,8 @@ async function make(page) {
     await call(page, "account.journal", "write", [[books.bank], { bank_account_id: account }], { context });
     books.users = {};
     for (const [role, groups] of Object.entries({
-        bookkeeper: ["account.group_account_user", "account.group_account_manager"],
+        bookkeeper: ["account.group_account_user"],
+        administrator: ["account.group_account_manager"],
         invoicing: ["account.group_account_invoice"],
     })) {
         const login = `e2e-${role}-${stamp}`;

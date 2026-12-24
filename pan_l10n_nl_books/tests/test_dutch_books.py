@@ -16,6 +16,7 @@ from freezegun import freeze_time
 from lxml import etree
 
 from odoo import Command
+from odoo.exceptions import AccessError
 from odoo.tests import Form, new_test_user, tagged
 from odoo.tools import file_path
 from odoo.tools.convert import convert_file
@@ -283,6 +284,54 @@ class TestDutchBooks(DutchBooksCommon):
             self.assertEqual(fine.state, state)
         for text in printed():
             self.assertIn("1a VAT: 300.00", text)
+
+    def test_what_each_role_can_do(self):
+        """Filing is the work of the bookkeeper. Who makes invoices or only reads does
+        not have the menu."""
+        self._book_quarter()
+        self._by_hand(date(2026, 3, 1), **{"1a (BTW)": -300.0})
+        for role, can in (
+            ("invoice", False),
+            ("readonly", False),
+            ("user", True),
+            ("manager", True),
+        ):
+            user = new_test_user(
+                self.env,
+                login=f"pan_vat_{role}",
+                groups=f"base.group_user,account.group_account_{role}",
+                company_id=self.company.id,
+                company_ids=self.company.ids,
+            )
+            seen = self.env["ir.ui.menu"].with_user(user).load_menus(False)
+            for menu in ("dutch_bookkeeping", "dutch_vat_return", "dutch_audit_file"):
+                menu = self.env.ref(f"pan_l10n_nl_books.menu_{menu}")
+                self.assertEqual(menu.id in seen, can, (role, menu.name))
+            env = self.env(user=user)
+            if not can:
+                with self.assertRaises(AccessError):
+                    env["l10n.nl.vat.statement"].create({})
+                continue
+            form = Form(env["l10n.nl.vat.statement"])
+            form.from_date = date(2026, 1, 1)
+            form.to_date = date(2026, 3, 31)
+            statement = form.save()
+            statement.statement_update()
+            statement.pan_icp_update()
+            statement.pan_compare_update()
+            self.assertEqual(statement.pan_icp_total, 1050.00)
+            action = statement.pan_confirm_post()
+            wizard = Form(env[action["res_model"]].with_context(**action["context"]))
+            wizard.save().confirm()
+            self.assertEqual(statement.state, "posted")
+            statement.reset()
+            statement.unlink()
+            export = env["xaf.auditfile.export"].create(
+                {"date_start": date(2026, 1, 1), "date_end": date(2026, 3, 31)}
+            )
+            self.env.flush_all()
+            export.button_generate()
+            self.assertTrue(export.auditfile_success, role)
 
     def test_the_period_of_a_new_return(self):
         Statement = self.env["l10n.nl.vat.statement"]

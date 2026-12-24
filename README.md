@@ -63,9 +63,19 @@ What this module adds itself:
   about it. An MT940 file is refused too: download CAMT.053 instead. A sheet is read in
   the encoding it has; a number that does not fit the separators of the mapping, or a word
   for debit or credit that the mapping does not know, is refused.
-- Imported transactions match an invoice by its number or reference. A number inside a
-  sentence counts as a whole word only, and a part of a number only with exactly the
-  amount that is open.
+- Imported transactions are matched with what the bank's text names, as whole words.
+  - Without a known contact, a transaction is booked only on our own invoice number, or
+    on a structured reference with a right check number (Belgian, RF, Dutch
+    betalingskenmerk), and only for exactly the open amount.
+  - A contact is known by the bank account, or because somebody filled it in. One that is
+    found by a name that looks like it is not known.
+  - With a known contact, a number, a reference or the last four or more digits of it is
+    enough for exactly the open amount, and so are several invoices that add up to the
+    payment. A part payment needs a number that is more than a date.
+  - All else, and every choice between two, is left to you.
+- An import of more than 200 transactions is matched in the background, by a scheduled
+  action. An import that takes longer than the server allows for a page
+  (`limit_time_real`, `limit_time_cpu`) is refused, with how many transactions fit.
 - A credit note of a vendor goes on a payment order with the bills, and is taken off what
   the vendor gets.
 - A bill is paid once. A payment order refuses a bill that is paid, or on its way to the
@@ -164,14 +174,15 @@ ledger and a trial balance. Everything sits under Reporting > Netherlands.
 - **ICP declaration.** A tab on the same return: per EU customer the VAT
   number and the goods, services and simplified ABC supplies of the period,
   with the date the declaration is due.
-- **Before you file.** A list on the return of what to fix first: ICP lines
-  that do not add up to rubriek 3b, an EU customer without a VAT number, a
-  customer outside the EU, VAT on a tax with no Dutch rubriek, an entry with a
-  Dutch rubriek but no tax (it is not counted), an amount in 5d to 5f, and entries with VAT from an earlier period that are on no return, however
-  old. That last one looks back to the first return posted here: history from before it
-  was reported elsewhere and gives no warning, unless it was entered after that return
-  was posted. So post the first return here, also when
-  the year started in another program.
+- **Before you file.** A list on the return, on its PDF and in its Excel file, of what to
+  look at first: ICP lines that do not add up to rubriek 3b, an EU customer without a VAT
+  number, a customer outside the EU, VAT on a tax with no Dutch rubriek, and an amount in
+  5d to 5f. An entry with a Dutch rubriek but no tax is not counted: the list gives the
+  rubriek and the amount to add. Entries from an earlier period that are on no return are
+  named too, however old. That looks back to the first return posted here: history from
+  before it was reported elsewhere and gives no warning, unless it was entered after that
+  return was posted. So post the first return here, also when the year started in another
+  program. Post and Finalize ask first while something is open.
 - **Compare with Odoo.** A tab on the return: per rubriek our amount next to
   the one Odoo's own Dutch tax report gives for the same company and period,
   and the difference. For running the module in shadow before anyone files

@@ -477,7 +477,6 @@ class TestAutoReconcile(AccountTestInvoicingCommon, CronMixinCase):
         """The user does not wait for it, and what somebody did by then stays"""
         invoices = [self.invoice(100.0 + n, f"INV/2026/0010{n}") for n in range(5)]
         cron = self.env.ref("pan_accounting.ir_cron_match_bank_lines")
-        self.partner_b.name = "A customer by name"
         with (
             patch(
                 "odoo.addons.pan_accounting.models.account_bank_statement_line"
@@ -487,8 +486,7 @@ class TestAutoReconcile(AccountTestInvoicingCommon, CronMixinCase):
             self.capture_triggers(cron.id) as triggers,
         ):
             lines = self.imported(
-                *((move.name, move.amount_total) for move in invoices),
-                partner_name="a customer by name",
+                *((move.name, move.amount_total) for move in invoices)
             )
         self.assertEqual(len(triggers.records), 1)
         self.assertEqual(set(lines.mapped("is_reconciled")), {False})
@@ -518,9 +516,8 @@ class TestAutoReconcile(AccountTestInvoicingCommon, CronMixinCase):
         self.assertFalse(any(lines.mapped("pan_to_match")))
         self.assertEqual(by_hand.reconcile_data, data)
         self.assertEqual(
-            lines.mapped("is_reconciled"), [False, False, False, False, False]
+            lines.mapped("is_reconciled"), [False, False, True, True, True]
         )
-        self.assertEqual(lines[2:].partner_id, self.partner_b)
 
     def test_a_part_of_the_amount(self):
         invoice = self.invoice(100.0, "INV/2026/00012")

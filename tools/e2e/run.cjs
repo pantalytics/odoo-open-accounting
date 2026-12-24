@@ -82,6 +82,11 @@ const { URL, call, check, done, equal, file, message, on, open, scenario, settle
         await on(user, menus)();
         await user.context().close();
     });
+    await scenario("M7", "administrator opens every menu", async () => {
+        const user = await as("administrator");
+        await on(user, menus)();
+        await user.context().close();
+    });
     await scenario("M3", "every menu on a phone", async () => {
         const user = await as("bookkeeper", { viewport: { width: 390, height: 844 }, hasTouch: true });
         await on(user, menus)();
@@ -339,6 +344,27 @@ const { URL, call, check, done, equal, file, message, on, open, scenario, settle
         await settled(page);
         const [found] = await call(admin, "l10n.nl.vat.statement", "search_read", [[mine], ["btw_total"]], { context: books.context });
         equal(found.btw_total, 210, "to pay");
+    }));
+    await scenario("N16", "Post asks first when something is left out", on(page, async () => {
+        const [account] = await call(admin, "account.account", "search", [[["account_type", "=", "income"], ["company_ids", "in", [books.company]]]], { limit: 1, context: books.context });
+        const [found] = await call(admin, "l10n.nl.vat.statement", "search_read", [[mine], ["to_date"]], { context: books.context });
+        const [tag] = await call(admin, "account.account.tag", "search", [[["name", "=", "1a (BTW)"], ["country_id.code", "=", "NL"]]]);
+        const items = [[0, 0, { account_id: account, balance: -300, tax_tag_ids: [[6, 0, [tag]]] }], [0, 0, { account_id: account, balance: 300 }]];
+        const [entry] = [].concat(await call(admin, "account.move", "create", [[{ date: found.to_date, line_ids: items }]], { context: books.context }));
+        await call(admin, "account.move", "action_post", [[entry]], { context: books.context });
+        await open(page, `${await action("l10n_nl_tax_statement.action_account_vat_statement_nl")}/${found.id}`);
+        const alert = await page.locator(".alert-warning:visible").first().innerText();
+        check(/1a VAT: .*300\.00.*Add this yourself/.test(alert), alert);
+        await page.locator("button[name=pan_confirm_post]:visible").first().click();
+        await page.waitForSelector(".modal button[name=confirm]:visible");
+        check(/300\.00/.test(await page.locator(".modal").innerText()), "no amount in the dialog");
+        const stateOf = async () => (await read("l10n.nl.vat.statement", found.id, ["state"]))[0].state;
+        equal(await stateOf(), "draft", "state");
+        if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/confirm.png` });
+        await page.locator(".modal button[name=confirm]:visible").click();
+        await settled(page);
+        equal(await stateOf(), "posted", "state");
+        if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/posted.png` });
     }));
     await scenario("N2", "audit file from new to download", on(page, async () => {
         await open(page, `${await action("l10n_nl_xaf_auditfile_export.action_auditfiles")}/new`);

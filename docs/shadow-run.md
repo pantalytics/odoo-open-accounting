@@ -56,7 +56,8 @@ them, and **Reset to draft** unlinks them again.
   shows up here.
 - **Journal items without a tax.** Ours only reads items with a tax on them;
   Odoo reads every item with a Dutch tax tag, such as private use at 1d that
-  was booked by hand. "Before you file" names those entries.
+  was booked by hand. "Before you file" names those entries with the rubriek and
+  the amount to add.
 - **Rounding.** The comparison is in cents. Whole euros are on the return tab.
 
 ## Signed off

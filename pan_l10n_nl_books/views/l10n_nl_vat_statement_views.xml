@@ -24,6 +24,41 @@
                     invisible="not format_btw"
                 />
             </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='is_group']"
+                position="attributes"
+            >
+                <attribute name="invisible" />
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='is_total']"
+                position="attributes"
+            >
+                <attribute name="invisible" />
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='is_readonly']"
+                position="attributes"
+            >
+                <attribute name="invisible" />
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='format_omzet']"
+                position="attributes"
+            >
+                <attribute name="invisible" />
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='format_btw']"
+                position="attributes"
+            >
+                <attribute name="invisible" />
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
             <!-- Something open: the same button, that asks first -->
             <xpath expr="//button[@name='post']" position="attributes">
                 <attribute

@@ -15,8 +15,9 @@ What people do with these modules, and what has to come out. Covered by:
 | M2 | invoicing only | opens every menu | no error | browser |
 | M3 | bookkeeper, phone of 390px | opens every menu | no error, nothing wider than the screen | browser |
 | M4 | each role | looks at the menu | only what the role may use | unit TestBookkeeperMonth |
-| M5 | bookkeeper | looks for the VAT return and the audit file | one menu for each | unit TestDutchBooks |
+| M5 | each role | looks for the VAT return and the audit file | one menu for each for the bookkeeper and the administrator, who can file; none for the others | unit TestDutchBooks |
 | M6 | bookkeeper | looks for the VAT return after ours was deleted | OCA's menu shows | unit TestDutchBooks |
+| M7 | administrator | opens every menu | no error | browser |
 
 ## Bank files
 
@@ -33,7 +34,7 @@ What people do with these modules, and what has to come out. Covered by:
 | F9 | bookkeeper | a file in another currency | refused, names the currency | browser, unit TestOddFiles |
 | F10 | bookkeeper | MT940 | says to download CAMT.053 | browser, unit TestOddFiles |
 | F11 | bookkeeper | Import without a file, then Esc | the dialog stays, then closes | browser |
-| F12 | bookkeeper | 300 transactions in one file | within a minute | browser |
+| F12 | bookkeeper | 300 transactions in one file | within a minute; matched after that | browser |
 | F13 | bookkeeper | several accounts in one file or zip | each to its own journal | unit test_camt |
 | F14 | bookkeeper | a statement that does not add up | refused | unit test_camt |
 | F15 | bookkeeper | a batch with, without and with some amounts | the amount the bank moved | unit test_camt |
@@ -56,6 +57,9 @@ What people do with these modules, and what has to come out. Covered by:
 | F32 | bookkeeper | an amount that is empty, abc, 1e3, or in a short row | refused, names the line | unit TestOddFiles |
 | F33 | bookkeeper | af and AF where the mapping says Af | the same word | unit TestOddFiles |
 | F34 | bookkeeper | a whole CAMT file with blanks after it | booked | unit TestOddFiles |
+| F35 | bookkeeper | more than 200 transactions, in one file or in a zip | matched by a scheduled action, and the import says so | unit TestBankFiles, TestAutoReconcile |
+| F36 | bookkeeper | more transactions than the server has time for | refused, says how many fit | unit TestBankFiles |
+| F37 | bookkeeper | 5000 transactions with 46,000 open items | imported in 114 seconds on a busy machine, then a second for each 50 | by hand, 24-12-2026 |
 
 ## Reconciling
 
@@ -70,16 +74,20 @@ What people do with these modules, and what has to come out. Covered by:
 | R7 | two people | reconcile one invoice with two lines | paid once | unit TestAutoReconcile |
 | R8 | customer | pays too much | the rest is open on the customer | unit TestBookkeeperMonth |
 | R9 | customer | pays twice, in one file | paid once, the second line is left | unit TestAutoReconcile |
-| R10 | shops, tax office, employees | 50 Dutch bank texts with a date, a postcode or a number that is also a reference | nothing is booked | unit TestAutoReconcile |
-| R11 | customer | names the invoice in a sentence, or the end of its number | booked for the exact amount; a part of it only when the line has the customer, else ready to validate | unit TestAutoReconcile |
+| R10 | shops, tax office, employees | 60 bank texts (a date, a postcode, a word and a year), each with no, the right and another contact, and the exact, a lower and a higher amount | only what R11 and R18 allow is booked | unit TestAutoReconcile |
+| R11 | customer | names our invoice number | booked for the exact amount; a part of it only when the contact is known | unit TestAutoReconcile |
 | R12 | bookkeeper | write-off with VAT | the VAT is on the return | unit TestBookkeeperMonth |
 | R13 | bookkeeper | invoice of a locked period | reconciled in the open period | unit TestBookkeeperMonth |
 | R14 | bookkeeper | 60 random lines, every mix of currencies, parts, undone | the bank keeps its amount, no false exchange difference | unit TestRandomBank |
 | R15 | bookkeeper | a rule for amounts between, a percentage, another currency | the right amount | unit TestAutoReconcile |
 | R16 | bookkeeper | Bank Fees | on bank costs | unit TestBookkeeperMonth |
 | R17 | bookkeeper, phone | picks an invoice, Reconcile | paid | browser T1 |
-| R18 | bookkeeper | a reference of digits or a date | booked only with the contact and the exact amount | unit TestAutoReconcile |
-| R19 | bookkeeper | 300 bank lines against 4000 open items | matched within a second | by hand |
+| R18 | bookkeeper | the reference of a vendor, as "Contributie 2026" | booked only with the contact known and the exact amount | unit TestAutoReconcile |
+| R19 | bookkeeper | 400 bank lines against 3000 open items | the query reads each item once, whatever plan the database picks | unit TestAutoReconcile |
+| R20 | customer | a Belgian, RF or Dutch reference with a check number | booked for the exact amount, unless the check fails or two items have it | unit TestAutoReconcile |
+| R21 | customer | the last digits of a number, as factuur 00009 | booked with the contact known, else a suggestion | unit TestAutoReconcile |
+| R22 | bookkeeper | the contact was found by a name that looks like it | a suggestion | unit TestAutoReconcile |
+| R23 | customer | names several invoices that add up to the payment | all booked, with the contact known | unit TestAutoReconcile |
 
 ## Paying and reminding
 
@@ -100,7 +108,7 @@ What people do with these modules, and what has to come out. Covered by:
 | P13 | bookkeeper | SEPA direct debit | | ✗ not in this set |
 | P14 | bookkeeper | two bills of one vendor on two bank accounts | each to its own account in the file | browser, unit TestPaymentRun |
 | P15 | bookkeeper | a bank account archived or not trusted after the order was confirmed | refused at the file, names the vendor | unit TestPaymentRun |
-| P16 | vendor | reads the text of the payment | their number, never that of our entry | unit TestPaymentRun |
+| P16 | vendor | reads the text of the payment | their number, else ours with the date as 2026-12-23 | unit TestPaymentRun |
 | P17 | invoicing only | Add to Payment Order | | ✗ the button is for bookkeepers |
 
 ## Reports, assets and budgets
@@ -138,10 +146,13 @@ What people do with these modules, and what has to come out. Covered by:
 | N9 | bookkeeper | audit file of a branch, archived accounts | complete | unit test_l10n_nl_xaf, test_dutch_books |
 | N10 | bookkeeper | KOR, OSS | | ✗ not in this set |
 | N11 | accountant | reads the audit file into other software | | ✗ needs that software |
-| N12 | bookkeeper | private use at 1d by hand, a tax grid without a tax | named before filing, not counted | unit TestDutchBooks |
+| N12 | bookkeeper | a tax grid without a tax by hand, each rubriek | named with the amount to add; with that the return is equal to Odoo's report | unit TestDutchBooks |
 | N13 | bookkeeper | New on the VAT return | the last month, quarter or year that is over | unit TestDutchBooks |
 | N14 | administrator | upgrade with posted returns and old audit files | a note, nothing changed | unit TestDutchBooks, TestXaf40 |
 | N15 | bookkeeper | audit file of a company without a VAT number | a warning on the form | unit TestXaf40 |
+| N16 | bookkeeper | Post or Finalize while something is left out | asks first, with the amounts, and does not stop it | browser, unit TestDutchBooks |
+| N17 | bookkeeper | a tax grid by hand in a quarter that was filed | named in the next return, once | unit TestDutchBooks |
+| N18 | accountant | reads the PDF or the Excel file of a return | what was left out is on it, also after posting | unit TestDutchBooks |
 
 ## Closing, upgrading
 

@@ -4,12 +4,17 @@
 """OFX and CSV files, as the bookkeeper."""
 
 import base64
+import io
+import zipfile
 from datetime import date
+from unittest.mock import patch
 
 from odoo.exceptions import UserError
 from odoo.tests import new_test_user, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+
+MODULE = "odoo.addons.pan_accounting"
 
 OFX = """OFXHEADER:100
 DATA:OFXSGML
@@ -70,6 +75,64 @@ class TestBankFiles(AccountTestInvoicingCommon):
                 }
             )
         )
+
+    def test_a_big_file_is_matched_later(self):
+        """However it is cut in files: the user waits for all of them together"""
+        rows = [f"{n:02}-09-2024;{n},50;Sale {n}\n" for n in range(1, 10)]
+        self.mapping.balance_column = False
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as files:
+            for n in range(3):
+                files.writestr(
+                    f"{n}.csv",
+                    "Date;Amount;Description\n" + "".join(rows[3 * n : 3 * n + 3]),
+                )
+        for limit, later in ((9, 0), (5, 6)):
+            with (
+                patch(
+                    f"{MODULE}.wizards.account_statement_import.MATCH_AT_ONCE", limit
+                ),
+                patch.object(
+                    type(self.env["ir.cron"]), "_trigger", autospec=True
+                ) as trigger,
+            ):
+                _count, told = self.told(archive.getvalue(), "all.zip")
+            lines = self.env["account.bank.statement.line"].search(
+                [("journal_id", "=", self.bank.id)]
+            )
+            self.assertEqual(len(lines), 9)
+            self.assertEqual(len(lines.filtered("pan_to_match")), later)
+            self.assertEqual(sum("in the next few" in text for text in told), later > 0)
+            self.assertEqual(trigger.called, later > 0)
+            lines.statement_id.unlink()
+            lines.exists().unlink()
+
+    def test_a_file_that_takes_longer_than_the_server_allows(self):
+        rows = "".join(f"{n:02}-09-2024;{n},50;Sale {n}\n" for n in range(1, 10))
+        self.mapping.balance_column = False
+        limits = {"limit_time_real": 0.24, "limit_time_cpu": 0.09, "workers": 0}
+        wizards = f"{MODULE}.wizards.account_statement_import"
+        with patch(f"{wizards}.request", True), patch(f"{wizards}.config", limits):
+            with self.assertRaisesRegex(UserError, "at most 8 "):
+                self.load("Date;Amount;Description\n" + rows, mapping=self.mapping)
+            limits["workers"] = 2
+            with self.assertRaisesRegex(UserError, "at most 3 "):
+                self.load("Date;Amount;Description\n" + rows, mapping=self.mapping)
+            limits.update(limit_time_real=0, limit_time_cpu=0)
+            made = self.load("Date;Amount;Description\n" + rows, mapping=self.mapping)
+        self.assertEqual(len(made.line_ids), 9)
+
+    def test_many_lines_are_made_in_parts(self):
+        lines = f"{MODULE}.models.account_bank_statement_line"
+        rows = "".join(f"{n:02}-09-2024;{n},50;Sale {n}\n" for n in range(1, 10))
+        self.mapping.balance_column = False
+        with patch(f"{lines}.CREATE_PER_BATCH", 4):
+            made = self.load("Date;Amount;Description\n" + rows, mapping=self.mapping)
+        self.assertEqual(
+            made.line_ids.sorted("date").mapped("payment_ref"),
+            [f"Sale {n}" for n in range(1, 10)],
+        )
+        self.assertEqual(made.balance_end, sum(range(1, 10)) + 4.5)
 
     def load(self, text, name="statement.csv", mapping=None, **context):
         wizard = (
@@ -150,7 +213,9 @@ class TestBankFiles(AccountTestInvoicingCommon):
             .with_company(self.company)
             .create(
                 {
-                    "statement_file": base64.b64encode(text.encode()),
+                    "statement_file": base64.b64encode(
+                        text if isinstance(text, bytes) else text.encode()
+                    ),
                     "statement_filename": name,
                     "sheet_mapping_id": self.mapping.id,
                 }

@@ -10,12 +10,16 @@ from os.path import splitext
 
 from odoo import fields, models
 from odoo.exceptions import UserError
-from odoo.tools import html2plaintext
+from odoo.http import request
+from odoo.tools import config, html2plaintext
 
 from ..models.account_bank_statement_line import MATCH_AT_ONCE
 
 # What banks write when there is no reference.
 NO_REFERENCE = ("", "/", "NOTPROVIDED", "NONREF")
+
+# What Odoo needs to book one bank transaction, on a server that is busy
+SECONDS_EACH = 0.03
 
 # What a zip can hold besides statements.
 NO_STATEMENT = (".pdf", ".png", ".jpg", ".jpeg", ".html", ".txt")
@@ -137,6 +141,16 @@ class AccountStatementImport(models.TransientModel):
         result["pan_count"] = result.get("pan_count", 0) + sum(
             len(st_vals["transactions"]) for st_vals in stmts_vals
         )
+        most = self._pan_at_most()
+        if most and result["pan_count"] > most:
+            raise UserError(
+                self.env._(
+                    "This file has more transactions than this server can import at "
+                    "once. Download the period in parts, of at most %s transactions "
+                    "each.",
+                    most,
+                )
+            )
         if later := result["pan_count"] > MATCH_AT_ONCE:
             self = self.with_context(pan_match_later=True)
         ignored, batches, skipped = [], [], []
@@ -175,6 +189,17 @@ class AccountStatementImport(models.TransientModel):
         )
         if later and sum(booked.values()) and text not in result["notifications"]:
             result["notifications"].append(text)
+
+    def _pan_at_most(self):
+        """The server stops a request that takes too long, and the user gets an error
+        without a reason. So say it before."""
+        if not request:
+            return None
+        limits = [config["limit_time_real"]]
+        if config["workers"]:
+            limits.append(config["limit_time_cpu"])
+        limits = [limit for limit in limits if limit and limit > 0]
+        return int(min(limits) / SECONDS_EACH) if limits else None
 
     def _pan_tell_doubtful(self, booked, doubtful):
         """A period that came in before is one sentence, a few transactions are named."""
