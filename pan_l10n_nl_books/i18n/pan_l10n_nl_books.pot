@@ -50,3 +50,26 @@ msgstr ""
 #: code:addons/pan_l10n_nl_books/models/res_company.py:0
 msgid "Check the VAT taxes"
 msgstr ""
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/account_move.py:0
+msgid "VAT number missing"
+msgstr ""
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/res_company.py:0
+msgid "These accounts are not in the chart of accounts, so choose another one on the tax: %(accounts)s"
+msgstr ""
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "%(tax)s is for goods, and not on this return: %(moves)s. A service is at 4a."
+msgstr ""
+
+#. module: pan_l10n_nl_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.validate_account_move_view
+msgid "VAT number missing:"
+msgstr ""

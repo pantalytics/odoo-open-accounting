@@ -25,6 +25,7 @@
         "views/l10n_nl_vat_statement_views.xml",
         "views/menus.xml",
         "views/res_config_settings_views.xml",
+        "views/validate_account_move_views.xml",
     ],
     "post_init_hook": "post_init_hook",
     "installable": True,

@@ -195,9 +195,11 @@ ledger and a trial balance. Everything sits under Reporting > Netherlands.
 - **Taxes by the official rules.** Odoo's Dutch taxes, corrected where they fill the
   wrong rubriek: see "The taxes" below.
 - **Invoices.** A reverse-charge invoice, and an invoice for a service or an ABC supply in
-  the EU, says "Btw verlegd / VAT reverse-charged". Confirm refuses these invoices, and
-  goods to the EU at 0%, for a customer without a VAT number. A credit note is never
-  refused.
+  the EU, says "Btw verlegd / VAT reverse-charged". These invoices, and goods to the EU at
+  0%, need the VAT number of the customer. Without one, Confirm asks first: you can go on,
+  for a number that is applied for, or a new car sold to a private person. An invoice that
+  is posted without a person (a paid web order, a cron, an import) waits in draft with an
+  activity, and the rest goes on. A credit note needs no number.
 - **XAF audit file.** XML Auditfile Financieel 4.0 or 3.2, validated against the
   official schema on export, for the accountant or the Belastingdienst. From 1 January
   2027 the Belastingdienst [takes 4.0 only](https://odb.belastingdienst.nl/belangrijke-update-uitfasering-oude-auditfiles-financieel-xaf-per-01-01-2027/).
@@ -268,9 +270,21 @@ The rules are in `pan_l10n_nl_books/models/filing.py`, each with its quote:
 new company. Customs VAT: enter the amount of the VAT as the price of the line; the whole
 line is VAT.
 
-**Goods or service** is read from the tax on the product: the ones with an S are for
-services. A line without a product has the tax of the account or of the company, which is
-for goods.
+**Goods or service**: across the border, a product of type Service gets the tax for
+services (with an S), also when it has the default tax of the company, which is for goods.
+This goes for invoices, bills, sales orders and purchase orders. Delivery and discounts on a
+sales order follow the goods. At home nothing changes, a tax chosen by hand on the line
+stays, and a product of another type keeps what its own tax says. A line without a product
+has the tax of its account, or none. So choose the tax for a service there: the return
+warns about 0% Import without a product as long as there is no Customs VAT in the period. Point of Sale and blanket orders do not look at the type.
+
+**Small businesses scheme (KOR)**: no module support. With 0% Exempt on the products the
+turnover is on no rubriek, but its legal note names article 11. Change that on the tax to
+"Vrijgesteld van btw, artikel 25 Wet OB".
+
+**E-invoice**: a service outside the EU has category G there, as Odoo gives it, and not O
+("outside scope"): an invoice with O can have no other category beside it, nor the VAT
+number of the seller.
 
 **Restrictive Audit Trail**, a setting of Odoo, is on for a new Dutch company. A posted entry
 can then not be deleted, nor its PDF, nor the log of what was changed. It does not keep an
@@ -290,8 +304,11 @@ is not the lock of a period: that is Post on the return, and the lock dates.
 - With entries in the books, goods from outside the EU stay at 4a (Article 23 Permit is on)
   and Restrictive Audit Trail stays as it was. Without entries they are as in a new company.
 - The accounting administrator gets one activity, on the sales journal, that names what was
-  left: the permit to check, the taxes that somebody changed, and the audit trail.
-- Confirm refuses an invoice as said above, also one that was a draft.
+  left: the permit to check, the taxes that somebody changed, an account that is no longer
+  there, and the audit trail. When nobody has that role in the company, the log says so.
+- A missing VAT number is asked for as said above, also on an invoice that was a draft.
+- Drafts keep their taxes until their product or fiscal position changes; new lines follow
+  the type of the product.
 - Other companies, and branches, which use the taxes of their parent, are not touched.
 
 ## Defaults we took

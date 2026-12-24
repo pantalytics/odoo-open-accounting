@@ -159,9 +159,12 @@ What people do with these modules, and what has to come out. Covered by:
 | N20 | bookkeeper | sells: exempt, a service outside the EU, 9% goods exported, a credit note at another rate | none, none, 3a, 1a; equal to Odoo's report | unit TestTaxRules |
 | N21 | bookkeeper | buys with reverse charge at 21% and 9%, and an EU service on Dutch real estate | 2a and 5b | unit TestTaxRules |
 | N22 | bookkeeper | imports goods without an article 23 permit, and with it; a service from outside the EU | the customs bill at 5b; 4a and 5b; 4a and 5b | browser, unit TestTaxRules |
-| N23 | bookkeeper | invoices with reverse charge, or to the EU at 0% | "Btw verlegd" and the VAT number on it; without the number refused, a credit note not | browser, unit TestTaxRules |
+| N23 | bookkeeper | invoices with reverse charge, or to the EU at 0% | "Btw verlegd" and the VAT number on it; without the number Confirm asks, a credit note not | browser, unit TestTaxRules, TestVatNumber |
 | N24 | bookkeeper | sale with foreign VAT (OSS) | not on the return, no warning | unit TestTaxRules |
 | N25 | administrator | audit trail of a new Dutch company | posted entries and their PDF cannot be deleted; an XML file or a photo can | unit TestTaxRules |
+| N26 | bookkeeper | a product of type Service, with the default tax, sold to or bought from another country | the rubriek and the text for services, on orders too; at home nothing changes; a tax chosen by hand stays | unit TestServiceOrGoods |
+| N27 | webshop | a paid order with reverse charge, the customer has no VAT number | order confirmed, payment posted, invoice in draft with an activity; other orders invoiced | unit TestVatNumber |
+| N28 | bookkeeper | confirms 5 invoices together, 1 without the VAT number | 4 posted, asked about 1 | unit TestVatNumber |
 
 ## Closing, upgrading
 
