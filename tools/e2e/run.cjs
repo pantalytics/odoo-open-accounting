@@ -329,6 +329,70 @@ const { URL, call, check, done, equal, file, message, on, open, scenario, settle
         }));
     }
 
+    await scenario("P18", "a bill back in draft stops the payment order", on(page, async () => {
+        const bill = await invoice(admin, books, 77.7, { move_type: "in_invoice", ref: "V-18" });
+        await open(page, `vendor-bills/${bill.id}`);
+        await page.locator("button[name=create_account_payment_line]:visible").first().click();
+        await settled(page);
+        await call(admin, "account.move", "button_draft", [[bill.id]]);
+        await page.locator("button[name=draft2open]:visible").first().click();
+        answer(/not posted/, await message(page));
+        await page.locator(".modal button.btn-primary").first().click();
+        await page.locator("button[name=action_cancel]:visible, button[name=cancel]:visible").first().click();
+        await settled(page);
+    }));
+
+    // Assets ----------------------------------------------------------------------------
+
+    for (const [id, width] of [["A7", 1440], ["A8", 390]]) {
+        await scenario(id, `remove an asset and take it back, ${width} wide`, async () => {
+            const user = await as("administrator", { viewport: { width, height: 844 } });
+            await on(user, async () => {
+                const context = { context: books.context };
+                const find = async (type) =>
+                    (await one(admin, "account.account", [["account_type", "=", type], ["company_ids", "in", [books.company]]], ["id"], books.context)).id;
+                const journal = await one(admin, "account.journal", [["type", "=", "general"], mine], ["id"], books.context);
+                const [profile] = await call(admin, "account.asset.profile", "create", [[{
+                    name: `Machines ${id}`, company_id: books.company, journal_id: journal.id,
+                    account_asset_id: await find("asset_fixed"), account_depreciation_id: await find("asset_current"),
+                    account_expense_depreciation_id: await find("expense"),
+                    account_plus_value_id: await find("income"), account_min_value_id: await find("expense"),
+                    method_number: 5, method_period: "month", prorata: true,
+                }]], context);
+                const [asset] = await call(admin, "account.asset", "create", [[{
+                    name: `Lathe ${id}`, profile_id: profile, purchase_value: 1200, salvage_value: 200, date_start: DAY,
+                }]], context);
+                await call(admin, "account.asset", "compute_depreciation_board", [[asset]], context);
+                await call(admin, "account.asset", "validate", [[asset]], context);
+                const form = `${await action("account_asset_management.account_asset_action")}/${asset}`;
+                await open(user, form);
+                if (width < 500) await user.locator(".o_statusbar_buttons .dropdown-toggle").click();
+                await user.locator("button[name=remove]:visible").first().click();
+                await settled(user);
+                await user.locator(".modal button[name=remove]").click();
+                await settled(user);
+                const [removal] = await call(admin, "account.asset.line", "search_read", [
+                    [["asset_id", "=", asset], ["type", "=", "remove"]], ["move_id"],
+                ], context);
+                await call(admin, "account.move", "action_post", [[removal.move_id[0]]], context);
+                const bought = await call(admin, "account.move.line", "search_read", [
+                    [["move_id", "=", removal.move_id[0]], ["credit", "=", 1200]], ["id"],
+                ], context);
+                equal(bought.length, 1, "the whole purchase value");
+                await open(user, form);
+                await user.locator(".o_notebook .nav-link", { hasText: "Depreciation Board" }).click();
+                await user.locator("button[name=unlink_move]:visible").last().click();
+                await user.locator(".modal button.btn-primary").first().click();
+                await user.locator(".modal button[name=reverse_move]").click();
+                await settled(user);
+                equal((await read("account.asset", asset, ["state"]))[0].state, "open", "the asset");
+                const next = [["asset_id", "=", asset], ["type", "=", "depreciate"], ["move_check", "=", false]];
+                check(await count("account.asset.line", next), "nothing is depreciated any more");
+            })();
+            await user.context().close();
+        });
+    }
+
     // Dutch filing ----------------------------------------------------------------------
 
     await scenario("N1", "VAT return from new to done", on(page, async () => {

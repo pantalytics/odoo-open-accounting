@@ -90,6 +90,12 @@ What people do with these modules, and what has to come out. Covered by:
 | R22 | bookkeeper | the contact was found by a name that looks like it | a suggestion | unit TestAutoReconcile |
 | R23 | customer | names several invoices that add up to the payment | all booked, with the contact known | unit TestAutoReconcile |
 | R24 | bookkeeper | a part payment, and the text has a customer number, postcode, time or IBAN group that is also the number of a bill | a suggestion | unit TestAutoReconcile |
+| R25 | bookkeeper | deletes the transactions and the statement of a file, imports it again | each transaction once, the bank account right | by hand, 24-12-2026 |
+| R26 | bookkeeper | deletes a reconciled transaction, imports it again | the invoice is open, then paid again | by hand, 24-12-2026 |
+| R27 | bookkeeper | imports a later statement first, or misses one | booked; the statement says that one is missing | by hand, 24-12-2026 |
+| R28 | customer | takes an early payment discount | invoice paid, the discount on its own account | by hand, 24-12-2026 |
+| R29 | bookkeeper | registers a payment, then the bank file comes | paid once, matched with that payment | by hand, 24-12-2026 |
+| R30 | bookkeeper of another company | looks for our statements | sees none | by hand, 24-12-2026 |
 
 ## Paying and reminding
 
@@ -112,6 +118,10 @@ What people do with these modules, and what has to come out. Covered by:
 | P15 | bookkeeper | a bank account archived or not trusted after the order was confirmed | refused at the file, names the vendor | unit TestPaymentRun |
 | P16 | vendor | reads the text of the payment | their number, else ours with the date as 2026-12-23 | unit TestPaymentRun |
 | P17 | invoicing only | Add to Payment Order | | ✗ the button is for bookkeepers |
+| P18 | bookkeeper | a bill on a payment order goes back to draft, or is cancelled | refused at Confirm and at the file, names the bill | browser, unit TestPaidOnce |
+| P19 | customer | the invoice goes back to draft between approving and sending | no reminder | unit TestPaidOnce |
+| P20 | customer | the email of a reminder failed, or it was never sent | | ✗ it counts as sent, so the next run makes the second reminder: to be decided |
+| P21 | bookkeeper | a follow-up run with a date in the next year, by mistake | refused after that until the run is deleted; not possible once its reminders are sent | by hand, 24-12-2026 |
 
 ## Reports, assets and budgets
 
@@ -124,14 +134,21 @@ What people do with these modules, and what has to come out. Covered by:
 | L11 | bookkeeper | result of earlier years, allocated or not | the balance sheet balances | unit TestReports |
 | L12 | bookkeeper | two companies, two currencies, a branch | added up, or refused | unit TestReports |
 | L13 | bookkeeper | aged balance on a day in the past | what was open then | unit TestReports |
-| L14 | bookkeeper | PDF of a ledger | | ✗ the sheet and the screen were compared, a PDF was not opened |
+| L14 | bookkeeper | PDF of the general ledger, the trial balance and the open items | the columns, and totals that are equal | by hand, 24-12-2026 |
+| L15 | who may only read | ledgers, balance sheet, profit and loss as PDF and XLSX | made | by hand, 24-12-2026 |
 | A1 | bookkeeper | asset over years, random starts, lives and fiscal years, also one that ends within a month | the same amount every month, the first and last by days, all of the value | unit TestDepreciation |
 | A2 | bookkeeper | every method and period, salvage value | adds up to the value | unit TestDepreciation |
 | A3 | nightly job | depreciation in a locked period | left alone, one activity | unit TestDepreciation |
 | A4 | bookkeeper | bill posted from the list, or on its date, and its credit note | asset made, and taken away | unit TestDepreciation |
 | A5 | invoicing, other company | changes an asset | refused | unit TestDepreciation |
 | A6 | bookkeeper | asset until an end date, 300 random ones | adds up, no line below zero | unit TestDepreciation |
+| A7 | administrator | removes an asset with a salvage value, posts it, takes it back | all of the purchase value leaves the account; after the reversal the asset is in use again | browser, unit TestAssetUndo |
+| A8 | administrator, phone | the same | the same | browser |
+| A9 | administrator | removes an asset in two tabs | the second is refused | unit TestAssetUndo |
+| A10 | administrator | takes back a depreciation or a removal: in draft, posted, with the audit trail, with Allow Reversal | a draft is deleted, the rest deleted or reversed | unit TestAssetUndo |
 | B1 | bookkeeper | budget against what is booked | equal | unit test_budget |
+| B2 | bookkeeper | a budget of zero, of one day, with its dates turned around, copied, deleted | no error | by hand, 24-12-2026 |
+| B3 | bookkeeper of another company, who may only read | looks at our budget | sees none; reads it | by hand, 24-12-2026 |
 
 ## Dutch filing
 
@@ -165,6 +182,10 @@ What people do with these modules, and what has to come out. Covered by:
 | N26 | bookkeeper | a product of type Service, with the default tax, sold to or bought from another country | the rubriek and the text for services, on orders too; at home nothing changes; a tax chosen by hand stays | unit TestServiceOrGoods |
 | N27 | webshop | a paid order with reverse charge, the customer has no VAT number | order confirmed, payment posted, invoice in draft with an activity; other orders invoiced | unit TestVatNumber |
 | N28 | bookkeeper | confirms 5 invoices together, 1 without the VAT number | 4 posted, asked about 1 | unit TestVatNumber |
+| N29 | shop | sells with invoice to a customer without the VAT number that the tax needs | the sale goes on, the invoice waits in draft and is not sent | by hand in the till at 1440, 24-12-2026, unit TestVatNumber |
+| N30 | shop | closes the till with such an invoice | | ✗ Odoo refuses until the invoice is posted: to be decided |
+| N31 | nightly job, three times | posts an invoice without the VAT number | in draft, one activity; the others are posted | by hand, 24-12-2026, unit TestVatNumber |
+| N32 | bookkeeper | an invoice line without a product and without a tax | posted | by hand, 24-12-2026 |
 
 ## Closing, upgrading
 
