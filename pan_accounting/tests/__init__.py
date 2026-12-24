@@ -5,6 +5,7 @@ from . import (
     test_asset_undo,
     test_auto_reconcile,
     test_bank_files,
+    test_book_on_account,
     test_bookkeeper_month,
     test_budget,
     test_camt,

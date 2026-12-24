@@ -72,7 +72,7 @@ What people do with these modules, and what has to come out. Covered by:
 | R4 | bookkeeper | refresh half way | nothing booked, works again | browser |
 | R5 | two people | reconcile one line with two invoices | the bank amount is used once | browser |
 | R6 | bookkeeper | offline when pressing Reconcile | nothing booked, works again | browser |
-| R7 | two people | reconcile one invoice with two lines | paid once | unit TestAutoReconcile |
+| R7 | two people | reconcile one invoice with two lines | paid once, the second is refused | unit TestAutoReconcile |
 | R8 | customer | pays too much | the rest is open on the customer | unit TestBookkeeperMonth |
 | R9 | customer | pays twice, in one file | paid once, the second line is left | unit TestAutoReconcile |
 | R10 | shops, tax office, employees | 60 bank texts (a date, a postcode, a word and a year), each with no, the right and another contact, and the exact, a lower and a higher amount | only what R11 and R18 allow is booked | unit TestAutoReconcile |
@@ -96,6 +96,8 @@ What people do with these modules, and what has to come out. Covered by:
 | R28 | customer | takes an early payment discount | invoice paid, the discount on its own account | by hand, 24-12-2026 |
 | R29 | bookkeeper | registers a payment, then the bank file comes | paid once, matched with that payment | by hand, 24-12-2026 |
 | R30 | bookkeeper of another company | looks for our statements | sees none | by hand, 24-12-2026 |
+| R31 | bookkeeper, or an API call | Reconcile on a line with nothing to match, or on one that is done | refused; nothing booked twice | unit TestBookOnAccount |
+| R32 | API call | books a bank line on an account | booked, also in another currency; refused when reconciled, or for an account of another company or the suspense account | unit TestBookOnAccount |
 
 ## Paying and reminding
 

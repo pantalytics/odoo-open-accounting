@@ -3,7 +3,7 @@
 {
     "name": "Accounting",
     "summary": "Bank reconciliation, statement import, financial reports, assets, follow-up, payment orders and budgets for Odoo Community",
-    "version": "19.0.1.5.3",
+    "version": "19.0.1.5.4",
     "category": "Accounting/Accounting",
     "author": "Pantalytics",
     "website": "https://github.com/pantalytics/odoo-open-accounting",
