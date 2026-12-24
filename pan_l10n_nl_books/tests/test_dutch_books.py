@@ -274,9 +274,7 @@ class TestDutchBooks(DutchBooksCommon):
         for step, state in (("post", "posted"), ("finalize", "final")):
             action = getattr(fine, f"pan_confirm_{step}")()
             self.assertNotEqual(fine.state, state, "it asks first")
-            wizard = Form(
-                self.env[action["res_model"]].with_context(**action["context"])
-            ).save()
+            wizard = self.env[action["res_model"]].browse(action["res_id"])
             self.assertIn("1a VAT: 300.00", wizard.messages)
             for text in printed():
                 self.assertIn(f"1a VAT: 300.00 ({entry.name})", text)
@@ -321,8 +319,7 @@ class TestDutchBooks(DutchBooksCommon):
             statement.pan_compare_update()
             self.assertEqual(statement.pan_icp_total, 1050.00)
             action = statement.pan_confirm_post()
-            wizard = Form(env[action["res_model"]].with_context(**action["context"]))
-            wizard.save().confirm()
+            env[action["res_model"]].browse(action["res_id"]).confirm()
             self.assertEqual(statement.state, "posted")
             statement.reset()
             statement.unlink()

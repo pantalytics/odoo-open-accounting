@@ -60,6 +60,7 @@ What people do with these modules, and what has to come out. Covered by:
 | F35 | bookkeeper | more than 200 transactions, in one file or in a zip | matched by a scheduled action, and the import says so | unit TestBankFiles, TestAutoReconcile |
 | F36 | bookkeeper | more transactions than the server has time for | refused, says how many fit | unit TestBankFiles |
 | F37 | bookkeeper | 5000 transactions with 46,000 open items | imported in 114 seconds on a busy machine, then a second for each 50 | by hand, 24-12-2026 |
+| F38 | bookkeeper | the first big file in new books | as fast as later | unit TestAutoReconcile: it does not end without the fix |
 
 ## Reconciling
 

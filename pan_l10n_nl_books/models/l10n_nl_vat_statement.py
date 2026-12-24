@@ -233,13 +233,16 @@ class VatStatement(models.Model):
         self.ensure_one()
         if self.pan_ready:
             return getattr(self, step)()
+        wizard = self.env["pan.l10n.nl.vat.confirm"].create(
+            {"statement_id": self.id, "step": step}
+        )
         return {
             "type": "ir.actions.act_window",
             "name": self.env._("Before you file"),
-            "res_model": "pan.l10n.nl.vat.confirm",
+            "res_model": wizard._name,
+            "res_id": wizard.id,
             "view_mode": "form",
             "target": "new",
-            "context": {"default_statement_id": self.id, "default_step": step},
         }
 
     def _get_all_statement_move_lines(self):

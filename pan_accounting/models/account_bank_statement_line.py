@@ -48,9 +48,19 @@ class AccountBankStatementLine(models.Model):
         self = self.with_context(pan_match_later=True)
         lines = self.browse()
         for vals in split_every(CREATE_PER_BATCH, vals_list, list):
+            self._pan_count_small_tables()
             lines += super().create(vals)
             self.env.flush_all()
         return lines
+
+    def _pan_count_small_tables(self):
+        """In new books PostgreSQL still thinks that there are no entries. Then Odoo's
+        search for the payments of the new ones takes minutes instead of milliseconds."""
+        self.env.cr.execute(
+            "SELECT reltuples FROM pg_class WHERE oid = 'account_move_line'::regclass"
+        )
+        if self.env.cr.fetchone()[0] < 1000:
+            self.env.cr.execute("ANALYZE account_move, account_move_line")
 
     def write(self, vals):
         if "partner_id" in vals and "pan_contact_guessed" not in vals:

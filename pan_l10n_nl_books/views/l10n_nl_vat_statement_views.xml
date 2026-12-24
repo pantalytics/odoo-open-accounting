@@ -15,12 +15,14 @@
             >
                 <field
                     name="pan_filing_omzet"
-                    string="Turnover (whole euros)"
+                    string="Turnover to file"
+                    width="120px"
                     invisible="not format_omzet"
                 />
                 <field
                     name="pan_filing_btw"
-                    string="VAT (whole euros)"
+                    string="VAT to file"
+                    width="100px"
                     invisible="not format_btw"
                 />
             </xpath>
@@ -58,6 +60,24 @@
             >
                 <attribute name="invisible" />
                 <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='code']"
+                position="attributes"
+            >
+                <attribute name="width">50px</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='omzet']"
+                position="attributes"
+            >
+                <attribute name="width">100px</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='btw']"
+                position="attributes"
+            >
+                <attribute name="width">100px</attribute>
             </xpath>
             <!-- Something open: the same button, that asks first -->
             <xpath expr="//button[@name='post']" position="attributes">
