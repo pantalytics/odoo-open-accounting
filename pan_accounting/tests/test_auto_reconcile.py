@@ -383,10 +383,8 @@ class TestAutoReconcile(AccountTestInvoicingCommon, CronMixinCase):
             what = (text, partner.name, line.amount)
             self.assertEqual(partner, self.partner_a, what)
             move = self.env["account.move.line"].browse(items).move_id
-            self.assertLessEqual(-line.amount, move.amount_total, what)
+            self.assertEqual(-line.amount, move.amount_total, what)
             self.assertIn(move.payment_reference.lower(), text.lower(), what)
-            if -line.amount != move.amount_total:
-                self.assertRegex(move.payment_reference, r"1001|1234", what)
             if text == bill.payment_reference:
                 booked.add((text, more))
         for text in SAME_WORDS:
@@ -545,6 +543,50 @@ class TestAutoReconcile(AccountTestInvoicingCommon, CronMixinCase):
         self.assertFalse(self.imported(("INV/2026/00012 rest", 75.0)).is_reconciled)
         self.assertEqual(invoice.amount_residual, 60.0)
 
+    def test_a_part_of_a_bill(self):
+        """A number of the vendor is also a customer number, a postcode, a time, a group
+        of an IBAN or a bank card, so a part of a bill is for the user"""
+        for reference, text in (
+            ("10012", "Factuur 2612099 klantnr 10012"),
+            ("1234", "Tankstation Weg 7 1234 AB Delft"),
+            ("1435", "Betaalautomaat 14:35 Kantoorhuis Delft"),
+            ("0417", "Overboeking NL91 ABNA 0417 1643 00"),
+            ("PAS999", "Betaalautomaat Kantoorhuis PAS999"),
+            ("F-2026-778", "Factuur F-2026-778"),
+        ):
+            bill = self.invoice(
+                480.0, move_type="in_invoice", payment_reference=reference
+            )
+            other = self.invoice(
+                95.0, move_type="in_invoice", payment_reference="2612044"
+            )
+            line = self.imported((text, -45.0), partner_id=self.partner_a.id)
+            self.assertFalse(line.is_reconciled, text)
+            self.assertTrue(line.reconcile_data_info["counterparts"], text)
+            self.assertEqual(bill.amount_residual, 480.0, text)
+            self.assertEqual(other.amount_residual, 95.0, text)
+            # all of it is certain enough
+            line = self.imported((text, -480.0), partner_id=self.partner_a.id)
+            self.assertTrue(line.is_reconciled, text)
+            other.button_draft()
+
+    def test_a_part_of_our_invoice(self):
+        """Only on our own number, with its letters, or our reference with a check number"""
+        mine = {"partner_id": self.partner_a.id}
+        for name, reference, text, booked in (
+            ("INV/2026/00021", False, "Deel INV/2026/00021", True),
+            ("INV/2026/00022", "+++090/9337/55493+++", "090/9337/55493", True),
+            ("INV/2026/00023", "10012", "Factuur 2612099 klantnr 10012", False),
+            ("INV/2026/00024", "PAS999", "Betaalautomaat PAS999", False),
+            ("INV/2026/00025", False, "Factuur 00025", False),
+            ("20260026", False, "Factuur 20260026", False),
+        ):
+            vals = {"payment_reference": reference} if reference else {}
+            invoice = self.invoice(480.0, name, **vals)
+            line = self.imported((text, 45.0), **mine)
+            self.assertEqual(line.is_reconciled, booked, text)
+            self.assertEqual(invoice.amount_residual, 435.0 if booked else 480.0, text)
+
     def test_two_invoices_in_one_text(self):
         first = self.invoice(100.0, "INV/2026/00012")
         second = self.invoice(100.0, "INV/2026/00013")
@@ -618,7 +660,9 @@ class TestAutoReconcile(AccountTestInvoicingCommon, CronMixinCase):
         self.assertFalse(self.imported(("Order 1001", -12.4)).is_reconciled)
         self.assertEqual(bill.amount_residual, 500.0)
         line = self.imported(("Order 1001", -12.4), partner_id=self.partner_a.id)
-        self.assertTrue(line.is_reconciled)
+        self.assertFalse(line.is_reconciled)
+        self.assertTrue(line.reconcile_data_info["counterparts"], "a suggestion")
+        self.assertEqual(bill.amount_residual, 500.0)
 
     def test_the_reference_of_a_vendor_without_the_contact(self):
         """A word and a number: another shop can have it too, for the same amount"""

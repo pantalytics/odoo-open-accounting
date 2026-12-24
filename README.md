@@ -71,7 +71,10 @@ What this module adds itself:
     found by a name that looks like it is not known.
   - With a known contact, a number, a reference or the last four or more digits of it is
     enough for exactly the open amount, and so are several invoices that add up to the
-    payment. A part payment needs a number that is more than a date.
+    payment.
+  - A part payment is booked only with a known contact, on our own invoice number with
+    letters in it, or on our own payment reference with a check number. A part of a bill
+    is a suggestion.
   - All else, and every choice between two, is left to you.
 - An import of more than 200 transactions is matched in the background, by a scheduled
   action. An import that takes longer than the server allows for a page

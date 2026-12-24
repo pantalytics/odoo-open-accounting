@@ -202,7 +202,9 @@ class AccountBankStatementLine(models.Model):
           exactly what is open
         and with a contact that is known, for an item of that contact
         - its number or reference, or the last digits of it, for exactly what is open
-        - a part of what is open, when the reference is more than a date
+        - a part of what is open, only on our own invoice number with its letters, or
+          our own payment reference with a check number: a vendor's number is also a
+          customer number, a postcode, a time or a group of an IBAN
         - all invoices named in the text, when they add up to the payment"""
         self.flush_recordset()
         self.env["account.move"].flush_model()
@@ -243,11 +245,22 @@ class AccountBankStatementLine(models.Model):
             *labels,
             is_ours,
         ) in self.env.cr.fetchall():
-            own = labels[-1] if is_ours else None
+            reference, _ref, own = labels if is_ours else (None, None, None)
             cents = round(amount, 2)
             for label in {label for label in labels if label}:
                 key = plain(label)
-                item = (id_, currency, float(amount), contact, label, label == own)
+                part_of = (label == own and has_letters(label)) or (
+                    label == reference and has_check_number(label)
+                )
+                item = (
+                    id_,
+                    currency,
+                    float(amount),
+                    contact,
+                    label,
+                    label == own,
+                    part_of,
+                )
                 used[company, key].add(id_)
                 if tells_apart(label):
                     clear[company, key].append(item)
@@ -268,7 +281,7 @@ class AccountBankStatementLine(models.Model):
             certain, sums = {}, {}
             cents = round(amount, 2)
             for key in named[line]:
-                for id_, currency, rest, owner, label, own in clear.get(
+                for id_, currency, rest, owner, label, own, part_of in clear.get(
                     (company.id, key), []
                 ) + vague.get((company.id, key, money.id, cents), []):
                     if contact and owner != contact:
@@ -292,12 +305,14 @@ class AccountBankStatementLine(models.Model):
                             and has_check_number(label)
                             and len(used[company.id, key]) == 1
                         )
-                        or (part and known)
+                        or (part and known and part_of)
                     )
             if not certain:
                 for word in ends[line]:
                     end = company.id, money.id, cents, word[-MIN_NUMBER:]
-                    for id_, _currency, _rest, owner, label, _own in tails.get(end, []):
+                    for id_, _currency, _rest, owner, label, *_own in tails.get(
+                        end, []
+                    ):
                         if ends_with(label, word) and contact in (False, owner):
                             certain[id_] = known
             if (

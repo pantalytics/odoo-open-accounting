@@ -89,6 +89,7 @@ What people do with these modules, and what has to come out. Covered by:
 | R21 | customer | the last digits of a number, as factuur 00009 | booked with the contact known, else a suggestion | unit TestAutoReconcile |
 | R22 | bookkeeper | the contact was found by a name that looks like it | a suggestion | unit TestAutoReconcile |
 | R23 | customer | names several invoices that add up to the payment | all booked, with the contact known | unit TestAutoReconcile |
+| R24 | bookkeeper | a part payment, and the text has a customer number, postcode, time or IBAN group that is also the number of a bill | a suggestion | unit TestAutoReconcile |
 
 ## Paying and reminding
 
@@ -154,6 +155,7 @@ What people do with these modules, and what has to come out. Covered by:
 | N16 | bookkeeper | Post or Finalize while something is left out | asks first, with the amounts, and does not stop it | browser, unit TestDutchBooks |
 | N17 | bookkeeper | a tax grid by hand in a quarter that was filed | named in the next return, once | unit TestDutchBooks |
 | N18 | accountant | reads the PDF or the Excel file of a return | what was left out is on it, also after posting | unit TestDutchBooks |
+| N19 | bookkeeper of another company | opens the dialog of Post for a return of this one | refused | unit TestDutchBooks |
 
 ## Closing, upgrading
 

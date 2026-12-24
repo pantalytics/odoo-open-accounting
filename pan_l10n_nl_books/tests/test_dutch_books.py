@@ -283,6 +283,44 @@ class TestDutchBooks(DutchBooksCommon):
         for text in printed():
             self.assertIn("1a VAT: 300.00", text)
 
+    def test_the_dialog_of_another_company(self):
+        """The open points of a return are for who may read the return"""
+        self._by_hand(date(2026, 3, 1), **{"1a (BTW)": -300.0})
+        statement = self._statement()
+        other = self.env["res.company"].create({"name": "Another company"})
+        user = new_test_user(
+            self.env,
+            login="pan_vat_other",
+            groups="base.group_user,account.group_account_user",
+            company_id=other.id,
+            company_ids=other.ids,
+        )
+        vals = {"statement_id": statement.id, "step": "post"}
+        Confirm = self.env["pan.l10n.nl.vat.confirm"]
+        self.assertIn("300.00", Confirm.create(vals).messages)
+        with self.assertRaises(AccessError):
+            Confirm.with_user(user).create(vals)
+        with self.assertRaises(AccessError):
+            Confirm.with_user(user).new(vals).messages  # noqa: B018
+        own = self.env["l10n.nl.vat.statement"].create(
+            {
+                "company_id": other.id,
+                "from_date": date(2026, 1, 1),
+                "to_date": date(2026, 3, 31),
+            }
+        )
+        wizard = Confirm.with_user(user).create({**vals, "statement_id": own.id})
+        with self.assertRaises(AccessError):
+            wizard.write({"statement_id": statement.id})
+        # one that got there in another way
+        wizard = Confirm.with_user(user).sudo().create(vals).sudo(False)
+        self.env.invalidate_all()
+        with self.assertRaises(AccessError):
+            wizard.read(["messages"])
+        with self.assertRaises(AccessError):
+            wizard.confirm()
+        self.assertEqual(statement.state, "draft")
+
     def test_what_each_role_can_do(self):
         """Filing is the work of the bookkeeper. Who makes invoices or only reads does
         not have the menu."""
