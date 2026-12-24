@@ -192,6 +192,12 @@ ledger and a trial balance. Everything sits under Reporting > Netherlands.
   with it; see [docs/shadow-run.md](docs/shadow-run.md). In Community this
   module evaluates Odoo's report definition itself; with Enterprise's
   `account_reports` installed, Odoo's engine computes it.
+- **Taxes by the official rules.** Odoo's Dutch taxes, corrected where they fill the
+  wrong rubriek: see "The taxes" below.
+- **Invoices.** A reverse-charge invoice, and an invoice for a service or an ABC supply in
+  the EU, says "Btw verlegd / VAT reverse-charged". Confirm refuses these invoices, and
+  goods to the EU at 0%, for a customer without a VAT number. A credit note is never
+  refused.
 - **XAF audit file.** XML Auditfile Financieel 4.0 or 3.2, validated against the
   official schema on export, for the accountant or the Belastingdienst. From 1 January
   2027 the Belastingdienst [takes 4.0 only](https://odb.belastingdienst.nl/belangrijke-update-uitfasering-oude-auditfiles-financieel-xaf-per-01-01-2027/).
@@ -224,8 +230,9 @@ The rules are in `pan_l10n_nl_books/models/filing.py`, each with its quote:
   voor ondernemers in Nederland*, Belastingdienst, June 2026
   ([pdf](https://download.belastingdienst.nl/belastingdienst/docs/toelichting-digitale-opgaaf-intracomm-pres-ob1291t62fd.pdf)).
 - The mapping of taxes to rubrieken is Odoo's own `l10n_nl` (LGPL-3,
-  `data/account_tax_report_data.xml` and `data/template/account.tax-nl.csv`),
-  unchanged.
+  `data/account_tax_report_data.xml` and `data/template/account.tax-nl.csv`), with the
+  corrections in `pan_l10n_nl_books/data/template/account.tax-nl.csv`.
+- [OB] [Wet op de omzetbelasting 1968](https://wetten.overheid.nl/BWBR0002629).
 
 | Rule | Source |
 |---|---|
@@ -235,6 +242,57 @@ The rules are in `pan_l10n_nl_books/models/filing.py`, each with its quote:
 | ICP needs the customer's valid VAT number from another EU country | [BTW] question 3b, [ICP] "0%-tarief bij intracommunautaire leveringen" |
 | Northern Ireland (XI) counts as EU for goods | [ICP] "Zakendoen met het Verenigd Koninkrijk" |
 | ICP due within one month after the period | [ICP] "Uiterste inzenddatum" |
+| Exempt sales are not on the return | [BTW] 1e, "Let op"; [OB] article 11 |
+| 3a is for goods only; a service taxed outside the EU is not on the return | [BTW] 3a |
+| "Btw verlegd" and the customer's VAT number on the invoice | [OB] article 35a |
+| VAT on import on the return (4a) needs an article 23 permit | [OB] article 23, [BTW] 4a |
+| Services on Dutch real estate from the EU are at 2a, not 4b | [BTW] 4b |
+
+## The taxes
+
+| What | Tax | Rubriek | Odoo's own |
+|---|---|---|---|
+| Exempt sale | 0% Exempt (new), chosen by hand or on the product | none | no such tax; 0% fills 1e |
+| Service to a business outside the EU | 0% EX S (new) | none | 3a |
+| Goods at 9%, or at another rate, sold outside the EU | 0% EX | 3a | Dutch VAT |
+| Service at another rate to a business in the EU | 0% EX EU S | 3b | Dutch VAT |
+| Reverse charge at 9%, bought in the Netherlands | 9% R (new) | 2a, 5b | none |
+| Reverse charge at 21%, bought in the Netherlands, on services | 21% R | 2a, 5b | only from the tax for goods |
+| Service on Dutch real estate, bought in the EU | 21% or 9% R Real Estate (new), chosen by hand | 2a, 5b | 4b |
+| Credit note at another rate (21% ST O) | the tax of the invoice | 1a | 1c |
+| Goods from outside the EU, without an article 23 permit | 0% Import (new) on the vendor's bill, Customs VAT (new) on that of customs or the carrier | 5b | 4a, 5b |
+| Goods from outside the EU, with the permit | 21% or 9% EX O EU | 4a, 5b | the same |
+| Service from outside the EU | 21% or 9% EX O EU S | 4a, 5b | the same rubrieken |
+
+**Article 23 Permit** is a setting of the company (Settings > Invoicing > Taxes), off for a
+new company. Customs VAT: enter the amount of the VAT as the price of the line; the whole
+line is VAT.
+
+**Goods or service** is read from the tax on the product: the ones with an S are for
+services. A line without a product has the tax of the account or of the company, which is
+for goods.
+
+**Restrictive Audit Trail**, a setting of Odoo, is on for a new Dutch company. A posted entry
+can then not be deleted, nor its PDF, nor the log of what was changed. It does not keep an
+e-invoice (XML) or a photo (JPG, PNG) that came with a bill, or a draft that was never
+posted, and an entry can still be reset to draft and changed: the log says so. An administrator can switch it off. It
+is not the lock of a period: that is Post on the return, and the lock dates.
+
+**In a database that has the Dutch chart already**, installing this module or upgrading to
+19.0.1.6.0 does this once, per company with that chart:
+
+- It adds the new taxes, and corrects a tax that is still as Odoo made it. A tax with other
+  grids, another legal note or other replaced taxes than Odoo gave it stays, and so does a
+  fiscal position where another tax does the same job.
+- Entries, posted returns and drafts keep their taxes and grids, so the return of a quarter
+  without new entries stays the same. A new credit note at another rate is in 1a, also for
+  an old invoice.
+- With entries in the books, goods from outside the EU stay at 4a (Article 23 Permit is on)
+  and Restrictive Audit Trail stays as it was. Without entries they are as in a new company.
+- The accounting administrator gets one activity, on the sales journal, that names what was
+  left: the permit to check, the taxes that somebody changed, and the audit trail.
+- Confirm refuses an invoice as said above, also one that was a draft.
+- Other companies, and branches, which use the taxes of their parent, are not touched.
 
 ## Defaults we took
 
@@ -250,6 +308,9 @@ The rules are in `pan_l10n_nl_books/models/filing.py`, each with its quote:
   the VAT number is that partner's.
 - Rubriek 3b with a tag other than `3bg`, `3bs` or `3bt` counts as goods.
 - Checks warn; they do not stop Post.
+- No article 23 permit, until somebody says there is one.
+- Everybody outside the EU is a business: a service to a private person there is often
+  taxed in the Netherlands, so pick 21% by hand.
 
 ## Open fiscal questions (for the accountant)
 
@@ -260,13 +321,14 @@ The rules are in `pan_l10n_nl_books/models/filing.py`, each with its quote:
    5c - 5d - 5e - 5f. Which is right, and should 5d (the old KOR reduction)
    still exist? OCA also counts 5d to 5f with the opposite sign of Odoo's
    report (`tests/test_compare.py`, `test_5g_differs`).
-3. Is Odoo's `3bt` tax ("A-B-C supply chain transactions within the EU",
-   0% EX EU T) the simplified ABC scheme that goes at ICP question 3b, or
-   the general rules that go at 3a?
+3. Odoo's `3bt` tax (0% EX EU T) is the simplified ABC scheme of article 141 of the
+   Directive, so it goes at ICP question 3b. The bill of the first party is at 4b and 5b,
+   while the scheme leaves it out: is that a problem?
 4. Services in the period performed: is the invoice date good enough for our
    customers, or do we need a performance date?
-5. Purchases from outside the EU (4a) and reverse-charge purchases (2a): do
-   Odoo's templates put the right amounts in both the rubriek and 5b?
+5. The taxes in "The taxes" above: is each one right, and is the text for an exempt sale
+   ("Vrijgesteld van btw, artikel 11 Wet OB 1968") enough without the letter of the
+   exemption? Is VAT on purchases for exempt sales left out by hand good enough?
 6. Monthly ICP when goods exceed EUR 50,000 a quarter ([ICP] "Opgaaf ICP per
    kwartaal"): the return does not warn about it yet.
 7. Is the XAF 4.0 file as exported accepted by the accountant's software

@@ -1,0 +1,52 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * pan_l10n_nl_books
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_res_company__pan_article_23
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_res_config_settings__pan_article_23
+msgid "Article 23 Permit"
+msgstr ""
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,help:pan_l10n_nl_books.field_res_company__pan_article_23
+#: model:ir.model.fields,help:pan_l10n_nl_books.field_res_config_settings__pan_article_23
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.res_config_settings_view_form
+msgid "VAT on goods from outside the EU is reported on the VAT return (4a) instead of paid at customs."
+msgstr ""
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/account_move.py:0
+msgid "%(customer)s has no VAT number. %(tax)s needs one on the invoice."
+msgstr ""
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/res_company.py:0
+msgid "Goods from outside the EU are at 4a, which needs an article 23 permit. Without one, switch off Article 23 Permit in the Settings."
+msgstr ""
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/res_company.py:0
+msgid "These taxes were not corrected, because somebody changed them: %(taxes)s"
+msgstr ""
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/res_company.py:0
+msgid "Restrictive Audit Trail is off, because there are entries."
+msgstr ""
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/res_company.py:0
+msgid "Check the VAT taxes"
+msgstr ""
