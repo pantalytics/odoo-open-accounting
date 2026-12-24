@@ -12,6 +12,7 @@ from odoo.tools import float_compare
 from odoo.tools.misc import format_date, formatLang
 
 from . import filing
+from .account_chart_template import CUSTOMS_VAT, GOODS_AT_CUSTOMS
 
 ICP_FIELD = {
     "goods": "amount_goods",
@@ -147,7 +148,7 @@ class VatStatement(models.Model):
                     "statement_id": self.id,
                     "partner_id": partner.id or False,
                     "country_code": partner.country_id.code or False,
-                    "vat": partner.vat or False,
+                    "vat": filing.vat_number(partner),
                     "amount_goods": 0.0,
                     "amount_services": 0.0,
                     "amount_abc": 0.0,
@@ -335,6 +336,7 @@ class VatStatement(models.Model):
                     moves=", ".join(sorted(set(untagged.move_id.mapped("name")))),
                 )
             )
+        messages += self._pan_check_import()
         messages += self._pan_check_by_hand()
         messages += self._pan_check_left_out()
         # 5d to 5f are not in the 2026 Toelichting bij de btw-aangifte.
@@ -350,6 +352,38 @@ class VatStatement(models.Model):
                 )
             )
         return messages
+
+    def _pan_check_import(self):
+        """0% Import is on no rubriek: the VAT is on the bill of the customs. A service
+        is at 4a, and without a product nobody can tell which of the two it is."""
+        ref = (
+            self.env["account.chart.template"].sudo().with_company(self.company_id).ref
+        )
+        at_customs = ref(GOODS_AT_CUSTOMS, raise_if_not_found=False)
+        customs = ref(CUSTOMS_VAT, raise_if_not_found=False)
+        if not at_customs or not customs:
+            return []
+        items = self._get_all_statement_move_lines()
+        unknown = items.filtered(
+            lambda ml: (
+                at_customs in ml.tax_ids
+                and (
+                    ml.product_id.type == "service"
+                    or not ml.product_id
+                    and customs not in items.tax_line_id
+                )
+            )
+        )
+        if not unknown:
+            return []
+        return [
+            self.env._(
+                "%(tax)s is for goods, and not on this return: %(moves)s. A service "
+                "is at 4a.",
+                tax=at_customs.name,
+                moves=self._pan_names(unknown.move_id),
+            )
+        ]
 
     def _pan_per_rubriek(self, items):
         """{(code, column): (amount, entries)} with the sign the return has"""
