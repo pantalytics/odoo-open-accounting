@@ -11,4 +11,6 @@ from . import (
     odoo_tax_report,
     res_company,
     service_or_goods,
+    untaxed,
+    up_to_date,
 )

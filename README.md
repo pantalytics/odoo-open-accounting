@@ -180,8 +180,12 @@ ledger and a trial balance. Everything sits under Reporting > Netherlands.
 - **Before you file.** A list on the return, on its PDF and in its Excel file, of what to
   look at first: ICP lines that do not add up to rubriek 3b, an EU customer without a VAT
   number, a customer outside the EU, VAT on a tax with no Dutch rubriek, and an amount in
-  5d to 5f. An entry with a Dutch rubriek but no tax is not counted: the list gives the
-  rubriek and the amount to add. Entries from an earlier period that are on no return are
+  5d to 5f. Invoices and bills in draft are named. So are sales without any tax (an exempt
+  sale has the tax 0% Exempt) and bills without any tax from abroad or from a vendor who
+  charges VAT on other bills; other costs without VAT are not. Nothing is added to the
+  return for them. An entry with a Dutch rubriek but no tax is not counted: the list gives
+  the rubriek and the amount to add. When entries changed after Update, Post asks for
+  another Update. Entries from an earlier period that are on no return are
   named too, however old. That looks back to the first return posted here: history from
   before it was reported elsewhere and gives no warning, unless it was entered after that
   return was posted. So post the first return here, also when the year started in another

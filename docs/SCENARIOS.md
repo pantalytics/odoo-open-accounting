@@ -190,6 +190,12 @@ What people do with these modules, and what has to come out. Covered by:
 | N30 | shop | closes the register with such an invoice, paid with cash and card, or refunded; posts it later | closed, the to-do stays; then paid, nothing open. Another invoice in draft still stops it | by hand in the till, 24-12-2026, unit TestPosSession |
 | N31 | nightly job, three times | posts an invoice without the VAT number | in draft, one activity; the others are posted | by hand, 24-12-2026, unit TestVatNumber |
 | N32 | bookkeeper | an invoice line without a product and without a tax | posted | by hand, 24-12-2026 |
+| N33 | bookkeeper | a sale without a tax: on an invoice, from the bank, at the till, by entry | named before filing with the amount, not counted; with a tax or 0% Exempt it is gone | unit TestUntaxed |
+| N34 | bookkeeper | a bill without a tax, from abroad or from a vendor who charges VAT on other bills | named before filing | unit TestUntaxed |
+| N35 | bookkeeper | wages, bank charges, depreciation, insurance, deferred revenue, opening balance, exchange difference | not named | unit TestUntaxed |
+| N36 | bookkeeper | a sale without a tax in a period that was filed | named in the next return, once | unit TestUntaxed |
+| N37 | bookkeeper | posts an invoice, or adds an older entry, after Update, then presses Post on the return | told to press Update; nothing is linked without its amounts | unit TestUpToDate |
+| N38 | bookkeeper | invoices or bills still in draft in the period | named before filing | unit TestUpToDate |
 
 ## Closing, upgrading
 

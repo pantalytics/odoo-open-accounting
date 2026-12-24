@@ -160,6 +160,10 @@ class TestRandomReturn(DutchBooksCommon):
                 icp_line.amount_total, icp.pop(icp_line.partner_id), 2
             )
         self.assertFalse({k: v for k, v in icp.items() if round(v, 2)})
+        drafts = statement._pan_drafts()
+        self.assertEqual("Draft invoices" in statement.pan_check_messages, bool(drafts))
+        drafts.button_cancel()
+        statement.invalidate_recordset()
         self.assertFalse(statement.pan_check_messages)
         # Odoo's own report says the same
         official, _engine = odoo_amounts(self.env, self.company.ids, START, END)
