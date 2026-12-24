@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <template
+        id="report_tax_statement"
+        inherit_id="l10n_nl_tax_statement.report_tax_statement"
+    >
+        <xpath expr="//div[hasclass('page')]" position="inside">
+            <div t-if="not o.pan_ready" style="margin-top: 24px;">
+                <strong>Before you file</strong>
+                <div t-foreach="o.pan_check_messages.split('\n')" t-as="message">
+                    <span t-out="message" />
+                </div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

@@ -3,10 +3,16 @@
 
 """What an import books by itself. OCA skips that in tests, so here it is switched on."""
 
+from unittest.mock import patch
+
 from odoo import Command, fields
 from odoo.tests import tagged
+from odoo.tools import SQL, mute_logger
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+from odoo.addons.base.tests.test_ir_cron import CronMixinCase
+
+from ..models.bank_text import has_check_number, tells_apart
 
 BILLS = [
     ("12-2026", 1500.0),
@@ -30,6 +36,15 @@ INVOICES = [
     ("2025-12", 700.0),
     ("9876", 60.0),
     ("Offerte 12", 350.0),
+]
+# The reference of a bill and the text of another payment, in any language
+SAME_WORDS = [
+    "Contributie 2026",
+    "Huur december 2026",
+    "Premie Q4 2026",
+    "Dezember 2026",
+    "décembre 2026",
+    "Abonnement 2026",
 ]
 # (text, amount), as Dutch banks write them. Invented shops and people.
 BANK_TEXTS = [
@@ -109,7 +124,7 @@ BANK_TEXTS = [
 
 
 @tagged("post_install", "-at_install")
-class TestAutoReconcile(AccountTestInvoicingCommon):
+class TestAutoReconcile(AccountTestInvoicingCommon, CronMixinCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -190,10 +205,322 @@ class TestAutoReconcile(AccountTestInvoicingCommon):
         self.assertEqual(invoice.amount_residual, 100.0)
 
     def test_a_part_of_the_number(self):
+        """The last digits, only for a contact that is known"""
         invoice = self.invoice(100.0, "INV/2026/00012")
-        self.assertFalse(self.imported(("00012", 99.0)).is_reconciled)
-        self.assertTrue(self.imported(("00012", 100.0)).is_reconciled)
+        mine = {"partner_id": self.partner_a.id}
+        for text, amount, vals in (
+            ("Factuur 00012", 99.0, mine),
+            ("Factuur 012", 100.0, mine),
+            ("Factuur 00012", 100.0, {"partner_id": self.partner_b.id}),
+            ("Factuur 00012", 100.0, {}),
+        ):
+            line = self.imported((text, amount), **vals)
+            self.assertFalse(line.is_reconciled, text)
+        self.assertTrue(line.reconcile_data_info["counterparts"], "a suggestion")
+        self.assertTrue(self.imported(("Factuur 00012", 100.0), **mine).is_reconciled)
         self.assertEqual(invoice.payment_state, "paid")
+
+    def test_the_last_digits_of_two_invoices(self):
+        for name in ("INV/2025/00012", "INV/2026/00012"):
+            self.invoice(100.0, payment_reference=name)
+        line = self.imported(("Factuur 00012", 100.0), partner_id=self.partner_a.id)
+        self.assertFalse(line.is_reconciled)
+
+    def test_the_whole_number_with_another_amount(self):
+        invoice = self.invoice(100.0, "INV/2026/00012")
+        for amount in (40.0, 140.0):
+            line = self.imported(("INV/2026/00012", amount))
+            self.assertFalse(line.is_reconciled, amount)
+            self.assertTrue(line.reconcile_data_info["counterparts"], amount)
+        self.assertEqual(invoice.amount_residual, 100.0)
+
+    def test_check_numbers(self):
+        for good in (
+            "+++090/9337/55493+++",
+            "090933755493",
+            "RF18 5390 0754 7034",
+            "RF18539007547034",
+            "8234 5678 9012 3456",
+            "377654321",
+        ):
+            self.assertTrue(has_check_number(good), good)
+        for bad in (
+            "+++090/9337/55494+++",
+            "RF19 5390 0754 7034",
+            "7781200",  # a betalingskenmerk of 7 has no check digit
+            "0000000000000000",
+            "Factuur 090933755493",
+            "2026-12-23",
+            "",
+        ):
+            self.assertFalse(has_check_number(bad), bad)
+
+    def test_a_structured_reference(self):
+        """Booked without a contact, when it is on one open bill"""
+        for reference, text in (
+            ("+++090/9337/55493+++", "Domiciliering 090/9337/55493 december"),
+            ("RF18539007547034", "Betaling RF18 5390 0754 7034"),
+            ("8234567890123456", "Belastingdienst 8234 5678 9012 3456"),
+        ):
+            bill = self.invoice(
+                80.0, move_type="in_invoice", payment_reference=reference
+            )
+            self.assertFalse(self.imported((text, -30.0)).is_reconciled, text)
+            wrong = text.replace("5", "6")
+            self.assertFalse(self.imported((wrong, -80.0)).is_reconciled, wrong)
+            twin = self.invoice(
+                95.0,
+                move_type="in_invoice",
+                payment_reference=reference,
+                partner_id=self.partner_b.id,
+                ref="twin",
+            )
+            self.assertFalse(self.imported((text, -80.0)).is_reconciled, "on two")
+            twin.button_draft()
+            self.assertTrue(self.imported((text, -80.0)).is_reconciled, text)
+            self.assertEqual(bill.payment_state, "paid")
+
+    def test_the_contact_is_guessed_by_name(self):
+        """OCA takes any contact whose name contains the one of the bank"""
+        self.partner_a.name = "Tennisvereniging Delft"
+        bill = self.invoice(
+            100.0, move_type="in_invoice", payment_reference="Contributie 2026"
+        )
+        vals = {"partner_name": "Vereniging", "account_number": "NL20INGB0001234567"}
+        line = self.imported(("Contributie 2026", -100.0), **vals)
+        self.assertEqual(line.partner_id, self.partner_a)
+        self.assertFalse(line.is_reconciled)
+        self.assertTrue(line.reconcile_data_info["counterparts"], "a suggestion")
+        # and by the bank account it is known, unless two contacts have it
+        account = {"acc_number": "NL20 INGB 0001 2345 67"}
+        Account = self.env["res.partner.bank"]
+        other = Account.create({**account, "partner_id": self.partner_b.id})
+        Account.create({**account, "partner_id": self.partner_a.id})
+        for given in ({}, {"partner_id": self.partner_a.id}):
+            line = self.imported(("Contributie 2026", -100.0), **vals, **given)
+            self.assertFalse(line.is_reconciled, "on two contacts")
+        other.active = False
+        line = self.imported(("Contributie 2026", -100.0), **vals)
+        self.assertTrue(line.is_reconciled)
+        self.assertEqual(bill.payment_state, "paid")
+
+    def test_the_contact_is_a_person_of_the_customer(self):
+        person = self.env["res.partner"].create(
+            {"name": "Person", "parent_id": self.partner_a.id}
+        )
+        invoice = self.invoice(100.0, "INV/2026/00012", partner_id=person.id)
+        line = self.imported(("INV/2026/00012", 40.0), partner_id=self.partner_a.id)
+        self.assertTrue(line.is_reconciled)
+        self.assertEqual(invoice.amount_residual, 60.0)
+
+    def test_all_invoices_in_the_text(self):
+        """One payment that is the sum of what it names, a credit note as well"""
+        names = [f"INV/2026/0002{n}" for n in range(3)]
+        invoices = [
+            self.invoice(amount, name)
+            for name, amount in zip(names, (100.0, 50.5, 25.0), strict=True)
+        ]
+        text = " en ".join(names)
+        mine = {"partner_id": self.partner_a.id}
+        for amount, vals in ((175.5, {}), (175.0, mine), (176.0, mine)):
+            self.assertFalse(self.imported((text, amount), **vals).is_reconciled)
+        line = self.imported((text, 175.5), **mine)
+        self.assertTrue(line.is_reconciled)
+        self.assertEqual({move.payment_state for move in invoices}, {"paid"})
+
+        invoice = self.invoice(100.0, "INV/2026/00030")
+        credit = self.invoice(20.0, "RINV/2026/00007", move_type="out_refund")
+        line = self.imported(("INV/2026/00030 -/- RINV/2026/00007", 80.0), **mine)
+        self.assertTrue(line.is_reconciled)
+        self.assertEqual(invoice.amount_residual + credit.amount_residual, 0.0)
+        self.assertFalse(line.line_ids.filtered(lambda ln: ln.name == "Suspense"))
+
+    def test_every_text_contact_and_amount(self):
+        """All bank texts, with each contact and each amount, on all bills at once"""
+        partners = (self.env["res.partner"], self.partner_a, self.partner_b)
+        bills = {}
+        for reference, amount in BILLS + [
+            (word, 100.0 + n) for n, word in enumerate(SAME_WORDS)
+        ]:
+            bills[reference] = self.invoice(
+                amount, move_type="in_invoice", payment_reference=reference
+            )
+        texts = [text for text, _amount in BANK_TEXTS] + SAME_WORDS + list(bills)
+        self.assertGreaterEqual(len(texts), 75)
+        cases, vals = [], []
+        for text in texts:
+            for reference, bill in bills.items():
+                if reference.lower() not in text.lower():
+                    continue
+                for partner in partners:
+                    for more in (0.0, -10.0, 10.0):
+                        cases.append((text, partner, more, bill))
+                        vals.append(
+                            {
+                                "journal_id": self.bank.id,
+                                "date": self.today,
+                                "payment_ref": text,
+                                "amount": -bill.amount_total - more,
+                                "partner_id": partner.id,
+                            }
+                        )
+        lines = self.env["account.bank.statement.line"].create(vals)
+        matches = lines._pan_matches()
+        booked = set()
+        for line, (text, partner, more, bill) in zip(lines, cases, strict=True):
+            items, certain = matches.get(line.id, ((), False))
+            if not certain:
+                continue
+            what = (text, partner.name, line.amount)
+            self.assertEqual(partner, self.partner_a, what)
+            move = self.env["account.move.line"].browse(items).move_id
+            self.assertLessEqual(-line.amount, move.amount_total, what)
+            self.assertIn(move.payment_reference.lower(), text.lower(), what)
+            if -line.amount != move.amount_total:
+                self.assertRegex(move.payment_reference, r"1001|1234", what)
+            if text == bill.payment_reference:
+                booked.add((text, more))
+        for text in SAME_WORDS:
+            self.assertIn((text, 0.0), booked, "the known contact, the exact amount")
+            self.assertNotIn((text, -10.0), booked, "no part on a date")
+
+    def test_what_a_reference_says(self):
+        for when in (
+            *SAME_WORDS,
+            "12-2026",
+            "2026-12-23",
+            "23.12.26",
+            "20261223",
+            "23122026",
+            "202612",
+            "week 51",
+            "Q4-2026",
+        ):
+            self.assertFalse(tells_apart(when), when)
+        for which in ("INV/2026/00012", "20260012", "F-2026-1234", "BILL/2026/12/0001"):
+            self.assertTrue(tells_apart(which), which)
+
+    def test_what_it_costs(self):
+        """The rows PostgreSQL goes through grow with the lines and the items, and not
+        with one times the other"""
+        items, count = 3000, 400
+        receivable = self.company_data["default_account_receivable"]
+        income = self.company_data["default_account_revenue"]
+        entry = self.env["account.move"].create(
+            {
+                "line_ids": [
+                    Command.create({"account_id": receivable.id, "balance": n + 1})
+                    for n in range(items)
+                ]
+                + [
+                    Command.create(
+                        {
+                            "account_id": income.id,
+                            "balance": -items * (items + 1) / 2,
+                        }
+                    )
+                ]
+            }
+        )
+        entry.action_post()
+        self.env.flush_all()
+        self.env.cr.execute(
+            "UPDATE account_move_line SET ref = 'F-2026-' || (100000 + balance::int) "
+            "WHERE move_id = %s",
+            [entry.id],
+        )
+        self.env.invalidate_all()
+        lines = self.env["account.bank.statement.line"].create(
+            [
+                {
+                    "journal_id": self.bank.id,
+                    "date": self.today,
+                    "payment_ref": f"Betaling van factuur F-2026-{100001 + n} pas {n}",
+                    "amount": n + 1,
+                    "partner_id": False,
+                }
+                for n in range(count)
+            ]
+        )
+
+        def work(node):
+            rows = node["Actual Rows"] + sum(
+                value for key, value in node.items() if key.startswith("Rows Removed")
+            )
+            return rows * node["Actual Loops"] + sum(map(work, node.get("Plans", [])))
+
+        queries = []
+        cls = self.env.registry["account.bank.statement.line"]
+        for name in ("_pan_items_query", "_do_auto_reconcile_invoices_query"):
+            method = getattr(cls, name)
+
+            def note(record, *args, method=method):
+                query = method(record, *args)
+                queries.append(query if isinstance(query, SQL) else query.select())
+                return query
+
+            patcher = patch.object(cls, name, note)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        _rest, done = lines._do_auto_reconcile_invoices()
+        self.assertEqual(len(done), count)
+        self.assertEqual(len(queries), 2)
+        for query in queries:
+            for off in ("enable_material", "enable_hashjoin"):
+                self.env.cr.execute(SQL("SET LOCAL %s = off", SQL.identifier(off)))
+                self.env.cr.execute(SQL("EXPLAIN (ANALYZE, FORMAT JSON) %s", query))
+                [[plan]] = self.env.cr.fetchone()
+                self.env.cr.execute(SQL("SET LOCAL %s = on", SQL.identifier(off)))
+                self.assertLess(work(plan["Plan"]), items * count / 2, off)
+
+    def test_a_big_import_is_matched_later(self):
+        """The user does not wait for it, and what somebody did by then stays"""
+        invoices = [self.invoice(100.0 + n, f"INV/2026/0010{n}") for n in range(5)]
+        cron = self.env.ref("pan_accounting.ir_cron_match_bank_lines")
+        self.partner_b.name = "A customer by name"
+        with (
+            patch(
+                "odoo.addons.pan_accounting.models.account_bank_statement_line"
+                ".MATCH_AT_ONCE",
+                4,
+            ),
+            self.capture_triggers(cron.id) as triggers,
+        ):
+            lines = self.imported(
+                *((move.name, move.amount_total) for move in invoices),
+                partner_name="a customer by name",
+            )
+        self.assertEqual(len(triggers.records), 1)
+        self.assertEqual(set(lines.mapped("is_reconciled")), {False})
+        self.assertFalse(lines.partner_id)
+        by_hand = lines[0]
+        by_hand.partner_id = self.partner_a
+        by_hand._add_account_move_line(invoices[1].line_ids.filtered("debit"))
+        data = by_hand.reconcile_data
+
+        call = type(lines)._pan_match_now
+        broken = lines[1]
+
+        def fails(record):
+            call(record)
+            if broken in record:
+                raise ValueError("broken")
+
+        with (
+            self.enter_registry_test_mode(),
+            patch.object(type(lines), "_pan_match_now", fails),
+            mute_logger(
+                "odoo.addons.pan_accounting.models.account_bank_statement_line"
+            ),
+        ):
+            cron.method_direct_trigger()
+        self.env.invalidate_all()
+        self.assertFalse(any(lines.mapped("pan_to_match")))
+        self.assertEqual(by_hand.reconcile_data, data)
+        self.assertEqual(
+            lines.mapped("is_reconciled"), [False, False, False, False, False]
+        )
+        self.assertEqual(lines[2:].partner_id, self.partner_b)
 
     def test_a_part_of_the_amount(self):
         invoice = self.invoice(100.0, "INV/2026/00012")
@@ -225,7 +552,11 @@ class TestAutoReconcile(AccountTestInvoicingCommon):
 
     def test_paid_in_two_parts_in_one_file(self):
         invoice = self.invoice(100.0, "INV/2026/00012")
-        lines = self.imported(("INV/2026/00012", 40.0), ("INV/2026/00012", 60.0))
+        lines = self.imported(
+            ("INV/2026/00012", 40.0),
+            ("INV/2026/00012", 60.0),
+            partner_id=self.partner_a.id,
+        )
         self.assertEqual(lines.mapped("is_reconciled"), [True, True])
         self.assertEqual(invoice.payment_state, "paid")
 
@@ -249,7 +580,7 @@ class TestAutoReconcile(AccountTestInvoicingCommon):
         for text in ("Factuur 1001", "1001"):
             bill = self.invoice(50.0, move_type="in_invoice", payment_reference="1001")
             for amount, contact, booked in (
-                (-12.0, self.partner_a, False),
+                (-52.0, self.partner_a, False),
                 (-50.0, self.partner_b, False),
                 (-50.0, self.env["res.partner"], False),
                 (-50.0, self.partner_a, True),
@@ -257,9 +588,8 @@ class TestAutoReconcile(AccountTestInvoicingCommon):
                 line = self.imported((text, amount), partner_id=contact.id)
                 self.assertEqual(line.is_reconciled, booked, (text, amount))
                 # Only the contact is missing: the user can validate it
-                if not booked:
-                    ready = bool(line.reconcile_data_info["counterparts"])
-                    self.assertEqual(ready, not contact, (text, amount))
+                if not booked and not contact:
+                    self.assertTrue(line.reconcile_data_info["counterparts"])
             self.assertEqual(bill.payment_state, "paid")
 
     def test_a_reference_without_a_digit(self):
@@ -281,6 +611,16 @@ class TestAutoReconcile(AccountTestInvoicingCommon):
         line = self.imported(("Order 1001", -12.4), partner_id=self.partner_a.id)
         self.assertTrue(line.is_reconciled)
 
+    def test_the_reference_of_a_vendor_without_the_contact(self):
+        """A word and a number: another shop can have it too, for the same amount"""
+        bill = self.invoice(
+            500.0, move_type="in_invoice", payment_reference="Order 1001"
+        )
+        line = self.imported(("Order 1001", -500.0))
+        self.assertFalse(line.is_reconciled)
+        self.assertTrue(line.reconcile_data_info["counterparts"], "a suggestion")
+        self.assertEqual(bill.amount_residual, 500.0)
+
     def test_the_end_of_a_number_that_is_a_date(self):
         self.invoice(100.0, payment_reference="INV-12-2026")
         lines = self.imported(("2026", 100.0), ("12-2026", 100.0))
@@ -291,7 +631,8 @@ class TestAutoReconcile(AccountTestInvoicingCommon):
             80.0, move_type="in_invoice", payment_reference="F 2026-778"
         )
         self.assertFalse(self.imported(("Bill F2026-778", 80.0)).is_reconciled)
-        self.assertTrue(self.imported(("Bill f 2026 778", -80.0)).is_reconciled)
+        line = self.imported(("Bill f 2026 778", -80.0), partner_id=self.partner_a.id)
+        self.assertTrue(line.is_reconciled)
         self.assertEqual(bill.payment_state, "paid")
 
     def test_another_currency(self):

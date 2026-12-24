@@ -12,6 +12,8 @@ from odoo import fields, models
 from odoo.exceptions import UserError
 from odoo.tools import html2plaintext
 
+from ..models.account_bank_statement_line import MATCH_AT_ONCE
+
 # What banks write when there is no reference.
 NO_REFERENCE = ("", "/", "NOTPROVIDED", "NONREF")
 
@@ -132,6 +134,11 @@ class AccountStatementImport(models.TransientModel):
         when all that the bank wrote is the same.
         A sheet has no such name, and downloads overlap, so there the day counts.
         One statement at a time: two in one zip can overlap too."""
+        result["pan_count"] = result.get("pan_count", 0) + sum(
+            len(st_vals["transactions"]) for st_vals in stmts_vals
+        )
+        if later := result["pan_count"] > MATCH_AT_ONCE:
+            self = self.with_context(pan_match_later=True)
         ignored, batches, skipped = [], [], []
         booked, doubtful = Counter(), defaultdict(list)
         for st_vals in stmts_vals:
@@ -143,7 +150,7 @@ class AccountStatementImport(models.TransientModel):
             doubtful[journal] += maybe
             ignored += known
             own = {"statement_ids": [], "notifications": []}
-            super()._create_bank_statements([st_vals], own)
+            super(AccountStatementImport, self)._create_bank_statements([st_vals], own)
             result["statement_ids"] += own["statement_ids"]
             result["notifications"] += [
                 text for text in own["notifications"] if not known
@@ -163,6 +170,11 @@ class AccountStatementImport(models.TransientModel):
             if names:
                 result["notifications"].append(text % _names(names))
         result["notifications"] += self._pan_tell_doubtful(booked, doubtful)
+        text = self.env._(
+            "These transactions are matched with invoices in the next few minutes."
+        )
+        if later and sum(booked.values()) and text not in result["notifications"]:
+            result["notifications"].append(text)
 
     def _pan_tell_doubtful(self, booked, doubtful):
         """A period that came in before is one sentence, a few transactions are named."""

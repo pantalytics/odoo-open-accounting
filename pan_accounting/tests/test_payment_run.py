@@ -130,7 +130,7 @@ class TestPaymentRun(AccountTestInvoicingCommon):
         self.assertEqual(bills[0].partner_bank_id, second)
 
     def test_the_text_for_the_vendor(self):
-        """The vendor's number, and never the number of our entry"""
+        """The vendor's number. Without one it is ours, with a day anybody can read."""
         vendor = self.vendors[0]
         with_ref = self.book(vendor, 100.0, ref="F-778")
         without = self.book(self.vendors[1], 50.0, ref=False)
@@ -139,9 +139,7 @@ class TestPaymentRun(AccountTestInvoicingCommon):
         self.assertEqual(sorted(paid.values()), [50.0, 70.0])
         texts = [node.text for node in xml.iterfind(".//{*}RmtInf/{*}Ustrd")]
         self.assertEqual(texts[0], "F-778")
-        self.assertRegex(texts[1], r"^Invoice .*20\d\d")
-        ours = (with_ref | without).mapped("name")
-        self.assertFalse([t for t in texts for name in ours if name in t])
+        self.assertEqual(texts[1], f"{without.name} {without.invoice_date.isoformat()}")
 
     def pay_part(self, bill, amount):
         """A correction by hand, matched with the bill"""

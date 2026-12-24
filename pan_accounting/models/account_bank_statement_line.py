@@ -1,23 +1,48 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
-from odoo import models
+import logging
+from collections import defaultdict
+
+from odoo import api, fields, models
 from odoo.tools import SQL, float_compare
 
-# So many letters and digits, or it is not an invoice number or a part of one
-MIN_PART = 4
-# "december 2026", "week 50" and "Q4-2026" say when, not which invoice
-DATE_WORDS = (
-    "jan(uari|uary)?|feb(ruari|ruary)?|maart|mrt|mar(ch)?|apr(il)?|mei|may|juni?|june"
-    "|juli?|july|aug(ustus|ust)?|sept?(ember)?|o[kc]t(ober)?|nov(ember)?|de[ck](ember)?"
-    "|weeknummer|weeknr|weken|weeks?|wk|kwartaal|kwart|kw|quarter|q|jaar|year"
-    "|maand|month|periode|period|dag|day|e|ste|de|st|nd|rd|th|t|m|tm|van|of|en|and"
-    "|the|het|per|datum|date"
+from .bank_text import (
+    LOWER,
+    MIN_NUMBER,
+    SEPARATORS,
+    UPPER,
+    ends_with,
+    has_check_number,
+    has_letters,
+    numbers,
+    plain,
+    tells_apart,
+    words,
 )
+
+_logger = logging.getLogger(__name__)
+
+# More transactions than this in one import are matched by a scheduled action
+MATCH_AT_ONCE = 200
+MATCH_PER_BATCH = 50
 
 
 class AccountBankStatementLine(models.Model):
     _inherit = "account.bank.statement.line"
+
+    pan_contact_guessed = fields.Boolean(
+        string="Contact Found by Name",
+        help="The contact was found by a name that looks like it, not by the bank "
+        "account. Nothing is booked on it without a check.",
+        copy=False,
+    )
+    pan_to_match = fields.Boolean(string="Waiting to Be Matched", copy=False)
+
+    def write(self, vals):
+        if "partner_id" in vals and "pan_contact_guessed" not in vals:
+            vals = {**vals, "pan_contact_guessed": False}
+        return super().write(vals)
 
     def _recompute_suspense_line(self, data, *args, **kwargs):
         """Two repairs of what OCA does when the user picks and drops items.
@@ -41,157 +66,301 @@ class AccountBankStatementLine(models.Model):
             )
         return res
 
-    def _do_auto_reconcile_invoices_query(self):
-        """An invoice is matched only when the bank's text is about that invoice, and
-        booked by itself only when there is no doubt.
+    # Which contact -------------------------------------------------------------
 
-        OCA takes any open invoice of which the number, the payment reference or the
+    def _pan_is_for_later(self):
+        """A bank file of a year would keep the user waiting until the server stops it"""
+        context = self.env.context
+        return not context.get("pan_matching") and (
+            context.get("pan_match_later") or len(self) > MATCH_AT_ONCE
+        )
+
+    def _retrieve_partner(self):
+        """OCA takes any contact whose name contains the one the bank gives. That is good
+        enough for a suggestion. Known is a contact by its bank account, or one that was
+        on the line already."""
+        if self._pan_is_for_later():
+            return
+        open_lines = self.filtered(lambda line: not line.is_reconciled)
+        given = open_lines.filtered("partner_id")
+        super()._retrieve_partner()
+        found = open_lines.filtered("partner_id")
+        numbers_of = {
+            line: "".join(
+                char for char in line.account_number if char.isalnum()
+            ).upper()
+            for line in found
+            if line.account_number
+        }
+        owners = defaultdict(set)
+        for account in (
+            self.env["res.partner.bank"]
+            .sudo()
+            .search(
+                [
+                    ("sanitized_acc_number", "in", list(set(numbers_of.values()))),
+                    ("company_id", "in", [False, *found.company_id.ids]),
+                    ("partner_id.active", "=", True),
+                ]
+            )
+        ):
+            for company in account.company_id or found.company_id:
+                owners[account.sanitized_acc_number, company].add(
+                    account.partner_id.commercial_partner_id
+                )
+        guessed = found.filtered(
+            lambda line: (
+                (people := owners[numbers_of.get(line), line.company_id])
+                != {line.partner_id.commercial_partner_id}
+                and (people or line not in given)
+            )
+        )
+        guessed.write({"pan_contact_guessed": True})
+
+    # Which invoice -------------------------------------------------------------
+
+    def _pan_items_query(self, texts, tails, amounts):
+        """The open items with one of these numbers as a reference, and those of one of
+        these amounts whose number ends in one of these digits. It goes once through what
+        is open: with so many bank lines each line cannot do that by itself."""
+
+        def is_plain(label):
+            return SQL(
+                "regexp_replace(translate(%s, %s, %s), %s, '', 'g')",
+                label,
+                UPPER,
+                LOWER,
+                SEPARATORS,
+            )
+
+        def is_in(value, options, kind):
+            return SQL(
+                "%s IN (SELECT unnest(%s::%s[]))", value, list(options), SQL(kind)
+            )
+
+        reference = SQL.identifier("t", "plain")
+        return SQL(
+            """
+            SELECT ml.id, ml.company_id, ml.currency_id, ml.amount_residual_currency,
+                   m.commercial_partner_id, m.payment_reference, ml.ref, m.name,
+                   m.move_type IN ('out_invoice', 'out_refund', 'out_receipt')
+              FROM account_move_line ml
+              JOIN account_account a ON a.id = ml.account_id AND a.reconcile
+              JOIN account_move m ON m.id = ml.move_id
+             WHERE ml.parent_state = 'posted'
+               AND NOT ml.reconciled
+               AND ml.company_id IN %(companies)s
+               AND EXISTS (
+                       SELECT 1
+                         FROM (VALUES (%(payment_reference)s), (%(ref)s), (%(name)s))
+                              AS t(plain)
+                        WHERE %(is_named)s OR (%(is_tail)s AND %(is_amount)s)
+                   )
+          ORDER BY ml.id
+            """,
+            companies=tuple(self.company_id.ids),
+            payment_reference=is_plain(SQL.identifier("m", "payment_reference")),
+            ref=is_plain(SQL.identifier("ml", "ref")),
+            name=is_plain(SQL.identifier("m", "name")),
+            is_named=is_in(reference, texts, "text"),
+            is_tail=is_in(SQL("right(%s, %s)", reference, MIN_NUMBER), tails, "text"),
+            is_amount=is_in(
+                SQL("ml.amount_residual_currency::float8"), amounts, "float8"
+            ),
+        )
+
+    def _pan_matches(self):
+        """The open items that the bank's text names, and what is certain enough to book.
+
+        Returns {line id: (item ids, certain)}. Two candidates are a choice, and that is
+        for a person. Booked without knowing the contact is only
+        - our own invoice number, with its letters, for exactly what is open
+        - a reference with a check number that is right and is on one open item, for
+          exactly what is open
+        and with a contact that is known, for an item of that contact
+        - its number or reference, or the last digits of it, for exactly what is open
+        - a part of what is open, when the reference is more than a date
+        - all invoices named in the text, when they add up to the payment"""
+        self.flush_recordset()
+        self.env["account.move"].flush_model()
+        self.env["account.move.line"].flush_model()
+        named = {line: numbers(line.payment_ref) for line in self}
+        ends = {
+            line: {
+                word
+                for word in words(line.payment_ref)
+                if len(word) >= MIN_NUMBER and word.isdecimal()
+            }
+            for line in self
+        }
+        amounts = {
+            line: line.amount_currency if line.foreign_currency_id else line.amount
+            for line in self
+        }
+        texts = set().union(*named.values())
+        if not texts:
+            return {}
+        self.env.cr.execute(
+            self._pan_items_query(
+                texts,
+                {word[-MIN_NUMBER:] for some in ends.values() for word in some},
+                set(amounts.values()),
+            )
+        )
+        # Many items can have a year or a word as their reference. Those are looked up
+        # with the amount.
+        clear, vague, tails = defaultdict(list), defaultdict(list), defaultdict(list)
+        used = defaultdict(set)
+        for (
+            id_,
+            company,
+            currency,
+            amount,
+            contact,
+            *labels,
+            is_ours,
+        ) in self.env.cr.fetchall():
+            own = labels[-1] if is_ours else None
+            cents = round(amount, 2)
+            for label in {label for label in labels if label}:
+                key = plain(label)
+                item = (id_, currency, float(amount), contact, label, label == own)
+                used[company, key].add(id_)
+                if tells_apart(label):
+                    clear[company, key].append(item)
+                else:
+                    vague[company, key, currency, float(cents)].append(item)
+                end = company, currency, float(cents), key[-MIN_NUMBER:]
+                tails[end].append(item)
+        found = {}
+        for line in self:
+            amount, company = amounts[line], line.company_id
+            money = (
+                line.foreign_currency_id
+                or line.journal_id.currency_id
+                or company.currency_id
+            )
+            contact = line.partner_id.commercial_partner_id.id
+            known = bool(contact) and not line.pan_contact_guessed
+            certain, sums = {}, {}
+            cents = round(amount, 2)
+            for key in named[line]:
+                for id_, currency, rest, owner, label, own in clear.get(
+                    (company.id, key), []
+                ) + vague.get((company.id, key, money.id, cents), []):
+                    if contact and owner != contact:
+                        continue
+                    is_clear = tells_apart(label)
+                    if is_clear:
+                        sums[id_] = rest if currency == money.id else None
+                    if rest * amount <= 0:
+                        continue
+                    same = currency == money.id
+                    exact = same and money.compare_amounts(rest, amount) == 0
+                    part = same and money.compare_amounts(abs(rest), abs(amount)) > 0
+                    # A part, or more than is open: a date is not enough for that
+                    if not exact and not (is_clear and (known or has_letters(label))):
+                        continue
+                    certain[id_] = certain.get(id_, False) or bool(
+                        (exact and known)
+                        or (exact and own and has_letters(label))
+                        or (
+                            exact
+                            and has_check_number(label)
+                            and len(used[company.id, key]) == 1
+                        )
+                        or (part and known)
+                    )
+            if not certain:
+                for word in ends[line]:
+                    end = company.id, money.id, cents, word[-MIN_NUMBER:]
+                    for id_, _currency, _rest, owner, label, _own in tails.get(end, []):
+                        if ends_with(label, word) and contact in (False, owner):
+                            certain[id_] = known
+            if (
+                known
+                and len(sums) > 1
+                and None not in sums.values()
+                and money.compare_amounts(sum(sums.values()), amount) == 0
+            ):
+                found[line.id] = (list(sums), True)
+            elif len(certain) == 1:
+                found[line.id] = (list(certain), all(certain.values()))
+        return found
+
+    def _do_auto_reconcile_invoices_query(self):
+        """OCA takes any open invoice of which the number, the payment reference or the
         label *contains* the bank's text. A bank that sends no text sends "/", and that is
         in every invoice number: with one open invoice any receipt paid it. And "Invoice
-        INV/2026/00012, thanks" was matched with nothing. Booked by itself is:
-        - a text that is our own number, spaces and signs aside
-        - a text with the number or the reference in it: what is open exactly, or a part
-          of it when the contact of the line is the one of the invoice
-        - a text that is the end of the number, for exactly what is open
-        A reference without letters, or a date, is in many texts by chance. That needs the
-        contact and the exact amount, also when it is all the text there is. What misses
-        only the contact is a suggestion for the user (without pan_auto_reconcile)."""
+        INV/2026/00012, thanks" was matched with nothing. See _pan_matches for ours."""
         query = super()._do_auto_reconcile_invoices_query()
-        oca = [clause for clause in query._where_clauses if "ILIKE" in clause.code]
-        if len(oca) != 1:
-            raise NotImplementedError("account_reconcile_oca matches in another way")
-        query._where_clauses.remove(oca[0])
+        for text in ("ILIKE", "is NULL OR"):
+            oca = [clause for clause in query._where_clauses if text in clause.code]
+            if len(oca) != 1:
+                raise NotImplementedError(
+                    "account_reconcile_oca matches in another way"
+                )
+            query._where_clauses.remove(oca[0])
+        pairs = [
+            (line, items[0])
+            for line, items in self.env.context.get("pan_pairs", ())
+            if len(items) == 1
+        ] or [(0, 0)]
+        query.add_where(
+            SQL(
+                "%s IN %s",
+                SQL.identifier("account_move_line", "id"),
+                tuple(item for _line, item in pairs),
+            )
+        )
         query.add_join(
             "JOIN",
             "pan_match",
-            SQL("(%s)", self._pan_match_query()),
+            SQL(
+                "(SELECT * FROM (VALUES %s) AS v(line_id, item_id))",
+                SQL(", ").join(SQL("(%s, %s)", *pair) for pair in pairs),
+            ),
             SQL(
                 "pan_match.line_id = %s AND pan_match.item_id = %s",
                 SQL.identifier(self._table, "id"),
                 SQL.identifier("account_move_line", "id"),
             ),
         )
-        if self.env.context.get("pan_auto_reconcile"):
-            query.having = SQL("%s AND bool_and(pan_match.certain)", query.having)
         return query
 
-    def _pan_match_query(self):
-        """Each bank line with each open item its text is about, and if that is certain.
-        What is the same for all items of a line is worked out once, and the other way
-        around: a file of 300 lines and 4000 open items is a million pairs."""
-
-        def plain(text):
-            return SQL("regexp_replace(lower(%s), '[^[:alnum:]]', '', 'g')", text)
-
-        def is_number(text):
-            """Letters alone, or a few digits, are in the text by chance"""
-            return SQL(
-                "(length(%(text)s) >= %(min)s AND %(text)s ~ '[0-9]')",
-                text=plain(text),
-                min=MIN_PART,
-            )
-
-        def is_clear(text):
-            """A number with letters in it that are not a date"""
-            return SQL(
-                "(%s AND regexp_replace(regexp_replace(lower(%s), '[^[:alpha:]]+', ' ', "
-                "'g'), %s, '', 'g') ~ '[[:alpha:]]')",
-                is_number(text),
-                text,
-                rf"\m({DATE_WORDS})\M",
-            )
-
-        label = SQL.identifier("st", "payment_ref")
-        text = SQL.identifier("t", "label")
-        return SQL(
-            """
-            WITH line AS MATERIALIZED (
-                SELECT st.id, st.company_id, st.partner_id,
-                       lower(st.payment_ref) AS label,
-                       %(line_plain)s AS plain,
-                       %(line_number)s AS is_number,
-                       -- "00012", and not a year or a date
-                       (%(line_clear)s OR st.payment_ref ~ '[0-9]{5,}[^0-9]*$')
-                           AS is_clear,
-                       COALESCE(st.foreign_currency_id, j.currency_id, c.currency_id)
-                           AS currency_id,
-                       abs(CASE WHEN st.foreign_currency_id IS NULL
-                                THEN st.amount ELSE st.amount_currency END) AS amount
-                  FROM account_bank_statement_line st
-                  JOIN account_journal j ON j.id = st.journal_id
-                  JOIN res_company c ON c.id = st.company_id
-                 WHERE st.id IN %(ids)s
-            ), item AS MATERIALIZED (
-                SELECT ml.id, ml.company_id, ml.currency_id, m.partner_id,
-                       abs(ml.amount_residual_currency) AS amount,
-                       t.own,
-                       %(item_plain)s AS plain,
-                       %(item_number)s AS is_number,
-                       %(item_clear)s AS is_clear,
-                       -- INV/2026/0001 also as "inv 2026 0001", not in INV/2026/00012
-                       '(^|[^[:alnum:]])' || regexp_replace(
-                           lower(t.label), '[^[:alnum:]]+', '[^[:alnum:]]*', 'g'
-                       ) || '($|[^[:alnum:]])' AS pattern
-                  FROM account_move_line ml
-                  JOIN account_account a ON a.id = ml.account_id AND a.reconcile
-                  JOIN account_move m ON m.id = ml.move_id
-            CROSS JOIN LATERAL (VALUES (m.payment_reference, FALSE),
-                                       (m.name, TRUE),
-                                       (ml.ref, FALSE)) AS t(label, own)
-                 WHERE ml.parent_state = 'posted'
-                   AND NOT ml.reconciled
-                   AND ml.company_id IN %(companies)s
-                   AND %(item_plain)s != ''
-            ), pair AS MATERIALIZED (
-                SELECT line.id AS line_id, item.id AS item_id,
-                       item.own, item.is_clear,
-                       line.is_clear AS is_clear_end,
-                       line.plain = item.plain AS is_same,
-                       CASE WHEN item.is_number AND strpos(line.plain, item.plain) > 0
-                            THEN line.label ~ item.pattern
-                            ELSE FALSE END AS is_inside,
-                       line.is_number
-                           AND right(item.plain, length(line.plain)) = line.plain
-                           AS is_end,
-                       COALESCE(line.partner_id = item.partner_id, FALSE) AS is_contact,
-                       line.currency_id = item.currency_id
-                           AND line.amount = item.amount AS is_exact,
-                       line.currency_id = item.currency_id
-                           AND line.amount <= item.amount AS is_part
-                  FROM line
-                  JOIN item
-                    ON item.company_id = line.company_id
-                   AND (strpos(line.plain, item.plain) > 0
-                        OR strpos(item.plain, line.plain) > 0)
-                 WHERE line.plain != ''
-            )
-            SELECT line_id, item_id,
-                   bool_or(
-                       -- nobody else uses our own number
-                       (is_same AND is_clear AND (own OR is_exact OR is_contact))
-                       OR (is_inside AND is_clear AND is_exact)
-                       OR (is_inside AND is_clear AND is_part AND is_contact)
-                       OR (is_end AND is_clear AND is_clear_end AND is_exact)
-                       OR ((is_same OR is_inside) AND is_exact AND is_contact)
-                   ) AS certain
-              FROM pair
-             WHERE (is_same AND is_clear)
-                OR (is_inside AND is_clear AND is_part)
-                OR ((is_same OR is_inside OR is_end) AND is_exact)
-          GROUP BY line_id, item_id
-            """,
-            ids=tuple(self.ids),
-            companies=tuple(self.company_id.ids),
-            line_plain=plain(label),
-            line_number=is_number(label),
-            line_clear=is_clear(label),
-            item_plain=plain(text),
-            item_number=is_number(text),
-            item_clear=is_clear(text),
+    def _do_auto_reconcile_invoices(self):
+        if not self:
+            return self, self
+        only_certain = self.env.context.get("pan_auto_reconcile")
+        pairs = tuple(
+            (line, tuple(items))
+            for line, (items, certain) in self._pan_matches().items()
+            if certain or not only_certain
         )
+        _rest, done = super(
+            AccountBankStatementLine, self.with_context(pan_pairs=pairs)
+        )._do_auto_reconcile_invoices()
+        done = self.browse(done.ids)
+        for line_id, items in pairs:
+            if len(items) == 1:
+                continue
+            line = self.browse(line_id)
+            line.reconcile_data_info = line._default_reconcile_data()
+            found = self.env["account.move.line"].browse(items)
+            # First what goes the other way, or an invoice gets less than its credit
+            # note makes room for
+            for item in found.sorted(lambda item: item.balance * line.amount > 0):
+                line._add_account_move_line(item)
+            if line.reconcile_data_info.get("can_reconcile"):
+                done |= line
+        return self - done, done
 
     def _auto_reconcile(self):
         """What is not certain enough to book is ready for the user to validate"""
+        if self._pan_is_for_later():
+            self.write({"pan_to_match": True})
+            self.env.ref("pan_accounting.ir_cron_match_bank_lines").sudo()._trigger()
+            return None
         result = super(
             AccountBankStatementLine, self.with_context(pan_auto_reconcile=True)
         )._auto_reconcile()
@@ -203,6 +372,40 @@ class AccountBankStatementLine(models.Model):
         )
         waiting._do_auto_reconcile_invoices()
         return result
+
+    @api.model
+    def _pan_cron_match(self):
+        """The bank lines of a big import, a few at a time. A line that somebody works on
+        already is left alone, and one that fails waits for the user."""
+        waiting = [("pan_to_match", "=", True)]
+        while lines := self.search(waiting, limit=MATCH_PER_BATCH, order="id"):
+            lines.write({"pan_to_match": False})
+            for some in lines.grouped("company_id").values():
+                try:
+                    with self.env.cr.savepoint():
+                        some._pan_match_now()
+                except Exception:
+                    _logger.warning("Matching bank lines one by one", exc_info=True)
+                    self.env.invalidate_all()
+                    for line in some:
+                        try:
+                            with self.env.cr.savepoint():
+                                line._pan_match_now()
+                        except Exception:
+                            _logger.exception("Bank line %s is not matched", line.id)
+                            self.env.invalidate_all()
+            if not self.env["ir.cron"]._commit_progress(
+                len(lines), remaining=self.search_count(waiting)
+            ):
+                break
+
+    def _pan_match_now(self):
+        todo = self.with_company(self.company_id).with_context(pan_matching=True)
+        todo = todo.filtered(
+            lambda line: not (line.is_reconciled or line.reconcile_data)
+        )
+        todo._retrieve_partner()
+        todo._auto_reconcile()
 
     def reconcile_bank_line(self):
         """At an import OCA looks up all matches first and books them after that. So when

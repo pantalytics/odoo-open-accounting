@@ -43,6 +43,7 @@ class VatStatement(models.Model):
         string="Before you file", compute="_compute_pan_check_messages"
     )
     pan_ready = fields.Boolean(compute="_compute_pan_check_messages")
+    pan_open_when_posted = fields.Text(readonly=True, copy=False)
 
     @api.model
     def default_get(self, fields_list):
@@ -110,12 +111,16 @@ class VatStatement(models.Model):
         "line_ids.btw",
         "pan_icp_line_ids.vat",
         "pan_icp_line_ids.amount_total",
+        "state",
     )
     def _compute_pan_check_messages(self):
         for statement in self:
             messages = statement._pan_checks()
-            statement.pan_check_messages = "\n".join(f"- {m}" for m in messages)
-            statement.pan_ready = not messages
+            text = "\n".join(f"- {m}" for m in messages)
+            if statement.state != "draft" and statement.pan_open_when_posted:
+                text = statement.pan_open_when_posted
+            statement.pan_check_messages = text
+            statement.pan_ready = not text
 
     # ICP ---------------------------------------------------------------------
 
@@ -204,6 +209,44 @@ class VatStatement(models.Model):
                     )
                 )
 
+    # Posting -----------------------------------------------------------------
+
+    def post(self):
+        """What was open is kept, for the PDF and for who looks back. An entry with only
+        a tax grid that was named here is on this return: the next one is silent."""
+        self.ensure_one()
+        by_hand = self._pan_tagged_by_hand() | self._pan_tagged_by_hand(earlier=True)
+        self.pan_open_when_posted = self.pan_check_messages
+        res = super().post()
+        by_hand.move_id.filtered(lambda move: not move.l10n_nl_vat_statement_id).write(
+            {"l10n_nl_vat_statement_id": self.id}
+        )
+        return res
+
+    def pan_confirm_post(self):
+        return self._pan_confirm("post")
+
+    def pan_confirm_finalize(self):
+        return self._pan_confirm("finalize")
+
+    def _pan_confirm(self, step):
+        self.ensure_one()
+        if self.pan_ready:
+            return getattr(self, step)()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Before you file"),
+            "res_model": "pan.l10n.nl.vat.confirm",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_statement_id": self.id, "default_step": step},
+        }
+
+    def _get_all_statement_move_lines(self):
+        """Posted, OCA takes every item of the entries. One without a tax is not counted."""
+        items = super()._get_all_statement_move_lines()
+        return items.filtered(lambda ml: ml.tax_ids or ml.tax_line_id)
+
     def reset(self):
         moves = self.env["account.move"].search(
             [("l10n_nl_vat_statement_id", "in", self.ids)]
@@ -214,6 +257,7 @@ class VatStatement(models.Model):
         # nothing. Clear it on the entries too (to report upstream).
         self.env.invalidate_all()
         moves.write({"l10n_nl_vat_statement_id": False})
+        self.pan_open_when_posted = False
         self.pan_icp_update()
         return res
 
@@ -278,19 +322,13 @@ class VatStatement(models.Model):
         if untagged:
             messages.append(
                 self.env._(
-                    "VAT without a Dutch rubriek, so not on this return: %(moves)s.",
+                    "VAT without a Dutch rubriek, so not on this return: %(moves)s "
+                    "(%(amount)s).",
+                    amount=formatLang(self.env, -sum(untagged.mapped("balance"))),
                     moves=", ".join(sorted(set(untagged.move_id.mapped("name")))),
                 )
             )
-        if by_hand := self._pan_tagged_by_hand():
-            messages.append(
-                self.env._(
-                    "Entries with a Dutch rubriek but without a tax, so not on this "
-                    "return: %(moves)s. Set the tax on the item, or file the amount "
-                    "yourself.",
-                    moves=", ".join(sorted(set(by_hand.move_id.mapped("name")))),
-                )
-            )
+        messages += self._pan_check_by_hand()
         messages += self._pan_check_left_out()
         # 5d to 5f are not in the 2026 Toelichting bij de btw-aangifte.
         odd = self.line_ids.filtered(
@@ -306,18 +344,82 @@ class VatStatement(models.Model):
             )
         return messages
 
-    def _pan_tagged_by_hand(self):
+    def _pan_per_rubriek(self, items):
+        """{(code, column): (amount, entries)} with the sign the return has"""
+        tags, found = self._get_tags_map(), {}
+        for item in items:
+            for tag in item.tax_tag_ids.filtered(lambda tag: tag.id in tags):
+                code, column = tags[tag.id]
+                code = self._strip_sign_in_tag_code(code)
+                column = "btw" if column == "btw" else "omzet"
+                bought = code in ("2a", "4a", "4b") and column == "omzet"
+                amount = item.balance if bought or code == "5b" else -item.balance
+                total, moves = found.get((code, column), (0.0, item.move_id))
+                found[code, column] = (total + amount, moves | item.move_id)
+        return {
+            key: found[key]
+            for key in sorted(found)
+            if not self.currency_id.is_zero(found[key][0])
+        }
+
+    def _pan_rubriek_name(self, code, column):
+        if column == "btw":
+            return self.env._("%s VAT", code)
+        return self.env._("%s turnover", code)
+
+    def _pan_names(self, moves):
+        moves = moves.sorted(lambda move: (move.date, move.id))
+        return ", ".join(moves[:10].mapped("name")) + (", ..." if moves[10:] else "")
+
+    def _pan_check_by_hand(self):
+        """The amount to add, and no advice to set a tax: that would make turnover of the
+        amount, with VAT on top."""
+        messages = []
+        for earlier in (False, True):
+            items = self._pan_tagged_by_hand(earlier)
+            for (code, column), (amount, moves) in self._pan_per_rubriek(items).items():
+                values = {
+                    "rubriek": self._pan_rubriek_name(code, column),
+                    "amount": formatLang(self.env, amount),
+                    "moves": self._pan_names(moves),
+                }
+                text = (
+                    self.env._(
+                        "%(rubriek)s: %(amount)s from before this period (%(moves)s). "
+                        "Add this yourself.",
+                        **values,
+                    )
+                    if earlier
+                    else self.env._(
+                        "%(rubriek)s: %(amount)s (%(moves)s). Add this yourself.",
+                        **values,
+                    )
+                )
+                if code == "3b":
+                    text += " " + self.env._("Also on the ICP declaration.")
+                if (code, column) == ("1e", "btw"):
+                    text = self.env._(
+                        "%(rubriek)s: %(amount)s (%(moves)s). There is no such box, so "
+                        "correct the entry.",
+                        **values,
+                    )
+                messages.append(text)
+        return messages
+
+    def _pan_tagged_by_hand(self, earlier=False):
         """A correction by hand, such as private use at 1d: only a tax grid on the item.
         OCA reads the items with a tax, so nobody would know that this one is missing."""
-        day = "move_id.invoice_date" if self.is_invoice_basis else "date"
-        period = Domain(day, ">=", self.from_date) & Domain(day, "<=", self.to_date)
-        if self.is_invoice_basis:
-            period |= (
-                Domain(day, "=", False)
-                & Domain("date", ">=", self.from_date)
+        items = self.env["account.move.line"]
+        if earlier:
+            period = self._pan_before()
+            if not period:
+                return items
+        else:
+            period = self._pan_days(
+                Domain("date", ">=", self.from_date)
                 & Domain("date", "<=", self.to_date)
             )
-        return self.env["account.move.line"].search(
+        return items.search(
             period
             & Domain("company_id", "in", self._get_company_ids_full_list())
             & Domain("parent_state", "=", "posted")
@@ -328,11 +430,20 @@ class VatStatement(models.Model):
             & Domain("balance", "!=", 0)
         )
 
-    def _pan_check_left_out(self):
-        """Entries with VAT from before this period that are on no return, whatever their
-        age: OCA's tab shows the last three months. The books start with the first return
-        that was posted here. What is older was reported elsewhere, unless it was entered
-        after that return was posted."""
+    def _pan_days(self, dates):
+        """A domain on the date, on the day that counts for this company"""
+        if not self.is_invoice_basis:
+            return dates
+        return (
+            Domain("move_id.invoice_date", "=", False) & dates
+        ) | dates.map_conditions(
+            lambda c: Domain("move_id.invoice_date", c.operator, c.value)
+        )
+
+    def _pan_before(self):
+        """What can be on no return, from before this period. The books start with the
+        first return that was posted here. What is older was reported elsewhere, unless it
+        was entered after that return was posted."""
         first = self.search(
             [
                 ("company_id", "=", self.company_id.id),
@@ -343,44 +454,45 @@ class VatStatement(models.Model):
             limit=1,
         )
         if not first or self.state != "draft":
-            return []
-        day = "move_id.invoice_date" if self.is_invoice_basis else "date"
-        since = Domain(day, ">=", first.from_date) & Domain(day, "<", self.from_date)
-        if self.is_invoice_basis:
-            since |= (
-                Domain(day, "=", False)
-                & Domain("date", ">=", first.from_date)
-                & Domain("date", "<", self.from_date)
-            )
+            return None
+        since = self._pan_days(
+            Domain("date", ">=", first.from_date) & Domain("date", "<", self.from_date)
+        )
         if first.date_posted:
-            older = Domain(day, "<", first.from_date)
-            if self.is_invoice_basis:
-                older |= Domain(day, "=", False) & Domain("date", "<", first.from_date)
-            since |= older & Domain("move_id.create_date", ">", first.date_posted)
-        moves = (
-            self.env["account.move.line"]
-            .search(
-                self._init_move_line_domain()
-                & since
-                & Domain(self.env["account.move.line"]._get_tax_exigible_domain())
+            since |= self._pan_days(Domain("date", "<", first.from_date)) & Domain(
+                "move_id.create_date", ">", first.date_posted
             )
-            .move_id
+        return since
+
+    def _pan_check_left_out(self):
+        """Entries with VAT from before this period that are on no return, whatever their
+        age: OCA's tab shows the last three months."""
+        since = self._pan_before()
+        if not since:
+            return []
+        items = self.env["account.move.line"].search(
+            self._init_move_line_domain()
+            & since
+            & Domain(self.env["account.move.line"]._get_tax_exigible_domain())
         )
         # Ticked on the tab, so this return has them.
-        moves -= self.unreported_move_ids.filtered("l10n_nl_vat_statement_include")
+        added = self.unreported_move_ids.filtered("l10n_nl_vat_statement_include")
+        items = items.filtered(lambda ml: ml.move_id not in added)
+        moves = items.move_id
         if not moves:
             return []
-        moves = moves.sorted(lambda move: (move.date, move.id))
-        names = ", ".join(moves[:10].mapped("name")) + (
-            ", ..." if len(moves) > 10 else ""
+        amounts = ", ".join(
+            f"{self._pan_rubriek_name(*key)} {formatLang(self.env, amount)}"
+            for key, (amount, _moves) in self._pan_per_rubriek(items).items()
         )
         return [
             self.env._(
                 "%(count)s entries with VAT from before this period are on no return: "
-                "%(names)s. Set From Date under Include Undeclared Invoices to %(day)s, "
-                "and add them.",
+                "%(names)s (%(amounts)s). Set From Date under Include Undeclared "
+                "Invoices to %(day)s, and add them.",
                 count=len(moves),
-                names=names,
+                names=self._pan_names(moves),
+                amounts=amounts or "-",
                 day=format_date(self.env, min(m.invoice_date or m.date for m in moves)),
             )
         ]

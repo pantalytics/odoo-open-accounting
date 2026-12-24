@@ -10,6 +10,8 @@ import runpy
 import zipfile
 from datetime import date
 
+import openpyxl
+from dateutil.relativedelta import relativedelta
 from freezegun import freeze_time
 from lxml import etree
 
@@ -17,6 +19,7 @@ from odoo import Command
 from odoo.tests import Form, new_test_user, tagged
 from odoo.tools import file_path
 from odoo.tools.convert import convert_file
+from odoo.tools.misc import formatLang
 
 from ..models import filing
 from .common import DutchBooksCommon
@@ -93,6 +96,7 @@ class TestDutchBooks(DutchBooksCommon):
             "VAT without a Dutch rubriek, so not on this return: INV/",
             statement.pan_check_messages,
         )
+        self.assertIn("(21.00).", statement.pan_check_messages)
 
     def test_a_tax_grid_without_a_tax(self):
         """Private use at 1d, corrected by hand: not counted, so it is said"""
@@ -131,8 +135,154 @@ class TestDutchBooks(DutchBooksCommon):
             statement.invalidate_recordset()
             self.assertFalse(statement.pan_ready)
             self.assertIn(entry.name, statement.pan_check_messages)
+        self.assertIn("1d VAT: 42.00", statement.pan_check_messages)
         statement.post()
         self.assertIn(entry.name, statement.pan_check_messages)
+
+    def _by_hand(self, day, **grids):
+        """An entry with only tax grids: {"1a (BTW)": balance}"""
+        Tag = self.env["account.account.tag"]
+        account = self.company_data["default_account_revenue"]
+        lines = [
+            Command.create(
+                {
+                    "account_id": account.id,
+                    "balance": balance,
+                    "tax_tag_ids": [
+                        Command.set(
+                            Tag.search(
+                                [("name", "=", name), ("country_id.code", "=", "NL")]
+                            ).ids
+                        )
+                    ],
+                }
+            )
+            for name, balance in grids.items()
+        ]
+        lines.append(
+            Command.create({"account_id": account.id, "balance": -sum(grids.values())})
+        )
+        entry = self.env["account.move"].create({"date": day, "line_ids": lines})
+        entry.action_post()
+        return entry
+
+    def test_following_the_advice_gives_the_right_return(self):
+        """What the list says to add, added to our amounts, is Odoo's own report"""
+        self._book_quarter()
+        names = self.env["account.account.tag"].search(
+            [("applicability", "=", "taxes"), ("country_id.code", "=", "NL")]
+        )
+        names = [
+            n for n in names.mapped("name") if not n.startswith(("5d", "5e", "5f"))
+        ]
+        self.assertGreater(len(names), 15)
+        self._by_hand(
+            date(2026, 3, 31),
+            **{name: (-1) ** n * (100.0 + 7 * n) for n, name in enumerate(names)},
+        )
+        statement = self._statement()
+        self.assertNotIn("Set the tax", statement.pan_check_messages)
+        statement.pan_compare_update()
+        advice = statement._pan_per_rubriek(statement._pan_tagged_by_hand())
+        checked = 0
+        for line in statement.pan_compare_line_ids:
+            column = "btw" if line.column == "btw" else "omzet"
+            amount, _moves = advice.get((line.code, column), (0.0, None))
+            if not amount:
+                continue
+            checked += 1
+            self.assertAlmostEqual(
+                line.amount_ours + amount, line.amount_odoo, 2, (line.code, column)
+            )
+            what = "VAT" if column == "btw" else "turnover"
+            self.assertIn(
+                f"{line.code} {what}: {formatLang(self.env, amount)} (",
+                statement.pan_check_messages,
+            )
+        # The form has no box for VAT at 1e
+        self.assertRegex(
+            statement.pan_check_messages, r"1e VAT: .* There is no such box"
+        )
+        del advice["1e", "btw"]
+        self.assertEqual(checked, len(advice))
+        self.assertGreater(checked, 14)
+
+    def test_a_tax_grid_in_a_quarter_that_was_filed(self):
+        """Named once: in the return of its own period, or in the next one"""
+        self._book("out_invoice", self.customer_nl, 100, self.tax["btw_21"])
+        grid = {"1a (BTW)": -300.0}
+        told = self._by_hand(date(2026, 3, 1), **grid)
+        first = self._statement()
+        self.assertIn(told.name, first.pan_check_messages)
+        first.post()
+        self.assertEqual(told.l10n_nl_vat_statement_id, first)
+        turnover = first.line_ids.filtered(lambda ln: ln.code == "1a").omzet
+        self.assertEqual(turnover, 100.0)
+        late = self._by_hand(date(2026, 3, 2), **grid)
+
+        def following(quarter):
+            start = date(2026, 1 + 3 * quarter, 1)
+            made = self.env["l10n.nl.vat.statement"].create(
+                {
+                    "from_date": start,
+                    "to_date": start + relativedelta(months=3, days=-1),
+                }
+            )
+            made.statement_update()
+            return made
+
+        second = following(1)
+        self.assertFalse(second.pan_ready)
+        self.assertNotIn(told.name, second.pan_check_messages)
+        self.assertIn(
+            f"1a VAT: 300.00 from before this period ({late.name})",
+            second.pan_check_messages,
+        )
+        second.post()
+        self.assertIn(late.name, second.pan_check_messages, "it stays to be read")
+        third = following(2)
+        self.assertTrue(third.pan_ready, third.pan_check_messages)
+        second.reset()
+        self.assertIn(late.name, second.pan_check_messages)
+
+    def test_open_points_on_paper_and_at_posting(self):
+        self._book("out_invoice", self.customer_nl, 100, self.tax["btw_21"])
+        fine = self._statement()
+        self.assertTrue(fine.pan_ready)
+        self.assertIsNone(fine.pan_confirm_post())
+        self.assertEqual(fine.state, "posted")
+        fine.reset()
+        entry = self._by_hand(date(2026, 3, 1), **{"1a (BTW)": -300.0})
+        fine.statement_update()
+        fine.invalidate_recordset()
+
+        def printed():
+            Report = self.env["ir.actions.report"]
+            html = Report._render_qweb_html(
+                "l10n_nl_tax_statement.report_tax_statement", fine.ids
+            )[0].decode()
+            content = (
+                self.env["report.l10n_nl_tax_statement.report_tax_statement_xlsx"]
+                .with_context(active_model=fine._name)
+                .create_xlsx_report(fine.ids, {})[0]
+            )
+            sheet = openpyxl.load_workbook(io.BytesIO(content)).active
+            cells = [str(cell.value) for row in sheet.iter_rows() for cell in row]
+            return html, "\n".join(cells)
+
+        for step, state in (("post", "posted"), ("finalize", "final")):
+            action = getattr(fine, f"pan_confirm_{step}")()
+            self.assertNotEqual(fine.state, state, "it asks first")
+            wizard = Form(
+                self.env[action["res_model"]].with_context(**action["context"])
+            ).save()
+            self.assertIn("1a VAT: 300.00", wizard.messages)
+            for text in printed():
+                self.assertIn(f"1a VAT: 300.00 ({entry.name})", text)
+            wizard.confirm()
+            self.assertEqual(fine.state, state)
+        for text in printed():
+            self.assertIn("1a VAT: 300.00", text)
 
     def test_the_period_of_a_new_return(self):
         Statement = self.env["l10n.nl.vat.statement"]
@@ -323,6 +473,7 @@ class TestDutchBooks(DutchBooksCommon):
         statement = self._statement()
         self.assertFalse(statement.pan_ready)
         self.assertIn(late.name, statement.pan_check_messages)
+        self.assertIn("1a VAT 21.00, 1a turnover 100.00", statement.pan_check_messages)
         self.assertNotIn(old.name, statement.pan_check_messages)
 
         statement.unreported_move_from_date = date(2024, 1, 1)

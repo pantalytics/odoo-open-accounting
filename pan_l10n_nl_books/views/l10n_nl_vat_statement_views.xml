@@ -24,6 +24,37 @@
                     invisible="not format_btw"
                 />
             </xpath>
+            <!-- Something open: the same button, that asks first -->
+            <xpath expr="//button[@name='post']" position="attributes">
+                <attribute
+                    name="invisible"
+                >state != 'draft' or not pan_ready</attribute>
+            </xpath>
+            <xpath expr="//button[@name='post']" position="after">
+                <button
+                    name="pan_confirm_post"
+                    string="Post"
+                    invisible="state != 'draft' or pan_ready"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-arrow-right text-success"
+                />
+            </xpath>
+            <xpath expr="//button[@name='finalize']" position="attributes">
+                <attribute
+                    name="invisible"
+                >state != 'posted' or not pan_ready</attribute>
+            </xpath>
+            <xpath expr="//button[@name='finalize']" position="after">
+                <button
+                    name="pan_confirm_finalize"
+                    string="Finalize"
+                    invisible="state != 'posted' or pan_ready"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-stop-circle-o text-success"
+                />
+            </xpath>
             <xpath expr="//field[@name='btw_total']" position="after">
                 <field name="pan_filing_total" />
             </xpath>
