@@ -175,3 +175,4 @@ What people do with these modules, and what has to come out. Covered by:
 | U4 | administrator | upgrade from the released 19.0.1.3.1 with books, audit files and a sheet mapping | an audit file that was made stays 3.2, a new one is 4.0 | by hand, 23-12-2026 |
 | U5 | administrator | uninstall and install again | no error | by hand, 23-12-2026 |
 | U6 | administrator | upgrade of a Dutch company with entries, changed taxes, a branch and foreign companies | what somebody changed, entries and returns stay; an activity names what was left | unit TestTaxesOfBefore |
+| U7 | administrator | installs or upgrades, looks at the home screen | Accounting has our icon of now, also where an older one of ours was; one they chose or uploaded stays; Odoo's own is back after uninstalling | unit test_menu_icon |

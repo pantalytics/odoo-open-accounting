@@ -53,4 +53,5 @@ def uninstall_hook(env):
         )
     if menu:
         menu.name = "Invoicing"
+        menu._pan_accounting_icon_back()
     env["res.company"]._pan_menus_back()

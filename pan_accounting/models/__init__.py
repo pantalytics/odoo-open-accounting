@@ -14,6 +14,7 @@ from . import (
     credit_control_run,
     crossovered_budget_lines,
     fiscal_year,
+    ir_ui_menu,
     mis_report,
     mis_report_instance_period,
     registered_payment,

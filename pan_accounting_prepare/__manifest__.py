@@ -3,7 +3,7 @@
 {
     "name": "Accounting: Prepare Payment Methods",
     "summary": "Lets Accounting install on a database that has removed payment methods",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Hidden",
     "author": "Pantalytics",
     "website": "https://github.com/pantalytics/odoo-open-accounting",
