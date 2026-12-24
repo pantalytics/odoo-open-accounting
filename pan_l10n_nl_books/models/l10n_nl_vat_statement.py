@@ -310,6 +310,8 @@ class VatStatement(models.Model):
                 )
         # A VAT amount with no rubriek lands nowhere on the return. (A base
         # line may: Dutch purchases report only their VAT, at 5b.)
+        # Foreign VAT of the One Stop Shop goes on the OSS return.
+        oss = self.env.ref("l10n_eu_oss.tag_oss", raise_if_not_found=False)
         # Kasstelsel: the VAT of an unpaid invoice comes on a return once it is paid.
         due = self.env["account.move.line"]._get_tax_exigible_domain()
         untagged = (
@@ -317,7 +319,9 @@ class VatStatement(models.Model):
             .filtered(
                 lambda ml: (
                     ml.tax_line_id
-                    and not ml.tax_tag_ids.filtered(lambda t: t.country_id.code == "NL")
+                    and not ml.tax_tag_ids.filtered(
+                        lambda t: t == oss or t.country_id.code == "NL"
+                    )
                 )
             )
             .filtered_domain(due)
