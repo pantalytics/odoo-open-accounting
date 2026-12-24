@@ -2,6 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
 from . import (
+    test_asset_undo,
     test_auto_reconcile,
     test_bank_files,
     test_bookkeeper_month,
