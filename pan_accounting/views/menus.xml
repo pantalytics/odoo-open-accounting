@@ -40,4 +40,5 @@
     </data>
 
     <function model="res.company" name="_pan_arrange" />
+    <function model="ir.ui.menu" name="_pan_accounting_icon" />
 </odoo>
