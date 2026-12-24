@@ -205,7 +205,8 @@ class TestCompareWithOdoo(AccountTestInvoicingCommon):
         self.assertEqual(self._journal_snapshot(), before)
 
     def test_install_adds_no_journal_entry(self):
-        """The module ships no entries and runs no install hook."""
+        """The module ships no entries. Its install hook corrects taxes, and says that
+        it leaves the entries: test_tax_rules, test_books_with_entries."""
         shipped = self.env["ir.model.data"].search(
             [
                 ("module", "=", "pan_l10n_nl_books"),
@@ -216,7 +217,7 @@ class TestCompareWithOdoo(AccountTestInvoicingCommon):
         manifest = ast.literal_eval(
             (Path(__file__).parent.parent / "__manifest__.py").read_text()
         )
-        for hook in ("pre_init_hook", "post_init_hook", "uninstall_hook"):
+        for hook in ("pre_init_hook", "uninstall_hook"):
             self.assertNotIn(hook, manifest)
         shipped = ("security/", "views/", "wizards/", "report/")
         self.assertFalse([f for f in manifest["data"] if not f.startswith(shipped)])

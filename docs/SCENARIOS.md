@@ -156,6 +156,15 @@ What people do with these modules, and what has to come out. Covered by:
 | N17 | bookkeeper | a tax grid by hand in a quarter that was filed | named in the next return, once | unit TestDutchBooks |
 | N18 | accountant | reads the PDF or the Excel file of a return | what was left out is on it, also after posting | unit TestDutchBooks |
 | N19 | bookkeeper of another company | opens the dialog of Post for a return of this one | refused | unit TestDutchBooks |
+| N20 | bookkeeper | sells: exempt, a service outside the EU, 9% goods exported, a credit note at another rate | none, none, 3a, 1a; equal to Odoo's report | unit TestTaxRules |
+| N21 | bookkeeper | buys with reverse charge at 21% and 9%, and an EU service on Dutch real estate | 2a and 5b | unit TestTaxRules |
+| N22 | bookkeeper | imports goods without an article 23 permit, and with it; a service from outside the EU | the customs bill at 5b; 4a and 5b; 4a and 5b | browser, unit TestTaxRules |
+| N23 | bookkeeper | invoices with reverse charge, or to the EU at 0% | "Btw verlegd" and the VAT number on it; without the number Confirm asks, a credit note not | browser, unit TestTaxRules, TestVatNumber |
+| N24 | bookkeeper | sale with foreign VAT (OSS) | not on the return, no warning | unit TestTaxRules |
+| N25 | administrator | audit trail of a new Dutch company | posted entries and their PDF cannot be deleted; an XML file or a photo can | unit TestTaxRules |
+| N26 | bookkeeper | a product of type Service, with the default tax, sold to or bought from another country | the rubriek and the text for services, on orders too; at home nothing changes; a tax chosen by hand stays | unit TestServiceOrGoods |
+| N27 | webshop | a paid order with reverse charge, the customer has no VAT number | order confirmed, payment posted, invoice in draft with an activity; other orders invoiced | unit TestVatNumber |
+| N28 | bookkeeper | confirms 5 invoices together, 1 without the VAT number | 4 posted, asked about 1 | unit TestVatNumber |
 
 ## Closing, upgrading
 
@@ -168,3 +177,5 @@ What people do with these modules, and what has to come out. Covered by:
 | U3 | administrator | install in old books | nothing is depreciated by itself | unit test_upgrade |
 | U4 | administrator | upgrade from the released 19.0.1.3.1 with books, audit files and a sheet mapping | an audit file that was made stays 3.2, a new one is 4.0 | by hand, 23-12-2026 |
 | U5 | administrator | uninstall and install again | no error | by hand, 23-12-2026 |
+| U6 | administrator | upgrade of a Dutch company with entries, changed taxes, a branch and foreign companies | what somebody changed, entries and returns stay; an activity names what was left | unit TestTaxesOfBefore |
+| U7 | administrator | installs or upgrades, looks at the home screen | Accounting has our icon of now, also where an older one of ours was; one they chose or uploaded stays; Odoo's own is back after uninstalling | unit test_menu_icon |

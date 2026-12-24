@@ -81,9 +81,14 @@ class TestDutchBooks(DutchBooksCommon):
 
     def test_checks_before_filing(self):
         no_vat = self.env["res.partner"].create(
-            {"name": "Sans Numéro SARL", "country_id": self.env.ref("base.fr").id}
+            {
+                "name": "Sans Numéro SARL",
+                "country_id": self.env.ref("base.fr").id,
+                "vat": "FR23334175221",
+            }
         )
         self._book("out_invoice", no_vat, 80.00, self.tax["btw_X0_producten"])
+        no_vat.vat = False
         untagged_tax = self.env["account.tax"].create(
             {"name": "Home-made 21%", "amount": 21, "type_tax_use": "sale"}
         )

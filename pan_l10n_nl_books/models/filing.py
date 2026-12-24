@@ -52,6 +52,12 @@ def whole_euros(amount, kind):
     raise ValueError(f"Unknown rounding kind {kind!r}")
 
 
+def vat_number(partner):
+    """Odoo takes "/" for a customer who has none"""
+    vat = (partner.vat or "").strip()
+    return vat if vat != "/" else ""
+
+
 def icp_deadline(period_end):
     """Last day an ICP declaration over a period ending on ``period_end`` may
     arrive.
