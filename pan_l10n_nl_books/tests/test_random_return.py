@@ -71,6 +71,7 @@ class TestRandomReturn(DutchBooksCommon):
                 self.env.invalidate_all()
 
     def _random_quarter(self, rng):
+        (self.customer_nl | self.vendor_nl).vat = "NL123456782B90"
         # The common test class adds taxes of its own, without a rubriek
         taxes = (
             self.env["account.tax"]

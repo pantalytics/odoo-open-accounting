@@ -1,4 +1,6 @@
 from . import (
+    account_move,
+    account_tax,
     compare,
     filing,
     icp_line,
