@@ -335,6 +335,14 @@ class TestAutoReconcile(AccountTestInvoicingCommon, CronMixinCase):
         self.assertEqual(invoice.amount_residual + credit.amount_residual, 0.0)
         self.assertFalse(line.line_ids.filtered(lambda ln: ln.name == "Suspense"))
 
+    def analyze(self):
+        """What autovacuum does in real books. In a test it sees none of our entries, and
+        would tell PostgreSQL that the tables are empty: this also keeps it away."""
+        self.env.flush_all()
+        self.env.cr.execute(
+            "ANALYZE account_move, account_move_line, account_bank_statement_line"
+        )
+
     def test_every_text_contact_and_amount(self):
         """All bank texts, with each contact and each amount, on all bills at once"""
         partners = (self.env["res.partner"], self.partner_a, self.partner_b)
@@ -345,6 +353,7 @@ class TestAutoReconcile(AccountTestInvoicingCommon, CronMixinCase):
             bills[reference] = self.invoice(
                 amount, move_type="in_invoice", payment_reference=reference
             )
+        self.analyze()
         texts = [text for text, _amount in BANK_TEXTS] + SAME_WORDS + list(bills)
         self.assertGreaterEqual(len(texts), 75)
         cases, vals = [], []
@@ -430,6 +439,7 @@ class TestAutoReconcile(AccountTestInvoicingCommon, CronMixinCase):
             [entry.id],
         )
         self.env.invalidate_all()
+        self.analyze()
         lines = self.env["account.bank.statement.line"].create(
             [
                 {
@@ -442,6 +452,8 @@ class TestAutoReconcile(AccountTestInvoicingCommon, CronMixinCase):
                 for n in range(count)
             ]
         )
+
+        self.analyze()
 
         def work(node):
             rows = node["Actual Rows"] + sum(
