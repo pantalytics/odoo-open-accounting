@@ -34,7 +34,7 @@
                         t-options='{"widget": "auditfile.string999"}'
                     /></companyName>
         <taxRegistrationCountry><t
-                        t-esc="self.company_id.country_id.code"
+                        t-esc="self.get_country_code(self.company_id.country_id)"
                     /></taxRegistrationCountry>
         <taxRegIdent><t
                         t-esc="self.company_id.vat"
@@ -61,7 +61,7 @@
                             t-options='{"widget": "auditfile.string50"}'
                         /></region>
             <country t-if="self.company_id.country_id"><t
-                            t-esc="self.company_id.country_id.code"
+                            t-esc="self.get_country_code(self.company_id.country_id)"
                         /></country>
         </streetAddress>
         <!-- we might look at self.company_id.address_get(adr_pref)
@@ -87,7 +87,7 @@
                 <!-- not in standard data model
                 <commerceNr /> /-->
                 <taxRegistrationCountry t-if="p.country_id"><t
-                                t-esc="p.country_id.code"
+                                t-esc="self.get_country_code(p.country_id)"
                             /></taxRegistrationCountry>
                 <taxRegIdent><t
                                 t-esc="p.vat"
@@ -127,7 +127,7 @@
                                     t-options='{"widget": "auditfile.string50"}'
                                 /></region>
                     <country t-if="p.country_id"><t
-                                    t-esc="p.country_id.code"
+                                    t-esc="self.get_country_code(p.country_id)"
                                 /></country>
                 </streetAddress>
                 <bankAccount t-foreach="p.bank_ids" t-as="bank">
@@ -152,7 +152,7 @@
                                 t-options='{"widget": "auditfile.string999"}'
                             /></accDesc>
                 <accTp><t
-                                t-esc="'P' if a.internal_group in ['income', 'expense'] else 'B' if a.internal_group in ['asset', 'liability'] else 'M'"
+                                t-esc="'P' if a.internal_group in ['income', 'expense'] else 'B' if a.internal_group in ['asset', 'liability', 'equity'] else 'M'"
                             /></accTp>
                 <!-- don't export the following for now
                 <leadCode>String</leadCode>
@@ -259,7 +259,7 @@
                         <effDate><t t-esc="l.date" /></effDate>
                         <desc><t t-esc="l.name" /></desc>
                         <amnt><t t-esc="abs(round(l.balance,2))" /></amnt>
-                        <amntTp><t t-esc="'C' if l.credit else 'D'" /></amntTp>
+                        <amntTp><t t-esc="'C' if l.balance &lt; 0 else 'D'" /></amntTp>
                         <recRef t-if="l.full_reconcile_id"><t
                                         t-esc="l.full_reconcile_id.id"
                                     /></recRef>

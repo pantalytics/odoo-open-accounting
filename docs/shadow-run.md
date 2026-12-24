@@ -11,7 +11,9 @@ copy is restored from a recent backup and neutralised by the host
 (Cloudpepper, Odoo.sh) so it sends no mail and runs no bank sync.
 
 Installing the module adds no journal entries and changes no posted entry: it
-ships views, menus and access rules only, and has no install hook. Pressing
+ships views, menus and access rules only, and has no install hook. An upgrade
+from before 19.0.1.4.0 leaves a note on posted returns whose turnover has the
+other sign now; the returns stay as they are. Pressing
 Compare with Odoo writes its own comparison lines and nothing else. Both are
 checked by tests (`tests/test_compare.py`: `test_install_adds_no_journal_entry`
 and `test_compare_writes_no_journal_entry`, which compares every row of
@@ -23,8 +25,8 @@ them, and **Reset to draft** unlinks them again.
 
 ## Each period
 
-1. Open Invoicing > Reporting > Netherlands > VAT returns and ICP, create
-   one for the quarter, press **Update**.
+1. Open Invoicing > Reporting > Netherlands > VAT returns and ICP, press New,
+   check the dates (the last period that is over), press **Update**.
 2. Open the tab **Compare with Odoo** and press **Compare with Odoo**. You get
    one row per amount of the return (turnover and VAT for each rubriek, 1a to
    5g): our amount, Odoo's amount for the same company and period, and the
@@ -52,10 +54,10 @@ them, and **Reset to draft** unlinks them again.
   basis, and also takes older entries included from the tab "Past
   Undeclared Moves". A bill dated in one quarter and booked in the next
   shows up here.
-- **Cash basis taxes.** Odoo leaves out VAT that is not yet due on a cash
-  basis tax; ours does not.
 - **Journal items without a tax.** Ours only reads items with a tax on them;
-  Odoo reads every item with a Dutch tax tag.
+  Odoo reads every item with a Dutch tax tag, such as private use at 1d that
+  was booked by hand. "Before you file" names those entries with the rubriek and
+  the amount to add.
 - **Rounding.** The comparison is in cents. Whole euros are on the return tab.
 
 ## Signed off

@@ -5,9 +5,11 @@
 
 from datetime import date
 
+from freezegun import freeze_time
+
 from odoo import Command
 from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
@@ -125,6 +127,47 @@ class TestReports(AccountTestInvoicingCommon):
             )
         self.assertAlmostEqual(sheet["assets"], sheet["passiva"], 2)
         return sheet
+
+    def test_the_ledgers_open_on_this_fiscal_year(self):
+        for name in ("general.ledger", "trial.balance", "journal.ledger", "vat"):
+            wizard = self.env[f"{name}.report.wizard"].with_company(self.company)
+            with freeze_time("2025-03-04"):
+                form = Form(wizard)
+            self.assertEqual(
+                (form.date_from, form.date_to),
+                (date(2024, 7, 1), date(2025, 3, 4)),
+                name,
+            )
+
+    def test_the_vat_report_is_by_tax_group(self):
+        """By tag it leaves out every tax without one. Both show a sale of 100."""
+        sale = self.env["account.move"].create(
+            {
+                "move_type": "out_invoice",
+                "partner_id": self.partner_a.id,
+                "invoice_date": date(2024, 3, 1),
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "name": "Work",
+                            "price_unit": 100.0,
+                            "tax_ids": self.company_data["default_tax_sale"].ids,
+                        }
+                    )
+                ],
+            }
+        )
+        sale.action_post()
+        wizard = Form(self.env["vat.report.wizard"])
+        wizard.date_from, wizard.date_to = date(2024, 3, 1), date(2024, 3, 31)
+        wizard = wizard.save()
+        self.assertEqual(wizard.based_on, "taxgroups")
+        values = self.env["report.account_financial_report.vat_report"]
+        report = values._get_report_values(wizard.ids, wizard._prepare_report_data())
+        self.assertEqual([abs(group["net"]) for group in report["vat_report"]], [100.0])
+        self.assertEqual(
+            [abs(group["tax"]) for group in report["vat_report"]], [sale.amount_tax]
+        )
 
     def test_fiscal_year_from_july(self):
         sheet = self.check_balance(self.company)

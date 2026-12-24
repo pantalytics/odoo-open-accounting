@@ -3,13 +3,22 @@
 
 import re
 
-from odoo import api, models
+from odoo import api, fields, models
 
 CODES = {"yyyy": "%Y", "yy": "%y", "mm": "%m", "dd": "%d"}
 
 
 class AccountStatementImportSheetMapping(models.Model):
     _inherit = "account.statement.import.sheet.mapping"
+
+    # Debit here is debit in the books, so money that came in. On the statement of a bank
+    # Debit is what was paid: taken by that name, every amount had the wrong sign.
+    amount_debit_column = fields.Char(
+        string="Received column", help="The column with the money that came in"
+    )
+    amount_credit_column = fields.Char(
+        string="Paid column", help="The column with the money that was paid"
+    )
 
     @api.model_create_multi
     def create(self, vals_list):

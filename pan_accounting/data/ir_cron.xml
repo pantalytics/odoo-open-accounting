@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo noupdate="1">
+    <!-- A big import starts it at once; the interval is for what was left over. -->
+    <record id="ir_cron_match_bank_lines" model="ir.cron">
+        <field name="name">Accounting: match the transactions of a big bank file</field>
+        <field name="model_id" ref="account.model_account_bank_statement_line" />
+        <field name="state">code</field>
+        <field name="code">model._pan_cron_match()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>

@@ -7,6 +7,7 @@
                 <field name="name" />
                 <field name="date_start" />
                 <field name="date_end" />
+                <field name="version" />
                 <field name="date_generated" />
             </list>
         </field>
@@ -24,7 +25,22 @@
                         invisible="auditfile_success"
                     />
                 </header>
+                <div
+                    class="alert alert-danger"
+                    role="alert"
+                    invisible="not date_generated or auditfile_success"
+                >
+                    This file does not follow the standard. The message below says why.
+                </div>
+                <div
+                    class="alert alert-warning"
+                    role="alert"
+                    invisible="company_vat or not company_id"
+                >
+                    The company has no Tax ID, so the file has none either.
+                </div>
                 <sheet>
+                    <field name="company_vat" invisible="1" />
                     <group name="input_data">
                         <group>
                             <field name="name" readonly="auditfile" />
@@ -40,6 +56,7 @@
                         </group>
                     </group>
                     <group name="input_options">
+                        <field name="version" readonly="auditfile" />
                         <field name="unit4" readonly="auditfile" />
                     </group>
                     <group name="output_data" invisible="auditfile == False">

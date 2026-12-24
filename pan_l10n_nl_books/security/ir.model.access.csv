@@ -1,3 +1,10 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_pan_l10n_nl_icp_line,pan.l10n.nl.icp.line manager,model_pan_l10n_nl_icp_line,account.group_account_manager,1,1,1,1
 access_pan_l10n_nl_compare_line,pan.l10n.nl.compare.line manager,model_pan_l10n_nl_compare_line,account.group_account_manager,1,1,1,1
+access_pan_l10n_nl_vat_confirm,pan.l10n.nl.vat.confirm manager,model_pan_l10n_nl_vat_confirm,account.group_account_manager,1,1,1,0
+access_bookkeeper_vat_statement,vat statement bookkeeper,l10n_nl_tax_statement.model_l10n_nl_vat_statement,account.group_account_user,1,1,1,1
+access_bookkeeper_vat_statement_line,vat statement line bookkeeper,l10n_nl_tax_statement.model_l10n_nl_vat_statement_line,account.group_account_user,1,1,1,1
+access_bookkeeper_xaf_export,xaf export bookkeeper,l10n_nl_xaf_auditfile_export.model_xaf_auditfile_export,account.group_account_user,1,1,1,1
+access_bookkeeper_icp_line,icp line bookkeeper,model_pan_l10n_nl_icp_line,account.group_account_user,1,1,1,1
+access_bookkeeper_compare_line,compare line bookkeeper,model_pan_l10n_nl_compare_line,account.group_account_user,1,1,1,1
+access_bookkeeper_vat_confirm,vat confirm bookkeeper,model_pan_l10n_nl_vat_confirm,account.group_account_user,1,1,1,0

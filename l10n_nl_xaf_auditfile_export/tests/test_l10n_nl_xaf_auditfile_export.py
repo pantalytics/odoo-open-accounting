@@ -59,6 +59,8 @@ class TestXafAuditfileExport(AccountTestInvoicingCommon):
         super().setUpClass()
 
         cls.env.user.company_id = cls.company_data["company"]
+        # These are about XAF 3.2. The ones for 4.0 are in test_xaf_4_0.py
+        cls.env = cls.env(context=dict(cls.env.context, default_version="3.2"))
 
         # create an invoice and post it, to ensure that there's some data to export
         move_form = Form(
@@ -301,11 +303,12 @@ class TestXafAuditfileExport(AccountTestInvoicingCommon):
         total_debit = xaf_val(
             record.auditfile, "//a:openingBalance/a:totalDebit/text()"
         )
-        self.assertEqual(total_debit, 0)
+        # The cost of last year is in the result that the balance sheet carries over
+        self.assertEqual(total_debit, 42)
         lines_count = xaf_val(
             record.auditfile, "//a:openingBalance/a:linesCount/text()"
         )
-        self.assertEqual(lines_count, 1)
+        self.assertEqual(lines_count, 2)
 
         move_payable.action_post()
         record = self.env["xaf.auditfile.export"].create({})
@@ -314,7 +317,7 @@ class TestXafAuditfileExport(AccountTestInvoicingCommon):
         total_credit = xaf_val(
             record.auditfile, "//a:openingBalance/a:totalCredit/text()"
         )
-        self.assertEqual(total_credit, 42)
+        self.assertEqual(total_credit, 4242)
         total_debit = xaf_val(
             record.auditfile, "//a:openingBalance/a:totalDebit/text()"
         )
@@ -322,7 +325,7 @@ class TestXafAuditfileExport(AccountTestInvoicingCommon):
         lines_count = xaf_val(
             record.auditfile, "//a:openingBalance/a:linesCount/text()"
         )
-        self.assertEqual(lines_count, 2)
+        self.assertEqual(lines_count, 3)
 
     def test_10_ampersand_in_name(self):
         """Error because of invalid characters in an auditfile"""

@@ -12,7 +12,8 @@ class AccountMove(models.Model):
 
     def create_account_payment_line(self):
         """Add to Payment Order: a bill without a payment method takes the company's
-        SEPA credit transfer, instead of an error on every bill of a new vendor.
+        SEPA credit transfer, instead of an error on every bill of a new vendor. So does
+        a credit note, that is taken off what the vendor gets.
         A bill with a payment on its way is refused: OCA looks at open orders only."""
         paid = self.filtered(
             lambda m: (
@@ -32,7 +33,7 @@ class AccountMove(models.Model):
         for move in self.filtered(
             lambda m: (
                 m.state == "posted"
-                and m.move_type == "in_invoice"
+                and m.move_type in ("in_invoice", "in_refund")
                 and not m.preferred_payment_method_line_id
             )
         ):
@@ -45,8 +46,25 @@ class AccountMove(models.Model):
                 limit=1,
             )
             if line:
+                # Odoo puts the vendor's first account on the bill with that
+                account = move.partner_bank_id
                 move.preferred_payment_method_line_id = line
+                if account and move.partner_bank_id != account:
+                    move.partner_bank_id = account
         return super().create_account_payment_line()
+
+    def _get_payment_order_communication_direct(self):
+        """A bill without a number of the vendor: ours, and its date. Of a payment or a
+        correction that was taken off, the vendor has nothing to look up."""
+        text = self.payment_reference or self.ref
+        if text or self.is_sale_document(include_receipts=True):
+            return super()._get_payment_order_communication_direct()
+        if not self.is_purchase_document(include_receipts=True):
+            return ""
+        return f"{self.name} {(self.invoice_date or self.date).isoformat()}"
+
+    def _get_payment_order_communication_full(self):
+        return " ".join(super()._get_payment_order_communication_full().split())
 
     # Assets --------------------------------------------------------------------
 

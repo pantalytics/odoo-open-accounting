@@ -15,13 +15,115 @@
             >
                 <field
                     name="pan_filing_omzet"
-                    string="Turnover (whole euros)"
+                    string="Turnover to file"
+                    width="115px"
                     invisible="not format_omzet"
                 />
                 <field
                     name="pan_filing_btw"
-                    string="VAT (whole euros)"
+                    string="VAT to file"
+                    width="85px"
                     invisible="not format_btw"
+                />
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='is_group']"
+                position="attributes"
+            >
+                <attribute name="invisible" />
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='is_total']"
+                position="attributes"
+            >
+                <attribute name="invisible" />
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='is_readonly']"
+                position="attributes"
+            >
+                <attribute name="invisible" />
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='format_omzet']"
+                position="attributes"
+            >
+                <attribute name="invisible" />
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='format_btw']"
+                position="attributes"
+            >
+                <attribute name="invisible" />
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='code']"
+                position="attributes"
+            >
+                <attribute name="width">50px</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='omzet']"
+                position="attributes"
+            >
+                <attribute name="width">85px</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='btw']"
+                position="attributes"
+            >
+                <attribute name="width">85px</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='name']"
+                position="attributes"
+            >
+                <attribute name="width">285px</attribute>
+            </xpath>
+            <!-- Two buttons side by side are one column, so there is room for the names -->
+            <xpath
+                expr="//field[@name='line_ids']/list/button[@name='view_tax_lines']"
+                position="before"
+            >
+                <xpath
+                    expr="//field[@name='line_ids']/list/button[@name='view_base_lines']"
+                    position="move"
+                />
+            </xpath>
+            <!-- Something open: the same button, that asks first -->
+            <xpath expr="//button[@name='post']" position="attributes">
+                <attribute
+                    name="invisible"
+                >state != 'draft' or not pan_ready</attribute>
+            </xpath>
+            <xpath expr="//button[@name='post']" position="after">
+                <button
+                    name="pan_confirm_post"
+                    string="Post"
+                    invisible="state != 'draft' or pan_ready"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-arrow-right text-success"
+                />
+            </xpath>
+            <xpath expr="//button[@name='finalize']" position="attributes">
+                <attribute
+                    name="invisible"
+                >state != 'posted' or not pan_ready</attribute>
+            </xpath>
+            <xpath expr="//button[@name='finalize']" position="after">
+                <button
+                    name="pan_confirm_finalize"
+                    string="Finalize"
+                    invisible="state != 'posted' or pan_ready"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-stop-circle-o text-success"
                 />
             </xpath>
             <xpath expr="//field[@name='btw_total']" position="after">

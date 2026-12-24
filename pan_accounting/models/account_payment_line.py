@@ -8,6 +8,27 @@ from odoo.exceptions import UserError
 class AccountPaymentLine(models.Model):
     _inherit = "account.payment.line"
 
+    def _compute_partner_bank_id(self):
+        """The bank account on a vendor's credit note is ours, to receive money on. Taken
+        off a payment it goes with the bills, to the account they are paid to."""
+        result = super()._compute_partner_bank_id()
+        for line in self:
+            bank = line.partner_bank_id
+            if (
+                bank
+                and line.order_id.payment_type == "outbound"
+                and line.move_line_id.move_id.move_type == "in_refund"
+                and bank.partner_id == line.company_id.partner_id != line.partner_id
+            ):
+                paid_to = (line.order_id.payment_line_ids - line).filtered(
+                    lambda ln, vendor=line.partner_id: ln.partner_id == vendor
+                )
+                accounts = paid_to.partner_bank_id or line.partner_id.bank_ids.sorted(
+                    lambda account: not account.allow_out_payment
+                )
+                line.partner_bank_id = accounts[:1]
+        return result
+
     def _pan_paid_already(self):
         """What changed since the line was added: another payment of the same bill, or
         less left to pay than the line says."""
@@ -41,6 +62,25 @@ class AccountPaymentLine(models.Model):
             )
         return False
 
+    def _pan_account_refused(self):
+        """The account to pay to was archived, or is not trusted any more"""
+        self.ensure_one()
+        bank = self.partner_bank_id
+        method = self.order_id.payment_method_line_id.payment_method_id
+        if (
+            self.order_id.payment_type != "outbound"
+            or not method.bank_account_required
+            or not bank
+            or (bank.active and bank.allow_out_payment)
+        ):
+            return False
+        return self.env._(
+            "Bank account %(account)s of %(vendor)s is archived or not trusted. "
+            "Set the order back to draft and correct it.",
+            account=bank.acc_number,
+            vendor=self.partner_id.display_name,
+        )
+
     def _draft2open_payment_line_check(self):
         errors = super()._draft2open_payment_line_check()
         if error := self._pan_paid_already():
@@ -54,7 +94,10 @@ class AccountPaymentOrder(models.Model):
     def open2generated(self):
         """Last look before the file for the bank is made."""
         errors = [
-            error for ln in self.payment_line_ids if (error := ln._pan_paid_already())
+            error
+            for ln in self.payment_line_ids
+            for error in (ln._pan_paid_already(), ln._pan_account_refused())
+            if error
         ]
         if errors:
             raise UserError("\n".join(errors))

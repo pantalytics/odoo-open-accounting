@@ -218,9 +218,8 @@ class TestCompareWithOdoo(AccountTestInvoicingCommon):
         )
         for hook in ("pre_init_hook", "post_init_hook", "uninstall_hook"):
             self.assertNotIn(hook, manifest)
-        self.assertFalse(
-            [f for f in manifest["data"] if not f.startswith(("security/", "views/"))]
-        )
+        shipped = ("security/", "views/", "wizards/", "report/")
+        self.assertFalse([f for f in manifest["data"] if not f.startswith(shipped)])
 
     def test_enterprise_engine_when_installed(self):
         """With account_reports installed its engine gives Odoo's numbers.
