@@ -134,10 +134,10 @@ Worked around here, to report to the OCA:
 | `account_statement_import_sheet_file` | With dot for thousands, 1234.56 became 123456. A file with the newest transaction first got the wrong opening and closing balance. A UTF-8 file with one € in it was read as Windows-1252. "(12,00)" became plus 12. Without a thousands separator 1234.56 became 123456, and 1234.5 in an Excel cell 12345. The column names were read as a transaction. The columns Debit and Credit had their names the wrong way round for a bank statement |
 | `account_statement_import_camt` | With two bank accounts in one file, everything went to the last one. A batch of which the payments have no amounts was booked once per payment, for the whole amount each. Of half a file it booked the half |
 | `account_statement_import_file` | The key against double imports held the statement's name and a translated text, so another download or another language booked the same transactions again |
-| `account_payment_batch_oca` | Add to Payment Order took a bill that was already in payment, was not on a bill without a payment method, and put our own bank account on a vendor's credit note |
-| `account_credit_control` | It ignored No Follow-Up, customers with manual reminders and payments not matched yet. A reminder asked for the amount of the day it was made, not of the day it was sent |
-| `account_asset_management` | Depreciation of a locked period moved to the first open day without a word. A bill posted from the list made no asset, and a credit note left the draft one. With pro rata the first month from the 1st was another amount than the others |
-| `account_reconcile_oca` | A customer who pays more than the invoice: Reconcile stayed grey. Dropping an invoice in a foreign currency left its exchange difference behind. A text like "1" paid the invoice with that digit in its number. An invoice paid twice in one file stopped the import. Rules for amounts between two values, and for a percentage of the bank line, booked the wrong amount |
+| `account_payment_batch_oca` | Add to Payment Order took a bill that was already in payment, was not on a bill without a payment method, and put our own bank account on a vendor's credit note. It also paid a bill that was back in draft or cancelled, and the first vendor of a bill that got another one |
+| `account_credit_control` | It ignored No Follow-Up, customers with manual reminders and payments not matched yet. A reminder asked for the amount of the day it was made, not of the day it was sent. A reminder also went out for an invoice that was back in draft |
+| `account_asset_management` | Depreciation of a locked period moved to the first open day without a word. A bill posted from the list made no asset, and a credit note left the draft one. With pro rata the first month from the 1st was another amount than the others. Removing an asset left its salvage value on the asset account, and could be done twice. Delete/Reverse Move failed on a draft, with the audit trail, and in the dialog itself |
+| `account_reconcile_oca` | A customer who pays more than the invoice: Reconcile stayed grey. Dropping an invoice in a foreign currency left its exchange difference behind. A text like "1" paid the invoice with that digit in its number. An invoice paid twice in one file stopped the import. Rules for amounts between two values, and for a percentage of the bank line, booked the wrong amount. A call to Reconcile with nothing to match said nothing; it is refused now, and `pan_book_on_account(account_id, label)` books a line on an account |
 | `account_payment_base_oca` | Not installable once a used payment method had lost its journal |
 
 Repositories and commits: `tools/oca.txt`. No Python packages beyond Odoo's own
@@ -180,8 +180,12 @@ ledger and a trial balance. Everything sits under Reporting > Netherlands.
 - **Before you file.** A list on the return, on its PDF and in its Excel file, of what to
   look at first: ICP lines that do not add up to rubriek 3b, an EU customer without a VAT
   number, a customer outside the EU, VAT on a tax with no Dutch rubriek, and an amount in
-  5d to 5f. An entry with a Dutch rubriek but no tax is not counted: the list gives the
-  rubriek and the amount to add. Entries from an earlier period that are on no return are
+  5d to 5f. Invoices and bills in draft are named. So are sales without any tax (an exempt
+  sale has the tax 0% Exempt) and bills without any tax from abroad or from a vendor who
+  charges VAT on other bills; other costs without VAT are not. Nothing is added to the
+  return for them. An entry with a Dutch rubriek but no tax is not counted: the list gives
+  the rubriek and the amount to add. When entries changed after Update, Post asks for
+  another Update. Entries from an earlier period that are on no return are
   named too, however old. That looks back to the first return posted here: history from
   before it was reported elsewhere and gives no warning, unless it was entered after that
   return was posted. So post the first return here, also when the year started in another
@@ -291,6 +295,10 @@ can then not be deleted, nor its PDF, nor the log of what was changed. It does n
 e-invoice (XML) or a photo (JPG, PNG) that came with a bill, or a draft that was never
 posted, and an entry can still be reset to draft and changed: the log says so. An administrator can switch it off. It
 is not the lock of a period: that is Post on the return, and the lock dates.
+
+`pan_l10n_nl_books_pos` installs by itself where Dutch Bookkeeping and Point of Sale both
+are. A sale with an invoice that waits for the customer's VAT number then does not keep
+the register open: the invoice stays in draft with its to-do.
 
 **In a database that has the Dutch chart already**, installing this module or upgrading to
 19.0.1.6.0 does this once, per company with that chart:

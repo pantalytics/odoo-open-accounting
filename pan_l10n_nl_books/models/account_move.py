@@ -43,6 +43,14 @@ class AccountMove(models.Model):
         waiting._pan_ask_vat()
         return super(AccountMove, self - waiting)._post(soft)
 
+    def _generate_and_send(self, *args, **kwargs):
+        """Point of Sale sends an invoice right after it posts it. One that waits for a
+        VAT number is not sent yet; an error here would stop the till."""
+        ready = self - self._pan_without_vat()
+        if self and not ready:
+            return None
+        return super(AccountMove, ready)._generate_and_send(*args, **kwargs)
+
     def _pan_ask_vat(self):
         for move in self.sudo():
             user = move.invoice_user_id or move.company_id._pan_accountant()

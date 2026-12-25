@@ -276,6 +276,7 @@ class VatStatement(models.Model):
         messages = []
         if not self.line_ids:
             return [self.env._("Press Update to compute the return.")]
+        messages += self._pan_check_complete()
         line_3b = self.line_ids.filtered(lambda ln: ln.code == "3b")[:1]
         # [ICP] "Het totaalbedrag van rubriek 3 van de opgaaf ... moet gelijk
         # zijn aan het totaal van vraag 3b van de btw-aangifte(n)".
@@ -339,6 +340,7 @@ class VatStatement(models.Model):
         messages += self._pan_check_import()
         messages += self._pan_check_by_hand()
         messages += self._pan_check_left_out()
+        messages += self._pan_check_untaxed()
         # 5d to 5f are not in the 2026 Toelichting bij de btw-aangifte.
         odd = self.line_ids.filtered(
             lambda ln: ln.code in ("5d", "5e", "5f") and ln.btw

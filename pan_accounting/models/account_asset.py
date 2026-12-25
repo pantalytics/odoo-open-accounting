@@ -115,6 +115,45 @@ class AccountAssetLine(models.Model):
             self = self.filtered(lambda line: not line._pan_locked())
         return super().create_move()
 
+    def unlink_move(self):
+        """Take an entry back. A draft is deleted, OCA set it to draft first and failed.
+        With the audit trail a posted entry stays, so it is reversed."""
+        for line in self:
+            move = line.move_id
+            if move.state == "draft" and not move._is_protected_by_audit_trail():
+                move.with_context(force_delete=True, unlink_from_asset=True).unlink()
+                line.with_context(
+                    unlink_from_asset=True
+                ).update_asset_line_after_unlink_move()
+            elif move.state == "posted" and move._is_protected_by_audit_trail():
+                return {
+                    "name": self.env._("Reverse Move"),
+                    "type": "ir.actions.act_window",
+                    "res_model": "wiz.asset.move.reverse",
+                    "view_mode": "form",
+                    "target": "new",
+                    "context": {
+                        **self.env.context,
+                        "active_model": line._name,
+                        "active_ids": line.ids,
+                        "active_id": line.id,
+                    },
+                }
+            else:
+                return super(AccountAssetLine, line).unlink_move()
+        return True
+
+    def update_asset_line_after_unlink_move(self):
+        """An asset that is not removed after all is in use, unless nothing is left of
+        its value. The lines still to come went with the removal: make them again."""
+        asset = self.asset_id
+        removal = self.type == "remove"
+        result = super().update_asset_line_after_unlink_move()
+        if removal and asset.state == "close" and asset.value_residual:
+            asset.state = "open"
+            asset.compute_depreciation_board()
+        return result
+
     def _pan_tell_locked(self):
         """One activity per depreciation journal, not one per night."""
         texts = []

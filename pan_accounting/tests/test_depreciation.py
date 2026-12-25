@@ -14,8 +14,7 @@ from odoo.tests import new_test_user, tagged
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
 
-@tagged("post_install", "-at_install")
-class TestDepreciation(AccountTestInvoicingCommon):
+class AssetCommon(AccountTestInvoicingCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -64,8 +63,6 @@ class TestDepreciation(AccountTestInvoicingCommon):
             company_ids=[Command.set(company.ids)],
         )
 
-    # Amounts --------------------------------------------------------------------
-
     def board(self, start, years=5, value=6000.0, **vals):
         asset = self.env["account.asset"].create(
             {
@@ -82,6 +79,11 @@ class TestDepreciation(AccountTestInvoicingCommon):
         asset.compute_depreciation_board()
         lines = asset.depreciation_line_ids.filtered(lambda ln: ln.type == "depreciate")
         return lines.sorted("line_date")
+
+
+@tagged("post_install", "-at_install")
+class TestDepreciation(AssetCommon):
+    # Amounts --------------------------------------------------------------------
 
     def test_the_same_amount_every_month(self):
         """From the first of a month, also in leap years and a fiscal year from July"""

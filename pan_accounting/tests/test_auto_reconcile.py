@@ -6,6 +6,7 @@
 from unittest.mock import patch
 
 from odoo import Command, fields
+from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.tools import SQL, mute_logger
 
@@ -713,7 +714,8 @@ class TestAutoReconcile(AccountTestInvoicingCommon, CronMixinCase):
             self.assertTrue(line.can_reconcile)
             lines |= line
         lines[0].reconcile_bank_line()
-        lines[1].reconcile_bank_line()
+        with self.assertRaises(UserError), self.env.cr.savepoint():
+            lines[1].reconcile_bank_line()
         self.assertEqual(invoice.payment_state, "paid")
         self.assertFalse(lines[1].is_reconciled)
         lines[0].unreconcile_bank_line()

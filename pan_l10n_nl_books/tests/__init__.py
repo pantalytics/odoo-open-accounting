@@ -4,5 +4,6 @@ from . import (
     test_random_return,
     test_service_or_goods,
     test_tax_rules,
+    test_untaxed,
     test_vat_number,
 )

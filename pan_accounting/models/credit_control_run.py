@@ -102,6 +102,7 @@ class CreditControlLine(models.Model):
                 due <= 0
                 or less
                 or item.reconciled
+                or item.parent_state != "posted"
                 or item.no_followup
                 or line.partner_id.manual_followup
                 or line.partner_id.commercial_partner_id.manual_followup

@@ -11,15 +11,12 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 
 #. module: pan_l10n_nl_books
-#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_res_company__pan_article_23
-#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_res_config_settings__pan_article_23
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_res_company__pan_article_23 model:ir.model.fields,field_description:pan_l10n_nl_books.field_res_config_settings__pan_article_23
 msgid "Article 23 Permit"
 msgstr "Vergunning artikel 23"
 
 #. module: pan_l10n_nl_books
-#: model:ir.model.fields,help:pan_l10n_nl_books.field_res_company__pan_article_23
-#: model:ir.model.fields,help:pan_l10n_nl_books.field_res_config_settings__pan_article_23
-#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.res_config_settings_view_form
+#: model:ir.model.fields,help:pan_l10n_nl_books.field_res_company__pan_article_23 model:ir.model.fields,help:pan_l10n_nl_books.field_res_config_settings__pan_article_23 model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.res_config_settings_view_form
 msgid "VAT on goods from outside the EU is reported on the VAT return (4a) instead of paid at customs."
 msgstr "De btw op goederen van buiten de EU staat op de btw-aangifte (4a) in plaats van dat je die bij de douane betaalt."
 
@@ -75,3 +72,266 @@ msgstr "%(tax)s is voor goederen en staat niet op deze aangifte: %(moves)s. Een 
 #: model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.validate_account_move_view
 msgid "VAT number missing:"
 msgstr "Btw-nummer ontbreekt:"
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/untaxed.py:0
+msgid "Sales without tax, not on this return: %(moves)s (%(amount)s)."
+msgstr "Verkopen zonder btw-code, niet op deze aangifte: %(moves)s (%(amount)s)."
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/untaxed.py:0
+msgid "Sales without tax from before this period, on no return: %(moves)s (%(amount)s)."
+msgstr "Verkopen zonder btw-code van vóór deze periode, op geen enkele aangifte: %(moves)s (%(amount)s)."
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/untaxed.py:0
+msgid "Bills without tax: %(moves)s (%(amount)s)."
+msgstr "Inkoopfacturen zonder btw-code: %(moves)s (%(amount)s)."
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/untaxed.py:0
+msgid "Bills without tax from before this period: %(moves)s (%(amount)s)."
+msgstr "Inkoopfacturen zonder btw-code van vóór deze periode: %(moves)s (%(amount)s)."
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_l10n_nl_vat_statement__pan_untaxed_move_ids
+msgid "Entries without Tax"
+msgstr "Boekingen zonder btw-code"
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/up_to_date.py:0
+msgid "Entries changed. Press Update."
+msgstr "Boekingen zijn gewijzigd. Klik op Bijwerken."
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/up_to_date.py:0
+msgid "Draft invoices and bills, not on this return: %(names)s."
+msgstr "Conceptfacturen, niet op deze aangifte: %(names)s."
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0 code:addons/pan_l10n_nl_books/models/up_to_date.py:0
+msgid "(no customer)"
+msgstr "(geen klant)"
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0 code:addons/pan_l10n_nl_books/report/tax_statement_xlsx.py:0 model:ir.model.fields,field_description:pan_l10n_nl_books.field_l10n_nl_vat_statement__pan_check_messages
+msgid "Before you file"
+msgstr "Vóór je indient"
+
+#. module: pan_l10n_nl_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.view_l10n_nl_vat_statement_form
+msgid "ICP declaration"
+msgstr "Opgaaf ICP"
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_l10n_nl_vat_statement__pan_icp_deadline
+msgid "ICP declaration due"
+msgstr "Opgaaf ICP uiterlijk"
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_l10n_nl_vat_statement__pan_icp_total
+msgid "ICP total"
+msgstr "Totaal ICP"
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_l10n_nl_vat_statement__pan_icp_line_ids
+msgid "ICP lines"
+msgstr "ICP-regels"
+
+#. module: pan_l10n_nl_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.view_l10n_nl_vat_statement_form
+msgid "Update ICP"
+msgstr "ICP bijwerken"
+
+#. module: pan_l10n_nl_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.view_l10n_nl_vat_statement_form
+msgid "Compare with Odoo"
+msgstr "Vergelijken met Odoo"
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_l10n_nl_vat_statement_line__pan_filing_omzet model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.view_l10n_nl_vat_statement_form
+msgid "Turnover to file"
+msgstr "Omzet aangifte"
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_l10n_nl_vat_statement_line__pan_filing_btw model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.view_l10n_nl_vat_statement_form
+msgid "VAT to file"
+msgstr "Btw aangifte"
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_l10n_nl_vat_statement__pan_filing_total
+msgid "To pay (+) or reclaim (-), whole euros"
+msgstr "Te betalen (+) of terug te vragen (-), hele euro's"
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields.selection,name:pan_l10n_nl_books.selection__pan_l10n_nl_vat_confirm__step__post model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.vat_confirm_view_form model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.view_l10n_nl_vat_statement_form
+msgid "Post"
+msgstr "Boeken"
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields.selection,name:pan_l10n_nl_books.selection__pan_l10n_nl_vat_confirm__step__finalize model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.vat_confirm_view_form model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.view_l10n_nl_vat_statement_form
+msgid "Finalize"
+msgstr "Definitief maken"
+
+#. module: pan_l10n_nl_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.vat_confirm_view_form
+msgid "Discard"
+msgstr "Negeren"
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_pan_l10n_nl_icp_line__partner_id
+msgid "Customer"
+msgstr "Klant"
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_pan_l10n_nl_icp_line__vat
+msgid "VAT number"
+msgstr "Btw-nummer"
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_pan_l10n_nl_icp_line__amount_goods
+msgid "Goods"
+msgstr "Goederen"
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_pan_l10n_nl_icp_line__amount_services
+msgid "Services"
+msgstr "Diensten"
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_pan_l10n_nl_icp_line__amount_abc
+msgid "ABC supplies (simplified)"
+msgstr "ABC-leveringen (vereenvoudigd)"
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_pan_l10n_nl_icp_line__amount_total model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.view_l10n_nl_vat_statement_form
+msgid "Total"
+msgstr "Totaal"
+
+#. module: pan_l10n_nl_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.vat_confirm_view_form
+msgid "A final return cannot be changed or reset to draft."
+msgstr "Een definitieve aangifte kan niet meer worden gewijzigd of teruggezet naar concept."
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "Press Update to compute the return."
+msgstr "Klik op Bijwerken om de aangifte te berekenen."
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "The ICP lines add up to %(icp)s, rubriek 3b says %(r3b)s. The Belastingdienst wants them equal."
+msgstr "De ICP-regels zijn samen %(icp)s, rubriek 3b is %(r3b)s. Voor de Belastingdienst moeten ze gelijk zijn."
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "%(name)s has no VAT number for the ICP."
+msgstr "%(name)s heeft geen btw-nummer voor de ICP."
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "%(name)s is in %(country)s, which is not another EU country."
+msgstr "%(name)s zit in %(country)s. Dat is geen ander EU-land."
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "no country"
+msgstr "geen land"
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "VAT without a Dutch rubriek, so not on this return: %(moves)s (%(amount)s)."
+msgstr "Btw zonder Nederlandse rubriek, niet op deze aangifte: %(moves)s (%(amount)s)."
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "Rubriek %(codes)s has an amount. Ask your accountant: the 2026 return does not explain these."
+msgstr "Rubriek %(codes)s heeft een bedrag. Vraag je accountant: de aangifte van 2026 licht deze niet toe."
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "%s VAT"
+msgstr "%s btw"
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "%s turnover"
+msgstr "%s omzet"
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "%(rubriek)s: %(amount)s from before this period (%(moves)s). Add this yourself."
+msgstr "%(rubriek)s: %(amount)s van vóór deze periode (%(moves)s). Tel dit er zelf bij op."
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "%(rubriek)s: %(amount)s (%(moves)s). Add this yourself."
+msgstr "%(rubriek)s: %(amount)s (%(moves)s). Tel dit er zelf bij op."
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "Also on the ICP declaration."
+msgstr "Ook op de opgaaf ICP."
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "%(rubriek)s: %(amount)s (%(moves)s). There is no such box, so correct the entry."
+msgstr "%(rubriek)s: %(amount)s (%(moves)s). Dit vak bestaat niet, dus verbeter de boeking."
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "%(count)s entries with VAT from before this period are on no return: %(names)s (%(amounts)s). Set From Date under Include Undeclared Invoices to %(day)s, and add them."
+msgstr "%(count)s boekingen met btw van vóór deze periode staan op geen enkele aangifte: %(names)s (%(amounts)s). Zet de begindatum bij de niet aangegeven facturen op %(day)s en voeg ze toe."
+
+#. module: pan_l10n_nl_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.report_tax_statement model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.view_l10n_nl_vat_statement_form
+msgid "<strong>Before you file</strong>"
+msgstr "<strong>Vóór je indient</strong>"
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields.selection,name:pan_l10n_nl_books.selection__pan_l10n_nl_compare_line__column__omzet
+msgid "Turnover"
+msgstr "Omzet"
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields.selection,name:pan_l10n_nl_books.selection__pan_l10n_nl_compare_line__column__btw
+msgid "VAT"
+msgstr "Btw"
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_pan_l10n_nl_compare_line__difference
+msgid "Difference"
+msgstr "Verschil"
+
+#. module: pan_l10n_nl_books
+#: model:ir.model,name:pan_l10n_nl_books.model_pan_l10n_nl_vat_confirm
+msgid "Post a VAT Return with Open Points"
+msgstr "Btw-aangifte boeken met open punten"
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "The turnover on this return has the wrong sign: %(lines)s. The return is not changed. Check if a correction is needed."
+msgstr "De omzet op deze aangifte heeft het verkeerde teken: %(lines)s. De aangifte is niet gewijzigd. Controleer of een correctie nodig is."

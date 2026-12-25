@@ -30,12 +30,18 @@ class AccountPaymentLine(models.Model):
         return result
 
     def _pan_paid_already(self):
-        """What changed since the line was added: another payment of the same bill, or
-        less left to pay than the line says."""
+        """What changed since the line was added: the bill is no longer posted, there is
+        another payment of it, or less left to pay than the line says."""
         self.ensure_one()
         item = self.move_line_id
         if not item:
             return False
+        if item.parent_state != "posted":
+            return self.env._(
+                "%(bill)s is not posted. Remove payment line %(line)s, or post the bill.",
+                bill=item.move_id.display_name,
+                line=self.name,
+            )
         others = (item.payment_line_ids - self).filtered(
             lambda ln: (
                 ln.order_id == self.order_id
@@ -62,6 +68,28 @@ class AccountPaymentLine(models.Model):
             )
         return False
 
+    def _pan_other_vendor(self):
+        """The bill got another vendor, or the bank account another owner. A contact of
+        the vendor is the vendor."""
+        self.ensure_one()
+        bill = self.move_line_id
+        vendor = bill.partner_id.commercial_partner_id
+        if self.order_id.payment_type != "outbound" or not vendor:
+            return False
+        paid = self.partner_id
+        if self.bank_account_required and paid.commercial_partner_id == vendor:
+            paid = self.partner_bank_id.partner_id or paid
+        if paid.commercial_partner_id == vendor:
+            return False
+        return self.env._(
+            "%(bill)s is of %(vendor)s, but payment line %(line)s pays %(paid)s. Remove "
+            "the line and add the bill again.",
+            bill=bill.move_id.display_name,
+            vendor=vendor.display_name,
+            line=self.name,
+            paid=paid.display_name,
+        )
+
     def _pan_account_refused(self):
         """The account to pay to was archived, or is not trusted any more"""
         self.ensure_one()
@@ -83,8 +111,9 @@ class AccountPaymentLine(models.Model):
 
     def _draft2open_payment_line_check(self):
         errors = super()._draft2open_payment_line_check()
-        if error := self._pan_paid_already():
-            errors.append(error)
+        for error in (self._pan_paid_already(), self._pan_other_vendor()):
+            if error:
+                errors.append(error)
         return errors
 
 
@@ -96,7 +125,11 @@ class AccountPaymentOrder(models.Model):
         errors = [
             error
             for ln in self.payment_line_ids
-            for error in (ln._pan_paid_already(), ln._pan_account_refused())
+            for error in (
+                ln._pan_paid_already(),
+                ln._pan_other_vendor(),
+                ln._pan_account_refused(),
+            )
             if error
         ]
         if errors:

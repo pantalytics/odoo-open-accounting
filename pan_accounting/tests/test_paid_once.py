@@ -134,6 +134,65 @@ class TestPaidOnce(AccountTestInvoicingCommon):
         with self.assertRaisesRegex(UserError, "paid already"):
             order.open2generated()
 
+    def test_no_longer_posted(self):
+        """Back in draft or cancelled, before and after the order was confirmed"""
+        for cancel, confirmed in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            bill = self.book("in_invoice", 100.0, f"BILL {cancel}{confirmed}")
+            order = self.order(bill)
+            if confirmed:
+                order.draft2open()
+            bill.button_draft()
+            if cancel:
+                bill.button_cancel()
+            with (
+                self.assertRaisesRegex(UserError, "not posted"),
+                self.env.cr.savepoint(),
+            ):
+                order.open2generated() if confirmed else order.draft2open()
+            order.action_cancel()
+
+    def test_other_vendor(self):
+        """The bill got another vendor, before and after the order was confirmed"""
+        for confirmed in (False, True):
+            bill = self.book("in_invoice", 100.0, f"BILL {confirmed}")
+            order = self.order(bill)
+            if confirmed:
+                order.draft2open()
+            bill.button_draft()
+            bill.partner_id = self.partner_a
+            bill.partner_bank_id = False
+            bill.action_post()
+            with (
+                self.assertRaisesRegex(UserError, "partner_a"),
+                self.env.cr.savepoint(),
+            ):
+                order.open2generated() if confirmed else order.draft2open()
+            order.action_cancel()
+
+    def test_bank_account_of_somebody_else(self):
+        """Moved to another partner after the order was confirmed"""
+        order = self.order(self.book("in_invoice", 100.0))
+        order.draft2open()
+        self.account.sudo().partner_id = self.partner_a
+        with self.assertRaisesRegex(UserError, "partner_a"):
+            order.open2generated()
+
+    def test_same_vendor(self):
+        """A bill of a contact, and another account of the vendor chosen by hand"""
+        contact = self.partner_b.sudo().create(
+            {"name": "Invoices", "type": "invoice", "parent_id": self.partner_b.id}
+        )
+        second = self.account.sudo().copy(
+            {"acc_number": "NL02ABNA0123456789", "allow_out_payment": True}
+        )
+        bill = self.book("in_invoice", 100.0, partner_id=contact.id)
+        order = self.order(bill)
+        order.payment_line_ids.partner_bank_id = second
+        order.draft2open()
+        second.partner_id = contact
+        order.open2generated()
+        self.assertEqual(order.state, "generated")
+
     def test_partly_paid(self):
         bill = self.book("in_invoice", 100.0)
         refund = bill._reverse_moves(
@@ -170,6 +229,15 @@ class TestPaidOnce(AccountTestInvoicingCommon):
         quiet, late = self.book("out_invoice", 100.0), self.book("out_invoice", 50.0)
         quiet.no_followup = True
         self.assertEqual(self.reminded()[1], late)
+
+    def test_invoice_back_in_draft(self):
+        """Between approving and sending"""
+        invoice = self.book("out_invoice", 100.0)
+        run, _moves = self.reminded()
+        run.set_to_ready_lines()
+        invoice.button_draft()
+        run.run_channel_action()
+        self.assertEqual(run.line_ids.state, "ignored")
 
     def test_customer_followed_up_by_hand(self):
         self.book("out_invoice", 100.0)

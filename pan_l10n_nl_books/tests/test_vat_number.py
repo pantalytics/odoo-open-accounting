@@ -91,6 +91,14 @@ class TestVatNumber(TaxRulesCommon):
         bad.action_post()
         self.assertEqual(bad.state, "posted")
 
+    def test_sent_at_once(self):
+        """Point of Sale posts and sends in one go. The invoice waits, the till goes on"""
+        good, bad = self._invoice("btw_21", self.customer_nl), self._invoice()
+        (good | bad)._post()
+        self.assertFalse(bad._generate_and_send())
+        self.assertFalse(bad.invoice_pdf_report_id)
+        self.assertTrue(good._generate_and_send())
+
     def test_cron(self):
         good, bad = self._invoice("btw_21", self.customer_nl), self._invoice()
         (good | bad).auto_post = "at_date"

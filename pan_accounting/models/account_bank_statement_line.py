@@ -5,6 +5,7 @@ import logging
 from collections import defaultdict
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 from odoo.tools import SQL, float_compare, split_every
 
 from .bank_text import (
@@ -449,13 +450,59 @@ class AccountBankStatementLine(models.Model):
         """At an import OCA looks up all matches first and books them after that. So when
         a customer paid an invoice twice, the second line was matched with an invoice that
         was paid by then, and the import of the whole file failed. That line now is
-        matched again with what is open, or waits for the user."""
+        matched again with what is open, or waits for the user.
+
+        The screen hides Reconcile when there is nothing to book. A call from outside was
+        told that it had worked, and the line stayed open. On a line that is reconciled
+        already there is nothing left to do."""
+        self.ensure_one()
+        if self.is_reconciled:
+            return None
         if self.env.context.get("pan_auto_reconcile") and self._pan_is_outdated():
             self.clean_reconcile()
             info = self.reconcile_data_info
             if not (info.get("counterparts") and info.get("can_reconcile")):
                 return None
+        elif not (
+            self.env.context.get("pan_auto_reconcile")
+            or self.reconcile_data_info.get("can_reconcile")
+        ):
+            raise UserError(self.env._("Choose an invoice or an account first."))
         return super().reconcile_bank_line()
+
+    def pan_book_on_account(self, account_id, label=None):
+        """Book all of an open bank line on one account, as bank charges. The fields for
+        this on the form are not stored, so they do nothing in a call from outside."""
+        self.ensure_one()
+        if self.is_reconciled:
+            raise UserError(
+                self.env._("This transaction is reconciled. Unreconcile it first.")
+            )
+        Account = self.env["account.account"].with_company(self.company_id)
+        account = Account.search(
+            [("id", "=", account_id), *Account._check_company_domain(self.company_id)]
+        )
+        if not account:
+            raise UserError(
+                self.env._("%s has no such account.", self.company_id.display_name)
+            )
+        known = self._default_reconcile_data()
+        bank = [row for row in known["data"] if row["kind"] == "liquidity"]
+        info = self._recompute_suspense_line(
+            bank, known["reconcile_auxiliary_id"], False
+        )
+        for row in info["data"]:
+            if row["kind"] == "suspense":
+                row.update(
+                    kind="other",
+                    account_id=[account.id, account.display_name],
+                    name=label or row["name"],
+                )
+        self.reconcile_data_info = self._recompute_suspense_line(
+            info["data"], info["reconcile_auxiliary_id"], False
+        )
+        self.reconcile_bank_line()
+        return True
 
     def _pan_is_outdated(self):
         """Is less open on an item than this line was going to pay?"""

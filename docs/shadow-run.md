@@ -58,6 +58,7 @@ them, and **Reset to draft** unlinks them again.
   Odoo reads every item with a Dutch tax tag, such as private use at 1d that
   was booked by hand. "Before you file" names those entries with the rubriek and
   the amount to add.
+  An invoice line with no tax and no tag is on neither: "Before you file" names it.
 - **The taxes we corrected.** Not a difference in this tab: both sides read the grids on the
   same entries. A database without this module, next to this one, does differ on new entries:
   its return has services outside the EU at 3a, imports without a permit at 4a, services on

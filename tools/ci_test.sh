@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Install the modules of this repository in a fresh database and run their
 # tests, on a real Odoo Community of the manifest's series, with the OCA
-# dependencies at the commits in tools/oca.txt. With Sales and Purchase, for the tests of
-# orders.
+# dependencies at the commits in tools/oca.txt. With Sales, Purchase and Point of Sale, for
+# the tests of orders.
 #
 # Default: Docker (the official odoo:<series> image and postgres:16), the
 # same in CI and on a laptop. With ODOO_SRC set (a checkout of odoo/odoo) it
@@ -13,8 +13,8 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 series="$(python3 -c "import ast;print('.'.join(ast.literal_eval(open('$here/pan_l10n_nl_books/__manifest__.py').read())['version'].split('.')[:2]))")"
-modules="sale,purchase,pan_accounting_prepare,pan_accounting,pan_l10n_nl_books"
-tags="/pan_accounting,/pan_l10n_nl_books,/l10n_nl_xaf_auditfile_export"
+modules="sale,purchase,pan_accounting_prepare,pan_accounting,pan_l10n_nl_books,pan_l10n_nl_books_pos"
+tags="/pan_accounting,/pan_l10n_nl_books,/pan_l10n_nl_books_pos,/l10n_nl_xaf_auditfile_export"
 work="$(mktemp -d)"
 log="$work/odoo.log"
 db="nlbooks_ci_$$"
