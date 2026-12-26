@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="account_journal_dashboard_kanban_view" model="ir.ui.view">
+        <field name="name">account.journal.dashboard.kanban.bank.sync</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.account_journal_dashboard_kanban_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='bank_cash_buttons']" position="inside">
+                <button t-if="journal_type == 'bank' and dashboard.pan_connected" name="action_pan_fetch" type="object" class="btn btn-secondary" groups="account.group_account_user">Fetch</button>
+                <button t-if="journal_type == 'bank' and !dashboard.pan_connected" name="action_pan_connect" type="object" class="btn btn-secondary" groups="account.group_account_manager">Connect</button>
+            </xpath>
+            <xpath expr="//div[@id='dashboard_bank_cash_right']" position="inside">
+                <div class="row" t-if="dashboard.pan_connected" groups="account.group_account_user">
+                    <div class="col overflow-hidden text-start">
+                        <a type="object" name="action_pan_connection" t-att-class="dashboard.pan_failed ? 'text-danger' : ''">
+                            <t t-if="dashboard.pan_failed">Connection Failed</t>
+                            <t t-else="">Last Fetch</t>
+                        </a>
+                    </div>
+                    <div class="col-auto text-end">
+                        <span t-out="dashboard.pan_fetched or ''" />
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>
