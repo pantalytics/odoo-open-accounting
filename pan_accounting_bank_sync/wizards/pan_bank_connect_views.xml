@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="pan_bank_connect_view_form" model="ir.ui.view">
+        <field name="name">pan.bank.connect.form</field>
+        <field name="model">pan.bank.connect</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="company_id" invisible="1" />
+                    <field name="has_account" invisible="1" />
+                    <field name="other_id" invisible="1" />
+                    <field name="journal_id" options="{'no_create': True}" />
+                    <field name="acc_number" readonly="has_account" force_save="1" required="not has_account" />
+                    <field name="service" widget="radio" options="{'horizontal': true}" />
+                    <field name="client" required="not other_id" autocomplete="off" />
+                    <field name="secret" password="True" required="not other_id" autocomplete="new-password" />
+                    <field name="date_from" />
+                </group>
+                <footer>
+                    <button name="action_connect" type="object" string="Connect" class="btn-primary" data-hotkey="q" />
+                    <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="pan_bank_connect_action" model="ir.actions.act_window">
+        <field name="name">Connect Bank</field>
+        <field name="res_model">pan.bank.connect</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

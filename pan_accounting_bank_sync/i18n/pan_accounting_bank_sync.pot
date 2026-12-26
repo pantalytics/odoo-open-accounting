@@ -1,0 +1,449 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_bank_sync
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/wizards/pan_bank_connect.py:0
+msgid "%s has a connection already."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__acc_number
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__account_number
+msgid "Account Number"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__amount
+msgid "Amount"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__journal_id
+msgid "Bank Journal"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model,name:pan_accounting_bank_sync.model_account_bank_statement_line
+msgid "Bank Statement Line"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__certificate
+msgid "Certificate"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__certificate_private_key
+msgid "Certificate Private Key"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid "Choose the bank first."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__client
+msgid "Client ID"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__secret
+msgid "Client Secret"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__company_id
+msgid "Company"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model_terms:ir.ui.view,arch_db:pan_accounting_bank_sync.account_journal_dashboard_kanban_view
+#: model_terms:ir.ui.view,arch_db:pan_accounting_bank_sync.pan_bank_connect_view_form
+msgid "Connect"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.actions.act_window,name:pan_accounting_bank_sync.pan_bank_connect_action
+msgid "Connect Bank"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__service
+msgid "Connect Through"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model,name:pan_accounting_bank_sync.model_pan_bank_connect
+msgid "Connect a bank account"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model_terms:ir.ui.view,arch_db:pan_accounting_bank_sync.account_journal_dashboard_kanban_view
+msgid "Connection Failed"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__create_date
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__date
+msgid "Date"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model_terms:ir.ui.view,arch_db:pan_accounting_bank_sync.pan_bank_connect_view_form
+msgid "Discard"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_account_bank_statement_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_account_journal__display_name
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__display_name
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__display_name
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model_terms:ir.ui.view,arch_db:pan_accounting_bank_sync.account_journal_dashboard_kanban_view
+msgid "Fetch"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/wizards/pan_bank_connect.py:0
+msgid "Fill in the account number."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/wizards/pan_bank_connect.py:0
+msgid "Fill in the client ID and the client secret."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,help:pan_accounting_bank_sync.field_online_bank_statement_provider__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields.selection,name:pan_accounting_bank_sync.selection__pan_bank_connect__service__gocardless
+msgid "GoCardless"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/wizards/pan_bank_connect.py:0
+msgid "GoCardless does not accept this client ID and secret."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__gocardless_refresh_token
+msgid "Gocardless Refresh Token"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__gocardless_token
+msgid "Gocardless Token"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__has_account
+msgid "Has Account"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_account_bank_statement_line__id
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_account_journal__id
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__id
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__id
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__id
+msgid "ID"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,help:pan_accounting_bank_sync.field_online_bank_statement_provider__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,help:pan_accounting_bank_sync.field_pan_bank_transaction__amount
+msgid "In the currency of the payment"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model,name:pan_accounting_bank_sync.model_account_journal
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__journal_id
+msgid "Journal"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__key
+msgid "Key"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__pan_error
+msgid "Last Error"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model_terms:ir.ui.view,arch_db:pan_accounting_bank_sync.account_journal_dashboard_kanban_view
+msgid "Last Fetch"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__write_date
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__line_id
+msgid "Line"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/account_journal.py:0
+msgid "New transactions: %s"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid "No transactions of %(journal)s since %(day)s"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model,name:pan_accounting_bank_sync.model_online_bank_statement_provider
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_account_journal__online_bank_statement_provider
+msgid "Online Bank Statement Provider"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__other_id
+msgid "Other"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__pan_currency
+msgid "Pan Currency"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__pan_failed_since
+msgid "Pan Failed Since"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__pan_requisition_id
+msgid "Pan Requisition"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__pan_requisition_ref
+msgid "Pan Requisition Ref"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__passphrase
+msgid "Passphrase"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__password
+msgid "Password"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__payment_ref
+msgid "Payment Ref"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields.selection,name:pan_accounting_bank_sync.selection__pan_bank_connect__service__ponto
+msgid "Ponto"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/wizards/pan_bank_connect.py:0
+msgid "Ponto does not accept this client ID and secret."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model_terms:ir.ui.view,arch_db:pan_accounting_bank_sync.provider_view_form
+msgid "Renew Consent"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid "Renew the connection of %(journal)s before %(day)s"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,help:pan_accounting_bank_sync.field_online_bank_statement_provider__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid "The bank gave no answer."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/account_journal.py:0
+#: code:addons/pan_accounting_bank_sync/wizards/pan_bank_connect.py:0
+msgid "The bank service cannot be reached. Try again later."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/wizards/pan_bank_connect.py:0
+msgid "The books are locked up to %s. Take a later day."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid "The consent of the bank ended. Renew it."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid "The currency %s is not active."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid "The transactions could not be booked."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid ""
+"This account is in %(currency)s. Set the currency of %(journal)s to "
+"%(currency)s."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.constraint,message:pan_accounting_bank_sync.constraint_pan_bank_transaction_unique_import_id
+msgid "This transaction was fetched already."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model,name:pan_accounting_bank_sync.model_pan_bank_transaction
+msgid "Transaction Fetched from the Bank"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__pan_date_from
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__date_from
+msgid "Transactions From"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,help:pan_accounting_bank_sync.field_online_bank_statement_provider__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__unique_import_id
+msgid "Unique Import"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__username
+msgid "Username"
+msgstr ""

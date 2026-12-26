@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pan_transfer_readonly,Automatic transfer: read-only,model_pan_transfer,account.group_account_readonly,1,0,0,0
+access_pan_transfer_user,Automatic transfer: bookkeeper,model_pan_transfer,account.group_account_user,1,1,1,1
+access_pan_transfer_line_readonly,Automatic transfer line: read-only,model_pan_transfer_line,account.group_account_readonly,1,0,0,0
+access_pan_transfer_line_user,Automatic transfer line: bookkeeper,model_pan_transfer_line,account.group_account_user,1,1,1,1

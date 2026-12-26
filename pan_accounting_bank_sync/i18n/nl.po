@@ -1,0 +1,276 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_bank_sync
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/wizards/pan_bank_connect.py:0
+msgid "%s has a connection already."
+msgstr "%s heeft al een koppeling."
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__acc_number
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__account_number
+msgid "Account Number"
+msgstr "Rekeningnummer"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__amount
+msgid "Amount"
+msgstr "Bedrag"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__journal_id
+msgid "Bank Journal"
+msgstr "Bankdagboek"
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid "Choose the bank first."
+msgstr "Kies eerst de bank."
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__client
+msgid "Client ID"
+msgstr "Client ID"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__secret
+msgid "Client Secret"
+msgstr "Client secret"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__company_id
+msgid "Company"
+msgstr "Bedrijf"
+
+#. module: pan_accounting_bank_sync
+#: model_terms:ir.ui.view,arch_db:pan_accounting_bank_sync.account_journal_dashboard_kanban_view
+#: model_terms:ir.ui.view,arch_db:pan_accounting_bank_sync.pan_bank_connect_view_form
+msgid "Connect"
+msgstr "Koppelen"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.actions.act_window,name:pan_accounting_bank_sync.pan_bank_connect_action
+msgid "Connect Bank"
+msgstr "Bank koppelen"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__service
+msgid "Connect Through"
+msgstr "Koppelen via"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model,name:pan_accounting_bank_sync.model_pan_bank_connect
+msgid "Connect a bank account"
+msgstr "Bankrekening koppelen"
+
+#. module: pan_accounting_bank_sync
+#: model_terms:ir.ui.view,arch_db:pan_accounting_bank_sync.account_journal_dashboard_kanban_view
+msgid "Connection Failed"
+msgstr "Koppeling mislukt"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__create_date
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__date
+msgid "Date"
+msgstr "Datum"
+
+#. module: pan_accounting_bank_sync
+#: model_terms:ir.ui.view,arch_db:pan_accounting_bank_sync.pan_bank_connect_view_form
+msgid "Discard"
+msgstr "Negeren"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_account_bank_statement_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_account_journal__display_name
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__display_name
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__display_name
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: pan_accounting_bank_sync
+#: model_terms:ir.ui.view,arch_db:pan_accounting_bank_sync.account_journal_dashboard_kanban_view
+msgid "Fetch"
+msgstr "Ophalen"
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/wizards/pan_bank_connect.py:0
+msgid "Fill in the account number."
+msgstr "Vul het rekeningnummer in."
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/wizards/pan_bank_connect.py:0
+msgid "Fill in the client ID and the client secret."
+msgstr "Vul het client ID en het client secret in."
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields.selection,name:pan_accounting_bank_sync.selection__pan_bank_connect__service__gocardless
+msgid "GoCardless"
+msgstr "GoCardless"
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/wizards/pan_bank_connect.py:0
+msgid "GoCardless does not accept this client ID and secret."
+msgstr "GoCardless accepteert dit client ID en secret niet."
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__has_account
+msgid "Has Account"
+msgstr "Heeft rekening"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model,name:pan_accounting_bank_sync.model_account_journal
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__journal_id
+msgid "Journal"
+msgstr "Dagboek"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__pan_error
+msgid "Last Error"
+msgstr "Laatste fout"
+
+#. module: pan_accounting_bank_sync
+#: model_terms:ir.ui.view,arch_db:pan_accounting_bank_sync.account_journal_dashboard_kanban_view
+msgid "Last Fetch"
+msgstr "Laatst opgehaald"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__write_date
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__line_id
+msgid "Line"
+msgstr "Regel"
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/account_journal.py:0
+msgid "New transactions: %s"
+msgstr "Nieuwe transacties: %s"
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid "No transactions of %(journal)s since %(day)s"
+msgstr "Geen transacties van %(journal)s sinds %(day)s"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields.selection,name:pan_accounting_bank_sync.selection__pan_bank_connect__service__ponto
+msgid "Ponto"
+msgstr "Ponto"
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/wizards/pan_bank_connect.py:0
+msgid "Ponto does not accept this client ID and secret."
+msgstr "Ponto accepteert dit client ID en secret niet."
+
+#. module: pan_accounting_bank_sync
+#: model_terms:ir.ui.view,arch_db:pan_accounting_bank_sync.provider_view_form
+msgid "Renew Consent"
+msgstr "Toestemming vernieuwen"
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid "Renew the connection of %(journal)s before %(day)s"
+msgstr "Vernieuw de koppeling van %(journal)s voor %(day)s"
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid "The bank gave no answer."
+msgstr "De bank gaf geen antwoord."
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/account_journal.py:0
+#: code:addons/pan_accounting_bank_sync/wizards/pan_bank_connect.py:0
+msgid "The bank service cannot be reached. Try again later."
+msgstr "De bankdienst is niet bereikbaar. Probeer het later opnieuw."
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/wizards/pan_bank_connect.py:0
+msgid "The books are locked up to %s. Take a later day."
+msgstr "De boeken zijn afgesloten tot en met %s. Neem een latere dag."
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid "The consent of the bank ended. Renew it."
+msgstr "De toestemming van de bank is verlopen. Vernieuw die."
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid "The currency %s is not active."
+msgstr "De valuta %s is niet actief."
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid "The transactions could not be booked."
+msgstr "De transacties konden niet worden geboekt."
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid ""
+"This account is in %(currency)s. Set the currency of %(journal)s to "
+"%(currency)s."
+msgstr "Deze rekening is in %(currency)s. Zet de valuta van %(journal)s op %(currency)s."
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.constraint,message:pan_accounting_bank_sync.constraint_pan_bank_transaction_unique_import_id
+msgid "This transaction was fetched already."
+msgstr "Deze transactie is al opgehaald."
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model,name:pan_accounting_bank_sync.model_pan_bank_transaction
+msgid "Transaction Fetched from the Bank"
+msgstr "Opgehaalde banktransactie"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__pan_date_from
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__date_from
+msgid "Transactions From"
+msgstr "Transacties vanaf"

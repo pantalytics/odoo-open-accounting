@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pan_fiscal_category_readonly,Fiscal category: read-only,model_pan_fiscal_category,account.group_account_readonly,1,0,0,0
+access_pan_fiscal_category_user,Fiscal category: bookkeeper,model_pan_fiscal_category,account.group_account_user,1,1,1,1
+access_pan_fiscal_rate_readonly,Fiscal rate: read-only,model_pan_fiscal_rate,account.group_account_readonly,1,0,0,0
+access_pan_fiscal_rate_user,Fiscal rate: bookkeeper,model_pan_fiscal_rate,account.group_account_user,1,1,1,1
+access_pan_fiscal_report_readonly,Fiscal report: read-only,model_pan_fiscal_report,account.group_account_readonly,1,0,0,0

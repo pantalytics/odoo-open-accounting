@@ -143,15 +143,44 @@ Worked around here, to report to the OCA:
 Repositories and commits: `tools/oca.txt`. No Python packages beyond Odoo's own
 are needed.
 
+## Modules to install apart
+
+Each is small and needs `pan_accounting`. What Enterprise does and what is here, line by
+line: [docs/PARITY.md](docs/PARITY.md).
+
+| Module | Job | Menu |
+|---|---|---|
+| `pan_accounting_deferral` | A start and an end date on an invoice or bill line: the amount is spread over the months, by days or by full months. At posting, or once a month in one entry | Reporting > Deferred Revenue and Expenses; settings |
+| `pan_accounting_loan` | A loan with its schedule (equal payments, equal principal, or all at the end), an entry per payment, and the part due within a year on its own account. The bank payment is matched with it. Early repayment | Accounting > Loans |
+| `pan_accounting_transfer` | Moves what is booked on accounts to other accounts, by percentage, every month, quarter or year | Accounting > Automatic Transfers |
+| `pan_accounting_fiscal_category` | Which part of the costs is not deductible, with percentages from a date | Reporting, Configuration > Fiscal Categories |
+| `pan_accounting_statements` | Cash flow statement and executive summary | Reporting |
+| `pan_accounting_bank_sync` | Transactions straight from the bank, through Ponto or GoCardless | Connect, on the dashboard |
+
+Good to know:
+
+- **Bank connections** need an account at Ponto (paid, from Isabel Group). GoCardless takes
+  no new customers for bank data. Only an accounting administrator sees the secret. A bank
+  that fails shows on the dashboard, and gives a to-do after a day. The opening balance of
+  the bank is entered by hand.
+- **Loans** are in the currency of the company, and only for money that is borrowed. Interest
+  is booked at each payment, so for a year that ends between two payments the interest up
+  to that day is an entry by hand.
+- **The cash flow statement** goes by account type. A tag Operating, Investing or Financing
+  Activities on an account goes before its type. A loan puts the tag Financing on its
+  short-term account, unless that has one of the three.
+- **A deferral cutoff** can be generated again for the same month: it books only what
+  changed. When a bill of that month comes late, the cutoff gets a to-do.
+- **Transfers**: use one for each account. Of an account that two of them move, or of a
+  circle, the second one does not start.
+- **Locked periods** stay as they are: entries go on the first open day.
+
 ## Not there yet
 
-- Bank feeds that fetch transactions from the bank by themselves.
 - SEPA direct debit (collecting from customers) and its mandates. OCA has it
   for 19.0 (`account_payment_sepa_direct_debit`); it is not part of this set.
-- Deferred revenue and expenses: the spread entries are made by hand.
-- Loans, and automatic transfers between accounts.
-- A cash flow statement.
 - Tax returns outside the Netherlands; the VAT report shows the amounts.
+- Unrealized currency gains and losses at the end of a period.
 - Reading bills with OCR, and cheque printing beyond Community's own.
 - Pausing an asset, and changing its value while it runs.
 - Budget amounts beside the actuals in the profit and loss.

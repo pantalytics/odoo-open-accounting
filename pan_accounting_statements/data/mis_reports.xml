@@ -1,0 +1,490 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<!-- Built on account types, as the balance sheet. In the cash flow statement a tag Operating,
+     Investing or Financing Activities on an account goes before its type.
+     The reports are the customer's: forcecreate="0", so an upgrade does not bring back
+     what somebody deleted. -->
+<odoo noupdate="1">
+    <record id="mis_report_cash_flow" model="mis.report" forcecreate="0">
+        <field name="name">Cash Flow Statement</field>
+        <field name="style_id" ref="pan_accounting.mis_style_report" />
+        <field name="description">Where the cash of a period came from and went to.</field>
+    </record>
+    <record id="mis_report_cash_flow_result" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_cash_flow" />
+        <field name="sequence">10</field>
+        <field name="name">result</field>
+        <field name="description">Net Profit</field>
+        <field name="expression">-balp[('account_type', 'in', ('income', 'income_other', 'expense', 'expense_direct_cost', 'expense_depreciation', 'expense_other'))]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="pan_accounting.mis_style_account" />
+    </record>
+    <record id="mis_report_cash_flow_depreciation" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_cash_flow" />
+        <field name="sequence">20</field>
+        <field name="name">depreciation</field>
+        <field name="description">Depreciation</field>
+        <field name="expression">balp[('account_type', '=', 'expense_depreciation')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="pan_accounting.mis_style_account" />
+    </record>
+    <record id="mis_report_cash_flow_receivables" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_cash_flow" />
+        <field name="sequence">30</field>
+        <field name="name">receivables</field>
+        <field name="description">Receivables</field>
+        <field name="expression">-balp[('account_type', '=', 'asset_receivable'), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="pan_accounting.mis_style_account" />
+    </record>
+    <record id="mis_report_cash_flow_payables" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_cash_flow" />
+        <field name="sequence">40</field>
+        <field name="name">payables</field>
+        <field name="description">Payables</field>
+        <field name="expression">-balp[('account_type', '=', 'liability_payable'), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="pan_accounting.mis_style_account" />
+    </record>
+    <record id="mis_report_cash_flow_current" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_cash_flow" />
+        <field name="sequence">50</field>
+        <field name="name">current</field>
+        <field name="description">Other Current Assets and Liabilities</field>
+        <field name="expression">-balp[('account_type', 'in', ('asset_current', 'asset_prepayments', 'liability_credit_card', 'liability_current')), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))] - balp[('account_type', 'in', ('asset_receivable', 'asset_current', 'asset_prepayments', 'asset_fixed', 'asset_non_current', 'liability_payable', 'liability_credit_card', 'liability_current', 'liability_non_current', 'equity', 'equity_unaffected')), ('tag_ids', 'in', (ref('account.account_tag_operating').id,))]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="pan_accounting.mis_style_account" />
+    </record>
+    <record id="mis_report_cash_flow_operating" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_cash_flow" />
+        <field name="sequence">60</field>
+        <field name="name">operating</field>
+        <field name="description">Cash from Operating Activities</field>
+        <field name="expression">result + depreciation + receivables + payables + current</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="style_id" ref="pan_accounting.mis_style_sub" />
+    </record>
+    <record id="mis_report_cash_flow_fixed" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_cash_flow" />
+        <field name="sequence">70</field>
+        <field name="name">fixed</field>
+        <field name="description">Fixed and Non-current Assets</field>
+        <field name="expression">-balp[('account_type', 'in', ('asset_fixed', 'asset_non_current')), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))] - balp[('account_type', 'in', ('asset_receivable', 'asset_current', 'asset_prepayments', 'asset_fixed', 'asset_non_current', 'liability_payable', 'liability_credit_card', 'liability_current', 'liability_non_current', 'equity', 'equity_unaffected')), ('tag_ids', 'in', (ref('account.account_tag_investing').id,)), ('tag_ids', 'not in', (ref('account.account_tag_operating').id,))]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="pan_accounting.mis_style_account" />
+    </record>
+    <record id="mis_report_cash_flow_written_off" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_cash_flow" />
+        <field name="sequence">75</field>
+        <field name="name">written_off</field>
+        <field name="description">Less Depreciation</field>
+        <field name="expression">-depreciation</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+    </record>
+    <record id="mis_report_cash_flow_investing" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_cash_flow" />
+        <field name="sequence">80</field>
+        <field name="name">investing</field>
+        <field name="description">Cash from Investing Activities</field>
+        <field name="expression">fixed + written_off</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="style_id" ref="pan_accounting.mis_style_sub" />
+    </record>
+    <record id="mis_report_cash_flow_loans" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_cash_flow" />
+        <field name="sequence">90</field>
+        <field name="name">loans</field>
+        <field name="description">Loans and Other Non-current Liabilities</field>
+        <field name="expression">-balp[('account_type', '=', 'liability_non_current'), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))] - balp[('account_type', 'in', ('asset_receivable', 'asset_current', 'asset_prepayments', 'asset_fixed', 'asset_non_current', 'liability_payable', 'liability_credit_card', 'liability_current', 'liability_non_current', 'equity', 'equity_unaffected')), ('tag_ids', 'in', (ref('account.account_tag_financing').id,)), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id,))]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="pan_accounting.mis_style_account" />
+    </record>
+    <record id="mis_report_cash_flow_equity" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_cash_flow" />
+        <field name="sequence">100</field>
+        <field name="name">equity</field>
+        <field name="description">Equity</field>
+        <field name="expression">-balp[('account_type', 'in', ('equity', 'equity_unaffected')), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="pan_accounting.mis_style_account" />
+    </record>
+    <record id="mis_report_cash_flow_financing" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_cash_flow" />
+        <field name="sequence">110</field>
+        <field name="name">financing</field>
+        <field name="description">Cash from Financing Activities</field>
+        <field name="expression">loans + equity</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="style_id" ref="pan_accounting.mis_style_sub" />
+    </record>
+    <record id="mis_report_cash_flow_net" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_cash_flow" />
+        <field name="sequence">120</field>
+        <field name="name">net</field>
+        <field name="description">Change in Cash</field>
+        <field name="expression">operating + investing + financing</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="style_id" ref="pan_accounting.mis_style_total" />
+    </record>
+    <record id="mis_report_cash_flow_opening" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_cash_flow" />
+        <field name="sequence">130</field>
+        <field name="name">opening</field>
+        <field name="description">Cash at the Start</field>
+        <field name="expression">bali[('account_type', '=', 'asset_cash')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="pan_accounting.mis_style_account" />
+    </record>
+    <record id="mis_report_cash_flow_closing" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_cash_flow" />
+        <field name="sequence">140</field>
+        <field name="name">closing</field>
+        <field name="description">Cash at the End</field>
+        <field name="expression">bale[('account_type', '=', 'asset_cash')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="style_id" ref="pan_accounting.mis_style_total" />
+    </record>
+    <record id="mis_instance_cash_flow" model="mis.report.instance" forcecreate="0">
+        <field name="name">Cash Flow Statement</field>
+        <field name="report_id" ref="mis_report_cash_flow" />
+        <field name="company_id" eval="False" />
+        <field name="multi_company" eval="True" />
+        <field name="comparison_mode" eval="True" />
+        <field name="display_columns_description" eval="True" />
+        <field name="target_move">posted</field>
+        <field name="widget_show_filters" eval="True" />
+        <field name="widget_show_pivot_date" eval="True" />
+        <field name="widget_show_settings_button" eval="True" />
+    </record>
+    <record id="mis_instance_cash_flow_1" model="mis.report.instance.period" forcecreate="0">
+        <field name="report_instance_id" ref="mis_instance_cash_flow" />
+        <field name="name">This month</field>
+        <field name="sequence">10</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">0</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_cash_flow_2" model="mis.report.instance.period" forcecreate="0">
+        <field name="report_instance_id" ref="mis_instance_cash_flow" />
+        <field name="name">Last month</field>
+        <field name="sequence">20</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">-1</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_cash_flow_3" model="mis.report.instance.period" forcecreate="0">
+        <field name="report_instance_id" ref="mis_instance_cash_flow" />
+        <field name="name">This fiscal year</field>
+        <field name="sequence">30</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">fiscal_year</field>
+        <field name="offset">0</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_cash_flow_4" model="mis.report.instance.period" forcecreate="0">
+        <field name="report_instance_id" ref="mis_instance_cash_flow" />
+        <field name="name">Last fiscal year</field>
+        <field name="sequence">40</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">fiscal_year</field>
+        <field name="offset">-1</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="action_cash_flow" model="ir.actions.act_window" forcecreate="0">
+        <field name="name">Cash Flow Statement</field>
+        <field name="res_model">mis.report.instance</field>
+        <field name="res_id" ref="mis_instance_cash_flow" />
+        <field name="context" eval="{'active_model': 'mis.report.instance', 'active_id': ref('mis_instance_cash_flow')}" />
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="mis_builder.mis_report_instance_result_view_form" />
+    </record>
+    <record id="menu_cash_flow" model="ir.ui.menu" forcecreate="0">
+        <field name="name">Cash Flow Statement</field>
+        <field name="parent_id" ref="account.account_reports_legal_statements_menu" />
+        <field name="action" ref="action_cash_flow" />
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
+        <field name="sequence">3</field>
+    </record>
+    <record id="mis_report_summary" model="mis.report" forcecreate="0">
+        <field name="name">Executive Summary</field>
+        <field name="style_id" ref="pan_accounting.mis_style_report" />
+        <field name="description">The figures of a period at a glance.</field>
+    </record>
+    <record id="mis_report_summary_income" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_summary" />
+        <field name="sequence">10</field>
+        <field name="name">income</field>
+        <field name="description">Revenue</field>
+        <field name="expression">-balp[('account_type', '=', 'income')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="style_id" ref="pan_accounting.mis_style_sub" />
+    </record>
+    <record id="mis_report_summary_gross" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_summary" />
+        <field name="sequence">20</field>
+        <field name="name">gross</field>
+        <field name="description">Gross Profit</field>
+        <field name="expression">income - balp[('account_type', '=', 'expense_direct_cost')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+    </record>
+    <record id="mis_report_summary_net" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_summary" />
+        <field name="sequence">30</field>
+        <field name="name">net</field>
+        <field name="description">Net Profit</field>
+        <field name="expression">-balp[('account_type', 'in', ('income', 'income_other', 'expense', 'expense_direct_cost', 'expense_depreciation', 'expense_other'))]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="style_id" ref="pan_accounting.mis_style_sub" />
+    </record>
+    <record id="mis_report_summary_gross_margin" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_summary" />
+        <field name="sequence">40</field>
+        <field name="name">gross_margin</field>
+        <field name="description">Gross Profit Margin</field>
+        <field name="expression">gross / income if income else AccountingNone</field>
+        <field name="type">pct</field>
+        <field name="compare_method">diff</field>
+        <field name="accumulation_method">none</field>
+    </record>
+    <record id="mis_report_summary_net_margin" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_summary" />
+        <field name="sequence">50</field>
+        <field name="name">net_margin</field>
+        <field name="description">Net Profit Margin</field>
+        <field name="expression">net / income if income else AccountingNone</field>
+        <field name="type">pct</field>
+        <field name="compare_method">diff</field>
+        <field name="accumulation_method">none</field>
+    </record>
+    <record id="mis_report_summary_assets" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_summary" />
+        <field name="sequence">60</field>
+        <field name="name">assets</field>
+        <field name="description">Total Assets</field>
+        <field name="expression">bale[('account_type', 'in', ('asset_receivable', 'asset_cash', 'asset_current', 'asset_prepayments', 'asset_fixed', 'asset_non_current'))]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">none</field>
+        <field name="style_id" ref="pan_accounting.mis_style_sub" />
+    </record>
+    <record id="mis_report_summary_roi" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_summary" />
+        <field name="sequence">70</field>
+        <field name="name">roi</field>
+        <field name="description">Return on Investment (per year)</field>
+        <field name="expression">net / assets * 365 / ((date_to - date_from).days + 1) if assets else AccountingNone</field>
+        <field name="type">pct</field>
+        <field name="compare_method">diff</field>
+        <field name="accumulation_method">none</field>
+    </record>
+    <record id="mis_report_summary_cash" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_summary" />
+        <field name="sequence">80</field>
+        <field name="name">cash</field>
+        <field name="description">Cash</field>
+        <field name="expression">bale[('account_type', '=', 'asset_cash')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">none</field>
+        <field name="style_id" ref="pan_accounting.mis_style_sub" />
+    </record>
+    <record id="mis_report_summary_receivable" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_summary" />
+        <field name="sequence">90</field>
+        <field name="name">receivable</field>
+        <field name="description">Receivable</field>
+        <field name="expression">bale[('account_type', '=', 'asset_receivable')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">none</field>
+    </record>
+    <record id="mis_report_summary_payable" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_summary" />
+        <field name="sequence">100</field>
+        <field name="name">payable</field>
+        <field name="description">Payable</field>
+        <field name="expression">-bale[('account_type', '=', 'liability_payable')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">none</field>
+    </record>
+    <record id="mis_report_summary_debtor_days" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_summary" />
+        <field name="sequence">110</field>
+        <field name="name">debtor_days</field>
+        <field name="description">Average Debtors Days</field>
+        <field name="expression">receivable / income * ((date_to - date_from).days + 1) if income else AccountingNone</field>
+        <field name="type">num</field>
+        <field name="compare_method">diff</field>
+        <field name="accumulation_method">none</field>
+    </record>
+    <record id="mis_report_summary_purchases" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_summary" />
+        <field name="sequence">120</field>
+        <field name="name">purchases</field>
+        <field name="description">Costs and Expenses</field>
+        <field name="expression">balp[('account_type', 'in', ('expense', 'expense_direct_cost', 'expense_other'))]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+    </record>
+    <record id="mis_report_summary_creditor_days" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_summary" />
+        <field name="sequence">130</field>
+        <field name="name">creditor_days</field>
+        <field name="description">Average Creditors Days</field>
+        <field name="expression">payable / purchases * ((date_to - date_from).days + 1) if purchases else AccountingNone</field>
+        <field name="type">num</field>
+        <field name="compare_method">diff</field>
+        <field name="accumulation_method">none</field>
+    </record>
+    <record id="mis_report_summary_current_assets" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_summary" />
+        <field name="sequence">140</field>
+        <field name="name">current_assets</field>
+        <field name="description">Current Assets</field>
+        <field name="expression">bale[('account_type', 'in', ('asset_receivable', 'asset_cash', 'asset_current', 'asset_prepayments'))]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">none</field>
+    </record>
+    <record id="mis_report_summary_current_liabilities" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_summary" />
+        <field name="sequence">150</field>
+        <field name="name">current_liabilities</field>
+        <field name="description">Current Liabilities</field>
+        <field name="expression">-bale[('account_type', 'in', ('liability_payable', 'liability_credit_card', 'liability_current'))]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">none</field>
+    </record>
+    <record id="mis_report_summary_current_ratio" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_summary" />
+        <field name="sequence">160</field>
+        <field name="name">current_ratio</field>
+        <field name="description">Current Assets to Liabilities</field>
+        <field name="expression">current_assets / current_liabilities if current_liabilities else AccountingNone</field>
+        <field name="type">num</field>
+        <field name="compare_method">diff</field>
+        <field name="accumulation_method">none</field>
+    </record>
+    <record id="mis_instance_summary" model="mis.report.instance" forcecreate="0">
+        <field name="name">Executive Summary</field>
+        <field name="report_id" ref="mis_report_summary" />
+        <field name="company_id" eval="False" />
+        <field name="multi_company" eval="True" />
+        <field name="comparison_mode" eval="True" />
+        <field name="display_columns_description" eval="True" />
+        <field name="target_move">posted</field>
+        <field name="widget_show_filters" eval="True" />
+        <field name="widget_show_pivot_date" eval="True" />
+        <field name="widget_show_settings_button" eval="True" />
+    </record>
+    <record id="mis_instance_summary_1" model="mis.report.instance.period" forcecreate="0">
+        <field name="report_instance_id" ref="mis_instance_summary" />
+        <field name="name">This month</field>
+        <field name="sequence">10</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">0</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_summary_2" model="mis.report.instance.period" forcecreate="0">
+        <field name="report_instance_id" ref="mis_instance_summary" />
+        <field name="name">Last month</field>
+        <field name="sequence">20</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">-1</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_summary_3" model="mis.report.instance.period" forcecreate="0">
+        <field name="report_instance_id" ref="mis_instance_summary" />
+        <field name="name">This fiscal year</field>
+        <field name="sequence">30</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">fiscal_year</field>
+        <field name="offset">0</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_summary_4" model="mis.report.instance.period" forcecreate="0">
+        <field name="report_instance_id" ref="mis_instance_summary" />
+        <field name="name">Last fiscal year</field>
+        <field name="sequence">40</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">fiscal_year</field>
+        <field name="offset">-1</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="action_summary" model="ir.actions.act_window" forcecreate="0">
+        <field name="name">Executive Summary</field>
+        <field name="res_model">mis.report.instance</field>
+        <field name="res_id" ref="mis_instance_summary" />
+        <field name="context" eval="{'active_model': 'mis.report.instance', 'active_id': ref('mis_instance_summary')}" />
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="mis_builder.mis_report_instance_result_view_form" />
+    </record>
+    <record id="menu_summary" model="ir.ui.menu" forcecreate="0">
+        <field name="name">Executive Summary</field>
+        <field name="parent_id" ref="account.account_reports_legal_statements_menu" />
+        <field name="action" ref="action_summary" />
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
+        <field name="sequence">4</field>
+    </record>
+</odoo>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo noupdate="1">
+    <record id="ir_cron_transfer" model="ir.cron">
+        <field name="name">Accounting: automatic transfers</field>
+        <field name="model_id" ref="model_pan_transfer" />
+        <field name="state">code</field>
+        <field name="code">model._pan_cron()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>
