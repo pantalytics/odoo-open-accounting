@@ -1,0 +1,311 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_transfer
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pan_accounting_transfer
+#. odoo-python
+#: code:addons/pan_accounting_transfer/models/pan_transfer.py:0
+msgid "%s (copy)"
+msgstr "%s (kopie)"
+
+#. module: pan_accounting_transfer
+#. odoo-python
+#: code:addons/pan_accounting_transfer/models/pan_transfer.py:0
+msgid "%s cannot be used in a transfer."
+msgstr "%s kan niet in een overboeking worden gebruikt."
+
+#. module: pan_accounting_transfer
+#. odoo-python
+#: code:addons/pan_accounting_transfer/models/pan_transfer.py:0
+msgid "%s is on both sides of the transfer."
+msgstr "%s staat aan beide kanten van de overboeking."
+
+#. module: pan_accounting_transfer
+#. odoo-python
+#: code:addons/pan_accounting_transfer/models/pan_transfer.py:0
+msgid "%s is running already."
+msgstr "%s loopt al."
+
+#. module: pan_accounting_transfer
+#: model_terms:ir.ui.view,arch_db:pan_accounting_transfer.view_move_form
+msgid "<span class=\"o_stat_text\">Automatic Transfer</span>"
+msgstr "<span class=\"o_stat_text\">Automatische overboeking</span>"
+
+#. module: pan_accounting_transfer
+#: model:ir.actions.server,name:pan_accounting_transfer.ir_cron_transfer_ir_actions_server
+msgid "Accounting: automatic transfers"
+msgstr "Boekhouding: automatische overboekingen"
+
+#. module: pan_accounting_transfer
+#: model_terms:ir.ui.view,arch_db:pan_accounting_transfer.pan_transfer_view_form
+msgid "Accounts"
+msgstr "Rekeningen"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__active
+msgid "Active"
+msgstr "Actief"
+
+#. module: pan_accounting_transfer
+#: model_terms:ir.ui.view,arch_db:pan_accounting_transfer.pan_transfer_view_form
+msgid "All entries of this transfer are taken back."
+msgstr "Alle boekingen van deze overboeking worden teruggedraaid."
+
+#. module: pan_accounting_transfer
+#: model_terms:ir.ui.view,arch_db:pan_accounting_transfer.pan_transfer_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_transfer.pan_transfer_view_search
+msgid "Archived"
+msgstr "Gearchiveerd"
+
+#. module: pan_accounting_transfer
+#: model:ir.model,name:pan_accounting_transfer.model_pan_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_account_bank_statement_line__pan_transfer_id
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_account_move__pan_transfer_id
+msgid "Automatic Transfer"
+msgstr "Automatische overboeking"
+
+#. module: pan_accounting_transfer
+#: model:ir.model,name:pan_accounting_transfer.model_pan_transfer_line
+msgid "Automatic Transfer Line"
+msgstr "Regel van automatische overboeking"
+
+#. module: pan_accounting_transfer
+#: model:ir.actions.act_window,name:pan_accounting_transfer.pan_transfer_action
+#: model:ir.ui.menu,name:pan_accounting_transfer.menu_pan_transfer
+msgid "Automatic Transfers"
+msgstr "Automatische overboekingen"
+
+#. module: pan_accounting_transfer
+#: model:ir.model,name:pan_accounting_transfer.model_res_company
+msgid "Companies"
+msgstr "Bedrijven"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__company_id
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer_line__company_id
+msgid "Company"
+msgstr "Bedrijf"
+
+#. module: pan_accounting_transfer
+#: model_terms:ir.actions.act_window,help:pan_accounting_transfer.pan_transfer_action
+msgid "Create an automatic transfer"
+msgstr "Maak een automatische overboeking"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer_line__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__create_date
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer_line__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__display_name
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_res_company__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields.selection,name:pan_accounting_transfer.selection__pan_transfer__state__draft
+#: model_terms:ir.ui.view,arch_db:pan_accounting_transfer.pan_transfer_view_search
+msgid "Draft"
+msgstr "Concept"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__move_ids
+#: model_terms:ir.ui.view,arch_db:pan_accounting_transfer.pan_transfer_view_form
+msgid "Entries"
+msgstr "Boekingen"
+
+#. module: pan_accounting_transfer
+#. odoo-python
+#: code:addons/pan_accounting_transfer/models/pan_transfer.py:0
+msgid "Fill in the accounts, and where they go to."
+msgstr "Vul de rekeningen in, en waar ze naartoe gaan."
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__frequency
+msgid "Frequency"
+msgstr "Frequentie"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__date_start
+msgid "From"
+msgstr "Van"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__account_ids
+msgid "From Accounts"
+msgstr "Van rekeningen"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__journal_id
+msgid "Journal"
+msgstr "Dagboek"
+
+#. module: pan_accounting_transfer
+#: model:ir.model,name:pan_accounting_transfer.model_account_move
+msgid "Journal Entry"
+msgstr "Boeking"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer_line__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__write_date
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer_line__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__line_ids
+msgid "Line"
+msgstr "Regel"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields.selection,name:pan_accounting_transfer.selection__pan_transfer__frequency__month
+msgid "Monthly"
+msgstr "Maandelijks"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__name
+msgid "Name"
+msgstr "Naam"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer_line__analytic_account_ids
+msgid "Only Analytic Accounts"
+msgstr "Alleen kostenplaatsen"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer_line__partner_ids
+msgid "Only Partners"
+msgstr "Alleen relaties"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer_line__percent
+msgid "Percentage"
+msgstr "Percentage"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields.selection,name:pan_accounting_transfer.selection__pan_transfer__frequency__quarter
+msgid "Quarterly"
+msgstr "Per kwartaal"
+
+#. module: pan_accounting_transfer
+#: model_terms:ir.ui.view,arch_db:pan_accounting_transfer.pan_transfer_view_form
+msgid "Reset to Draft"
+msgstr "Terug naar concept"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields.selection,name:pan_accounting_transfer.selection__pan_transfer__state__running
+#: model_terms:ir.ui.view,arch_db:pan_accounting_transfer.pan_transfer_view_search
+msgid "Running"
+msgstr "Loopt"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__sequence
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer_line__sequence
+msgid "Sequence"
+msgstr "Volgorde"
+
+#. module: pan_accounting_transfer
+#. odoo-python
+#: code:addons/pan_accounting_transfer/models/pan_transfer.py:0
+msgid "Set %s back to draft before you delete it."
+msgstr "Zet %s terug naar concept voordat je die verwijdert."
+
+#. module: pan_accounting_transfer
+#. odoo-python
+#: code:addons/pan_accounting_transfer/models/pan_transfer.py:0
+msgid "Set the transfer back to draft to change what it moves."
+msgstr "Zet de overboeking terug naar concept om te wijzigen wat die verplaatst."
+
+#. module: pan_accounting_transfer
+#: model_terms:ir.ui.view,arch_db:pan_accounting_transfer.pan_transfer_view_form
+msgid "Start"
+msgstr "Starten"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__state
+msgid "State"
+msgstr "Status"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.constraint,message:pan_accounting_transfer.constraint_pan_transfer_line_percent
+msgid "Take a percentage above 0, up to 100."
+msgstr "Neem een percentage boven 0, tot en met 100."
+
+#. module: pan_accounting_transfer
+#: model:ir.model.constraint,message:pan_accounting_transfer.constraint_pan_transfer_dates
+msgid "The last day is before the first day."
+msgstr "De laatste dag ligt voor de eerste dag."
+
+#. module: pan_accounting_transfer
+#. odoo-python
+#: code:addons/pan_accounting_transfer/models/pan_transfer.py:0
+msgid "There is an entry of %s already."
+msgstr "Er is al een boeking van %s."
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__date_stop
+msgid "To"
+msgstr "Tot en met"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer_line__account_id
+msgid "To Account"
+msgstr "Naar rekening"
+
+#. module: pan_accounting_transfer
+#. odoo-python
+#: code:addons/pan_accounting_transfer/models/pan_transfer.py:0
+msgid "Together the lines are more than 100%."
+msgstr "Samen zijn de regels meer dan 100%."
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer_line__transfer_id
+msgid "Transfer"
+msgstr "Overboeking"
+
+#. module: pan_accounting_transfer
+#. odoo-python
+#: code:addons/pan_accounting_transfer/models/pan_transfer.py:0
+msgid "Transfer Entries"
+msgstr "Boekingen van de overboeking"
+
+#. module: pan_accounting_transfer
+#: model_terms:ir.ui.view,arch_db:pan_accounting_transfer.pan_transfer_view_form
+msgid "Transfer Now"
+msgstr "Nu overboeken"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields.selection,name:pan_accounting_transfer.selection__pan_transfer__frequency__year
+msgid "Yearly"
+msgstr "Jaarlijks"
+
+#. module: pan_accounting_transfer
+#: model_terms:ir.ui.view,arch_db:pan_accounting_transfer.pan_transfer_view_form
+msgid "e.g. Office costs to departments"
+msgstr "bijv. Kantoorkosten naar afdelingen"

@@ -1,0 +1,361 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_deferral
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/wizards/pan_deferral_cutoff.py:0
+msgid "%(entry)s is of this month already. Reset it to draft first."
+msgstr "%(entry)s is al van deze maand. Zet die eerst terug naar concept."
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/models/account_move.py:0
+msgid "%(invoice)s has a line with a start and an end date. %(text)s"
+msgstr "%(invoice)s heeft een regel met een begin- en einddatum. %(text)s"
+
+#. module: pan_accounting_deferral
+#: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.view_move_form
+msgid "<span class=\"o_stat_text\">Deferral Of</span>"
+msgstr "<span class=\"o_stat_text\">Spreiding van</span>"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__account_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.pan_deferral_line_view_search
+msgid "Account"
+msgstr "Rekening"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__amount
+msgid "Amount"
+msgstr "Bedrag"
+
+#. module: pan_accounting_deferral
+#: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.res_config_settings_view_form
+msgid "Based On"
+msgstr "Op basis van"
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/models/account_move.py:0
+msgid "Choose %s in the settings first."
+msgstr "Kies eerst %s in de instellingen."
+
+#. module: pan_accounting_deferral
+#: model:ir.model,name:pan_accounting_deferral.model_res_company
+msgid "Companies"
+msgstr "Bedrijven"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_cutoff__company_id
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__company_id
+msgid "Company"
+msgstr "Bedrijf"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_cutoff__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_cutoff__create_date
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__currency_id
+msgid "Currency"
+msgstr "Valuta"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__date
+#: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.pan_deferral_line_view_search
+msgid "Date"
+msgstr "Datum"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields.selection,name:pan_accounting_deferral.selection__res_company__pan_deferral_method__day
+msgid "Days"
+msgstr "Dagen"
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/wizards/pan_deferral_cutoff.py:0
+msgid "Deferral"
+msgstr "Spreiding"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_res_company__pan_deferral_method
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_res_config_settings__pan_deferral_method
+msgid "Deferral Based On"
+msgstr "Spreiding op basis van"
+
+#. module: pan_accounting_deferral
+#: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.res_config_settings_view_form
+msgid "Deferral Entries"
+msgstr "Spreidingsboekingen"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_res_company__pan_deferral_journal_id
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_res_config_settings__pan_deferral_journal_id
+msgid "Deferral Journal"
+msgstr "Dagboek voor spreiding"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_account_bank_statement_line__pan_deferral_origin_id
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_account_move__pan_deferral_origin_id
+msgid "Deferral Of"
+msgstr "Spreiding van"
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/models/account_move.py:0
+msgid "Deferral of %s"
+msgstr "Spreiding van %s"
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/wizards/pan_deferral_cutoff.py:0
+msgid "Deferrals at %s"
+msgstr "Spreiding per %s"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__deferred_account_id
+msgid "Deferred Account"
+msgstr "Overlopende rekening"
+
+#. module: pan_accounting_deferral
+#: model:ir.model,name:pan_accounting_deferral.model_pan_deferral_line
+msgid "Deferred Amount"
+msgstr "Overlopend bedrag"
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/models/account_move.py:0
+#: code:addons/pan_accounting_deferral/wizards/pan_deferral_cutoff.py:0
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_account_bank_statement_line__pan_deferral_entry_ids
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_account_move__pan_deferral_entry_ids
+#: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.view_move_form
+msgid "Deferred Entries"
+msgstr "Overlopende boekingen"
+
+#. module: pan_accounting_deferral
+#: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.res_config_settings_view_form
+msgid "Deferred Expense"
+msgstr "Vooruitbetaalde kosten"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_res_company__pan_deferred_expense_account_id
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_res_config_settings__pan_deferred_expense_account_id
+msgid "Deferred Expense Account"
+msgstr "Rekening vooruitbetaalde kosten"
+
+#. module: pan_accounting_deferral
+#: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.res_config_settings_view_form
+msgid "Deferred Revenue"
+msgstr "Vooruitontvangen omzet"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_res_company__pan_deferred_revenue_account_id
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_res_config_settings__pan_deferred_revenue_account_id
+msgid "Deferred Revenue Account"
+msgstr "Rekening vooruitontvangen omzet"
+
+#. module: pan_accounting_deferral
+#: model:ir.actions.act_window,name:pan_accounting_deferral.pan_deferral_line_action
+#: model:ir.ui.menu,name:pan_accounting_deferral.menu_pan_deferral_line
+#: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.res_config_settings_view_form
+msgid "Deferred Revenue and Expenses"
+msgstr "Overlopende omzet en kosten"
+
+#. module: pan_accounting_deferral
+#: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.pan_deferral_cutoff_view_form
+msgid "Discard"
+msgstr "Negeren"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_account_chart_template__display_name
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_cutoff__display_name
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_res_company__display_name
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields.selection,name:pan_accounting_deferral.selection__pan_deferral_line__kind__expense
+msgid "Expense"
+msgstr "Kosten"
+
+#. module: pan_accounting_deferral
+#: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.pan_deferral_line_view_search
+msgid "Expenses"
+msgstr "Kosten"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields.selection,name:pan_accounting_deferral.selection__res_company__pan_deferral_method__full_month
+msgid "Full Months"
+msgstr "Volle maanden"
+
+#. module: pan_accounting_deferral
+#: model:ir.actions.act_window,name:pan_accounting_deferral.pan_deferral_cutoff_action
+#: model:ir.model,name:pan_accounting_deferral.model_pan_deferral_cutoff
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_res_company__pan_deferral_generate
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_res_config_settings__pan_deferral_generate
+#: model:ir.ui.menu,name:pan_accounting_deferral.menu_pan_deferral_cutoff
+msgid "Generate Deferral Entries"
+msgstr "Spreidingsboekingen maken"
+
+#. module: pan_accounting_deferral
+#: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.pan_deferral_cutoff_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.res_config_settings_view_form
+msgid "Generate Entries"
+msgstr "Boekingen maken"
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/models/account_move.py:0
+msgid "Go to Settings"
+msgstr "Naar instellingen"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__origin_move_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.pan_deferral_line_view_search
+msgid "Invoice"
+msgstr "Factuur"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__origin_line_id
+msgid "Invoice Line"
+msgstr "Factuurregel"
+
+#. module: pan_accounting_deferral
+#: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.res_config_settings_view_form
+msgid "Journal"
+msgstr "Dagboek"
+
+#. module: pan_accounting_deferral
+#: model:ir.model,name:pan_accounting_deferral.model_account_move
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__move_id
+msgid "Journal Entry"
+msgstr "Boeking"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_cutoff__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_cutoff__write_date
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields.selection,name:pan_accounting_deferral.selection__res_company__pan_deferral_generate__manual
+msgid "Manually and grouped"
+msgstr "Handmatig en gegroepeerd"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_cutoff__date
+msgid "Month Ending On"
+msgstr "Maand die eindigt op"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields.selection,name:pan_accounting_deferral.selection__res_company__pan_deferral_method__month
+msgid "Months"
+msgstr "Maanden"
+
+#. module: pan_accounting_deferral
+#: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.pan_deferral_line_view_search
+msgid "Not Yet Recognized"
+msgstr "Nog niet genomen"
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/wizards/pan_deferral_cutoff.py:0
+msgid "Nothing to defer at the end of this month."
+msgstr "Er staat eind van deze maand niets open om te spreiden."
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields.selection,name:pan_accounting_deferral.selection__res_company__pan_deferral_generate__post
+msgid "On invoice and bill validation"
+msgstr "Bij het bevestigen van facturen"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__partner_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.pan_deferral_line_view_search
+msgid "Partner"
+msgstr "Relatie"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,help:pan_accounting_deferral.field_pan_deferral_line__amount
+msgid "Recognized on this day, in the currency of the company"
+msgstr "Op deze dag genomen, in de valuta van het bedrijf"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields.selection,name:pan_accounting_deferral.selection__pan_deferral_line__kind__revenue
+#: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.pan_deferral_line_view_search
+msgid "Revenue"
+msgstr "Omzet"
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/wizards/pan_deferral_cutoff.py:0
+msgid "Reversal of: %s"
+msgstr "Tegenboeking van: %s"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__move_state
+msgid "Status"
+msgstr "Status"
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/wizards/pan_deferral_cutoff.py:0
+msgid "This month is locked."
+msgstr "Deze maand is afgesloten."
+
+#. module: pan_accounting_deferral
+#: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.pan_deferral_line_view_list
+msgid "Total"
+msgstr "Totaal"
+
+#. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__kind
+msgid "Type"
+msgstr "Soort"
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/models/account_move.py:0
+msgid "the account for deferred expenses"
+msgstr "de rekening voor vooruitbetaalde kosten"
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/models/account_move.py:0
+msgid "the account for deferred revenue"
+msgstr "de rekening voor vooruitontvangen omzet"
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/models/account_move.py:0
+msgid "the journal for deferrals"
+msgstr "het dagboek voor spreiding"

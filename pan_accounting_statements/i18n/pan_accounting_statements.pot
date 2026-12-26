@@ -1,0 +1,210 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_statements
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_creditor_days
+msgid "Average Creditors Days"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_debtor_days
+msgid "Average Debtors Days"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_cash
+msgid "Cash"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:ir.actions.act_window,name:pan_accounting_statements.action_cash_flow
+#: model:ir.ui.menu,name:pan_accounting_statements.menu_cash_flow
+#: model:mis.report,name:pan_accounting_statements.mis_report_cash_flow
+#: model:mis.report.instance,name:pan_accounting_statements.mis_instance_cash_flow
+msgid "Cash Flow Statement"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_closing
+msgid "Cash at the End"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_opening
+msgid "Cash at the Start"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_financing
+msgid "Cash from Financing Activities"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_investing
+msgid "Cash from Investing Activities"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_operating
+msgid "Cash from Operating Activities"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_net
+msgid "Change in Cash"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_purchases
+msgid "Costs and Expenses"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_current_assets
+msgid "Current Assets"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_current_ratio
+msgid "Current Assets to Liabilities"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_current_liabilities
+msgid "Current Liabilities"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_depreciation
+msgid "Depreciation"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_equity
+msgid "Equity"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:ir.actions.act_window,name:pan_accounting_statements.action_summary
+#: model:ir.ui.menu,name:pan_accounting_statements.menu_summary
+#: model:mis.report,name:pan_accounting_statements.mis_report_summary
+#: model:mis.report.instance,name:pan_accounting_statements.mis_instance_summary
+msgid "Executive Summary"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_fixed
+msgid "Fixed and Non-current Assets"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_gross
+msgid "Gross Profit"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_gross_margin
+msgid "Gross Profit Margin"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.instance.period,name:pan_accounting_statements.mis_instance_cash_flow_4
+#: model:mis.report.instance.period,name:pan_accounting_statements.mis_instance_summary_4
+msgid "Last fiscal year"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.instance.period,name:pan_accounting_statements.mis_instance_cash_flow_2
+#: model:mis.report.instance.period,name:pan_accounting_statements.mis_instance_summary_2
+msgid "Last month"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_loans
+msgid "Loans and Other Non-current Liabilities"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_result
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_net
+msgid "Net Profit"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_net_margin
+msgid "Net Profit Margin"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_current
+msgid "Other Current Assets and Liabilities"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_payable
+msgid "Payable"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_payables
+msgid "Payables"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_receivable
+msgid "Receivable"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_receivables
+msgid "Receivables"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_roi
+msgid "Return on Investment (per year)"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_income
+msgid "Revenue"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report,description:pan_accounting_statements.mis_report_summary
+msgid "The figures of a period at a glance."
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.instance.period,name:pan_accounting_statements.mis_instance_cash_flow_3
+#: model:mis.report.instance.period,name:pan_accounting_statements.mis_instance_summary_3
+msgid "This fiscal year"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.instance.period,name:pan_accounting_statements.mis_instance_cash_flow_1
+#: model:mis.report.instance.period,name:pan_accounting_statements.mis_instance_summary_1
+msgid "This month"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_assets
+msgid "Total Assets"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report,description:pan_accounting_statements.mis_report_cash_flow
+msgid "Where the cash of a period came from and went to."
+msgstr ""

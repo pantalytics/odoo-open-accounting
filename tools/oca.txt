@@ -12,3 +12,4 @@ credit-control 19.0 c78edd997bd14310b092ec775e5afefb0c99d1fb
 bank-payment-alternative 19.0 add93d00240dbe63a2f05e05c943a57ca35eb741
 account-budgeting 19.0 1b8dc8ca65eba9a3cc7d0edb2201a9a8cb0e8856
 account-payment 19.0 12a3d1dbb0ce40951516dd3984d0ee91e893c889
+account-closing 19.0 bfdc7b0496fc6d07a113fd8788f281d63e4efc8a

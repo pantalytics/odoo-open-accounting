@@ -6,7 +6,9 @@ set -euo pipefail
 base="${BASE_REF:-origin/main}"
 ver() { python3 -c "import ast,sys;print(ast.literal_eval(sys.stdin.read())['version'])"; }
 status=0
-for module in pan_accounting_prepare pan_accounting pan_l10n_nl_books pan_l10n_nl_books_pos l10n_nl_xaf_auditfile_export; do
+for module in pan_accounting_prepare pan_accounting pan_l10n_nl_books pan_l10n_nl_books_pos l10n_nl_xaf_auditfile_export \
+  pan_accounting_deferral pan_accounting_loan pan_accounting_bank_sync \
+  pan_accounting_transfer pan_accounting_fiscal_category pan_accounting_statements; do
   git diff --quiet "$base" -- "$module" && { echo "$module unchanged."; continue; }
   new="$(ver < "$module/__manifest__.py")"
   old="$(git show "$base:$module/__manifest__.py" 2>/dev/null | ver 2>/dev/null || echo none)"

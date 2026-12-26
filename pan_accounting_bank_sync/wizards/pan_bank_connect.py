@@ -21,7 +21,7 @@ class PanBankConnect(models.TransientModel):
         required=True,
         ondelete="cascade",
     )
-    has_account = fields.Boolean(compute="_compute_acc_number")
+    has_account = fields.Boolean(compute="_compute_has_account")
     acc_number = fields.Char(
         string="Account Number",
         compute="_compute_acc_number",
@@ -52,8 +52,12 @@ class PanBankConnect(models.TransientModel):
     def _compute_acc_number(self):
         for wizard in self:
             account = wizard.journal_id.bank_account_id
-            wizard.has_account = bool(account)
             wizard.acc_number = account.acc_number or wizard.acc_number
+
+    @api.depends("journal_id")
+    def _compute_has_account(self):
+        for wizard in self:
+            wizard.has_account = bool(wizard.journal_id.bank_account_id)
 
     @api.depends("journal_id")
     def _compute_date_from(self):

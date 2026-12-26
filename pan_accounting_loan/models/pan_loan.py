@@ -211,6 +211,7 @@ class PanLoan(models.Model):
                     )
                 )
             loan.state = "running"
+            loan._pan_tag_short_term_account()
         self._pan_sync()
 
     def action_draft(self):
@@ -233,6 +234,18 @@ class PanLoan(models.Model):
         }
 
     # --- Entries ---------------------------------------------------------------------
+
+    def _pan_tag_short_term_account(self):
+        """What is due within a year is a current liability, and in a cash flow statement
+        still financing. An account that says something else keeps that."""
+        financing, *others = (
+            self.env.ref(f"account.account_tag_{name}", raise_if_not_found=False)
+            or self.env["account.account.tag"]
+            for name in ("financing", "operating", "investing")
+        )
+        account = self.short_term_account_id.sudo()
+        if not account.tag_ids & financing.union(*others):
+            account.tag_ids += financing
 
     def _pan_first_day(self):
         """The day of the first entry"""
