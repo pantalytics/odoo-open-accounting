@@ -126,7 +126,8 @@ class TestLoan(AccountTestInvoicingCommon):
         self.assertEqual(states, ["posted"] * 23 + ["draft"])
         self.assertEqual(loan.line_ids[-1].move_id.auto_post, "at_date")
         self.assertEqual(set(loan.line_ids[:-1].mapped("move_state")), {"posted"})
-        loan.line_ids[-1].move_id._post(soft=False)
+        with freeze_time("2027-01-15"):
+            loan.line_ids[-1].move_id._post()
         self.assertEqual(loan.state, "closed")
 
     def test_linear_quarterly_and_yearly_bullet(self):
