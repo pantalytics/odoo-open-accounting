@@ -15,7 +15,10 @@ def uninstall_hook(env):
             ("report_id", "in", reports.ids),
         ]
     )
-    used = others.report_id
+    parts = env["mis.report.subreport"].search(
+        [("subreport_id", "in", reports.ids), ("report_id", "not in", reports.ids)]
+    )
+    used = others.report_id | parts.subreport_id
     kept = Data
     for records in (used, used.kpi_ids, used.query_ids, used.subkpi_ids):
         kept |= Data.search(

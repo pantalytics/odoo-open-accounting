@@ -69,12 +69,23 @@ class PanLoanLine(models.Model):
                 owed -= line.principal
                 line.remaining = owed
 
-    @api.depends("move_id.state", "move_id.reversal_move_ids.state")
+    @api.depends(
+        "move_id.state",
+        "move_id.reversal_move_ids.state",
+        "move_id.reversal_move_ids.reversal_move_ids.state",
+    )
     def _compute_is_booked(self):
         for line in self:
-            line.is_booked = line.move_id.state == "posted" and not any(
-                move.state == "posted" for move in line.move_id.reversal_move_ids
-            )
+            move = line.move_id.sudo()
+            line.is_booked = move.state == "posted" and not move._pan_is_reversed()
+
+    def _pan_is_matched(self):
+        """With something else than an entry of the loan itself: with the bank"""
+        self.ensure_one()
+        item, moves = self.sudo().payment_item_id, self.sudo().loan_id.move_ids
+        others = item.matched_debit_ids.debit_move_id
+        others |= item.matched_credit_ids.credit_move_id
+        return bool(others.move_id - moves - moves._pan_reversals())
 
     # --- A payment that is in the books stays as it is ---------------------------------
 

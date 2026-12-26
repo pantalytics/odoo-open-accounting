@@ -21,6 +21,7 @@ msgstr ""
 
 #. module: pan_accounting_bank_sync
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__acc_number
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__account_number
 msgid "Account Number"
 msgstr ""
 
@@ -42,6 +43,11 @@ msgstr ""
 #. module: pan_accounting_bank_sync
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__activity_type_icon
 msgid "Activity Type Icon"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__amount
+msgid "Amount"
 msgstr ""
 
 #. module: pan_accounting_bank_sync
@@ -108,12 +114,19 @@ msgstr ""
 
 #. module: pan_accounting_bank_sync
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__create_uid
 msgid "Created by"
 msgstr ""
 
 #. module: pan_accounting_bank_sync
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__create_date
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__create_date
 msgid "Created on"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__date
+msgid "Date"
 msgstr ""
 
 #. module: pan_accounting_bank_sync
@@ -125,6 +138,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_account_journal__display_name
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__display_name
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__display_name
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -180,6 +194,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_account_journal__id
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__id
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__id
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__id
 msgid "ID"
 msgstr ""
 
@@ -195,6 +210,7 @@ msgstr ""
 
 #. module: pan_accounting_bank_sync
 #: model:ir.model,name:pan_accounting_bank_sync.model_account_journal
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__journal_id
 msgid "Journal"
 msgstr ""
 
@@ -215,11 +231,13 @@ msgstr ""
 
 #. module: pan_accounting_bank_sync
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__write_uid
 msgid "Last Updated by"
 msgstr ""
 
 #. module: pan_accounting_bank_sync
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__write_date
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -294,6 +312,11 @@ msgstr ""
 #. module: pan_accounting_bank_sync
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__password
 msgid "Password"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__payment_ref
+msgid "Payment Ref"
 msgstr ""
 
 #. module: pan_accounting_bank_sync
@@ -372,6 +395,16 @@ msgid ""
 msgstr ""
 
 #. module: pan_accounting_bank_sync
+#: model:ir.model.constraint,message:pan_accounting_bank_sync.constraint_pan_bank_transaction_unique_import_id
+msgid "This transaction was fetched already."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model,name:pan_accounting_bank_sync.model_pan_bank_transaction
+msgid "Transaction Fetched from the Bank"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__pan_date_from
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__date_from
 msgid "Transactions From"
@@ -380,6 +413,11 @@ msgstr ""
 #. module: pan_accounting_bank_sync
 #: model:ir.model.fields,help:pan_accounting_bank_sync.field_online_bank_statement_provider__activity_exception_decoration
 msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__unique_import_id
+msgid "Unique Import"
 msgstr ""
 
 #. module: pan_accounting_bank_sync

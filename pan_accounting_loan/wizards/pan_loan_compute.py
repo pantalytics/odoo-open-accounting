@@ -22,6 +22,7 @@ class PanLoanCompute(models.TransientModel):
     method = fields.Selection(
         METHODS,
         compute="_compute_terms",
+        compute_sudo=False,
         precompute=True,
         store=True,
         readonly=False,
@@ -31,6 +32,7 @@ class PanLoanCompute(models.TransientModel):
         string="Yearly Interest",
         digits=(16, 4),
         compute="_compute_terms",
+        compute_sudo=False,
         precompute=True,
         store=True,
         readonly=False,
@@ -39,6 +41,7 @@ class PanLoanCompute(models.TransientModel):
         PERIODS,
         string="Payments",
         compute="_compute_terms",
+        compute_sudo=False,
         precompute=True,
         store=True,
         readonly=False,
@@ -47,6 +50,7 @@ class PanLoanCompute(models.TransientModel):
     count = fields.Integer(
         string="Number of Payments",
         compute="_compute_rest",
+        compute_sudo=False,
         precompute=True,
         store=True,
         readonly=False,
@@ -55,12 +59,20 @@ class PanLoanCompute(models.TransientModel):
     first_date = fields.Date(
         string="First Payment",
         compute="_compute_rest",
+        compute_sudo=False,
         precompute=True,
         store=True,
         readonly=False,
         required=True,
     )
-    end_of_month = fields.Boolean(string="End of Month")
+    end_of_month = fields.Boolean(
+        string="End of Month",
+        compute="_compute_terms",
+        compute_sudo=False,
+        precompute=True,
+        store=True,
+        readonly=False,
+    )
 
     def _kept(self):
         """What is posted, or was paid before the entries start, is not computed again."""
@@ -85,6 +97,7 @@ class PanLoanCompute(models.TransientModel):
             wizard.method = wizard.loan_id.method or "annuity"
             wizard.months = wizard.loan_id.months or "1"
             wizard.interest_rate = wizard.loan_id.interest_rate
+            wizard.end_of_month = wizard.loan_id.end_of_month
 
     @api.depends("loan_id", "months")
     def _compute_rest(self):
@@ -133,6 +146,7 @@ class PanLoanCompute(models.TransientModel):
                 "interest_rate": self.interest_rate,
                 "method": self.method,
                 "months": self.months,
+                "end_of_month": self.end_of_month,
                 "line_ids": [
                     *(Command.delete(line.id) for line in loan.line_ids - kept),
                     *(

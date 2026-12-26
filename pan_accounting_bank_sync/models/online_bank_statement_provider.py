@@ -136,7 +136,7 @@ class OnlineBankStatementProvider(models.Model):
                 since = max(first, since) if provider.last_successful_run else first
             # Ponto writes the local time, and the last hours are not to be missed
             until = now + timedelta(days=1) if provider.service == "ponto" else now
-            provider._pull(min(since, now), until)
+            provider.with_context(pan_fetch=True)._pull(min(since, now), until)
             provider.last_successful_run = now
             provider._pan_succeeded()
             count += Line.sudo().search_count(mine) - before
@@ -209,18 +209,31 @@ class OnlineBankStatementProvider(models.Model):
     # --- Which transactions ------------------------------------------------------------
 
     def _get_statement_filtered_lines(self, unfiltered, values, since, until):
-        """Not before the first day, and not again when the bank gives a transaction
-        another id, as after a new consent."""
+        """Not before the first day, and not again: not when the bank gives a transaction
+        another id, as after a new consent, and not when somebody changed or deleted it."""
         lines = super()._get_statement_filtered_lines(unfiltered, values, since, until)
         first = self.pan_date_from
         if first:
             lines = [
                 line for line in lines if fields.Date.to_date(line["date"]) >= first
             ]
-        if not lines or not (
-            self.service == "gocardless" or self.env.context.get("pan_compare")
-        ):
+        if self.service not in ("gocardless", "ponto") or not lines:
             return lines
+        Seen, Line = self._pan_seen(), self.env["account.bank.statement.line"]
+        days = list({fields.Date.to_date(line["date"]) for line in lines})
+        mine = [("journal_id", "=", self.journal_id.id), ("date", "in", days)]
+        seen = Seen.search(mine)
+        booked = Line.search(mine)
+        there = Line.search(
+            [("unique_import_id", "in", seen.mapped("unique_import_id"))]
+        ).mapped("unique_import_id")
+        if not self.env.context.get("scheduled") and not self.env.context.get(
+            "pan_fetch"
+        ):
+            # Somebody asks for these days: what was deleted may come back
+            gone = seen.filtered(lambda item: item.unique_import_id not in there)
+            seen -= gone
+            gone.unlink()
 
         def facts(line):
             day = fields.Date.to_date(line["date"])
@@ -228,25 +241,61 @@ class OnlineBankStatementProvider(models.Model):
             if day == first:
                 # A part of this day can be there from a file, that has other texts
                 return day, amount
-            text = line.get("payment_ref") or line.get("ref") or ""
-            return day, amount, text, line.get("account_number") or ""
+            text = line["payment_ref"] or ""
+            return day, amount, text, line["account_number"] or ""
 
-        booked = Counter(
-            facts(item)
-            for item in self.env["account.bank.statement.line"].search_read(
+        def given(line):
+            return facts(
+                {
+                    "date": line["date"],
+                    "amount": line["amount"],
+                    "payment_ref": line.get("payment_ref") or line.get("ref"),
+                    "account_number": line.get("account_number"),
+                }
+            )
+
+        # Of what came from the bank counts what the bank said. The rest is from a file.
+        ids = set(
+            Seen.search(
                 [
                     ("journal_id", "=", self.journal_id.id),
-                    ("date", "in", list({facts(line)[0] for line in lines})),
-                ],
-                ["date", "amount", "payment_ref", "ref", "account_number"],
-            )
+                    (
+                        "unique_import_id",
+                        "in",
+                        [
+                            *filter(None, booked.mapped("unique_import_id")),
+                            *(line["unique_import_id"] for line in lines),
+                        ],
+                    ),
+                ]
+            ).mapped("unique_import_id")
         )
-        given, left = Counter(facts(line) for line in unfiltered), []
+        known = Counter(map(facts, seen))
+        known.update(facts(line) for line in booked if line.unique_import_id not in ids)
+        answer, left = Counter(map(given, unfiltered)), []
         for line in lines:
-            if given[facts(line)] > booked[facts(line)]:
-                booked[facts(line)] += 1
-                left.append(line)
+            what = given(line)
+            if line["unique_import_id"] in ids or answer[what] <= known[what]:
+                continue
+            known[what] += 1
+            left.append(line)
+        Seen.create(
+            [
+                {
+                    "journal_id": self.journal_id.id,
+                    "unique_import_id": line["unique_import_id"],
+                    "date": fields.Date.to_date(line["date"]),
+                    "amount": line["amount"],
+                    "payment_ref": line.get("payment_ref"),
+                    "account_number": line.get("account_number"),
+                }
+                for line in left
+            ]
+        )
         return left
+
+    def _pan_seen(self):
+        return self.env["pan.bank.transaction"].sudo()
 
     # --- Ponto -------------------------------------------------------------------------
 
@@ -256,11 +305,6 @@ class OnlineBankStatementProvider(models.Model):
         back to a week before the last time."""
         self.ponto_last_identifier = False
         return super()._ponto_pull(date_since, date_until)
-
-    def _ponto_store_lines(self, lines):
-        return super(
-            OnlineBankStatementProvider, self.with_context(pan_compare=True)
-        )._ponto_store_lines(lines)
 
     def _ponto_get_transaction_vals(self, transaction):
         """The time is local already. The OCA would convert it once more, and a payment
@@ -296,7 +340,39 @@ class OnlineBankStatementProvider(models.Model):
         if not self.journal_id.currency_id:
             for transaction in booked:
                 self._pan_to_company_currency(transaction)
+        self._pan_drop_used_references(booked)
         return data
+
+    def _pan_drop_used_references(self, booked):
+        """The same reference as another month: a contract, not one transaction. Then the
+        next id counts."""
+        for name in ("entryReference", "transactionId"):
+            ids = {}
+            for transaction in booked:
+                vals = {
+                    "unique_import_id": self._gocardless_get_unique_import_id(
+                        transaction
+                    )
+                }
+                self.journal_id._statement_line_import_update_unique_import_id(
+                    vals, self.account_number
+                )
+                if vals["unique_import_id"]:
+                    ids[vals["unique_import_id"]] = transaction
+            for item in self._pan_seen().search(
+                [
+                    ("journal_id", "=", self.journal_id.id),
+                    ("unique_import_id", "in", list(ids)),
+                ]
+            ):
+                transaction = ids[item.unique_import_id]
+                day = transaction.get("bookingDate") or transaction.get("valueDate")
+                amount = float(transaction["transactionAmount"]["amount"])
+                if (
+                    fields.Date.to_date(day) != item.date
+                    or round(amount - item.amount, 2) != 0
+                ):
+                    transaction.pop(name, None)
 
     def _pan_to_company_currency(self, transaction):
         """The OCA does this only when the journal has a currency of its own."""

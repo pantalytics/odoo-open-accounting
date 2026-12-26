@@ -341,6 +341,12 @@ msgstr "Tegenboeking van: %s"
 
 #. module: pan_accounting_deferral
 #. odoo-python
+#: code:addons/pan_accounting_deferral/models/account_move.py:0
+msgid "Reverse all of %s, or set it back to draft."
+msgstr "Draai %s helemaal terug, of zet de boeking terug naar concept."
+
+#. module: pan_accounting_deferral
+#. odoo-python
 #: code:addons/pan_accounting_deferral/wizards/pan_deferral_cutoff.py:0
 msgid "Select %s in the company menu too."
 msgstr "Kies ook %s in het bedrijvenmenu."

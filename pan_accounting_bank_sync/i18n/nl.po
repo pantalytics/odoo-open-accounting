@@ -22,8 +22,14 @@ msgstr "%s heeft al een koppeling."
 
 #. module: pan_accounting_bank_sync
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__acc_number
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__account_number
 msgid "Account Number"
 msgstr "Rekeningnummer"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__amount
+msgid "Amount"
+msgstr "Bedrag"
 
 #. module: pan_accounting_bank_sync
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__journal_id
@@ -79,13 +85,20 @@ msgstr "Koppeling mislukt"
 
 #. module: pan_accounting_bank_sync
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__create_uid
 msgid "Created by"
 msgstr "Aangemaakt door"
 
 #. module: pan_accounting_bank_sync
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__create_date
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__create_date
 msgid "Created on"
 msgstr "Aangemaakt op"
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__date
+msgid "Date"
+msgstr "Datum"
 
 #. module: pan_accounting_bank_sync
 #: model_terms:ir.ui.view,arch_db:pan_accounting_bank_sync.pan_bank_connect_view_form
@@ -96,6 +109,7 @@ msgstr "Negeren"
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_account_journal__display_name
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__display_name
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__display_name
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__display_name
 msgid "Display Name"
 msgstr "Schermnaam"
 
@@ -134,6 +148,7 @@ msgstr "Heeft rekening"
 
 #. module: pan_accounting_bank_sync
 #: model:ir.model,name:pan_accounting_bank_sync.model_account_journal
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__journal_id
 msgid "Journal"
 msgstr "Dagboek"
 
@@ -149,11 +164,13 @@ msgstr "Laatst opgehaald"
 
 #. module: pan_accounting_bank_sync
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__write_uid
 msgid "Last Updated by"
 msgstr "Laatst bijgewerkt door"
 
 #. module: pan_accounting_bank_sync
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__write_date
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__write_date
 msgid "Last Updated on"
 msgstr "Laatst bijgewerkt op"
 
@@ -229,6 +246,16 @@ msgid ""
 "This account is in %(currency)s. Set the currency of %(journal)s to "
 "%(currency)s."
 msgstr "Deze rekening is in %(currency)s. Zet de valuta van %(journal)s op %(currency)s."
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.constraint,message:pan_accounting_bank_sync.constraint_pan_bank_transaction_unique_import_id
+msgid "This transaction was fetched already."
+msgstr "Deze transactie is al opgehaald."
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model,name:pan_accounting_bank_sync.model_pan_bank_transaction
+msgid "Transaction Fetched from the Bank"
+msgstr "Opgehaalde banktransactie"
 
 #. module: pan_accounting_bank_sync
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__pan_date_from

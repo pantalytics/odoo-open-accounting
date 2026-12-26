@@ -41,11 +41,7 @@ class PanLoanRepay(models.TransientModel):
         with the bank was, and one in a closed month stays."""
         moves = booked.move_id.sudo()
         fixed = booked.sudo().filtered(
-            lambda line: (
-                line.payment_item_id.matched_debit_ids
-                or line.payment_item_id.matched_credit_ids
-                or not line.move_id._can_be_unlinked()
-            )
+            lambda line: line._pan_is_matched() or not line.move_id._can_be_unlinked()
         )
         if fixed:
             raise UserError(

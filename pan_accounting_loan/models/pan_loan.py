@@ -95,6 +95,10 @@ class PanLoan(models.Model):
     )
     method = fields.Selection(METHODS, default="annuity", readonly=True)
     months = fields.Selection(PERIODS, string="Payments", default="1", readonly=True)
+    end_of_month = fields.Boolean(readonly=True)
+    # What the entries were made from: the principal of each day, and what goes from the
+    # long-term to the short-term account
+    plan = fields.Json(readonly=True, copy=False)
     line_ids = fields.One2many("pan.loan.line", "loan_id", string="Schedule", copy=True)
     move_ids = fields.One2many("account.move", "pan_loan_id", string="Entries")
     move_count = fields.Integer(compute="_compute_move_count")
@@ -180,7 +184,19 @@ class PanLoan(models.Model):
                     for line in loan.line_ids
                     if line.date and line.date >= first
                 )
+                or loan._pan_lacks_a_part()
             )
+
+    def _pan_lacks_a_part(self):
+        """What is due within a year has entries that belong to no payment too."""
+        waiting = self.move_ids.filtered(
+            lambda move: move.state == "draft" and move.auto_post == "at_date"
+        )
+        booked = self._pan_moved(self._pan_valid_moves() | waiting)
+        plan = (self.plan or {}).get("moved")
+        return plan is not None and not self.currency_id.is_zero(
+            sum(plan.values()) - sum(booked.values())
+        )
 
     # --- What may change, and when -------------------------------------------------
 
@@ -201,7 +217,10 @@ class PanLoan(models.Model):
                         )
                     )
         if "line_ids" not in vals:
-            return super().write(vals)
+            result = super().write(vals)
+            if {"name", "partner_id"} & set(vals):
+                self._pan_sync()
+            return result
         result = super(PanLoan, self.with_context(pan_loan_sync_later=True)).write(vals)
         self._pan_sync()
         return result
@@ -253,6 +272,8 @@ class PanLoan(models.Model):
         self._pan_sync()
 
     def action_draft(self):
+        for loan in self:
+            loan._pan_check_draft()
         self._pan_undo()
         self.state = "draft"
 
@@ -281,9 +302,44 @@ class PanLoan(models.Model):
 
     # --- Entries ---------------------------------------------------------------------
 
+    def _pan_check_draft(self):
+        """The interest of a closed year would leave the books in this one, and a payment
+        that is matched would be open again."""
+        first_open = self._pan_first_open_day()
+        moves = self.sudo().move_ids.filtered(lambda move: move.state == "posted")
+        locked = moves.filtered(
+            lambda move: (
+                move.date < first_open
+                and (
+                    not move._pan_is_reversed()
+                    or any(r.date >= first_open for r in move._pan_reversals())
+                )
+            )
+        )
+        if locked:
+            raise UserError(
+                self.env._(
+                    "%(loan)s has entries up to %(day)s in a locked period. Use Compute "
+                    "Schedule or Repay Early, or make a new loan.",
+                    loan=self.display_name,
+                    day=format_date(self.env, max(locked.mapped("date"))),
+                )
+            )
+        matched = self.sudo().line_ids.filtered(
+            lambda line: line.is_booked and line._pan_is_matched()
+        )
+        if matched:
+            raise UserError(
+                self.env._(
+                    "Unreconcile these payments first: %s",
+                    ", ".join(format_date(self.env, line.date) for line in matched),
+                )
+            )
+
     def _pan_set_up_short_term_account(self):
-        """The payment of the bank is matched on it. What is due within a year is a current liability, and in a cash flow statement
-        still financing. An account that says something else keeps that."""
+        """The payment of the bank is matched on it. What is due within a year is a
+        current liability, and in a cash flow statement still financing. An account that
+        says something else keeps that."""
         financing, *others = (
             self.env.ref(f"account.account_tag_{name}", raise_if_not_found=False)
             or self.env["account.account.tag"]
@@ -308,16 +364,14 @@ class PanLoan(models.Model):
     def _pan_valid_moves(self):
         """The posted entries that still count: a reversed one does not."""
         return self.move_ids.filtered(
-            lambda move: (
-                move.state == "posted"
-                and not any(r.state == "posted" for r in move.reversal_move_ids)
-            )
+            lambda move: move.state == "posted" and not move._pan_is_reversed()
         )
 
     def _pan_undo(self):
         self.check_access("write")
         moves = self.sudo().move_ids
         self.with_context(pan_loan_undo=True).line_ids.move_id = False
+        self.sudo().plan = False
         moves.with_context(pan_loan_undo=True)._pan_take_back()
 
     def _pan_sync(self):
@@ -366,15 +420,8 @@ class PanLoan(models.Model):
                 )
             )
         per_day = to_book.grouped("date")
-        # What changes today was not known before: closed or not, the days before it stay
-        # as they were, but for a payment or an entry that is itself of an earlier day.
-        known = first_open
-        if self._pan_valid_moves():
-            today = fields.Date.context_today(self)
-            known = max(
-                known, min([today, *to_book.mapped("date"), *drafts.mapped("date")])
-            )
-        moved = self._pan_reclassify(lines, known)
+        self._pan_plan(lines, first_open)
+        moved = self._pan_reclassify(first_open)
         vals, same = [], self.env["account.move"]
         waiting = drafts.filtered(lambda move: move.auto_post == "at_date")
         waiting = {move.date: move for move in waiting}
@@ -433,31 +480,64 @@ class PanLoan(models.Model):
             ]
         )
 
-    def _pan_reclassify(self, lines, first_open):
+    def _pan_plan(self, lines, first_open):
         """{day: amount} from the long-term to the short-term account: on every day, what
-        is due within twelve months stands on the short-term one. Counted from what is
-        booked, so a schedule that changes corrects itself."""
-        year = relativedelta(months=12)
-        booked = defaultdict(float)
-        for move in self._pan_valid_moves():
-            items = move.line_ids.filtered(
-                lambda item: item.account_id == self.long_term_account_id
-            )
-            booked[move.date] += sum(items.mapped("balance"))
-        first = self._pan_first_day()
-        days = {first, *booked}
+        is due within twelve months stands on the short-term one. What changes today was
+        not known before: the days before it keep their plan, unless the schedule changed
+        for an earlier day."""
+        year, plan = relativedelta(months=12), self.plan or {}
+        schedule = defaultdict(float)
         for line in lines:
-            days |= {line.date, line.date - year}
-        days = {max(day, first, first_open) for day in days}
-        moved, total = {}, 0.0
-        for day in sorted(days):
+            schedule[fields.Date.to_string(line.date)] += line.principal
+        known, moved = self._pan_first_day(), {}
+        if plan:
+            before = plan["principal"]
+            changed = [
+                fields.Date.to_date(day)
+                for day in {*before, *schedule}
+                if self.currency_id.compare_amounts(
+                    before.get(day, 0), schedule.get(day, 0)
+                )
+            ]
+            today = fields.Date.context_today(self)
+            known = max(known, first_open, min([today, *changed]))
+            moved = {
+                day: amount
+                for day, amount in plan["moved"].items()
+                if fields.Date.to_date(day) < known
+            }
+        total = sum(moved.values())
+        days = {known, *(line.date for line in lines)}
+        days |= {line.date - year for line in lines}
+        for day in sorted({max(day, known) for day in days}):
             target = sum(line.principal for line in lines if line.date - year <= day)
-            done = sum(amount for when, amount in booked.items() if when <= day)
-            amount = self.currency_id.round(target - done - total)
+            amount = self.currency_id.round(target - total)
             if not self.currency_id.is_zero(amount):
-                moved[day] = amount
+                moved[fields.Date.to_string(day)] = amount
                 total += amount
-        return moved
+        self.plan = {"moved": moved, "principal": dict(schedule)}
+
+    def _pan_moved(self, moves):
+        """{day: amount} that these entries moved from the long-term account"""
+        result = defaultdict(float)
+        for item in (moves | moves._pan_reversals()).line_ids:
+            if item.account_id == self.long_term_account_id:
+                result[item.date] += item.balance
+        return result
+
+    def _pan_reclassify(self, first_open):
+        """{day: amount} that the books still lack of the plan. What is of a locked period
+        goes on the first open day."""
+        moved = defaultdict(float)
+        for day, amount in self.plan["moved"].items():
+            moved[max(fields.Date.to_date(day), first_open)] += amount
+        for day, amount in self._pan_moved(self._pan_valid_moves()).items():
+            moved[max(day, first_open)] -= amount
+        return {
+            day: self.currency_id.round(amount)
+            for day, amount in moved.items()
+            if not self.currency_id.is_zero(amount)
+        }
 
     def _pan_entry_vals(self, day, lines, moved):
         items = []

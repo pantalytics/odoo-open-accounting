@@ -595,6 +595,55 @@ class TestDeferral(AccountTestInvoicingCommon):
         self.assertEqual(self.balance(self.expense, "2025-02-01"), 1200)
         self.assertEqual(self.balance(self.prepaid, "2025-02-01"), 0)
 
+    def test_cutoff_reversed(self):
+        """With the button of the entry, on whatever day it proposes"""
+        self.company.pan_deferral_generate = "manual"
+        self.book(lines=[self.YEAR])
+        days = ("2025-01-31", "2025-02-01", "2025-02-28", "2025-12-31")
+
+        def read():
+            return [self.balance(self.expense, day) for day in days]
+
+        for trail in (False, True):
+            self.company.restrictive_audit_trail = trail
+            for day in ("2025-01-31", "2025-02-05"):
+                entry = self.cutoff("2025-01-31")
+                self.assertEqual(read(), [100, 1200, 1200, 1200])
+                wizard = self.env["account.move.reversal"].create(
+                    {
+                        "move_ids": entry.ids,
+                        "date": day,
+                        "journal_id": entry.journal_id.id,
+                    }
+                )
+                wizard.reverse_moves()
+                back = wizard.new_move_ids
+                if back.state == "draft":
+                    back.action_post()
+                self.assertEqual(read(), [1200] * 4)
+                self.assertEqual(self.balance(self.prepaid, "2025-12-31"), 0)
+                # Second thoughts: the cutoff counts again, once
+                back.button_draft()
+                self.assertEqual(read(), [100, 1200, 1200, 1200])
+                back.action_post()
+                self.assertEqual(read(), [1200] * 4)
+                # The reversal is reversed: the cutoff counts, and is not made again
+                again = back._reverse_moves([{"date": "2025-03-03"}])
+                again.action_post()
+                self.assertEqual(read(), [100, 1200, 1200, 1200])
+                with self.assertRaisesRegex(UserError, "already"):
+                    self.cutoff("2025-01-31")
+                again.button_cancel()
+                self.assertEqual(read(), [1200] * 4)
+                half = entry._reverse_moves([{"date": entry.date}])
+                half.line_ids.unlink()
+                with (
+                    self.assertRaisesRegex(UserError, "Reverse all"),
+                    self.cr.savepoint(),
+                ):
+                    half._post(soft=False)
+                half.button_cancel()
+
     def test_hashed_journal(self):
         """Nothing may be deleted: each reversal is on the day of its own entry"""
         self.company.pan_deferral_journal_id.restrict_mode_hash_table = True
@@ -722,13 +771,31 @@ class TestDeferral(AccountTestInvoicingCommon):
         """Uninstalled and installed again, an old bill still knows its entries"""
         bill, second = (self.book(lines=[self.YEAR]) for _number in range(2))
         entries, rows = bill.pan_deferral_entry_ids, len(self.rows(bill))
+        own = self.prepaid.copy({"code": "PREP1"})
+        self.company.write(
+            {
+                "pan_deferral_generate": "manual",
+                "pan_deferral_method": "day",
+                "pan_deferred_expense_account_id": own.id,
+            }
+        )
         hooks.uninstall_hook(self.env)
+        self.company.write(
+            {
+                "pan_deferral_generate": "post",
+                "pan_deferral_method": "month",
+                "pan_deferred_expense_account_id": False,
+            }
+        )
         self.env.flush_all()
         self.env.cr.execute("UPDATE account_move SET pan_deferral_origin_id = NULL")
         self.env.cr.execute("DELETE FROM pan_deferral_line")
         self.env.invalidate_all()
         second.button_draft()  # nobody takes its entries back now
         hooks.post_init_hook(self.env)
+        self.assertEqual(self.company.pan_deferral_generate, "manual")
+        self.assertEqual(self.company.pan_deferral_method, "day")
+        self.assertEqual(self.company.pan_deferred_expense_account_id, own)
         self.assertEqual(bill.pan_deferral_entry_ids, entries)
         self.assertEqual(len(self.rows(bill)), rows)
         self.assertFalse(second.pan_deferral_entry_ids)

@@ -147,10 +147,12 @@ class PanTransfer(models.Model):
         if "date_stop" in vals or vals.get("active"):
             self._pan_check_others()
         if vals.get("date_stop"):
-            for transfer in self:
-                if late := transfer._pan_own_moves().filtered(
+            for transfer in self.filtered(lambda t: t.state == "running"):
+                if late := transfer.sudo().move_ids.filtered(
                     lambda move, transfer=transfer: (
-                        move.state == "posted" and move.date > transfer.date_stop
+                        move.state == "posted"
+                        and move.date > transfer.date_stop
+                        and not move._pan_is_reversed()
                     )
                 ):
                     raise UserError(
@@ -190,6 +192,7 @@ class PanTransfer(models.Model):
                 raise UserError(
                     self.env._("Fill in the accounts, and where they go to.")
                 )
+            transfer._check_lines()
             transfer.state = "running"
         self._pan_check_others()
         return self._pan_run_and_tell()
@@ -303,7 +306,7 @@ class PanTransfer(models.Model):
     def _pan_own_moves(self):
         """The entries of the transfer, and those that take one of them back"""
         moves = self.sudo().move_ids
-        return moves | moves.reversal_move_ids
+        return moves | moves._pan_reversals()
 
     def _pan_periods(self):
         """The last days of the periods that are over, and the one that comes next"""
@@ -356,9 +359,15 @@ class PanTransfer(models.Model):
                 SQL("move_id IN %s", ids)
                 if own
                 else SQL(
-                    "account_id IN %s AND move_id NOT IN %s",
+                    # Nor what an earlier transfer took back of before this one: it
+                    # belongs to the days that were not its own
+                    """account_id IN %s AND move_id NOT IN %s AND move_id NOT IN (
+                       SELECT back.id FROM account_move back
+                         JOIN account_move move ON move.id = back.reversed_entry_id
+                        WHERE move.pan_transfer_id IS NOT NULL AND move.date < %s)""",
                     tuple(self.account_ids.ids or [0]),
                     ids,
+                    self.date_start,
                 ),
             )
         )
@@ -545,14 +554,19 @@ class PanTransferLine(models.Model):
 
     def _pan_analytic_parts(self, distribution):
         """[(analytic, account ids, share)], together 1. Plans that are filled in apart
-        from each other are each spread over all of the item."""
-        plans = defaultdict(list)
+        from each other are each spread over all of the item. Rows that have a plan in
+        common divide it."""
+        groups = []  # [(plans, rows)]
         for key, percent in distribution.items():
             ids = [int(i) for i in key.split(",")]
             accounts = self.env["account.analytic.account"].sudo().browse(ids).exists()
-            plans[accounts.root_plan_id].append((ids, percent / 100))
+            plans, rows = accounts.root_plan_id, [(ids, percent / 100)]
+            for group in [group for group in groups if group[0] & plans]:
+                groups.remove(group)
+                plans, rows = plans | group[0], group[1] + rows
+            groups.append((plans, rows))
         parts = [((), 1.0)]
-        for keys in plans.values():
+        for _plans, keys in groups:
             total = sum(share for _ids, share in keys)
             if total > 1:
                 keys = [(ids, share / total) for ids, share in keys]

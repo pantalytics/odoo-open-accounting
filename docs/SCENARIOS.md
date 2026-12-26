@@ -206,14 +206,17 @@ What people do with these modules, and what has to come out. Covered by:
 | D1 | bookkeeper | a bill of a year with a start and an end date | an entry per month, that adds up to the bill | browser, unit TestDeferral |
 | D2 | bookkeeper | the same in a foreign currency, a branch, a locked month, a credit note, back to draft | the balance on each day as calculated apart | unit TestDeferral |
 | D3 | bookkeeper | a bill of a closed-off month comes late; the cutoff is posted again | a to-do on the cutoff; generating again books the difference | unit TestDeferral |
+| D4 | bookkeeper | a cutoff is reversed with its button, on another day, and the reversal is reversed | as if it was never there; then as it was | unit TestDeferral |
 | L1 | bookkeeper | a loan, its schedule and Confirm | the payments of the bank's formula | browser, unit TestLoan |
 | L2 | bookkeeper | long and short term on any day; the bank payment, also a part of it | as read from the schedule | unit TestLoan |
 | L3 | bookkeeper | repays early, changes the interest, cancels | what is posted stays or is reversed; nothing is owed | browser, unit TestLoan |
 | L4 | bookkeeper | an entry of the loan is deleted or set to draft | Make Missing Entries, on the loan | unit TestLoan |
+| L5 | bookkeeper | an old entry is made again after the schedule changed; a year is locked; a payment is matched | earlier months stay; no way back to draft | unit TestLoan |
 | T1 | bookkeeper | rent to two departments, 60 and 40% | an entry per month that is over | browser, unit TestTransfer |
 | T2 | bookkeeper | a bill comes late, an entry is reversed, a month is locked | made up for in its own month, or in the first open one | unit TestTransfer |
 | T3 | bookkeeper | filters on partner and analytic account | the first line that fits takes it, a mixed distribution is split, the analytic account goes along | unit TestTransfer |
 | T4 | bookkeeper | two transfers from one account, or a circle | the second one does not start | unit TestTransfer |
+| T5 | bookkeeper | an entry is reversed for a half, or twice; an earlier transfer is taken back after a lock | nothing is left behind, nothing goes over twice | unit TestTransfer |
 | F1 | bookkeeper | meals 20% not deductible | the percentage of the day of the entry | browser, unit TestFiscalCategory |
 | R1 | accountant | cash flow statement, 150 random entries | opening plus change is closing, equal to SQL sums | browser, unit TestStatements |
 | R2 | accountant | executive summary of an empty company | no errors, no figures | browser, unit TestStatements |
@@ -222,6 +225,8 @@ What people do with these modules, and what has to come out. Covered by:
 | B3 | nightly job | the consent ended, and is renewed | no day lost, nothing twice | unit TestGoCardless |
 | B4 | bookkeeper | looks for the secret | not readable | unit TestPonto |
 | B5 | administrator | a transaction comes late, a renewal is cancelled, the account is in dollars | it still comes; the old consent goes on; refused | unit TestPonto, TestGoCardless |
+| B6 | bookkeeper | renames or deletes a transaction, and the bank gives other ids | it does not come again | unit TestPonto |
+| B7 | nightly job | the bank gives one reference every month | each month is booked | unit TestGoCardless |
 
 ## Closing, upgrading
 

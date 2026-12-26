@@ -277,6 +277,27 @@ class TestStatements(AccountTestInvoicingCommon):
         self.assertFalse(set(rows) & set(ours.report_id.kpi_ids.ids))
         self.assertTrue(rows)
 
+    def test_uninstall_keeps_a_part_of_another_report(self):
+        summary = self.env.ref("pan_accounting_statements.mis_instance_summary")
+        ours = summary.report_id
+        self.env["mis.report"].create(
+            {
+                "name": "Mine",
+                "subreport_ids": [
+                    Command.create({"name": "ex", "subreport_id": ours.id})
+                ],
+            }
+        )
+        hooks.uninstall_hook(self.env)
+        kept = self.env["ir.model.data"].search(
+            [
+                ("module", "=", "pan_accounting_statements"),
+                ("model", "=", "mis.report.kpi"),
+                ("res_id", "in", ours.kpi_ids.ids),
+            ]
+        )
+        self.assertFalse(kept)
+
     def test_depreciation_by_account(self):
         """Under fixed assets each account says what it says itself"""
         Account = self.env["account.account"].with_company(self.company)

@@ -351,6 +351,39 @@ class TestPonto(SyncCase):
         self.journal.action_pan_fetch()
         self.assertEqual(len(self.lines()), 24)
 
+    def test_changed_or_deleted_by_the_user(self):
+        """Not again, whatever happened with it, also when the bank gives other ids"""
+        self.connect()
+        first, second = self.lines()
+        first.payment_ref = "Lunch with the team"
+        second.unlink()
+        with freeze_time("2026-12-10 18:30:00"):
+            self.pull()
+        self.assertEqual(self.lines(), first)
+        self.bank.prefix = "new"
+        with freeze_time("2026-12-11 09:00:00"):
+            self.pull()
+            self.journal.action_pan_fetch()
+        self.assertEqual(self.lines(), first)
+        # Asked for these days, what was deleted comes back
+        self.journal.online_bank_statement_provider_id._pull(
+            fields.Datetime.to_datetime("2026-12-01"),
+            fields.Datetime.to_datetime("2026-12-12"),
+        )
+        self.assertEqual(len(self.lines()), 2)
+
+    def test_late_in_a_locked_month(self):
+        """Odoo books it in the open month. With another id it is still the same one"""
+        self.connect()
+        self.lines().unlink()
+        self.company.fiscalyear_lock_date = "2026-12-08"
+        self.bank.add("2026-12-08", 20.0, "Late")
+        for number, day in enumerate(("11", "12", "13")):
+            self.bank.prefix = f"id{number}"
+            with freeze_time(f"2026-12-{day} 09:00:00"):
+                self.pull()
+            self.assertEqual(self.texts(), ["Late"])
+
     def test_matched_with_the_invoice(self):
         invoice = self.init_invoice(
             "out_invoice", self.partner_a, "2026-12-01", amounts=[133.1], post=False
@@ -724,6 +757,21 @@ class TestGoCardless(SyncCase, HttpCase):
         self.journal.action_pan_fetch()
         self.journal.action_pan_fetch()
         self.assertEqual(self.texts(), ["Payment 1", "Payment 2"])
+
+    def test_one_reference_every_month(self):
+        """The number of a contract is not the number of a transaction"""
+        self.bank.transactions.clear()
+        first = fields.Date.to_date(self.days[2])
+        for day, text in ((first, "Rent 1"), (first + timedelta(35), "Rent 2")):
+            self.bank.add(str(day), -100.0, text)
+            self.bank.transactions[-1]["reference"] = "SO-77"
+        self.consent()
+        self.journal.action_pan_fetch()
+        self.assertEqual(self.texts(), ["Rent 1"])
+        for days in (36, 37):
+            with freeze_time(first + timedelta(days)):
+                self.pull()
+            self.assertEqual(self.texts(), ["Rent 1", "Rent 2"])
 
     def test_refresh_refused(self):
         provider = self.consent()

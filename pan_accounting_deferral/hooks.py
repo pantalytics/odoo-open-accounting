@@ -3,13 +3,22 @@
 
 import json
 
+from odoo.exceptions import UserError
 from odoo.tools import SQL
 
 KEPT = "pan_accounting_deferral.kept"
 ROW = ("origin_line_id", "kind", "deferred_account_id", "date", "amount", "move_id")
+SETTINGS = (
+    "pan_deferral_journal_id",
+    "pan_deferred_expense_account_id",
+    "pan_deferred_revenue_account_id",
+    "pan_deferral_method",
+    "pan_deferral_generate",
+)
 
 
 def post_init_hook(env):
+    _bring_settings_back(env)
     env["res.company"].search([])._pan_set_deferral_accounts()
     _bring_back(env)
 
@@ -28,9 +37,30 @@ def uninstall_hook(env):
         [row._fields[name].convert_to_write(row[name], row) for name in ROW]
         for row in rows
     ]
-    env["ir.config_parameter"].set_param(
-        KEPT, json.dumps({"moves": moves, "rows": rows}, default=str)
-    )
+    settings = {
+        company.id: {
+            name: company._fields[name].convert_to_write(company[name], company)
+            for name in SETTINGS
+        }
+        for company in env["res.company"].with_context(active_test=False).search([])
+    }
+    kept = {"moves": moves, "rows": rows, "settings": settings}
+    env["ir.config_parameter"].set_param(KEPT, json.dumps(kept, default=str))
+
+
+def _bring_settings_back(env):
+    kept = json.loads(env["ir.config_parameter"].get_param(KEPT) or "{}")
+    for company, settings in kept.get("settings", {}).items():
+        company = env["res.company"].browse(int(company)).exists()
+        for name, value in settings.items():
+            field = company._fields[name]
+            if value and field.relational:
+                value = env[field.comodel_name].browse(value).exists().id
+            try:
+                with env.cr.savepoint():
+                    company[name] = value
+            except UserError:  # it changed since: the chart's own is taken
+                company.invalidate_recordset([name])
 
 
 def _bring_back(env):

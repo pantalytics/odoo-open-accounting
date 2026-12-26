@@ -16,6 +16,14 @@ msgstr ""
 #. module: pan_accounting_loan
 #. odoo-python
 #: code:addons/pan_accounting_loan/models/pan_loan.py:0
+msgid ""
+"%(loan)s has entries up to %(day)s in a locked period. Use Compute Schedule "
+"or Repay Early, or make a new loan."
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
 msgid "%(loan)s has entries. Set it back to draft to change %(field)s."
 msgstr ""
 
@@ -242,6 +250,11 @@ msgstr ""
 #. module: pan_accounting_loan
 #: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__end_date
 msgid "End Date"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__end_of_month
+msgid "End Of Month"
 msgstr ""
 
 #. module: pan_accounting_loan
@@ -567,6 +580,11 @@ msgid "Payments"
 msgstr ""
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__plan
+msgid "Plan"
+msgstr ""
+
+#. module: pan_accounting_loan
 #. odoo-python
 #: code:addons/pan_accounting_loan/models/pan_loan.py:0
 #: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__principal
@@ -768,6 +786,12 @@ msgstr ""
 #. module: pan_accounting_loan
 #: model:ir.model.fields,help:pan_accounting_loan.field_pan_loan__activity_exception_decoration
 msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
+msgid "Unreconcile these payments first: %s"
 msgstr ""
 
 #. module: pan_accounting_loan

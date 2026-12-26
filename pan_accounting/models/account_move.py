@@ -1,6 +1,8 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
+from collections import defaultdict
+
 from markupsafe import Markup
 
 from odoo import models
@@ -155,6 +157,37 @@ class AccountMove(models.Model):
             default_values, cancel
         )
 
+    def _pan_reversals(self):
+        """The posted entries that reverse these, that reverse those, and so on"""
+        found, level = self.browse(), self
+        while level := level.reversal_move_ids - found:
+            found |= level
+        return found.filtered(lambda move: move.state == "posted")
+
+    def _pan_is_reversed(self):
+        """Whether nothing is left of it. Not when only a part was reversed, or when the
+        reversal was reversed itself."""
+        self.ensure_one()
+
+        def left(moves):
+            totals = defaultdict(float)
+            for item in moves.line_ids:
+                totals[item.account_id] += item.balance
+            return any(
+                not self.company_currency_id.is_zero(total) for total in totals.values()
+            )
+
+        reversals = self._pan_reversals()
+        if not reversals:
+            return False
+        if left(self):
+            return not left(self | reversals)
+        # Its amounts say nothing: both sides are on one account
+        return any(
+            move.state == "posted" and not move._pan_is_reversed()
+            for move in self.reversal_move_ids
+        )
+
     def _pan_take_back(self):
         """Take entries that the app made itself out of the books again. What may go is
         deleted, or cancelled when the audit trail wants to keep it. What must stay is
@@ -165,11 +198,13 @@ class AccountMove(models.Model):
         moves = self.exists().filtered(
             lambda move: (
                 move.state != "cancel"
-                and "posted" not in move.reversal_move_ids.mapped("state")
+                and (move.state != "posted" or not move._pan_is_reversed())
             )
         )
         if not moves:
             return
+        # One that is reversed for a part goes with what took back that part
+        moves |= moves._pan_reversals()
         moves = moves.with_context(force_delete=True)
         # A reversal that never got posted took nothing back
         drafts = (moves.reversal_move_ids | moves).filtered(

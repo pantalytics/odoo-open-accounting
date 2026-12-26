@@ -108,9 +108,9 @@ class PanDeferralCutoff(models.TransientModel):
             ]
         ).filtered(
             lambda move: (
-                "posted"
-                not in (move.reversal_move_ids - move.pan_deferral_entry_ids).mapped(
-                    "state"
+                not any(
+                    other.state == "posted" and not other._pan_is_reversed()
+                    for other in move.reversal_move_ids - move.pan_deferral_entry_ids
                 )
             )
         )

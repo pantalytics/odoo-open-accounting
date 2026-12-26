@@ -17,6 +17,14 @@ msgstr ""
 #. module: pan_accounting_loan
 #. odoo-python
 #: code:addons/pan_accounting_loan/models/pan_loan.py:0
+msgid ""
+"%(loan)s has entries up to %(day)s in a locked period. Use Compute Schedule "
+"or Repay Early, or make a new loan."
+msgstr "%(loan)s heeft boekingen tot en met %(day)s in een afgesloten periode. Gebruik Schema berekenen of Vervroegd aflossen, of maak een nieuwe lening."
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
 msgid "%(loan)s has entries. Set it back to draft to change %(field)s."
 msgstr "%(loan)s heeft boekingen. Zet de lening terug naar concept om %(field)s te wijzigen."
 
@@ -600,6 +608,12 @@ msgstr "Totaal"
 #: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__interest_total
 msgid "Total Interest"
 msgstr "Totaal rente"
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
+msgid "Unreconcile these payments first: %s"
+msgstr "Maak eerst de afletteringen van deze betalingen ongedaan: %s"
 
 #. module: pan_accounting_loan
 #: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__months__12

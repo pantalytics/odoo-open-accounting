@@ -301,8 +301,8 @@ class TestLoan(AccountTestInvoicingCommon):
             self.assertAlmostEqual(-item.amount_residual, residual, 2)
 
     def test_account_without_matching(self):
-        self.short.reconcile = False
         """The loan switches it on: without it the bank payment finds nothing"""
+        self.short.reconcile = False
         loan = self.loan(confirm=True)
         self.assertTrue(self.short.reconcile)
         self.check(self.read(loan), date(2025, 1, 15))
@@ -588,3 +588,120 @@ class TestLoan(AccountTestInvoicingCommon):
         self.assertEqual(loan.move_count, count)
         action = loan.action_view_moves()
         self.assertEqual(self.env["account.move"].search_count(action["domain"]), count)
+
+    def long_on(self, *days):
+        return [self.balance(self.long, day) for day in days]
+
+    def test_old_entry_made_again_after_a_change(self):
+        """36 payments of 1000 from February, and today it becomes 5 for the rest: the
+        months before keep what they said, also when an old entry is made again"""
+        loan = self.loan(36000, "2026-01-15", True, count=36, interest_rate=0)
+        days = ("2026-01-15", "2026-06-30", "2026-09-30", "2026-11-30")
+        before = self.long_on(*days)
+        self.assertEqual(before, [12000, 17000, 20000, 22000])
+        self.compute(loan, count=5, interest_rate=0)
+        self.assertEqual(self.long_on(*days, "2026-12-20"), [*before, 36000])
+
+        def counts(day):
+            return loan.move_ids.filtered(
+                lambda move: (
+                    str(move.date) == day
+                    and move.state == "posted"
+                    and not move._pan_is_reversed()
+                )
+            )
+
+        for day in ("2026-03-15", "2026-01-15"):
+            for undo in ("draft", "delete", "reverse"):
+                entry = counts(day)
+                if undo == "reverse":
+                    entry._reverse_moves([{"date": day}], cancel=True)
+                else:
+                    entry.button_draft()
+                if undo == "delete":
+                    entry.with_context(force_delete=True).unlink()
+                self.env.invalidate_all()
+                self.assertTrue(loan.has_missing_entries)
+                loan.action_make_missing()
+                self.assertFalse(loan.has_missing_entries)
+                self.assertEqual(len(counts(day)), 1)
+                self.assertEqual(self.long_on(*days, "2026-12-20"), [*before, 36000])
+
+    def test_not_back_to_draft_after_the_lock(self):
+        """The interest of last year would leave the books, and never come back"""
+        loan = self.loan(confirm=True)
+        rows = self.read(loan)
+        self.company.fiscalyear_lock_date = "2025-12-31"
+        with self.assertRaisesRegex(UserError, "locked period"):
+            loan.action_draft()
+        self.check(rows, date(2025, 1, 15))
+        loan.action_cancel()
+        with self.assertRaisesRegex(UserError, "locked period"):
+            loan.action_draft()
+
+    def test_not_back_to_draft_when_matched(self):
+        loan = self.loan(12000, "2026-01-15", True, count=12)
+        item = loan.line_ids[0].payment_item_id
+        bank = self.env["account.move"].create(
+            {
+                "date": item.date,
+                "line_ids": [
+                    Command.create(
+                        {"account_id": self.short.id, "balance": -item.balance}
+                    ),
+                    Command.create(
+                        {"account_id": self.interest.id, "balance": item.balance}
+                    ),
+                ],
+            }
+        )
+        bank.action_post()
+        (bank.line_ids[0] + item).reconcile()
+        with self.assertRaisesRegex(UserError, "Unreconcile"):
+            loan.action_draft()
+        item.remove_move_reconcile()
+        loan.action_draft()
+        self.assertEqual(loan.state, "draft")
+
+    def test_reversal_that_is_reversed(self):
+        loan = self.loan(confirm=True)
+        line = loan.line_ids[7]
+        back = line.move_id._reverse_moves([{"date": line.date}], cancel=True)
+        self.assertTrue(loan.has_missing_entries)
+        back._reverse_moves([{"date": line.date}], cancel=True)
+        self.env.invalidate_all()
+        self.assertTrue(line.is_booked)
+        self.assertFalse(loan.has_missing_entries)
+        loan.action_make_missing()
+        self.check(self.read(loan), date(2025, 1, 15))
+        loan.action_draft()
+        for account in (self.long, self.short, self.interest):
+            self.assertEqual(self.balance(account, "2040-01-01"), 0)
+
+    def test_lender_changes(self):
+        loan = self.loan(confirm=True, day="2026-07-15")
+        loan.partner_id = self.partner_a
+        waiting = loan.move_ids.filtered(lambda move: move.state == "draft")
+        self.assertEqual(waiting.line_ids.partner_id, self.partner_a)
+        self.assertTrue(all(i.partner_id for i in waiting.line_ids))
+
+    def test_end_of_month_is_remembered(self):
+        loan = self.loan(
+            600, "2026-04-01", count=6, first_date="2026-04-30", end_of_month=True
+        )
+        days = loan.line_ids.mapped("date")
+        self.compute(loan, count=6, interest_rate=3)
+        self.assertEqual(loan.line_ids.mapped("date"), days)
+
+    def test_terms_of_another_company(self):
+        other = self.setup_other_company()["company"]
+        user = new_test_user(
+            self.env,
+            "loan_other",
+            "account.group_account_user",
+            company_id=other.id,
+            company_ids=[Command.set(other.ids)],
+        )
+        loan = self.loan()
+        with self.assertRaises(AccessError):
+            self.env["pan.loan.compute"].with_user(user).create({"loan_id": loan.id})

@@ -486,3 +486,85 @@ class TestTransfer(AccountTestInvoicingCommon):
             transfer.date_stop = "2026-04-30"
             self.assertFalse(transfer.date_next)
         self.assertEqual(action["params"]["message"], "New entries: 1")
+
+    def test_rows_with_other_plans(self):
+        """Half to Sales with a project, half to Factory without: they divide it"""
+        plan = self.env["account.analytic.plan"].create({"name": "Projects"})
+        project = self.env["account.analytic.account"].create(
+            {"name": "New shop", "plan_id": plan.id}
+        )
+        both = f"{self.sales.id},{project.id}"
+        self.book(
+            "2026-01-05",
+            1000,
+            analytic_distribution={both: 50, str(self.factory.id): 50},
+        )
+        transfer = self.transfer(
+            [
+                (
+                    self.one,
+                    100,
+                    {"analytic_account_ids": [Command.set(self.sales.ids)]},
+                ),
+                (
+                    self.two,
+                    100,
+                    {"analytic_account_ids": [Command.set(self.factory.ids)]},
+                ),
+                (self.three, 100, {}),
+            ]
+        )
+        self.check({"2026-01-31": (0, 500, 500)})
+        self.assertEqual(self.balance(self.three), 0)
+        keys = {
+            key
+            for item in transfer.move_ids.line_ids
+            for key in item.analytic_distribution
+        }
+        self.assertEqual(keys, {both, str(self.factory.id)})
+
+    def test_half_or_twice_reversed(self):
+        for half in (True, False):
+            self.book("2026-01-05", 1000)
+            transfer = self.transfer([(self.one, 100, {})], date_stop="2026-01-31")
+            back = transfer.move_ids._reverse_moves([{"date": "2026-01-31"}])
+            if half:
+                back.write(
+                    {
+                        "line_ids": [
+                            Command.update(item.id, {"balance": item.balance / 2})
+                            for item in back.line_ids
+                        ]
+                    }
+                )
+            back.action_post()
+            if not half:
+                back._reverse_moves([{"date": "2026-01-31"}], cancel=True)
+            total = self.balance(self.rent) + self.balance(self.one)
+            transfer.action_draft()
+            self.assertAlmostEqual(self.balance(self.rent), total, 2)
+            self.assertAlmostEqual(self.balance(self.one), 0, 2)
+
+    def test_end_after_a_reversal(self):
+        self.book("2026-01-05", 100)
+        self.book("2026-02-05", 50)
+        transfer = self.transfer([(self.one, 100, {})])
+        late = transfer.move_ids.sorted("date")[-1]
+        late._reverse_moves([{"date": late.date}], cancel=True)
+        transfer.date_stop = "2026-01-31"
+        self.check({"2026-04-30": (50, 100, 0)})
+        self.company.fiscalyear_lock_date = "2026-01-31"
+        transfer.action_draft()
+        transfer.date_stop = "2026-01-15"
+        self.assertEqual(transfer.date_stop, date(2026, 1, 15))
+
+    def test_what_an_earlier_transfer_takes_back(self):
+        """The rent of January is not of the transfer that starts in February"""
+        self.book("2026-01-05", 1000)
+        first = self.transfer([(self.one, 100, {})], date_stop="2026-01-31")
+        self.company.fiscalyear_lock_date = "2026-01-31"
+        first.action_draft()
+        self.check({"2026-02-28": (1000, 0, 0)})
+        self.book("2026-02-05", 7)
+        self.transfer([(self.two, 100, {})], date_start="2026-02-01")
+        self.check({"2026-04-30": (1000, 0, 7)})

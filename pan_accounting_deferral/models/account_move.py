@@ -64,20 +64,67 @@ class AccountMove(models.Model):
             "res_id": self.pan_deferral_origin_id.id,
         }
 
+    def _pan_cutoff_reversed(self):
+        """The cutoff that this entry of a user reverses, or of which it reverses the
+        reversal. What brings a cutoff back the next day is of the app itself."""
+        self.ensure_one()
+        move = self
+        while origin := move.reversed_entry_id:
+            if move.pan_deferral_origin_id == origin:
+                break
+            if origin.pan_deferral_cutoff:
+                return origin
+            move = origin
+        return self.browse()
+
+    def _pan_follow_cutoff(self):
+        """A cutoff that is reversed does not come back the next day either."""
+        for cutoff in self.sudo().filtered(lambda move: move.state == "posted"):
+            others = cutoff.reversal_move_ids - cutoff.pan_deferral_entry_ids
+            if others.filtered(
+                lambda move: move.state == "posted" and not move._pan_is_reversed()
+            ):
+                cutoff.pan_deferral_entry_ids._pan_take_back()
+            else:
+                cutoff._pan_bring_back()
+
     def _post(self, soft=True):
+        for move in self.filtered("reversed_entry_id"):
+            if not (cutoff := move._pan_cutoff_reversed()):
+                continue
+            both = defaultdict(float)
+            for item in (move | move.reversed_entry_id).line_ids:
+                both[item.account_id] += item.balance
+            if any(not move.company_currency_id.is_zero(b) for b in both.values()):
+                raise UserError(
+                    self.env._(
+                        "Reverse all of %s, or set it back to draft.",
+                        move.reversed_entry_id.display_name,
+                    )
+                )
+            # As if it was never there: on its own day, whatever day was proposed
+            if move.state == "draft" and move.date != cutoff.date:
+                move.date = cutoff.date
         posted = super()._post(soft)
+        for move in posted.filtered("reversed_entry_id"):
+            move._pan_cutoff_reversed()._pan_follow_cutoff()
         for move in posted:
             if move.is_invoice(include_receipts=True):
                 move._pan_defer()
                 move._pan_warn_cutoffs()
             elif move.pan_deferral_cutoff:
-                move._pan_bring_back()
+                move._pan_follow_cutoff()
         return posted
 
     def _pan_bring_back(self):
         """What a cutoff takes out of the profit and loss comes back the next day."""
         self.ensure_one()
-        if self.pan_deferral_entry_ids.filtered(lambda entry: entry.state != "cancel"):
+        if self.pan_deferral_entry_ids.filtered(
+            lambda entry: (
+                entry.state != "cancel"
+                and (entry.state != "posted" or not entry._pan_is_reversed())
+            )
+        ):
             return
         self.sudo()._reverse_moves(
             [
@@ -123,8 +170,12 @@ class AccountMove(models.Model):
         return self.activity_ids.filtered("automated")
 
     def button_draft(self):
+        cutoffs = self.browse()
+        for move in self.filtered("reversed_entry_id"):
+            cutoffs |= move._pan_cutoff_reversed()
         result = super().button_draft()
         self._pan_undo_deferral()
+        cutoffs._pan_follow_cutoff()
         return result
 
     def button_cancel(self):
