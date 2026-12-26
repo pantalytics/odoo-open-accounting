@@ -386,6 +386,30 @@ class TestPonto(SyncCase):
                 self.pull()
             self.assertEqual(self.texts().count("Entry fee"), 2)
 
+    def test_other_text_with_other_ids(self):
+        self.connect()
+        self.bank.prefix = "new"
+        self.bank.transactions[0]["text"] = "Another text"
+        self.bank.transactions[1]["account"] = None
+        self.bank.add("2026-12-08", self.bank.transactions[1]["amount"], "One more")
+        for day in ("2026-12-10 18:30:00", "2026-12-11 09:00:00"):
+            with freeze_time(day):
+                self.pull()
+            self.assertEqual(len(self.lines()), 3)
+
+    def test_ids_that_come_back(self):
+        """Then a second equal payment is still a second one"""
+        self.connect()
+        last = self.bank.transactions[-1]
+        for prefix, day in (("zz", "2026-12-10 18:30:00"), ("tx", "2026-12-11 09:00")):
+            self.bank.prefix = prefix
+            with freeze_time(day):
+                self.pull()
+        self.bank.add(last["day"], last["amount"], last["text"])
+        with freeze_time("2026-12-11 18:00:00"):
+            self.pull()
+        self.assertEqual(len(self.lines()), 3)
+
     def test_file_lines_changed_after_the_connection(self):
         Line = self.env["account.bank.statement.line"]
         lines = Line.create(
@@ -699,8 +723,10 @@ class TestGoCardless(SyncCase, HttpCase):
         for number, day in enumerate(self.days):
             self.bank.add(day, 10.0 + number, f"Payment {number}")
 
-    def consent(self):
-        provider, action = self.connect(service="gocardless", date_from=self.days[1])
+    def consent(self, date_from=None):
+        provider, action = self.connect(
+            service="gocardless", date_from=date_from or self.days[1]
+        )
         self.assertEqual(action["tag"], "online_sync_institution_selector_gocardless")
         self.assertEqual(action["context"]["institutions"][0]["id"], "FAKE_NL")
         self.assertEqual(self.texts(), [])
@@ -881,6 +907,39 @@ class TestGoCardless(SyncCase, HttpCase):
         self.bank.transactions[-1]["day"] = str(fields.Date.today())
         self.journal.action_pan_fetch()
         self.assertEqual(len(self.lines()), 3)
+
+    def test_reference_of_the_contract(self):
+        """Its only id is the reference of the contract: twice in one month, and again in
+        the next"""
+        self.bank.no_ids = True
+        self.bank.transactions.clear()
+        for day in ("2026-11-03", "2026-11-20", "2026-12-03"):
+            self.bank.add(day, -100.0, "Rent")
+            self.bank.transactions[-1]["reference"] = "MND1"
+        everything = list(self.bank.transactions)
+        with freeze_time("2026-11-04 09:00:00"):
+            self.bank.transactions = everything[:1]
+            self.consent(date_from="2026-11-01")
+            self.journal.action_pan_fetch()
+        for count, day in ((2, "2026-11-21"), (3, "2026-12-04"), (3, "2026-12-05")):
+            self.bank.transactions = everything[:count]
+            with freeze_time(f"{day} 09:00:00"):
+                self.pull()
+            self.assertEqual(len(self.lines()), count)
+
+    def test_asked_for_one_day(self):
+        """What was deleted on the other days of that month stays away"""
+        self.consent()
+        self.journal.action_pan_fetch()
+        first, second = self.lines()
+        self.assertNotEqual(first.date, second.date)
+        day = first.date
+        (first + second).unlink()
+        self.journal.online_bank_statement_provider_id._pull(
+            fields.Datetime.to_datetime(day),
+            fields.Datetime.to_datetime(day).replace(hour=20),
+        )
+        self.assertEqual(self.lines().mapped("date"), [day])
 
     def test_refresh_refused(self):
         provider = self.consent()

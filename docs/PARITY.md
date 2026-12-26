@@ -102,13 +102,16 @@ that exists for 19.0 and works with this app, but is not installed by it.
 6. **Transfers count what was booked up to the end of a period, less what already went
    over.** A bill that comes late still goes over. Rules are fixed while the transfer runs.
    One account is moved by one transfer at a time, and transfers cannot go round in a circle.
-   An amount that is spread over analytic accounts is split over the lines the same way.
+   An amount that is spread over analytic accounts is split over the lines the same way. A
+   plan with more than 100% cannot be divided: the first line that fits takes all of it.
 7. **Fiscal categories are a report.** They book nothing.
 8. **The opening balance of a bank account is entered by hand.** A service gives
    transactions, and not always from the first day.
 9. **Bank transactions are asked for a week back**, because banks book late. The first day
    that is fetched can have lines from a file already: there the date and the amount decide
-   whether a transaction is new, on later days the text and the other account do too. What
+   whether a transaction is new, on later days the text and the other account do too. A
+   transaction that came from the bank before is known by its id, else by its text, else by
+   its date and amount. What
    the bank sent is kept apart from the transaction in the books, so one that somebody
    renamed, or deleted, does not come again. Fetching a period by hand brings back what was
    deleted in it.

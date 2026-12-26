@@ -65,6 +65,13 @@ class OnlineBankStatementProvider(models.Model):
         self = self.sudo().with_context(pan_match_later=True)
         if not self.env.context.get("scheduled"):
             self.lock_for_update(allow_referencing=True)
+            if not self.env.context.get("pan_fetch"):
+                self = self.with_context(
+                    pan_asked=[
+                        fields.Datetime.context_timestamp(self, day).date()
+                        for day in (date_since, date_until - timedelta(seconds=1))
+                    ]
+                )
             return super()._pull(date_since, date_until)
         for provider in self:
             try:
@@ -239,11 +246,11 @@ class OnlineBankStatementProvider(models.Model):
         by_id = [("unique_import_id", "in", list(ids.values()))]
         seen = Seen.search([*mine, *by_id])
         others = Seen.search([*mine, ("date", "in", list(days))]) - seen
-        if not self.env.context.get("scheduled") and not self.env.context.get(
-            "pan_fetch"
-        ):
+        if asked := self.env.context.get("pan_asked"):
             # Somebody asks for these days: what was deleted may come back
-            gone = (seen | others).filtered(lambda item: not item.line_id)
+            gone = (seen | others).filtered(
+                lambda item: not item.line_id and asked[0] <= item.date <= asked[1]
+            )
             seen, others = seen - gone, others - gone
             gone.unlink()
         known = set(seen.mapped("unique_import_id"))
@@ -281,6 +288,8 @@ class OnlineBankStatementProvider(models.Model):
                 record = found.pop(0)
                 if record._name == Seen._name:
                     record.unique_import_id = ids[id(line)]
+                    # The OCA looks at the id in the books
+                    record.line_id.unique_import_id = ids[id(line)]
                 else:
                     new.append(vals(line, record))
             rest = [record.id for found in pool.values() for record in found]
@@ -300,6 +309,10 @@ class OnlineBankStatementProvider(models.Model):
             if ids[id(line)] not in known and ids[id(line)] not in there
         ]
         left, others = match(left, others, lambda line: facts(vals(line)), facts)
+        # The bank gives all of a day. What it had and does not give now has another text.
+        left, others = match(
+            left, others, lambda line: facts(vals(line))[:2], lambda i: facts(i)[:2]
+        )
         # The rest that is booked on these days is from a file
         booked = Line.search([*mine, ("date", "in", list(days))])
         booked -= Seen.search([("line_id", "in", booked.ids)]).line_id
@@ -311,12 +324,6 @@ class OnlineBankStatementProvider(models.Model):
         start = [line for line in left if fields.Date.to_date(line["date"]) == first]
         rest = [line for line in left if fields.Date.to_date(line["date"]) != first]
         on_first = lambda item: item.date == first  # noqa: E731
-        start, _others = match(
-            start,
-            others.filtered(on_first),
-            lambda line: facts(vals(line))[1],
-            lambda item: facts(item)[1],
-        )
         start, _booked = match(
             start,
             booked.filtered(on_first),
@@ -412,12 +419,12 @@ class OnlineBankStatementProvider(models.Model):
         it is not of this transaction; what it says decides then."""
         reference = transaction.get("entryReference")
         if reference:
-            seen = self._pan_seen().search(
-                [
-                    ("journal_id", "=", self.journal_id.id),
-                    ("unique_import_id", "=", self._pan_full_id(reference)),
-                ]
-            )
+            domain = [
+                ("journal_id", "=", self.journal_id.id),
+                ("unique_import_id", "=", self._pan_full_id(reference)),
+            ]
+            seen = self._pan_seen().search(domain)
+            seen = seen or self.env["account.bank.statement.line"].sudo().search(domain)
             day = transaction.get("bookingDate") or transaction.get("valueDate")
             if not seen or (
                 seen.date == fields.Date.to_date(day)

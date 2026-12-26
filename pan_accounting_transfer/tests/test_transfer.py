@@ -557,6 +557,19 @@ class TestTransfer(AccountTestInvoicingCommon):
             self.assertAlmostEqual(left[self.rent], 0, 2)
             self.assertAlmostEqual(sum(left.values()), -500, 2)
 
+    def test_more_than_all_of_it(self):
+        self.book("2026-01-05", 1000, analytic_distribution={str(self.sales.id): 130})
+        self.transfer(
+            [(self.one, 100, {"analytic_account_ids": [Command.set(self.sales.ids)]})]
+        )
+        self.check({"2026-01-31": (0, 1000, 0)})
+        items = self.env["account.analytic.line"].search(
+            [("auto_account_id", "=", self.sales.id)]
+        )
+        for account, amount in ((self.rent, 0), (self.one, -1300)):
+            mine = items.filtered(lambda i, a=account: i.general_account_id == a)
+            self.assertAlmostEqual(sum(mine.mapped("amount")), amount, 2)
+
     def test_half_or_twice_reversed(self):
         for half in (True, False):
             self.book("2026-01-05", 1000)

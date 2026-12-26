@@ -555,7 +555,7 @@ class PanTransferLine(models.Model):
     def _pan_analytic_parts(self, distribution):
         """[(analytic, account ids, share)], together 1. Rows that have a plan in common
         divide the item. Rows of other plans go over each other: each plan is spread over
-        all of it."""
+        all of it. A plan with more than 100% keeps the item in one part."""
         Account = self.env["account.analytic.account"].sudo()
         rows, totals = [], defaultdict(float)
         for key, percent in distribution.items():
@@ -566,6 +566,10 @@ class PanTransferLine(models.Model):
             rows.append((ids, plans, percent / 100))
             for plan in plans:
                 totals[plan] += percent / 100
+        if any(total > 1 + 1e-9 for total in totals.values()):
+            # More than all of it cannot be divided: it goes as a whole
+            accounts = {account for ids, _plans, _share in rows for account in ids}
+            return [(json.dumps(distribution, sort_keys=True), accounts, 1.0)]
         parts = [((), frozenset(), 1.0)]
 
         def place(ids, plans, share):
@@ -586,7 +590,6 @@ class PanTransferLine(models.Model):
 
         # What names more plans first: the others fill what those plans have left
         for ids, plans, share in sorted(rows, key=lambda row: -len(row[1])):
-            share /= max([1, *(totals[plan] for plan in plans)])
             left = place(ids, plans, share)
             if left > 1e-9 and len(plans) > 1:
                 for account in Account.browse(ids).exists():

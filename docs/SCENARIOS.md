@@ -228,6 +228,7 @@ What people do with these modules, and what has to come out. Covered by:
 | B6 | bookkeeper | renames or deletes a transaction, and the bank gives other ids | it does not come again | unit TestPonto |
 | B7 | nightly job | the bank gives one reference every month | each month is booked | unit TestGoCardless |
 | B8 | nightly job | a second equal payment on a day; the rate or the day of a payment changes; the bank gives no ids | booked once each | unit TestPonto, TestGoCardless |
+| B9 | bookkeeper | the bank gives one contract reference for each payment; other ids and another text; one day is fetched by hand | booked once each; what was deleted on other days stays away | unit TestPonto, TestGoCardless |
 
 ## Closing, upgrading
 
