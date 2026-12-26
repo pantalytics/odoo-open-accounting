@@ -28,9 +28,15 @@ msgstr "%(invoice)s heeft een regel met een begin- en einddatum. %(text)s"
 
 #. module: pan_accounting_deferral
 #. odoo-python
+#: code:addons/pan_accounting_deferral/models/account_move.py:0
+msgid "%s Ask your administrator."
+msgstr "%s Vraag het aan je beheerder."
+
+#. module: pan_accounting_deferral
+#. odoo-python
 #: code:addons/pan_accounting_deferral/models/res_company.py:0
 msgid "%s cannot be used for deferrals."
-msgstr "%s kan niet worden gebruikt voor overlopende posten."
+msgstr "%s kan niet worden gebruikt voor spreiding."
 
 #. module: pan_accounting_deferral
 #: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.view_move_form
@@ -157,7 +163,7 @@ msgstr "Overlopend bedrag"
 #: model:ir.model.fields,field_description:pan_accounting_deferral.field_account_move__pan_deferral_entry_ids
 #: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.view_move_form
 msgid "Deferred Entries"
-msgstr "Overlopende boekingen"
+msgstr "Spreidingsboekingen"
 
 #. module: pan_accounting_deferral
 #: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.res_config_settings_view_form
@@ -186,7 +192,7 @@ msgstr "Rekening vooruitontvangen omzet"
 #: model:ir.ui.menu,name:pan_accounting_deferral.menu_pan_deferral_line
 #: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.res_config_settings_view_form
 msgid "Deferred Revenue and Expenses"
-msgstr "Overlopende omzet en kosten"
+msgstr "Spreiding van omzet en kosten"
 
 #. module: pan_accounting_deferral
 #: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.pan_deferral_cutoff_view_form
@@ -237,7 +243,7 @@ msgstr "Boekingen maken"
 #. odoo-python
 #: code:addons/pan_accounting_deferral/models/account_move.py:0
 msgid "Generate the deferral entries of this month again"
-msgstr "Maak de overlopende posten van deze maand opnieuw"
+msgstr "Maak de spreidingsboekingen van deze maand opnieuw"
 
 #. module: pan_accounting_deferral
 #. odoo-python

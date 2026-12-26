@@ -30,6 +30,7 @@
                             <field name="frequency" readonly="state != 'draft'" />
                             <field name="date_start" readonly="state != 'draft'" />
                             <field name="date_stop" />
+                            <field name="date_next" invisible="not date_next" />
                         </group>
                         <group>
                             <field name="journal_id" />

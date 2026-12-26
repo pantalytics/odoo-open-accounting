@@ -201,6 +201,17 @@ msgid "Name"
 msgstr "Naam"
 
 #. module: pan_accounting_transfer
+#. odoo-python
+#: code:addons/pan_accounting_transfer/models/pan_transfer.py:0
+msgid "New entries: %s"
+msgstr "Nieuwe boekingen: %s"
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__date_next
+msgid "Next Transfer"
+msgstr "Volgende overboeking"
+
+#. module: pan_accounting_transfer
 #: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer_line__analytic_account_ids
 msgid "Only Analytic Accounts"
 msgstr "Alleen kostenplaatsen"

@@ -268,11 +268,13 @@ msgid "Entry"
 msgstr ""
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__method__annuity
 #: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__method__annuity
 msgid "Equal Payments"
 msgstr ""
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__method__linear
 #: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__method__linear
 msgid "Equal Principal"
 msgstr ""
@@ -304,6 +306,7 @@ msgid "Font awesome icon e.g. fa-tasks"
 msgstr ""
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__months__6
 #: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__months__6
 msgid "Half-Yearly"
 msgstr ""
@@ -466,11 +469,13 @@ msgid "Messages"
 msgstr ""
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__method
 #: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__method
 msgid "Method"
 msgstr ""
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__months__1
 #: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__months__1
 msgid "Monthly"
 msgstr ""
@@ -556,6 +561,7 @@ msgid "Payment Item"
 msgstr ""
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__months
 #: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__months
 msgid "Payments"
 msgstr ""
@@ -580,11 +586,13 @@ msgid "Principal and interest cannot be less than zero."
 msgstr ""
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__method__bullet
 #: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__method__bullet
 msgid "Principal at the End"
 msgstr ""
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__months__3
 #: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__months__3
 msgid "Quarterly"
 msgstr ""
@@ -718,7 +726,6 @@ msgstr ""
 #. module: pan_accounting_loan
 #. odoo-python
 #: code:addons/pan_accounting_loan/models/pan_loan_line.py:0
-#: code:addons/pan_accounting_loan/wizards/pan_loan_repay.py:0
 msgid "The payment of %s is posted. Set its entry back to draft first."
 msgstr ""
 
@@ -726,6 +733,20 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_accounting_loan/models/pan_loan.py:0
 msgid "The principal of the schedule must be %(amount)s. It is %(total)s."
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/wizards/pan_loan_compute.py:0
+msgid "The schedule has interest. Fill in the yearly interest."
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/wizards/pan_loan_repay.py:0
+msgid ""
+"These payments are matched with the bank or in a closed period: %s. Take a "
+"later day."
 msgstr ""
 
 #. module: pan_accounting_loan
@@ -760,11 +781,13 @@ msgid "Website communication history"
 msgstr ""
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__months__12
 #: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__months__12
 msgid "Yearly"
 msgstr ""
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__interest_rate
 #: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__interest_rate
 msgid "Yearly Interest"
 msgstr ""
@@ -772,10 +795,4 @@ msgstr ""
 #. module: pan_accounting_loan
 #: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
 msgid "e.g. Bank loan for the van"
-msgstr ""
-
-#. module: pan_accounting_loan
-#. odoo-python
-#: code:addons/pan_accounting_loan/models/pan_loan.py:0
-msgid "pan_loan_id"
 msgstr ""

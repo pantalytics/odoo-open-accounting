@@ -27,6 +27,12 @@ msgstr ""
 
 #. module: pan_accounting_deferral
 #. odoo-python
+#: code:addons/pan_accounting_deferral/models/account_move.py:0
+msgid "%s Ask your administrator."
+msgstr ""
+
+#. module: pan_accounting_deferral
+#. odoo-python
 #: code:addons/pan_accounting_deferral/models/res_company.py:0
 msgid "%s cannot be used for deferrals."
 msgstr ""
@@ -389,18 +395,6 @@ msgstr ""
 #. module: pan_accounting_deferral
 #: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__kind
 msgid "Type"
-msgstr ""
-
-#. module: pan_accounting_deferral
-#. odoo-python
-#: code:addons/pan_accounting_deferral/wizards/pan_deferral_cutoff.py:0
-msgid "id"
-msgstr ""
-
-#. module: pan_accounting_deferral
-#. odoo-python
-#: code:addons/pan_accounting_deferral/models/account_move.py:0
-msgid "pan_deferral_origin_id"
 msgstr ""
 
 #. module: pan_accounting_deferral

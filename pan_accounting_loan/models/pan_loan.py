@@ -11,6 +11,17 @@ from odoo.exceptions import UserError
 from odoo.tools import format_date
 
 ACCOUNTS = ("long_term_account_id", "short_term_account_id", "interest_account_id")
+METHODS = [
+    ("annuity", "Equal Payments"),
+    ("linear", "Equal Principal"),
+    ("bullet", "Principal at the End"),
+]
+PERIODS = [
+    ("1", "Monthly"),
+    ("3", "Quarterly"),
+    ("6", "Half-Yearly"),
+    ("12", "Yearly"),
+]
 SET_AT_START = (*ACCOUNTS, "company_id", "journal_id", "amount", "date", "entries_from")
 
 
@@ -79,6 +90,11 @@ class PanLoan(models.Model):
         precompute=True,
         check_company=True,
     )
+    interest_rate = fields.Float(
+        string="Yearly Interest", digits=(16, 4), readonly=True, tracking=True
+    )
+    method = fields.Selection(METHODS, default="annuity", readonly=True)
+    months = fields.Selection(PERIODS, string="Payments", default="1", readonly=True)
     line_ids = fields.One2many("pan.loan.line", "loan_id", string="Schedule", copy=True)
     move_ids = fields.One2many("account.move", "pan_loan_id", string="Entries")
     move_count = fields.Integer(compute="_compute_move_count")
@@ -112,10 +128,12 @@ class PanLoan(models.Model):
                     limit=1,
                 )
 
-    @api.depends("move_ids")
+    @api.depends("move_ids.state")
     def _compute_move_count(self):
         for loan in self:
-            loan.move_count = len(loan.move_ids)
+            loan.move_count = len(
+                loan.move_ids.filtered(lambda move: move.state != "cancel")
+            )
 
     @api.depends("amount", "line_ids.principal", "line_ids.interest")
     def _compute_totals(self):
@@ -231,7 +249,7 @@ class PanLoan(models.Model):
                     )
                 )
             loan.state = "running"
-            loan._pan_tag_short_term_account()
+            loan._pan_set_up_short_term_account()
         self._pan_sync()
 
     def action_draft(self):
@@ -253,14 +271,18 @@ class PanLoan(models.Model):
             "name": self.env._("Loan Entries"),
             "res_model": "account.move",
             "view_mode": "list,form",
-            "domain": [("pan_loan_id", "=", self.id)],
+            "views": [
+                (self.env.ref("account.view_move_tree").id, "list"),
+                (False, "form"),
+            ],
+            "domain": [("pan_loan_id", "=", self.id), ("state", "!=", "cancel")],
             "context": {"create": False},
         }
 
     # --- Entries ---------------------------------------------------------------------
 
-    def _pan_tag_short_term_account(self):
-        """What is due within a year is a current liability, and in a cash flow statement
+    def _pan_set_up_short_term_account(self):
+        """The payment of the bank is matched on it. What is due within a year is a current liability, and in a cash flow statement
         still financing. An account that says something else keeps that."""
         financing, *others = (
             self.env.ref(f"account.account_tag_{name}", raise_if_not_found=False)
@@ -270,6 +292,8 @@ class PanLoan(models.Model):
         account = self.short_term_account_id.sudo()
         if not account.tag_ids & financing.union(*others):
             account.tag_ids += financing
+        if not account.reconcile:
+            account.reconcile = True
 
     def _pan_first_day(self):
         """The day of the first entry"""
@@ -487,7 +511,7 @@ class PanLoan(models.Model):
         open on the short-term account is what is to be paid."""
         for loan in self:
             account = loan.short_term_account_id
-            if not account.reconcile:
+            if not account.reconcile:  # switched off again by hand
                 continue
             payments = loan.line_ids.payment_item_id
             items = (loan._pan_valid_moves().line_ids - payments).filtered(

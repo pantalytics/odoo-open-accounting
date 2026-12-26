@@ -6,7 +6,7 @@ from collections import defaultdict
 from dateutil.relativedelta import relativedelta
 
 from odoo import Command, api, fields, models
-from odoo.exceptions import RedirectWarning
+from odoo.exceptions import RedirectWarning, UserError
 
 from ..schedule import month_end, spread
 
@@ -30,10 +30,12 @@ class AccountMove(models.Model):
     )
     pan_deferral_cutoff = fields.Boolean(readonly=True, copy=False)
 
-    @api.depends("pan_deferral_entry_ids")
+    @api.depends("pan_deferral_entry_ids.state")
     def _compute_pan_deferral_entry_count(self):
         for move in self:
-            move.pan_deferral_entry_count = len(move.pan_deferral_entry_ids)
+            move.pan_deferral_entry_count = len(
+                move.pan_deferral_entry_ids.filtered(lambda e: e.state != "cancel")
+            )
 
     def action_pan_deferral_entries(self):
         self.ensure_one()
@@ -42,7 +44,14 @@ class AccountMove(models.Model):
             "name": self.env._("Deferred Entries"),
             "res_model": "account.move",
             "view_mode": "list,form",
-            "domain": [("pan_deferral_origin_id", "=", self.id)],
+            "views": [
+                (self.env.ref("account.view_move_tree").id, "list"),
+                (False, "form"),
+            ],
+            "domain": [
+                ("pan_deferral_origin_id", "=", self.id),
+                ("state", "!=", "cancel"),
+            ],
             "context": {"create": False},
         }
 
@@ -219,6 +228,8 @@ class AccountMove(models.Model):
                 invoice=self.display_name,
                 text=text,
             )
+        if not self.env.user.has_group("base.group_system"):
+            raise UserError(self.env._("%s Ask your administrator.", text))
         raise RedirectWarning(
             text,
             self.env.ref("account.action_account_config").id,

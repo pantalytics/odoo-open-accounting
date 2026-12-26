@@ -37,6 +37,10 @@
                             <field name="date" readonly="state != 'draft'" />
                             <field name="entries_from" readonly="state != 'draft'" placeholder="Start Date" />
                             <field name="outstanding" />
+                            <label for="interest_rate" invisible="not interest_rate" />
+                            <div invisible="not interest_rate">
+                                <field name="interest_rate" class="oe_inline" /> %
+                            </div>
                         </group>
                         <group>
                             <field name="long_term_account_id" readonly="state != 'draft'" />

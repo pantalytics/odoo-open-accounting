@@ -78,6 +78,7 @@ class PanTransfer(models.Model):
     line_ids = fields.One2many("pan.transfer.line", "transfer_id", copy=True)
     move_ids = fields.One2many("account.move", "pan_transfer_id", string="Entries")
     move_count = fields.Integer(compute="_compute_move_count")
+    date_next = fields.Date(string="Next Transfer", compute="_compute_date_next")
 
     _dates = models.Constraint(
         "CHECK(date_stop IS NULL OR date_stop >= date_start)",
@@ -97,10 +98,20 @@ class PanTransfer(models.Model):
                     limit=1,
                 )
 
-    @api.depends("move_ids")
+    @api.depends("move_ids.state")
     def _compute_move_count(self):
         for transfer in self:
-            transfer.move_count = len(transfer.move_ids)
+            transfer.move_count = len(
+                transfer.move_ids.filtered(lambda move: move.state != "cancel")
+            )
+
+    @api.depends("state", "date_start", "date_stop", "frequency")
+    @api.depends_context("tz")
+    def _compute_date_next(self):
+        """The end of the period that is not over yet"""
+        for transfer in self:
+            running = transfer.state == "running" and transfer.date_start
+            transfer.date_next = running and transfer._pan_periods()[1]
 
     @api.constrains("account_ids", "line_ids")
     def _check_lines(self):
@@ -181,7 +192,23 @@ class PanTransfer(models.Model):
                 )
             transfer.state = "running"
         self._pan_check_others()
+        return self._pan_run_and_tell()
+
+    def _pan_run_and_tell(self):
+        """How many entries it made: none is an answer too"""
+        before = self.sudo().move_ids
         self._pan_run()
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "type": "success",
+                "message": self.env._(
+                    "New entries: %s", len(self.sudo().move_ids - before)
+                ),
+                "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+            },
+        }
 
     def _pan_check_others(self):
         """Two transfers from one account would each count what the other took, and a
@@ -234,7 +261,7 @@ class PanTransfer(models.Model):
 
     def action_run(self):
         self.check_access("write")
-        self._pan_run()
+        return self._pan_run_and_tell()
 
     def action_draft(self):
         self.check_access("write")
@@ -248,7 +275,11 @@ class PanTransfer(models.Model):
             "name": self.env._("Transfer Entries"),
             "res_model": "account.move",
             "view_mode": "list,form",
-            "domain": [("pan_transfer_id", "=", self.id)],
+            "views": [
+                (self.env.ref("account.view_move_tree").id, "list"),
+                (False, "form"),
+            ],
+            "domain": [("pan_transfer_id", "=", self.id), ("state", "!=", "cancel")],
             "context": {"create": False},
         }
 
@@ -274,8 +305,8 @@ class PanTransfer(models.Model):
         moves = self.sudo().move_ids
         return moves | moves.reversal_move_ids
 
-    def _pan_period_ends(self):
-        """Of every period that is over"""
+    def _pan_periods(self):
+        """The last days of the periods that are over, and the one that comes next"""
         self.ensure_one()
         last = fields.Date.subtract(fields.Date.context_today(self), days=1)
         if self.date_stop:
@@ -286,8 +317,10 @@ class PanTransfer(models.Model):
             end = self.date_start + months
             if self.date_stop and end > self.date_stop:
                 end = self.date_stop
-            if end > last or (ends and end <= ends[-1]):
-                return ends
+            if ends and end <= ends[-1]:
+                return ends, False
+            if end > last:
+                return ends, end
             ends.append(end)
             number += 1
 
@@ -348,7 +381,7 @@ class PanTransfer(models.Model):
                     transfer.id,
                 )
             )
-            if ends := transfer._pan_period_ends():
+            if ends := transfer._pan_periods()[0]:
                 transfer._pan_make_entries(ends)
 
     def _pan_make_entries(self, ends):

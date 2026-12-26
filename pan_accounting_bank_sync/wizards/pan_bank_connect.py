@@ -153,6 +153,17 @@ class PanBankConnect(models.TransientModel):
             ) from error
 
     def _connect_ponto(self, provider):
+        try:
+            self.env["ponto.interface"]._login(
+                provider.sudo().username, provider.sudo().password
+            )
+        except UserError as error:
+            _logger.info("Ponto refuses the client of %s", self.journal_id.name)
+            if "status code 4" not in str(error):
+                raise
+            raise UserError(
+                self.env._("Ponto does not accept this client ID and secret.")
+            ) from error
         provider._pan_fetch()
         provider.next_run = fields.Datetime.add(
             fields.Datetime.now(), hours=provider.interval_number

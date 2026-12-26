@@ -237,9 +237,30 @@ class TestLoan(AccountTestInvoicingCommon):
         wizard = self.env["pan.loan.repay"].create(
             {"loan_id": loan.id, "date": "2026-06-30", "interest": 55}
         )
-        with self.assertRaisesRegex(UserError, "posted"):
+        # One that the bank has paid is not taken back
+        payment = booked[1].payment_item_id
+        bank = self.env["account.move"].create(
+            {
+                "date": booked[1].date,
+                "line_ids": [
+                    Command.create(
+                        {"account_id": self.short.id, "balance": -payment.balance}
+                    ),
+                    Command.create(
+                        {"account_id": self.interest.id, "balance": payment.balance}
+                    ),
+                ],
+            }
+        )
+        bank.action_post()
+        (bank.line_ids + payment).filtered(
+            lambda item: item.account_id == self.short
+        ).reconcile()
+        with self.assertRaisesRegex(UserError, "matched with the bank"):
             wizard.action_repay()
-        booked.move_id.filtered(lambda move: move.state == "posted").button_draft()
+        self.assertTrue(booked[0].is_booked)
+        bank.button_draft()
+        bank.unlink()
         rest = 24000 - sum(p for _d, p, _i in paid)
         self.assertAlmostEqual(wizard.principal, rest, 2)
         wizard.action_repay()
@@ -281,7 +302,9 @@ class TestLoan(AccountTestInvoicingCommon):
 
     def test_account_without_matching(self):
         self.short.reconcile = False
+        """The loan switches it on: without it the bank payment finds nothing"""
         loan = self.loan(confirm=True)
+        self.assertTrue(self.short.reconcile)
         self.check(self.read(loan), date(2025, 1, 15))
 
     def test_back_to_draft_and_again(self):
@@ -537,3 +560,31 @@ class TestLoan(AccountTestInvoicingCommon):
         posted = loan.move_ids.filtered(lambda move: move.state == "posted")
         uninstall_hook(self.env)
         self.assertEqual(loan.move_ids, posted)
+
+    def test_compute_again_keeps_the_terms(self):
+        """Opened again, the form says what the schedule was made with"""
+        loan = self.loan(6000, "2026-12-01", True, method="linear", interest_rate=5.5)
+        before = self.read(loan)
+        action = self.env["pan.loan.compute"].with_context(default_loan_id=loan.id)
+        with Form(action) as form:
+            self.assertEqual(
+                (form.method, form.interest_rate, form.months, form.count),
+                ("linear", 5.5, "1", 24),
+            )
+        form.record.action_compute()
+        self.assertEqual(self.read(loan), before)
+        # A schedule that was typed has no rate: not filled in is not zero
+        loan.interest_rate = 0
+        with self.assertRaisesRegex(UserError, "has interest"):
+            self.compute(loan, interest_rate=0)
+
+    def test_cancelled_entries_are_not_counted(self):
+        self.company.restrictive_audit_trail = True
+        loan = self.loan(12000, "2026-06-01", True, count=12)
+        count = loan.move_count
+        loan.action_draft()
+        self.assertEqual(loan.move_count, 0)
+        loan.action_confirm()
+        self.assertEqual(loan.move_count, count)
+        action = loan.action_view_moves()
+        self.assertEqual(self.env["account.move"].search_count(action["domain"]), count)

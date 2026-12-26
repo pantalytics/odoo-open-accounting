@@ -175,6 +175,12 @@ msgid "Ponto"
 msgstr "Ponto"
 
 #. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/wizards/pan_bank_connect.py:0
+msgid "Ponto does not accept this client ID and secret."
+msgstr "Ponto accepteert dit client ID en secret niet."
+
+#. module: pan_accounting_bank_sync
 #: model_terms:ir.ui.view,arch_db:pan_accounting_bank_sync.provider_view_form
 msgid "Renew Consent"
 msgstr "Toestemming vernieuwen"

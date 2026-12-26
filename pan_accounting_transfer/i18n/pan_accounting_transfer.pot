@@ -269,6 +269,17 @@ msgid "Name"
 msgstr ""
 
 #. module: pan_accounting_transfer
+#. odoo-python
+#: code:addons/pan_accounting_transfer/models/pan_transfer.py:0
+msgid "New entries: %s"
+msgstr ""
+
+#. module: pan_accounting_transfer
+#: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__date_next
+msgid "Next Transfer"
+msgstr ""
+
+#. module: pan_accounting_transfer
 #: model:ir.model.fields,field_description:pan_accounting_transfer.field_pan_transfer__message_needaction_counter
 msgid "Number of Actions"
 msgstr ""
@@ -424,10 +435,4 @@ msgstr ""
 #. module: pan_accounting_transfer
 #: model_terms:ir.ui.view,arch_db:pan_accounting_transfer.pan_transfer_view_form
 msgid "e.g. Office costs to departments"
-msgstr ""
-
-#. module: pan_accounting_transfer
-#. odoo-python
-#: code:addons/pan_accounting_transfer/models/pan_transfer.py:0
-msgid "pan_transfer_id"
 msgstr ""

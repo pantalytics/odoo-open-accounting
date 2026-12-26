@@ -59,6 +59,10 @@ class PanDeferralCutoff(models.TransientModel):
             "name": self.env._("Deferred Entries"),
             "res_model": "account.move",
             "view_mode": "list,form",
+            "views": [
+                (self.env.ref("account.view_move_tree").id, "list"),
+                (False, "form"),
+            ],
             "domain": [("id", "in", (entries + entries.pan_deferral_entry_ids).ids)],
         }
 

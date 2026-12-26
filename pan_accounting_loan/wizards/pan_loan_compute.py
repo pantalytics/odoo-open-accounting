@@ -6,6 +6,7 @@ from dateutil.relativedelta import relativedelta
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 
+from ..models.pan_loan import METHODS, PERIODS
 from ..schedule import amortize, due_dates
 
 
@@ -19,19 +20,28 @@ class PanLoanCompute(models.TransientModel):
     currency_id = fields.Many2one(related="loan_id.currency_id")
     amount = fields.Monetary(string="Amount to Repay", compute="_compute_amount")
     method = fields.Selection(
-        [
-            ("annuity", "Equal Payments"),
-            ("linear", "Equal Principal"),
-            ("bullet", "Principal at the End"),
-        ],
-        default="annuity",
+        METHODS,
+        compute="_compute_terms",
+        precompute=True,
+        store=True,
+        readonly=False,
         required=True,
     )
-    interest_rate = fields.Float(string="Yearly Interest", digits=(16, 4))
+    interest_rate = fields.Float(
+        string="Yearly Interest",
+        digits=(16, 4),
+        compute="_compute_terms",
+        precompute=True,
+        store=True,
+        readonly=False,
+    )
     months = fields.Selection(
-        [("1", "Monthly"), ("3", "Quarterly"), ("6", "Half-Yearly"), ("12", "Yearly")],
+        PERIODS,
         string="Payments",
-        default="1",
+        compute="_compute_terms",
+        precompute=True,
+        store=True,
+        readonly=False,
         required=True,
     )
     count = fields.Integer(
@@ -68,6 +78,14 @@ class PanLoanCompute(models.TransientModel):
                 wizard._kept().mapped("principal")
             )
 
+    @api.depends("loan_id")
+    def _compute_terms(self):
+        """As the last time"""
+        for wizard in self:
+            wizard.method = wizard.loan_id.method or "annuity"
+            wizard.months = wizard.loan_id.months or "1"
+            wizard.interest_rate = wizard.loan_id.interest_rate
+
     @api.depends("loan_id", "months")
     def _compute_rest(self):
         for wizard in self:
@@ -87,6 +105,15 @@ class PanLoanCompute(models.TransientModel):
             raise UserError(self.env._("Take between 1 and 1200 payments."))
         if not 0 <= self.interest_rate <= 100:
             raise UserError(self.env._("Take an interest between 0 and 100%."))
+        rest = loan.line_ids - self._kept()
+        if (
+            not self.interest_rate
+            and not loan.interest_rate
+            and sum(rest.mapped("interest"))
+        ):
+            raise UserError(
+                self.env._("The schedule has interest. Fill in the yearly interest.")
+            )
         kept, months = self._kept(), int(self.months)
         days = due_dates(self.first_date, months, self.count, self.end_of_month)
         if days[0] < loan.date or (kept and days[0] <= max(kept.mapped("date"))):
@@ -103,6 +130,9 @@ class PanLoanCompute(models.TransientModel):
         )
         loan.write(
             {
+                "interest_rate": self.interest_rate,
+                "method": self.method,
+                "months": self.months,
                 "line_ids": [
                     *(Command.delete(line.id) for line in loan.line_ids - kept),
                     *(
@@ -111,7 +141,7 @@ class PanLoanCompute(models.TransientModel):
                         )
                         for day, (principal, interest) in zip(days, rows, strict=True)
                     ),
-                ]
+                ],
             }
         )
         return {"type": "ir.actions.act_window_close"}

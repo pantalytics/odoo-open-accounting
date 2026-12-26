@@ -375,7 +375,7 @@ class TestPonto(SyncCase):
     def test_refusals(self):
         with self.assertRaisesRegex(UserError, "client ID"), self.cr.savepoint():
             self.connect(client=False)
-        with self.assertRaisesRegex(UserError, "401"), self.cr.savepoint():
+        with self.assertRaisesRegex(UserError, "does not accept"), self.cr.savepoint():
             self.connect(secret="wrong")
         self.assertFalse(self.journal.online_bank_statement_provider_id)
         self.bank.accounts = {OTHER: "acc-2"}

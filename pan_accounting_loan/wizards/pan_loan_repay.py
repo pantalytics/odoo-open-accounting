@@ -36,18 +36,34 @@ class PanLoanRepay(models.TransientModel):
         for wizard in self:
             wizard.principal = sum(wizard._later().mapped("principal"))
 
+    def _pan_take_back(self, booked):
+        """Payments after this day that are posted were never made. One that is matched
+        with the bank was, and one in a closed month stays."""
+        moves = booked.move_id.sudo()
+        fixed = booked.sudo().filtered(
+            lambda line: (
+                line.payment_item_id.matched_debit_ids
+                or line.payment_item_id.matched_credit_ids
+                or not line.move_id._can_be_unlinked()
+            )
+        )
+        if fixed:
+            raise UserError(
+                self.env._(
+                    "These payments are matched with the bank or in a closed period: "
+                    "%s. Take a later day.",
+                    ", ".join(format_date(self.env, line.date) for line in fixed),
+                )
+            )
+        booked.with_context(pan_loan_undo=True).move_id = False
+        moves.with_context(pan_loan_undo=True)._pan_take_back()
+
     def action_repay(self):
         self.ensure_one()
         loan, later = self.loan_id, self._later()
         if loan.state != "running":
             raise UserError(self.env._("%s is not running.", loan.display_name))
-        if booked := later.filtered("is_booked"):
-            raise UserError(
-                self.env._(
-                    "The payment of %s is posted. Set its entry back to draft first.",
-                    format_date(self.env, booked[0].date),
-                )
-            )
+        self._pan_take_back(later.filtered("is_booked"))
         loan.write(
             {
                 "line_ids": [

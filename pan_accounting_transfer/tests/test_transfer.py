@@ -472,3 +472,17 @@ class TestTransfer(AccountTestInvoicingCommon):
         self.cron()
         self.cron()
         self.check({"2026-01-31": (0, 0, 100)})
+
+    def test_says_what_it_did(self):
+        self.book("2026-04-02", 100)
+        transfer = self.transfer([(self.one, 100, {})], date_start="2026-04-01")
+        self.assertEqual(transfer.date_next, date(2026, 4, 30))
+        action = transfer.action_run()
+        self.assertEqual(action["params"]["message"], "New entries: 0")
+        with freeze_time("2026-05-01"):
+            transfer.invalidate_recordset()
+            self.assertEqual(transfer.date_next, date(2026, 5, 31))
+            action = transfer.action_run()
+            transfer.date_stop = "2026-04-30"
+            self.assertFalse(transfer.date_next)
+        self.assertEqual(action["params"]["message"], "New entries: 1")

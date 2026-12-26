@@ -239,11 +239,13 @@ msgid "Entry"
 msgstr "Boeking"
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__method__annuity
 #: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__method__annuity
 msgid "Equal Payments"
 msgstr "Annuïteit"
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__method__linear
 #: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__method__linear
 msgid "Equal Principal"
 msgstr "Lineair"
@@ -260,6 +262,7 @@ msgid "First Payment"
 msgstr "Eerste betaling"
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__months__6
 #: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__months__6
 msgid "Half-Yearly"
 msgstr "Halfjaarlijks"
@@ -366,11 +369,13 @@ msgid "Make Missing Entries"
 msgstr "Ontbrekende boekingen maken"
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__method
 #: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__method
 msgid "Method"
 msgstr "Methode"
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__months__1
 #: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__months__1
 msgid "Monthly"
 msgstr "Maandelijks"
@@ -411,6 +416,7 @@ msgid "Payment Item"
 msgstr "Boekingsregel van de betaling"
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__months
 #: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__months
 msgid "Payments"
 msgstr "Betalingen"
@@ -435,11 +441,13 @@ msgid "Principal and interest cannot be less than zero."
 msgstr "Aflossing en rente kunnen niet lager zijn dan nul."
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__method__bullet
 #: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__method__bullet
 msgid "Principal at the End"
 msgstr "Aflossing aan het eind"
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__months__3
 #: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__months__3
 msgid "Quarterly"
 msgstr "Per kwartaal"
@@ -554,7 +562,6 @@ msgstr "De betaling van %(day)s ligt in een afgesloten periode. De eerste open d
 #. module: pan_accounting_loan
 #. odoo-python
 #: code:addons/pan_accounting_loan/models/pan_loan_line.py:0
-#: code:addons/pan_accounting_loan/wizards/pan_loan_repay.py:0
 msgid "The payment of %s is posted. Set its entry back to draft first."
 msgstr "De betaling van %s is geboekt. Zet die boeking eerst terug naar concept."
 
@@ -563,6 +570,20 @@ msgstr "De betaling van %s is geboekt. Zet die boeking eerst terug naar concept.
 #: code:addons/pan_accounting_loan/models/pan_loan.py:0
 msgid "The principal of the schedule must be %(amount)s. It is %(total)s."
 msgstr "De aflossing van het schema moet %(amount)s zijn. Die is nu %(total)s."
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/wizards/pan_loan_compute.py:0
+msgid "The schedule has interest. Fill in the yearly interest."
+msgstr "Het schema heeft rente. Vul de jaarlijkse rente in."
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/wizards/pan_loan_repay.py:0
+msgid ""
+"These payments are matched with the bank or in a closed period: %s. Take a "
+"later day."
+msgstr "Deze betalingen zijn afgeletterd met de bank of vallen in een gesloten periode: %s. Kies een latere dag."
 
 #. module: pan_accounting_loan
 #: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_line_view_search
@@ -581,11 +602,13 @@ msgid "Total Interest"
 msgstr "Totaal rente"
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__months__12
 #: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__months__12
 msgid "Yearly"
 msgstr "Jaarlijks"
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__interest_rate
 #: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__interest_rate
 msgid "Yearly Interest"
 msgstr "Rente per jaar"

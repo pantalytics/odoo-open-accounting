@@ -369,8 +369,18 @@ class TestDeferral(AccountTestInvoicingCommon):
 
     def test_no_account_yet(self):
         self.company.pan_deferred_expense_account_id = False
+        bill = self.book(lines=[(1200, "2025-01-01", "2025-12-31", {})], post=False)
+        admin = self.env.ref("base.group_system")
+        self.env.user.group_ids += admin
         with self.assertRaises(RedirectWarning), self.cr.savepoint():
-            self.book(lines=[(1200, "2025-01-01", "2025-12-31", {})])
+            bill.action_post()
+        # Who cannot open the settings gets no button to them
+        self.env.user.group_ids -= admin
+        with (
+            self.assertRaisesRegex(UserError, "Ask your administrator"),
+            self.cr.savepoint(),
+        ):
+            bill.action_post()
         self.book(lines=[(1200, False, False, {})])
 
     def test_two_companies(self):
