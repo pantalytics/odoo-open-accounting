@@ -87,19 +87,29 @@
         <field name="sequence">70</field>
         <field name="name">fixed</field>
         <field name="description">Fixed and Non-current Assets</field>
-        <field name="expression">-balp[('account_type', 'in', ('asset_fixed', 'asset_non_current')), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))] - balp[('account_type', 'in', ('asset_receivable', 'asset_current', 'asset_prepayments', 'asset_fixed', 'asset_non_current', 'liability_payable', 'liability_credit_card', 'liability_current', 'liability_non_current', 'equity', 'equity_unaffected')), ('tag_ids', 'in', (ref('account.account_tag_investing').id,)), ('tag_ids', 'not in', (ref('account.account_tag_operating').id,))] - depreciation</field>
+        <field name="expression">-balp[('account_type', 'in', ('asset_fixed', 'asset_non_current')), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))] - balp[('account_type', 'in', ('asset_receivable', 'asset_current', 'asset_prepayments', 'asset_fixed', 'asset_non_current', 'liability_payable', 'liability_credit_card', 'liability_current', 'liability_non_current', 'equity', 'equity_unaffected')), ('tag_ids', 'in', (ref('account.account_tag_investing').id,)), ('tag_ids', 'not in', (ref('account.account_tag_operating').id,))]</field>
         <field name="type">num</field>
         <field name="compare_method">pct</field>
         <field name="accumulation_method">sum</field>
         <field name="auto_expand_accounts" eval="True" />
         <field name="auto_expand_accounts_style_id" ref="pan_accounting.mis_style_account" />
     </record>
+    <record id="mis_report_cash_flow_written_off" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_cash_flow" />
+        <field name="sequence">75</field>
+        <field name="name">written_off</field>
+        <field name="description">Less Depreciation</field>
+        <field name="expression">-depreciation</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+    </record>
     <record id="mis_report_cash_flow_investing" model="mis.report.kpi" forcecreate="0">
         <field name="report_id" ref="mis_report_cash_flow" />
         <field name="sequence">80</field>
         <field name="name">investing</field>
         <field name="description">Cash from Investing Activities</field>
-        <field name="expression">fixed</field>
+        <field name="expression">fixed + written_off</field>
         <field name="type">num</field>
         <field name="compare_method">pct</field>
         <field name="accumulation_method">sum</field>

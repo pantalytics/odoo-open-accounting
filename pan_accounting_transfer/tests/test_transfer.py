@@ -7,10 +7,12 @@ from datetime import date
 from random import Random
 
 from freezegun import freeze_time
+from psycopg2 import IntegrityError
 
 from odoo import Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, new_test_user, tagged
+from odoo.tools import mute_logger
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
@@ -93,6 +95,14 @@ class TestTransfer(AccountTestInvoicingCommon):
             transfer.action_start()
         return transfer
 
+    def cron(self):
+        self.env.flush_all()
+        with self.enter_registry_test_mode():
+            self.env.ref(
+                "pan_accounting_transfer.ir_cron_transfer"
+            ).method_direct_trigger()
+        self.env.invalidate_all()
+
     def balance(self, account, day="2099-12-31", company=None):
         self.env.flush_all()
         self.env.cr.execute(
@@ -135,10 +145,10 @@ class TestTransfer(AccountTestInvoicingCommon):
         )
         # Again: nothing
         transfer.action_run()
-        self.env["pan.transfer"]._pan_cron()
+        self.cron()
         self.assertEqual(transfer.move_count, 2)
         with freeze_time("2026-05-01"):
-            self.env["pan.transfer"]._pan_cron()
+            self.cron()
         self.check({"2026-04-30": (5360, 1440.01, 600)})
 
     def test_late_changed_and_reversed(self):
@@ -196,8 +206,9 @@ class TestTransfer(AccountTestInvoicingCommon):
                 (self.three, 100, {}),
             ]
         )
-        self.check({"2026-01-31": (30, 37, 120)})
-        self.assertAlmostEqual(self.balance(self.three), 11, 2)
+        # sales: 100 and 0.4 * 50, for 80%; the 0.6 * 50 of the factory fits none
+        self.check({"2026-01-31": (24, 37, 96)})
+        self.assertAlmostEqual(self.balance(self.three), 11 + 30, 2)
         # The departments keep what is theirs
         for analytic in (self.sales, self.factory):
             items = self.env["account.analytic.line"].search(
@@ -337,3 +348,127 @@ class TestTransfer(AccountTestInvoicingCommon):
         self.check({"2026-01-31": (0, 1000, 0)})
         with self.assertRaises(AccessError):
             transfer.with_user(reader).action_draft()
+        with self.assertRaises(AccessError):
+            transfer.with_user(reader).action_run()
+        # Not the last number any more, and the bookkeeper still gets it back
+        self.book("2026-01-31", 5, account=self.two)
+        transfer.with_user(keeper).action_draft()
+        self.check({"2026-01-31": (1000, 0, 5)})
+
+    def test_archived_and_deleted(self):
+        self.book("2026-01-05", 100, partner_id=self.partner_a.id)
+        self.book("2026-01-06", 50)
+        self.book("2026-01-07", 7, account=self.three)
+        only = {"partner_ids": [Command.set(self.partner_a.ids)]}
+        by_sales = {"analytic_account_ids": [Command.set(self.sales.ids)]}
+        transfer = self.transfer(
+            [(self.one, 100, only), (self.two, 100, by_sales)],
+            account_ids=[Command.set((self.rent + self.three).ids)],
+        )
+        self.partner_a.active = self.sales.active = self.three.active = False
+        self.env.invalidate_all()
+        transfer.action_run()
+        self.assertEqual(transfer.move_count, 1)
+        self.check({"2026-01-31": (50, 100, 0)})
+        for record in (self.partner_a, self.sales):
+            with (
+                self.assertRaises(IntegrityError),
+                mute_logger("odoo.sql_db"),
+                self.cr.savepoint(),
+            ):
+                record.with_context(force=True).unlink()
+
+    def test_plans_apart(self):
+        """Two plans that are each filled in for all of it: half of the half"""
+        plan = self.env["account.analytic.plan"].create({"name": "Projects"})
+        house = self.env["account.analytic.account"].create(
+            {"name": "House", "plan_id": plan.id}
+        )
+        spread = {str(self.sales.id): 50, str(self.factory.id): 50, str(house.id): 40}
+        self.book("2026-01-05", 1000, analytic_distribution=spread)
+        self.transfer(
+            [
+                (
+                    self.one,
+                    100,
+                    {"analytic_account_ids": [Command.set(self.sales.ids)]},
+                ),
+                (self.two, 100, {"analytic_account_ids": [Command.set(house.ids)]}),
+            ]
+        )
+        # one: 50%. two: of the other 50%, 40%
+        self.check({"2026-01-31": (300, 500, 200)})
+        for analytic, spent in ((self.sales, 500), (self.factory, 500), (house, 400)):
+            items = self.env["account.analytic.line"].search(
+                [("auto_account_id", "=", analytic.id)]
+            )
+            found = items or self.env["account.analytic.line"].search(
+                [(f"x_plan{plan.id}_id", "=", analytic.id)]
+            )
+            self.assertAlmostEqual(-sum(found.mapped("amount")), spent, 2)
+
+    def test_reversal_that_is_not_posted(self):
+        self.book("2026-01-05", 100)
+        transfer = self.transfer([(self.one, 100, {})])
+        reversal = transfer.move_ids._reverse_moves([{"date": date(2026, 6, 1)}])
+        self.assertEqual(reversal.state, "draft")
+        transfer.action_draft()
+        self.check({"2026-04-15": (100, 0, 0)})
+        self.assertFalse(reversal.exists())
+        transfer.line_ids.account_id = self.two
+        transfer.action_start()
+        self.check({"2026-04-15": (0, 0, 100)})
+
+    def test_draft_in_a_locked_month(self):
+        self.book("2026-01-05", 100)
+        transfer = self.transfer([(self.one, 100, {})])
+        transfer.move_ids.button_draft()
+        self.company.fiscalyear_lock_date = "2026-01-31"
+        transfer.action_draft()
+        self.check({"2026-04-15": (100, 0, 0)})
+
+    def test_later_start_after_a_lock(self):
+        self.book("2026-01-05", 100)
+        transfer = self.transfer([(self.one, 100, {})])
+        self.company.fiscalyear_lock_date = "2026-01-31"
+        self.book("2026-02-05", 70)
+        transfer.action_draft()
+        transfer.date_start = "2026-02-01"
+        transfer.action_start()
+        self.check({"2026-04-15": (100, 70, 0)})
+
+    def test_hand_changes_an_entry(self):
+        """Somebody puts another account in an entry of the transfer: made right again"""
+        self.book("2026-01-05", 100)
+        transfer = self.transfer([(self.one, 100, {})])
+        move = transfer.move_ids
+        move.button_draft()
+        move.line_ids.filtered(
+            lambda item: item.account_id == self.one
+        ).account_id = self.two
+        move.action_post()
+        self.check({"2026-01-31": (0, 0, 100)})
+        transfer.action_run()
+        self.check({"2026-01-31": (0, 100, 0)})
+
+    def test_transfers_together(self):
+        self.book("2026-01-05", 100)
+        first = self.transfer([(self.one, 100, {})], date_stop="2026-02-28")
+        with self.assertRaisesRegex(UserError, "already"), self.cr.savepoint():
+            self.transfer([(self.two, 100, {})])
+        # One after the other is fine, until the first one is made longer
+        later = self.transfer([(self.two, 100, {})], date_start="2026-03-01")
+        with self.assertRaisesRegex(UserError, "already"), self.cr.savepoint():
+            first.date_stop = False
+        later.active = False
+        first.date_stop = False
+        with self.assertRaisesRegex(UserError, "already"), self.cr.savepoint():
+            later.active = True
+        self.transfer([(self.two, 100, {})], account_ids=[Command.set(self.one.ids)])
+        with self.assertRaisesRegex(UserError, "comes back"), self.cr.savepoint():
+            self.transfer(
+                [(self.rent, 100, {})], account_ids=[Command.set(self.two.ids)]
+            )
+        self.cron()
+        self.cron()
+        self.check({"2026-01-31": (0, 0, 100)})

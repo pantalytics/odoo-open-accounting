@@ -10,5 +10,6 @@
     "license": "LGPL-3",
     "depends": ["pan_accounting"],
     "data": ["data/mis_reports.xml"],
+    "uninstall_hook": "uninstall_hook",
     "installable": True,
 }

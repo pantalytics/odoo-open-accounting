@@ -5,6 +5,8 @@ import logging
 from collections import Counter
 from datetime import timedelta
 
+import requests
+
 from odoo import fields, models
 from odoo.exceptions import UserError
 from odoo.tools import format_date
@@ -16,6 +18,15 @@ WARN_AFTER = timedelta(days=1)
 RENEW_BEFORE = timedelta(days=7)
 # How far back a fetch looks for transactions that came late
 LATE = timedelta(days=7)
+# What an answer that is not what the service promises ends in
+ODD_ANSWER = (
+    requests.RequestException,
+    ValueError,
+    KeyError,
+    TypeError,
+    AttributeError,
+)
+NO_ANSWER = (*ODD_ANSWER, UserError)
 
 
 class OnlineBankStatementProvider(models.Model):
@@ -35,6 +46,10 @@ class OnlineBankStatementProvider(models.Model):
     pan_date_from = fields.Date(string="Transactions From")
     pan_error = fields.Text(string="Last Error", readonly=True, copy=False)
     pan_failed_since = fields.Datetime(readonly=True, copy=False)
+    pan_currency = fields.Char(readonly=True, copy=False)
+    # The consent that works, while another one is asked for
+    pan_requisition_id = fields.Char(readonly=True, copy=False)
+    pan_requisition_ref = fields.Char(readonly=True, copy=False)
 
     # --- Fetch -----------------------------------------------------------------------
 
@@ -53,7 +68,7 @@ class OnlineBankStatementProvider(models.Model):
                     if not provider.try_lock_for_update(allow_referencing=True):
                         continue
                     super(OnlineBankStatementProvider, provider)._pull(
-                        date_since, date_until
+                        provider._pan_since(date_since), date_until
                     )
                     if provider.service == "ponto":
                         provider._schedule_next_run()
@@ -62,6 +77,47 @@ class OnlineBankStatementProvider(models.Model):
                 provider._log_provider_exception(error, date_since, date_until)
                 provider._schedule_next_run(failed_since=date_since)
         return []
+
+    def _pan_since(self, since):
+        """GoCardless is asked for whole months. What the bank books late in the month
+        before comes with the first run of the day: it answers four times a day only."""
+        self.ensure_one()
+        last = self.last_successful_run
+        if self.service != "gocardless" or (
+            last and last.date() == fields.Date.today()
+        ):
+            return since
+        first = self.pan_date_from
+        earlier = since - LATE
+        if first:
+            earlier = max(earlier, fields.Datetime.to_datetime(first))
+        return min(since, earlier)
+
+    def _pan_check_currency(self, code):
+        """Without this a dollar would be booked as a euro."""
+        journal = self.journal_id
+        currency = journal.currency_id or journal.company_id.currency_id
+        if code and code != currency.name:
+            raise UserError(
+                self.env._(
+                    "This account is in %(currency)s. Set the currency of %(journal)s "
+                    "to %(currency)s.",
+                    currency=code,
+                    journal=journal.display_name,
+                )
+            )
+
+    def write(self, vals):
+        """What was given for the old client is of no use for the new one"""
+        if {"username", "password"} & set(vals):
+            vals = {
+                "gocardless_token": False,
+                "gocardless_token_expiration": False,
+                "gocardless_refresh_token": False,
+                "gocardless_refresh_expiration": False,
+                **vals,
+            }
+        return super().write(vals)
 
     def _pan_fetch(self):
         """What came since the last time, now. Returns how many."""
@@ -162,17 +218,18 @@ class OnlineBankStatementProvider(models.Model):
                 line for line in lines if fields.Date.to_date(line["date"]) >= first
             ]
         if not lines or not (
-            self.service == "gocardless" or self.env.context.get("pan_whole_period")
+            self.service == "gocardless" or self.env.context.get("pan_compare")
         ):
             return lines
 
         def facts(line):
-            return (
-                fields.Date.to_date(line["date"]),
-                round(float(line["amount"]), 2),
-                line.get("payment_ref") or line.get("ref") or "",
-                line.get("account_number") or "",
-            )
+            day = fields.Date.to_date(line["date"])
+            amount = round(float(line["amount"]), 2)
+            if day == first:
+                # A part of this day can be there from a file, that has other texts
+                return day, amount
+            text = line.get("payment_ref") or line.get("ref") or ""
+            return day, amount, text, line.get("account_number") or ""
 
         booked = Counter(
             facts(item)
@@ -194,34 +251,22 @@ class OnlineBankStatementProvider(models.Model):
     # --- Ponto -------------------------------------------------------------------------
 
     def _ponto_pull(self, date_since, date_until):
-        # The OCA writes the new last one before it stores the transactions.
-        last = self.env.context.get("scheduled") and self.ponto_last_identifier
-        return super(
-            OnlineBankStatementProvider, self.with_context(pan_last_identifier=last)
-        )._ponto_pull(date_since, date_until)
+        """The OCA stops at the last transaction it has. One that Ponto gets later, with an
+        earlier date, stands behind it and would never come. Without that mark it reads
+        back to a week before the last time."""
+        self.ponto_last_identifier = False
+        return super()._ponto_pull(date_since, date_until)
 
     def _ponto_store_lines(self, lines):
-        whole = not self._pan_ponto_continues(lines)
         return super(
-            OnlineBankStatementProvider, self.with_context(pan_whole_period=whole)
+            OnlineBankStatementProvider, self.with_context(pan_compare=True)
         )._ponto_store_lines(lines)
-
-    def _pan_ponto_continues(self, lines):
-        """Do these come right after the last one we have? If Ponto does not know that one
-        any more, it gave everything it has."""
-        last = self.env.context.get("pan_last_identifier")
-        if not last:
-            return False
-        ponto = self.env["ponto.interface"]
-        access = ponto._login(self.username, self.password)
-        ponto._set_access_account(access, self.account_number)
-        following = ponto._get_transactions(access, lines[-1]["id"])
-        return bool(following) and following[0]["id"] == last
 
     def _ponto_get_transaction_vals(self, transaction):
         """The time is local already. The OCA would convert it once more, and a payment
         late in the evening would be of the next day."""
         vals = super()._ponto_get_transaction_vals(transaction)
+        self._pan_check_currency(transaction["attributes"].get("currency"))
         vals["date"] = vals["date"].replace(hour=10, minute=0, second=0, microsecond=0)
         return vals
 
@@ -234,13 +279,83 @@ class OnlineBankStatementProvider(models.Model):
         expiration = self.gocardless_requisition_expiration
         if not expiration or expiration <= fields.Datetime.now():
             raise UserError(self.env._("The consent of the bank ended. Renew it."))
+        self._pan_check_currency(self.pan_currency)
         return super()._gocardless_obtain_statement_data(date_since, date_until)
 
     def _gocardless_request_transactions(self, date_since, date_until):
         data = super()._gocardless_request_transactions(date_since, date_until)
         if "transactions" not in data:
             raise UserError(self.env._("The bank gave no answer."))
+        booked = data["transactions"].get("booked", [])
+        # Some banks give one reference to more than one transaction.
+        for name in ("entryReference", "transactionId"):
+            ids = Counter(map(self._gocardless_get_unique_import_id, booked))
+            for transaction in booked:
+                if ids[self._gocardless_get_unique_import_id(transaction)] > 1:
+                    transaction.pop(name, None)
+        if not self.journal_id.currency_id:
+            for transaction in booked:
+                self._pan_to_company_currency(transaction)
         return data
+
+    def _pan_to_company_currency(self, transaction):
+        """The OCA does this only when the journal has a currency of its own."""
+        amount = transaction.get("transactionAmount") or {}
+        ours = self.journal_id.company_id.currency_id
+        code = amount.get("currency")
+        if not code or code == ours.name:
+            return
+        theirs = self.env["res.currency"].search([("name", "=", code)])
+        if not theirs:
+            raise UserError(self.env._("The currency %s is not active.", code))
+        day = transaction.get("bookingDate") or transaction.get("valueDate")
+        amount["amount"] = theirs._convert(
+            float(amount["amount"]),
+            ours,
+            self.journal_id.company_id,
+            fields.Date.to_date(day) or fields.Date.today(),
+        )
+        amount["currency"] = ours.name
+
+    def _gocardless_get_token(self):
+        token = super()._gocardless_get_token()
+        if not token and self.gocardless_refresh_token:
+            self.sudo().write(
+                {
+                    "gocardless_refresh_token": False,
+                    "gocardless_refresh_expiration": False,
+                }
+            )
+            token = super()._gocardless_get_token()
+        return token
+
+    # An error of the service is not a consent without accounts.
+
+    def _pan_answer(self, data):
+        if not data:
+            raise UserError(self.env._("The bank gave no answer."))
+        return data
+
+    def _gocardless_request_requisition(self):
+        return self._pan_answer(super()._gocardless_request_requisition())
+
+    def _gocardless_request_account(self, account_id):
+        return self._pan_answer(super()._gocardless_request_account(account_id))
+
+    def _gocardless_request_agreement(self, agreement_id):
+        return self._pan_answer(super()._gocardless_request_agreement(agreement_id))
+
+    def action_check_gocardless_agreement(self):
+        if self.gocardless_account_id and self.gocardless_requisition_expiration:
+            self.sudo().write(
+                {
+                    "pan_requisition_id": self.pan_requisition_id
+                    or self.gocardless_requisition_id,
+                    "pan_requisition_ref": self.pan_requisition_ref
+                    or self.gocardless_requisition_ref,
+                }
+            )
+        return super().action_check_gocardless_agreement()
 
     def _gocardless_finish_requisition(self, dry=False):
         """The OCA calls this from a public page, for whatever has the reference in the
@@ -250,8 +365,42 @@ class OnlineBankStatementProvider(models.Model):
             for provider in self
         ):
             return False
-        done = super()._gocardless_finish_requisition(dry=dry)
+        before = self.sudo().read(
+            [
+                "gocardless_requisition_expiration",
+                "pan_requisition_id",
+                "pan_requisition_ref",
+            ]
+        )[0]
+        until = before["gocardless_requisition_expiration"]
+        try:
+            with self.env.cr.savepoint():
+                done = super()._gocardless_finish_requisition(dry=dry)
+        except NO_ANSWER as error:
+            _logger.warning("No answer about the consent of %s", self.name)
+            self.sudo().message_post(
+                body=self.env._("The bank gave no answer.")
+                if not isinstance(error, UserError)
+                else str(error)
+            )
+            return False
+        if not done and not dry and until and until > fields.Datetime.now():
+            # Not given: the consent that was there still counts.
+            self.sudo().write(
+                {
+                    "gocardless_requisition_expiration": until,
+                    "gocardless_requisition_id": before["pan_requisition_id"],
+                    "gocardless_requisition_ref": before["pan_requisition_ref"],
+                }
+            )
         if done:
+            self.sudo().write(
+                {"pan_requisition_id": False, "pan_requisition_ref": False}
+            )
+            _response, details = self._gocardless_request(
+                f"accounts/{self.gocardless_account_id}/details"
+            )
+            self.sudo().pan_currency = details.get("account", {}).get("currency")
             first = self.pan_date_from and fields.Datetime.to_datetime(
                 self.pan_date_from
             )

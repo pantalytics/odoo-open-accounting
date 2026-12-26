@@ -3,6 +3,8 @@
 
 from collections import defaultdict
 
+from dateutil.relativedelta import relativedelta
+
 from odoo import Command, api, fields, models
 from odoo.exceptions import RedirectWarning
 
@@ -58,7 +60,58 @@ class AccountMove(models.Model):
         for move in posted:
             if move.is_invoice(include_receipts=True):
                 move._pan_defer()
+                move._pan_warn_cutoffs()
+            elif move.pan_deferral_cutoff:
+                move._pan_bring_back()
         return posted
+
+    def _pan_bring_back(self):
+        """What a cutoff takes out of the profit and loss comes back the next day."""
+        self.ensure_one()
+        if self.pan_deferral_entry_ids.filtered(lambda entry: entry.state != "cancel"):
+            return
+        self.sudo()._reverse_moves(
+            [
+                {
+                    "date": self.date + relativedelta(days=1),
+                    "ref": self.env._("Reversal of: %s", self.name),
+                    "pan_deferral_origin_id": self.id,
+                }
+            ]
+        )._post(soft=True)
+
+    def _pan_warn_cutoffs(self):
+        """An invoice of a month that has its cutoff already came late, or is taken back:
+        a to-do on that cutoff, once."""
+        for move in self.sudo():
+            rows = move.env["pan.deferral.line"].search(
+                [("origin_move_id", "=", move.id), ("move_id", "=", False)]
+            )
+            if not rows:
+                continue
+            cutoffs = self.sudo().search(
+                [
+                    ("pan_deferral_cutoff", "=", True),
+                    ("company_id", "=", move.company_id.id),
+                    ("state", "=", "posted"),
+                    ("date", ">=", move.date),
+                    ("date", "<", max(rows.mapped("date"))),
+                ]
+            )
+            for cutoff in cutoffs.filtered(lambda entry: not entry._pan_to_do()):
+                user = cutoff.create_uid
+                if not user.active or user.share:
+                    user = self.env.user
+                cutoff.with_context(mail_activity_quick_update=True).activity_schedule(
+                    "mail.mail_activity_data_todo",
+                    summary=self.env._(
+                        "Generate the deferral entries of this month again"
+                    ),
+                    user_id=user.id,
+                )
+
+    def _pan_to_do(self):
+        return self.activity_ids.filtered("automated")
 
     def button_draft(self):
         result = super().button_draft()
@@ -73,13 +126,11 @@ class AccountMove(models.Model):
     def _pan_undo_deferral(self):
         """The invoice, or the entry of a cutoff, is taken back: so is what came of it."""
         moves = self.sudo()
+        moves._pan_warn_cutoffs()
         moves.env["pan.deferral.line"].search(
             [("origin_move_id", "in", moves.ids)]
         ).unlink()
-        entries = moves.pan_deferral_entry_ids.filtered(
-            lambda entry: entry.state != "cancel" and not entry.reversal_move_ids
-        )
-        entries._unlink_or_reverse()
+        moves.pan_deferral_entry_ids._pan_take_back()
 
     def _pan_deferred_costs(self):
         """{invoice line: balance}: its amount, with the tax on it that cannot be deducted,

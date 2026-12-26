@@ -12,10 +12,12 @@
                     <button name="%(pan_loan_compute_action)d" type="action" string="Compute Schedule" class="btn-primary" invisible="state != 'draft' or line_ids" groups="account.group_account_user" />
                     <button name="%(pan_loan_compute_action)d" type="action" string="Compute Schedule" invisible="state not in ('draft', 'running') or not line_ids" groups="account.group_account_user" />
                     <button name="%(pan_loan_repay_action)d" type="action" string="Repay Early" invisible="state != 'running'" groups="account.group_account_user" />
+                    <button name="action_make_missing" type="object" string="Make Missing Entries" class="btn-primary" invisible="not has_missing_entries" groups="account.group_account_user" />
                     <button name="action_draft" type="object" string="Reset to Draft" invisible="state == 'draft'" groups="account.group_account_user" confirm="All entries of this loan are taken back." />
                     <button name="action_cancel" type="object" string="Cancel" invisible="state not in ('draft', 'running')" groups="account.group_account_user" confirm="All entries of this loan are taken back." />
                     <field name="state" widget="statusbar" statusbar_visible="draft,running,closed" />
                 </header>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not has_missing_entries">Some payments have no posted entry.</div>
                 <sheet>
                     <div name="button_box" class="oe_button_box">
                         <button name="action_view_moves" type="object" class="oe_stat_button" icon="fa-bars" invisible="not move_count">

@@ -1,11 +1,15 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
-import requests
+import logging
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import format_date
+
+from ..models.online_bank_statement_provider import ODD_ANSWER
+
+_logger = logging.getLogger(__name__)
 
 
 class PanBankConnect(models.TransientModel):
@@ -103,31 +107,47 @@ class PanBankConnect(models.TransientModel):
         Provider = self.env["online.bank.statement.provider"].with_context(
             active_test=False
         )
-        if Provider.search([("journal_id", "=", journal.id)], limit=1):
+        provider = Provider.search([("journal_id", "=", journal.id)], limit=1)
+        if provider.active:
             raise UserError(
                 self.env._("%s has a connection already.", journal.display_name)
             )
-        provider = Provider.create(
-            {
-                "journal_id": journal.id,
-                "service": self.service,
-                "username": client,
-                "password": secret,
-                "pan_date_from": self.date_from,
-                "create_statement": False,
-                "interval_type": "hours",
-                # GoCardless answers four times a day, and once per period that is asked
-                "interval_number": 8 if self.service == "gocardless" else 6,
-                "statement_creation_mode": (
-                    "monthly" if self.service == "gocardless" else "daily"
-                ),
-                "gocardless_date_type": "bookingDate",
-            }
-        ).with_env(self.env)
+        # One that was archived is used again, with its history.
+        vals = {
+            "journal_id": journal.id,
+            "active": True,
+            "service": self.service,
+            "username": client,
+            "password": secret,
+            "pan_date_from": self.date_from,
+            "create_statement": False,
+            "interval_type": "hours",
+            # GoCardless answers four times a day, and once per period that is asked
+            "interval_number": 8 if self.service == "gocardless" else 6,
+            "statement_creation_mode": (
+                "monthly" if self.service == "gocardless" else "daily"
+            ),
+            "gocardless_date_type": "bookingDate",
+        }
+        if provider:
+            provider.write(
+                {
+                    **vals,
+                    "last_successful_run": False,
+                    "next_run": fields.Datetime.now(),
+                    "gocardless_requisition_expiration": False,
+                    "gocardless_account_id": False,
+                }
+            )
+            journal.online_bank_statement_provider_id = provider
+        else:
+            provider = Provider.create(vals)
+        provider = provider.with_env(self.env)
         self.write({"client": False, "secret": False})
         try:
             return getattr(self, f"_connect_{self.service}")(provider)
-        except requests.RequestException as error:
+        except ODD_ANSWER as error:
+            _logger.warning("%s is not connected", journal.name, exc_info=True)
             raise UserError(
                 self.env._("The bank service cannot be reached. Try again later.")
             ) from error

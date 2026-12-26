@@ -20,5 +20,6 @@
         "views/online_bank_statement_provider_views.xml",
         "views/account_journal_dashboard_views.xml",
     ],
+    "uninstall_hook": "uninstall_hook",
     "installable": True,
 }

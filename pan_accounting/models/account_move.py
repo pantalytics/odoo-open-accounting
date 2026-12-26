@@ -154,3 +154,33 @@ class AccountMove(models.Model):
         return super(AccountMove, self._pan_with_asset_rights())._reverse_move_vals(
             default_values, cancel
         )
+
+    def _pan_take_back(self):
+        """Take entries that the app made itself out of the books again. What may go is
+        deleted, or cancelled when the audit trail wants to keep it. What must stay is
+        reversed on its own day, or on the first open day after it.
+        Core refuses to delete an entry in the middle of the numbers for all but the
+        manager; these are not entries that somebody typed, so here that does not count.
+        """
+        moves = self.exists().filtered(
+            lambda move: (
+                move.state != "cancel"
+                and "posted" not in move.reversal_move_ids.mapped("state")
+            )
+        )
+        if not moves:
+            return
+        moves = moves.with_context(force_delete=True)
+        # A reversal that never got posted took nothing back
+        drafts = (moves.reversal_move_ids | moves).filtered(
+            lambda move: move.state == "draft"
+        )
+        kept = drafts.filtered(lambda move: move._is_protected_by_audit_trail())
+        if kept:
+            kept.button_cancel()
+        (drafts - kept).unlink()
+        posted = moves.exists().filtered(lambda move: move.state == "posted")
+        fixed = posted.filtered(lambda move: not move._can_be_unlinked())
+        (posted - fixed)._unlink_or_reverse()
+        if fixed:
+            fixed._reverse_moves([{"date": move.date} for move in fixed], cancel=True)

@@ -71,6 +71,8 @@ class PanTransfer(models.Model):
         "account.account",
         string="From Accounts",
         domain=DOMAIN,
+        ondelete="restrict",
+        context={"active_test": False},
         check_company=True,
     )
     line_ids = fields.One2many("pan.transfer.line", "transfer_id", copy=True)
@@ -131,6 +133,8 @@ class PanTransfer(models.Model):
                 self.env._("Set the transfer back to draft to change what it moves.")
             )
         result = super().write(vals)
+        if "date_stop" in vals or vals.get("active"):
+            self._pan_check_others()
         if vals.get("date_stop"):
             for transfer in self:
                 if late := transfer._pan_own_moves().filtered(
@@ -176,16 +180,65 @@ class PanTransfer(models.Model):
                     self.env._("Fill in the accounts, and where they go to.")
                 )
             transfer.state = "running"
+        self._pan_check_others()
         self._pan_run()
 
+    def _pan_check_others(self):
+        """Two transfers from one account would each count what the other took, and a
+        circle of them would never end."""
+        for transfer in self.filtered(lambda t: t.state == "running" and t.active):
+            others = self.search(
+                [
+                    ("state", "=", "running"),
+                    ("company_id", "=", transfer.company_id.id),
+                    ("id", "!=", transfer.id),
+                    "|",
+                    ("date_stop", "=", False),
+                    ("date_stop", ">=", transfer.date_start),
+                ]
+            )
+            if transfer.date_stop:
+                others = others.filtered(
+                    lambda other, transfer=transfer: (
+                        other.date_start <= transfer.date_stop
+                    )
+                )
+            for other in others:
+                if both := other.account_ids & transfer.account_ids:
+                    raise UserError(
+                        self.env._(
+                            "%(transfer)s moves %(account)s already. Use one transfer "
+                            "for each account.",
+                            transfer=other.display_name,
+                            account=both[0].display_name,
+                        )
+                    )
+            reached, following = set(), transfer.line_ids.account_id
+            while following:
+                reached |= set(following.ids)
+                following = others.filtered(
+                    lambda other, following=following: other.account_ids & following
+                ).line_ids.account_id.filtered(
+                    lambda account, reached=reached: account.id not in reached
+                )
+            if back := transfer.account_ids.filtered(
+                lambda account, reached=reached: account.id in reached
+            ):
+                raise UserError(
+                    self.env._(
+                        "With the transfers that are running, what leaves %s comes back "
+                        "to it.",
+                        back[0].display_name,
+                    )
+                )
+
     def action_run(self):
+        self.check_access("write")
         self._pan_run()
 
     def action_draft(self):
-        moves = self.sudo().move_ids.filtered(
-            lambda move: move.state != "cancel" and not move.reversal_move_ids
-        )
-        moves._unlink_or_reverse()
+        self.check_access("write")
+        self.sudo().move_ids._pan_take_back()
         self.state = "draft"
 
     def action_view_moves(self):
@@ -203,13 +256,18 @@ class PanTransfer(models.Model):
 
     @api.model
     def _pan_cron(self):
-        for transfer in self.search([("state", "=", "running")]):
+        transfers = self.search([("state", "=", "running")])
+        for number, transfer in enumerate(transfers, start=1):
             try:
                 with self.env.cr.savepoint():
                     transfer._pan_run()
             except Exception:
                 _logger.exception("Automatic transfer %s failed", transfer.id)
                 self.env.invalidate_all()
+            # The next one starts with what others booked in the meantime.
+            left = len(transfers) - number
+            if not self.env["ir.cron"]._commit_progress(1, remaining=left) and left:
+                break
 
     def _pan_own_moves(self):
         """The entries of the transfer, and those that take one of them back"""
@@ -234,12 +292,19 @@ class PanTransfer(models.Model):
             number += 1
 
     def _pan_items(self, last, own):
-        """[(date, account id, analytic, partner id, balance)] of the posted items, of the
-        entries of this transfer or of all others"""
-        accounts = self.account_ids
+        """[(date, account id, analytic, partner id, balance)] of the posted items, by
+        date: of the entries of this transfer, or of all others on its accounts"""
+        moves = self._pan_own_moves()
         if own:
-            accounts |= self.line_ids.account_id
-        moves = self._pan_own_moves().ids
+            # With another start date than before: an entry of before it, and what took
+            # it back, say nothing about the days that count now.
+            moves = moves.filtered(
+                lambda move: (
+                    move.date >= self.date_start
+                    and (move.reversed_entry_id.date or move.date) >= self.date_start
+                )
+            )
+        ids = tuple(moves.ids or [0])
         items = self.env["account.move.line"].sudo()
         items.flush_model()
         self.env["account.move"].flush_model()
@@ -249,16 +314,19 @@ class PanTransfer(models.Model):
                           SUM(balance)
                      FROM account_move_line
                     WHERE company_id = %s AND parent_state = 'posted'
-                      AND account_id IN %s AND date BETWEEN %s AND %s
-                      AND %s
-                 GROUP BY date, account_id, analytic_distribution, partner_id""",
+                      AND date BETWEEN %s AND %s AND %s
+                 GROUP BY date, account_id, analytic_distribution, partner_id
+                 ORDER BY date""",
                 self.company_id.id,
-                tuple(accounts.ids),
                 self.date_start,
                 last,
-                SQL("move_id IN %s", tuple(moves or [0]))
+                SQL("move_id IN %s", ids)
                 if own
-                else SQL("move_id NOT IN %s", tuple(moves or [0])),
+                else SQL(
+                    "account_id IN %s AND move_id NOT IN %s",
+                    tuple(self.account_ids.ids or [0]),
+                    ids,
+                ),
             )
         )
         return [
@@ -272,26 +340,41 @@ class PanTransfer(models.Model):
         when that is locked in the first one that is open."""
         for transfer in self.filtered(lambda transfer: transfer.state == "running"):
             transfer.lock_for_update(allow_referencing=True)
+            # A lock alone lets a transaction that began earlier go on without seeing what
+            # this one books. After a real update the database refuses it.
+            self.env.cr.execute(
+                SQL(
+                    "UPDATE pan_transfer SET write_date = write_date WHERE id = %s",
+                    transfer.id,
+                )
+            )
             if ends := transfer._pan_period_ends():
                 transfer._pan_make_entries(ends)
 
     def _pan_make_entries(self, ends):
         lock = self.company_id._get_user_fiscal_lock_date(self.journal_id)
-        booked = self._pan_items(ends[-1], own=False)
-        moved = self._pan_items(ends[-1], own=True)
-        currency, made, vals = self.company_id.currency_id, defaultdict(float), []
+        booked = iter(self._pan_items(ends[-1], own=False))
+        moved = iter(self._pan_items(ends[-1], own=True))
+        next_booked, next_moved = next(booked, None), next(moved, None)
+        currency, vals, shares = self.company_id.currency_id, [], {}
+        target, done = defaultdict(float), defaultdict(float)
         for end in ends:
+            while next_booked and next_booked[0] <= end:
+                _day, account, analytic, partner, balance = next_booked
+                if (analytic, partner) not in shares:
+                    shares[analytic, partner] = self.line_ids._pan_shares(
+                        analytic, partner
+                    )
+                for goes_to, part, share in shares[analytic, partner]:
+                    target[goes_to, part] += float(balance) * share
+                    target[account, part] -= float(balance) * share
+                next_booked = next(booked, None)
+            while next_moved and next_moved[0] <= end:
+                _day, account, analytic, _partner, balance = next_moved
+                done[account, analytic] += float(balance)
+                next_moved = next(moved, None)
             if end <= lock:
                 continue
-            target, done = defaultdict(float), defaultdict(float, made)
-            for day, account, analytic, partner, balance in booked:
-                if day <= end:
-                    for goes_to, share in self.line_ids._pan_shares(analytic, partner):
-                        target[goes_to, analytic] += float(balance) * share
-                        target[account, analytic] -= float(balance) * share
-            for day, account, analytic, _partner, balance in moved:
-                if day <= end:
-                    done[account, analytic] += float(balance)
             items = {
                 key: currency.round(currency.round(target[key]) - done[key])
                 for key in sorted({*target, *done})
@@ -308,7 +391,7 @@ class PanTransfer(models.Model):
             if items:
                 vals.append(self._pan_entry_vals(end, items))
             for key, amount in items.items():
-                made[key] += amount
+                done[key] += amount
         moves = (
             self.env["account.move"].sudo().with_company(self.company_id).create(vals)
         )
@@ -357,10 +440,19 @@ class PanTransferLine(models.Model):
         check_company=True,
     )
     percent = fields.Float(string="Percentage", default=100, digits=(16, 6))
-    partner_ids = fields.Many2many("res.partner", string="Only Partners")
+    # A filter that loses its last record would let everything through.
+    partner_ids = fields.Many2many(
+        "res.partner",
+        string="Only Partners",
+        domain="['|', ('parent_id', '=', False), ('is_company', '=', True)]",
+        ondelete="restrict",
+        context={"active_test": False},
+    )
     analytic_account_ids = fields.Many2many(
         "account.analytic.account",
         string="Only Analytic Accounts",
+        ondelete="restrict",
+        context={"active_test": False},
         check_company=True,
     )
     has_filter = fields.Boolean(compute="_compute_has_filter")
@@ -396,19 +488,53 @@ class PanTransferLine(models.Model):
             )
 
     def _pan_shares(self, analytic, partner):
-        """[(account id, share)] for an item. The first line with a filter that fits takes
-        it; what fits none is for the lines without."""
-        analytic = {int(i) for key in json.loads(analytic) for i in key.split(",")}
-        for line in self.filtered("has_filter"):
-            if line.partner_ids and partner not in line.partner_ids.ids:
-                continue
-            if line.analytic_account_ids and not (
-                analytic & set(line.analytic_account_ids.ids)
-            ):
-                continue
-            return [(line.account_id.id, line.percent / 100)]
+        """[(account id, analytic, share)] for an item. The first line with a filter that
+        fits takes it; what fits none is for the lines without. Of an item that is spread
+        over analytic accounts, each part goes its own way."""
+        parts = [(analytic, set(), 1.0)]
+        if self.analytic_account_ids:
+            parts = self._pan_analytic_parts(json.loads(analytic))
+        result = []
+        for part, accounts, share in parts:
+            lines = self.filtered("has_filter").filtered(
+                lambda line, accounts=accounts: (
+                    (not line.partner_ids or partner in line.partner_ids.ids)
+                    and (
+                        not line.analytic_account_ids
+                        or accounts & set(line.analytic_account_ids.ids)
+                    )
+                )
+            )[:1] or self.filtered(lambda line: not line.has_filter)
+            result += [
+                (line.account_id.id, part, share * line.percent / 100) for line in lines
+            ]
+        return result
+
+    def _pan_analytic_parts(self, distribution):
+        """[(analytic, account ids, share)], together 1. Plans that are filled in apart
+        from each other are each spread over all of the item."""
+        plans = defaultdict(list)
+        for key, percent in distribution.items():
+            ids = [int(i) for i in key.split(",")]
+            accounts = self.env["account.analytic.account"].sudo().browse(ids).exists()
+            plans[accounts.root_plan_id].append((ids, percent / 100))
+        parts = [((), 1.0)]
+        for keys in plans.values():
+            total = sum(share for _ids, share in keys)
+            if total > 1:
+                keys = [(ids, share / total) for ids, share in keys]
+            rest = 1 - total if total < 1 - 1e-6 else 0
+            keys = [*keys, *([([], rest)] if rest else [])]
+            parts = [
+                ((*before, *ids), share * part)
+                for before, share in parts
+                for ids, part in keys
+            ]
         return [
-            (line.account_id.id, line.percent / 100)
-            for line in self
-            if not line.has_filter
+            (
+                json.dumps({",".join(map(str, ids)): 100.0} if ids else {}),
+                set(ids),
+                share,
+            )
+            for ids, share in parts
         ]

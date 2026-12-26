@@ -1,11 +1,18 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
-from odoo import fields, models
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 # Words in the English name of an account, best first.
 EXPENSE_WORDS = ("prepaid", "prepayment", "deferred", "accrued and deferred")
 REVENUE_WORDS = ("deferred revenue", "deferred income", "unearned", "in advance")
+# Accounts with such a name are for something else.
+OTHER_WORDS = ("tax", "equity", "goods", "inventor", "rental", "leas", "salar", "wage")
+
+JOURNAL = "[('type', '=', 'general')]"
+EXPENSE_ACCOUNT = "[('account_type', 'in', ('asset_current', 'asset_prepayments'))]"
+REVENUE_ACCOUNT = "[('account_type', '=', 'liability_current')]"
 
 
 class ResCompany(models.Model):
@@ -14,19 +21,19 @@ class ResCompany(models.Model):
     pan_deferral_journal_id = fields.Many2one(
         "account.journal",
         string="Deferral Journal",
-        domain="[('type', '=', 'general')]",
+        domain=JOURNAL,
         check_company=True,
     )
     pan_deferred_expense_account_id = fields.Many2one(
         "account.account",
         string="Deferred Expense Account",
-        domain="[('account_type', 'in', ('asset_current', 'asset_prepayments'))]",
+        domain=EXPENSE_ACCOUNT,
         check_company=True,
     )
     pan_deferred_revenue_account_id = fields.Many2one(
         "account.account",
         string="Deferred Revenue Account",
-        domain="[('account_type', '=', 'liability_current')]",
+        domain=REVENUE_ACCOUNT,
         check_company=True,
     )
     pan_deferral_method = fields.Selection(
@@ -44,6 +51,31 @@ class ResCompany(models.Model):
         default="post",
         required=True,
     )
+
+    @api.constrains(
+        "pan_deferral_journal_id",
+        "pan_deferred_expense_account_id",
+        "pan_deferred_revenue_account_id",
+    )
+    def _check_pan_deferral_settings(self):
+        for company in self.sudo():
+            journal = company.pan_deferral_journal_id
+            expense = company.pan_deferred_expense_account_id
+            revenue = company.pan_deferred_revenue_account_id
+            for record, wrong in (
+                (journal, journal.type != "general"),
+                (
+                    expense,
+                    expense.account_type not in ("asset_current", "asset_prepayments"),
+                ),
+                (revenue, revenue.account_type != "liability_current"),
+            ):
+                if record and wrong:
+                    raise ValidationError(
+                        self.env._(
+                            "%s cannot be used for deferrals.", record.display_name
+                        )
+                    )
 
     def _pan_deferral_setting(self, name):
         """A branch has the chart of its parent, and these settings too."""
@@ -65,10 +97,9 @@ class ResCompany(models.Model):
 
             def find(types, words, mine=mine, Account=Account):
                 for word in words:
-                    if account := Account.search(
-                        [*mine, ("account_type", "in", types), ("name", "ilike", word)],
-                        limit=1,
-                    ):
+                    domain = [("account_type", "in", types), ("name", "ilike", word)]
+                    domain += [("name", "not ilike", other) for other in OTHER_WORDS]
+                    if account := Account.search([*mine, *domain], limit=1):
                         return account
                 return Account
 
@@ -86,12 +117,7 @@ class ResCompany(models.Model):
                 )
             if not company.pan_deferred_expense_account_id:
                 account = find(("asset_prepayments", "asset_current"), EXPENSE_WORDS)
-                vals["pan_deferred_expense_account_id"] = (
-                    account
-                    or Account.search(
-                        [*mine, ("account_type", "=", "asset_prepayments")], limit=1
-                    )
-                ).id
+                vals["pan_deferred_expense_account_id"] = account.id
             if not company.pan_deferred_revenue_account_id:
                 vals["pan_deferred_revenue_account_id"] = find(
                     ("liability_current",), REVENUE_WORDS

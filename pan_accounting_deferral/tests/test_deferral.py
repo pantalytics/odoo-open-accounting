@@ -8,10 +8,11 @@ from datetime import date
 from freezegun import freeze_time
 
 from odoo import Command, fields
-from odoo.exceptions import RedirectWarning, UserError
+from odoo.exceptions import RedirectWarning, UserError, ValidationError
 from odoo.tests import Form, new_test_user, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+from odoo.addons.pan_accounting_deferral import hooks
 
 
 @tagged("post_install", "-at_install")
@@ -546,3 +547,187 @@ class TestDeferral(AccountTestInvoicingCommon):
         bill = form.record
         bill.action_post()
         self.assertEqual(bill.pan_deferral_entry_count, 13)
+
+    # --- What a review found -----------------------------------------------------------
+
+    YEAR = (1200, "2025-01-01", "2025-12-31", {})
+
+    def cutoff(self, day, **vals):
+        wizard = self.env["pan.deferral.cutoff"].create({"date": day, **vals})
+        action = wizard.generate()
+        entries = self.env["account.move"].search(action["domain"])
+        return entries.filtered("pan_deferral_cutoff")
+
+    def test_not_the_last_number(self):
+        """Who may only invoice takes a bill back after another one was posted"""
+        first = self.book(lines=[self.YEAR])
+        self.book(lines=[self.YEAR])
+        for number, group in enumerate(("invoice", "user")):
+            user = new_test_user(
+                self.env,
+                f"deferral_{number}",
+                f"account.group_account_{group}",
+                company_id=self.company.id,
+            )
+            first.with_user(user).button_draft()
+            self.assertFalse(first.pan_deferral_entry_ids)
+            self.assertEqual(self.balance(self.expense, "2025-01-31"), 100)
+            first.with_user(user).action_post()
+            self.assertEqual(self.balance(self.expense, "2025-01-31"), 200)
+
+    def test_cutoff_posted_again(self):
+        self.company.pan_deferral_generate = "manual"
+        self.book(lines=[self.YEAR])
+        entry = self.cutoff("2025-01-31")
+        entry.button_draft()
+        entry.action_post()
+        self.assertEqual(self.balance(self.expense, "2025-01-31"), 100)
+        self.assertEqual(self.balance(self.expense, "2025-02-01"), 1200)
+        self.assertEqual(self.balance(self.prepaid, "2025-02-01"), 0)
+
+    def test_hashed_journal(self):
+        """Nothing may be deleted: each reversal is on the day of its own entry"""
+        self.company.pan_deferral_journal_id.restrict_mode_hash_table = True
+        bill = self.book(
+            day="2025-10-10", lines=[(1200, "2025-10-01", "2026-09-30", {})]
+        )
+        for _again in range(2):
+            self.assertEqual(self.balance(self.expense, "2025-12-31"), 300)
+            bill.button_draft()
+            self.assertEqual(self.balance(self.expense, "2025-12-31"), 0)
+            self.assertEqual(self.balance(self.prepaid, "2025-12-31"), 0)
+            bill.action_post()
+
+    def test_late_bill_after_the_cutoff(self):
+        self.company.pan_deferral_generate = "manual"
+        first = self.book(
+            day="2025-12-01", lines=[(1200, "2025-12-01", "2026-11-30", {})]
+        )
+        entry = self.cutoff("2025-12-31")
+        self.assertFalse(entry.activity_ids)
+        late = [(1200, "2026-01-01", "2026-12-31", {})]
+        for _twice in range(2):
+            self.book(day="2025-12-20", lines=late)
+        self.assertEqual(len(entry.activity_ids), 1)
+        self.assertEqual(self.balance(self.expense, "2025-12-31"), 2500)
+        self.cutoff("2025-12-31")
+        self.assertFalse(entry.activity_ids)
+        self.assertEqual(self.balance(self.expense, "2025-12-31"), 100)
+        self.assertEqual(self.balance(self.expense, "2026-01-01"), 3600)
+        with self.assertRaisesRegex(UserError, "already"):
+            self.cutoff("2025-12-31")
+        first.button_draft()
+        self.assertEqual(self.balance(self.expense, "2025-12-31"), -1100)
+        self.assertEqual(len(entry.activity_ids), 1)
+        self.cutoff("2025-12-31")
+        self.assertEqual(self.balance(self.expense, "2025-12-31"), 0)
+        self.assertEqual(self.balance(self.prepaid, "2025-12-31"), 2400)
+
+    def test_cutoff_of_a_branch(self):
+        self.company.pan_deferral_generate = "manual"
+        branch = self.env["res.company"].create(
+            {"name": "Branch", "parent_id": self.company.id}
+        )
+        self.cr.precommit.run()
+        self.env.user.company_ids += branch
+        self.env["account.move"].with_company(branch).create(
+            {
+                "move_type": "in_invoice",
+                "company_id": branch.id,
+                "partner_id": self.partner_a.id,
+                "invoice_date": "2025-01-10",
+                "date": "2025-01-10",
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "name": "A year",
+                            "price_unit": 1200,
+                            "account_id": self.expense.id,
+                            "start_date": "2025-01-01",
+                            "end_date": "2025-12-31",
+                            "tax_ids": [Command.clear()],
+                        }
+                    )
+                ],
+            }
+        ).action_post()
+        self.book(lines=[self.YEAR])
+        with self.assertRaisesRegex(UserError, "Select .*Branch"):
+            self.env["pan.deferral.cutoff"].with_context(
+                allowed_company_ids=self.company.ids
+            ).create({"date": "2025-01-31"}).generate()
+        both = (self.company + branch).ids
+        self.env = self.env(context={**self.env.context, "allowed_company_ids": both})
+        entries = self.cutoff("2025-01-31", company_id=self.company.id)
+        self.assertEqual(entries.company_id, self.company + branch)
+        for company in self.company + branch:
+            items = self.env["account.move.line"].search(
+                [
+                    ("company_id", "=", company.id),
+                    ("account_id", "=", self.expense.id),
+                    ("date", "<=", "2025-01-31"),
+                    ("parent_state", "=", "posted"),
+                ]
+            )
+            self.assertEqual(sum(items.mapped("balance")), 100)
+
+    def test_settings_refuse_the_wrong_kind(self):
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            self.company.pan_deferral_journal_id = self.company_data[
+                "default_journal_sale"
+            ]
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            self.company.pan_deferred_revenue_account_id = self.revenue
+        fields_get = self.env["res.config.settings"].fields_get(
+            ["pan_deferral_journal_id"], ["domain"]
+        )
+        self.assertIn("general", str(fields_get["pan_deferral_journal_id"]["domain"]))
+
+    def test_accounts_of_the_chart(self):
+        """An account for something else is not taken: then the first invoice asks"""
+        other = self.setup_other_company(name="Other")["company"]
+        Account = self.env["account.account"].with_company(other)
+        mine = Account._check_company_domain(other)
+        kinds = ("asset_prepayments", "asset_current", "liability_current")
+        for account in Account.search([*mine, ("account_type", "in", kinds)]):
+            account.name = "Something"
+        wrong = Account.create(
+            [
+                {"name": name, "code": code, "account_type": kind}
+                for name, code, kind in (
+                    ("Prepaid rentals", "177701", "asset_prepayments"),
+                    ("Deferred income tax", "277701", "liability_current"),
+                )
+            ]
+        )
+        names = "pan_deferred_expense_account_id", "pan_deferred_revenue_account_id"
+        other.write(dict.fromkeys(names, False))
+        other._pan_set_deferral_accounts()
+        self.assertFalse(other[names[0]] | other[names[1]])
+        wrong[0].name, wrong[1].name = "Prepaid expenses", "Deferred income"
+        other._pan_set_deferral_accounts()
+        self.assertEqual(other[names[0]] + other[names[1]], wrong)
+
+    def test_away_and_back(self):
+        """Uninstalled and installed again, an old bill still knows its entries"""
+        bill, second = (self.book(lines=[self.YEAR]) for _number in range(2))
+        entries, rows = bill.pan_deferral_entry_ids, len(self.rows(bill))
+        hooks.uninstall_hook(self.env)
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE account_move SET pan_deferral_origin_id = NULL")
+        self.env.cr.execute("DELETE FROM pan_deferral_line")
+        self.env.invalidate_all()
+        second.button_draft()  # nobody takes its entries back now
+        hooks.post_init_hook(self.env)
+        self.assertEqual(bill.pan_deferral_entry_ids, entries)
+        self.assertEqual(len(self.rows(bill)), rows)
+        self.assertFalse(second.pan_deferral_entry_ids)
+        self.assertEqual(self.balance(self.expense, "2025-01-31"), 100)
+        bill.button_draft()
+        self.assertFalse(entries.exists())
+        self.assertFalse(
+            self.env["ir.config_parameter"].get_param("pan_accounting_deferral.kept")
+        )
+
+    def rows(self, bill):
+        return self.env["pan.deferral.line"].search([("origin_move_id", "=", bill.id)])

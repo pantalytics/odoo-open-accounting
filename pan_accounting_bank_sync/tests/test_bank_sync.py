@@ -17,6 +17,7 @@ from odoo.tests import Form, HttpCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+from odoo.addons.pan_accounting_bank_sync.hooks import uninstall_hook
 
 IBAN = "NL91ABNA0417164300"
 OTHER = "NL20INGB0001234567"
@@ -40,6 +41,9 @@ class FakeBank:
         self.status = 200
         self.down = False
         self.prefix = "tx"
+        self.refused = False
+        self.currency = "EUR"
+        self.declined = False
 
     def add(self, day, amount, text, name="Customer", account=OTHER, time="10:00:00"):
         self.transactions.append(
@@ -121,6 +125,10 @@ class FakeBank:
 
     def gocardless(self, url, params, data):
         path = url.split("/api/v2/")[1].strip("/")
+        if path == "token/refresh":
+            if self.refused:
+                return Answer({"detail": "Token is invalid"}, 401)
+            return Answer({"access": "b", "access_expires": 86400})
         if path == "token/new":
             if (data["secret_id"], data["secret_key"]) != self.client:
                 return Answer({"detail": "Authentication failed"}, 401)
@@ -140,7 +148,7 @@ class FakeBank:
             self.reference = data["reference"]
             return Answer({"id": "req-1", "link": "https://fake.example/consent"}, 201)
         if path == "requisitions/req-1":
-            ids = list(self.accounts.values())
+            ids = [] if self.declined else list(self.accounts.values())
             return Answer({"id": "req-1", "accounts": ids, "agreement": "agr-1"})
         if path == "agreements/enduser/agr-1":
             now = datetime.now().strftime("%Y-%m-%dT%H:%M:%S.%fZ")
@@ -148,6 +156,8 @@ class FakeBank:
         for iban, key in self.accounts.items():
             if path == f"accounts/{key}":
                 return Answer({"id": key, "iban": iban})
+            if path == f"accounts/{key}/details":
+                return Answer({"account": {"iban": iban, "currency": self.currency}})
             if path == f"accounts/{key}/transactions":
                 return Answer(
                     {
@@ -155,10 +165,11 @@ class FakeBank:
                             "booked": [
                                 {
                                     "transactionId": self._id(item),
+                                    "entryReference": item.get("reference"),
                                     "bookingDate": item["day"],
                                     "transactionAmount": {
                                         "amount": str(item["amount"]),
-                                        "currency": "EUR",
+                                        "currency": item.get("currency", "EUR"),
                                     },
                                     "remittanceInformationUnstructured": item["text"],
                                     "debtorName": item["name"],
@@ -267,7 +278,8 @@ class TestPonto(SyncCase):
             self.pull()
             self.pull()
         self.assertEqual(self.texts().count("Coffee"), 3)
-        self.assertEqual(len(self.lines()), 5)
+        self.assertIn("A day late", self.texts())
+        self.assertEqual(len(self.lines()), 6)
         self.assertGreater(provider.next_run, datetime(2026, 12, 11, 9))
 
     def test_many_pages(self):
@@ -288,7 +300,8 @@ class TestPonto(SyncCase):
         self.assertEqual(days["Midnight"], "2026-12-08")
 
     def test_after_a_file(self):
-        """The days that came from a file are not fetched"""
+        """What came from a file is not booked again, also when its texts differ. What is
+        of the last day and was not in the file yet does come."""
         self.env["account.bank.statement.line"].create(
             {
                 "journal_id": self.journal.id,
@@ -297,19 +310,28 @@ class TestPonto(SyncCase):
                 "amount": 121,
             }
         )
+        self.bank.add("2026-12-01", 121.0, "Same amount, later that day")
+        self.bank.add("2026-12-01", 8.0, "Afternoon")
         with Form(self.env["pan.bank.connect"]) as form:
             form.journal_id = self.journal
             self.assertEqual(form.acc_number.replace(" ", ""), IBAN)
-            self.assertEqual(str(form.date_from), "2026-12-02")
+            self.assertEqual(str(form.date_from), "2026-12-01")
             form.client = " client "
             form.secret = "secret"
         form.record.action_connect()
-        self.assertEqual(self.texts(), ["Invoice 1 from a file", "Rent"])
+        found = self.lines().mapped(lambda line: (str(line.date), line.amount))
+        expected = [
+            ("2026-12-01", 121.0),
+            ("2026-12-01", 121.0),
+            ("2026-12-01", 8.0),
+            ("2026-12-05", -50.5),
+        ]
+        self.assertEqual(sorted(found), sorted(expected))
         provider = self.journal.online_bank_statement_provider_id
         provider.write({"ponto_last_identifier": False, "last_successful_run": False})
         with freeze_time("2026-12-10 18:30:00"):
             self.pull()
-        self.assertEqual(self.texts(), ["Invoice 1 from a file", "Rent"])
+        self.assertEqual(len(self.lines()), 4)
 
     def test_other_ids_after_new_consent(self):
         """Ponto gives every transaction another id: nothing comes twice, and two equal
@@ -496,6 +518,74 @@ class TestPonto(SyncCase):
         self.connect(date_from="2026-12-06")
         self.assertEqual(len(self.lines()), 2)
 
+    def test_connected_again_the_same_day(self):
+        self.bank.add("2026-12-10", 5.0, "Morning")
+        provider, _action = self.connect()
+        provider.unlink()
+        self.bank.add("2026-12-10", 300.0, "Afternoon")
+        self.bank.prefix = "new"
+        with Form(self.env["pan.bank.connect"]) as form:
+            form.journal_id = self.journal
+            self.assertEqual(str(form.date_from), "2026-12-10")
+            form.client, form.secret = "client", "secret"
+        form.record.action_connect()
+        self.assertEqual(self.lines().mapped("amount"), [121.0, -50.5, 5.0, 300.0])
+
+    def test_first_day_is_not_in_the_future(self):
+        self.env["account.bank.statement.line"].create(
+            {
+                "journal_id": self.journal.id,
+                "date": "2027-02-01",
+                "payment_ref": "Typed",
+                "amount": 1,
+            }
+        )
+        self.assertEqual(str(self.journal._pan_first_day_to_fetch()), "2026-12-10")
+
+    def test_account_in_another_currency(self):
+        self.company.currency_id = self.env.ref("base.USD")
+        with self.assertRaisesRegex(UserError, "in EUR"), self.cr.savepoint():
+            self.connect()
+        self.assertFalse(self.lines())
+        self.journal.currency_id = self.env.ref("base.EUR")
+        self.connect()
+        self.assertEqual(len(self.lines()), 2)
+
+    def test_archived_connection_and_copy(self):
+        provider, _action = self.connect()
+        copy = self.journal.copy()
+        self.assertFalse(copy.online_bank_statement_provider_id)
+        self.assertFalse(copy.online_bank_statement_provider)
+        provider.active = False
+        self.bank.client = ("new", "one")
+        self.bank.add("2026-12-10", 5.0, "Coffee")
+        again, _action = self.connect(client="new", secret="one")
+        self.assertEqual(again, provider)
+        self.assertTrue(provider.active)
+        self.assertEqual(len(self.lines()), 3)
+
+    @mute_logger("odoo.addons.pan_accounting_bank_sync.models.account_journal")
+    def test_odd_answers(self):
+        self.connect()
+
+        def page(url, **kwargs):
+            answer = Answer({})
+            answer.text = "<html>"
+            return answer
+
+        for name in ("get", "post"):
+            with (
+                patch.object(requests, name, page),
+                self.assertRaisesRegex(UserError, "cannot be reached"),
+                self.cr.savepoint(),
+            ):
+                self.journal.action_pan_fetch()
+
+    def test_uninstall_forgets_the_client(self):
+        provider, _action = self.connect()
+        uninstall_hook(self.env)
+        self.assertFalse(provider.username or provider.password or provider.active)
+
 
 @tagged("post_install", "-at_install")
 class TestGoCardless(SyncCase, HttpCase):
@@ -576,6 +666,91 @@ class TestGoCardless(SyncCase, HttpCase):
         provider.action_check_gocardless_agreement()
         provider._gocardless_finish_requisition()
         self.assertFalse(provider.activity_ids)
+
+    def test_booked_late_last_month(self):
+        """The cron brings what the bank books in the month before, and stays within four
+        times a day"""
+        self.bank.__init__()
+        with freeze_time("2026-10-30 09:00:00") as clock:
+            provider, _action = self.connect(
+                service="gocardless", date_from="2026-10-20"
+            )
+            provider.write({"gocardless_institution_id": "FAKE_NL"})
+            provider.action_check_gocardless_agreement()
+            provider._gocardless_finish_requisition()
+            self.pull()
+            for day in range(5):
+                asked = len(self.bank.requests)
+                for hour in (1, 9, 17):
+                    clock.move_to(f"2026-11-0{day + 1} {hour:02}:30:00")
+                    self.pull()
+                    if (day, hour) == (0, 9):
+                        self.bank.add("2026-10-31", 500.0, "Late")
+                today = [
+                    request
+                    for request in self.bank.requests[asked:]
+                    if request[1].endswith("transactions/")
+                ]
+                self.assertLessEqual(len(today), 4)
+        self.assertEqual(self.texts(), ["Late"])
+
+    def test_account_in_another_currency(self):
+        self.bank.currency = "USD"
+        self.consent()
+        with self.assertRaisesRegex(UserError, "in USD"):
+            self.journal.action_pan_fetch()
+        self.assertFalse(self.lines())
+
+    def test_one_payment_in_another_currency(self):
+        dollar = self.env.ref("base.USD")
+        dollar.active = True
+        self.env["res.currency.rate"].create(
+            {
+                "name": "2020-01-01",
+                "currency_id": dollar.id,
+                "company_id": self.company.id,
+                "rate": 2,
+            }
+        )
+        self.bank.transactions[2]["currency"] = "USD"
+        self.consent()
+        self.journal.action_pan_fetch()
+        self.assertEqual(self.lines().mapped("amount"), [11.0, 6.0])
+
+    def test_one_reference_twice(self):
+        for item in self.bank.transactions:
+            item["reference"] = "SAME"
+        self.consent()
+        self.journal.action_pan_fetch()
+        self.journal.action_pan_fetch()
+        self.assertEqual(self.texts(), ["Payment 1", "Payment 2"])
+
+    def test_refresh_refused(self):
+        provider = self.consent()
+        provider.gocardless_token_expiration = fields.Datetime.now() - timedelta(1)
+        self.bank.refused = True
+        self.journal.action_pan_fetch()
+        self.assertEqual(len(self.lines()), 2)
+        provider.password = "other"
+        self.assertFalse(provider.gocardless_token or provider.gocardless_refresh_token)
+
+    @mute_logger(SYNC)
+    def test_renewal_that_is_cancelled(self):
+        """The consent that was there still counts"""
+        provider = self.consent()
+        until = provider.gocardless_requisition_expiration
+        reference = provider.gocardless_requisition_ref
+        for declined, status in ((True, 200), (False, 500)):
+            provider.action_check_gocardless_agreement()
+            self.bank.declined, self.bank.status = declined, status
+            self.assertFalse(provider._gocardless_finish_requisition())
+            self.bank.declined, self.bank.status = False, 200
+            self.assertEqual(provider.gocardless_requisition_expiration, until)
+            self.journal.action_pan_fetch()
+            self.assertEqual(len(self.lines()), 2)
+        self.assertEqual(provider.pan_requisition_ref, reference)
+        self.assertTrue(provider._gocardless_finish_requisition())
+        self.assertFalse(provider.pan_requisition_ref)
 
     def test_wrong_client(self):
         with self.assertRaisesRegex(UserError, "does not accept"):

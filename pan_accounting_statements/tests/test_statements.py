@@ -13,6 +13,7 @@ from odoo.exceptions import UserError
 from odoo.tests import new_test_user, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+from odoo.addons.pan_accounting_statements import hooks
 
 DAY = date(2026, 5, 10)
 TYPES = (
@@ -125,7 +126,8 @@ class TestStatements(AccountTestInvoicingCommon):
                 "payables": 500,
                 "current": 0,
                 "operating": 1600,
-                "fixed": -6000,
+                "fixed": -5500,
+                "written_off": -500,
                 "investing": -6000,
                 "loans": 4600,
                 "equity": 0,
@@ -260,3 +262,41 @@ class TestStatements(AccountTestInvoicingCommon):
         )
         self.env = self.env(user=reader.id)
         self.assertEqual(self.column("cash_flow")["net"], 0)
+
+    def test_uninstall_keeps_what_is_used(self):
+        """A copy of the user keeps the report with its rows; the other one goes"""
+        ours = self.env.ref("pan_accounting_statements.mis_instance_cash_flow")
+        ours.copy()
+        Data = self.env["ir.model.data"]
+        module = ("module", "=", "pan_accounting_statements")
+        hooks.uninstall_hook(self.env)
+        kept = Data.search([module, ("model", "=", "mis.report")])
+        self.assertNotIn(ours.report_id.id, kept.mapped("res_id"))
+        self.assertEqual(len(kept), 1)
+        rows = Data.search([module, ("model", "=", "mis.report.kpi")]).mapped("res_id")
+        self.assertFalse(set(rows) & set(ours.report_id.kpi_ids.ids))
+        self.assertTrue(rows)
+
+    def test_depreciation_by_account(self):
+        """Under fixed assets each account says what it says itself"""
+        Account = self.env["account.account"].with_company(self.company)
+        machines, cars, less = Account.create(
+            [
+                {"name": name, "code": code, "account_type": "asset_fixed"}
+                for name, code in (("M", "T901"), ("C", "T902"), ("D", "T903"))
+            ]
+        )
+        cash, cost = self.accounts["asset_cash"], self.accounts["expense_depreciation"]
+        self.entry("2026-05-01", (machines, 1000), (cars, 2000), (cash, -3000))
+        self.entry("2026-05-02", (cost, 300), (less, -300))
+        report = self.env.ref(
+            "pan_accounting_statements.mis_instance_cash_flow"
+        ).with_context(allowed_company_ids=self.company.ids, mis_pivot_date=DAY)
+        found = {}
+        for row in report._compute_matrix().iter_rows():
+            if row.kpi.name == "fixed":
+                found[row.account_id or 0] = next(iter(row.iter_cells())).val
+        self.assertEqual(
+            found, {0: -2700, machines.id: -1000, cars.id: -2000, less.id: 300}
+        )
+        self.assertEqual(self.column("cash_flow")["investing"], -3000)

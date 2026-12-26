@@ -89,6 +89,7 @@ class PanLoan(models.Model):
         string="Still Owed", compute="_compute_outstanding", search=False
     )
     end_date = fields.Date(compute="_compute_end_date", store=True)
+    has_missing_entries = fields.Boolean(compute="_compute_has_missing_entries")
 
     _amount_positive = models.Constraint(
         "CHECK(amount > 0)", "The amount borrowed must be more than zero."
@@ -142,6 +143,25 @@ class PanLoan(models.Model):
         for loan in self:
             loan.end_date = max(
                 filter(None, loan.line_ids.mapped("date")), default=False
+            )
+
+    @api.depends("state", "line_ids.move_id.state", "move_ids.state")
+    def _compute_has_missing_entries(self):
+        """Somebody deleted, cancelled or reversed an entry, or set it back to draft"""
+        for loan in self:
+            first = loan._pan_first_day() if loan.date else False
+            loan.has_missing_entries = loan.state in ("running", "closed") and (
+                any(
+                    move.state == "draft" and move.auto_post == "no"
+                    for move in loan.move_ids
+                )
+                or any(
+                    not line.is_booked
+                    and line.move_id.state != "draft"
+                    and not loan.currency_id.is_zero(line.payment)
+                    for line in loan.line_ids
+                    if line.date and line.date >= first
+                )
             )
 
     # --- What may change, and when -------------------------------------------------
@@ -222,6 +242,10 @@ class PanLoan(models.Model):
         self._pan_undo()
         self.state = "cancel"
 
+    def action_make_missing(self):
+        self.check_access("write")
+        self._pan_sync()
+
     def action_view_moves(self):
         self.ensure_one()
         return {
@@ -267,15 +291,14 @@ class PanLoan(models.Model):
         )
 
     def _pan_undo(self):
-        moves = self.sudo().move_ids.filtered(
-            lambda move: move.state != "cancel" and not move.reversal_move_ids
-        )
+        self.check_access("write")
+        moves = self.sudo().move_ids
         self.with_context(pan_loan_undo=True).line_ids.move_id = False
-        moves.with_context(pan_loan_undo=True)._unlink_or_reverse()
+        moves.with_context(pan_loan_undo=True)._pan_take_back()
 
     def _pan_sync(self):
-        """Make the entries say what the schedule says. What is posted stays; the drafts
-        are made again."""
+        """Make the entries say what the schedule says. What is posted stays; a draft that
+        says something else is made again."""
         for loan in self.filtered(lambda loan: loan.state in ("running", "closed")):
             if loan.currency_id.compare_amounts(
                 sum(loan.line_ids.mapped("principal")), loan.amount
@@ -301,7 +324,6 @@ class PanLoan(models.Model):
     def _pan_make_entries(self):
         self.ensure_one()
         drafts = self.move_ids.filtered(lambda move: move.state == "draft")
-        drafts.with_context(pan_loan_undo=True)._unlink_or_reverse()
         first_open = self._pan_first_open_day()
         lines = self.line_ids.filtered(lambda line: line.date >= self._pan_first_day())
         to_book = lines.filtered(
@@ -320,13 +342,29 @@ class PanLoan(models.Model):
                 )
             )
         per_day = to_book.grouped("date")
-        moved = self._pan_reclassify(lines, first_open)
-        vals = [
-            self._pan_entry_vals(
-                day, per_day.get(day, self.env["pan.loan.line"]), moved.get(day, 0)
+        # What changes today was not known before: closed or not, the days before it stay
+        # as they were, but for a payment or an entry that is itself of an earlier day.
+        known = first_open
+        if self._pan_valid_moves():
+            today = fields.Date.context_today(self)
+            known = max(
+                known, min([today, *to_book.mapped("date"), *drafts.mapped("date")])
             )
-            for day in sorted({*per_day, *moved})
-        ]
+        moved = self._pan_reclassify(lines, known)
+        vals, same = [], self.env["account.move"]
+        waiting = drafts.filtered(lambda move: move.auto_post == "at_date")
+        waiting = {move.date: move for move in waiting}
+        for day in sorted({*per_day, *moved}):
+            day_lines = per_day.get(day, self.env["pan.loan.line"])
+            entry = self._pan_entry_vals(day, day_lines, moved.get(day, 0))
+            if (move := waiting.get(day)) and self._pan_says(move, entry, day_lines):
+                same |= move
+            else:
+                vals.append(entry)
+        others = drafts - same
+        replaced = lines.filtered(lambda line: line.move_id in others)
+        replaced.with_context(pan_loan_undo=True).move_id = False
+        others.with_context(pan_loan_undo=True)._pan_take_back()
         moves = (
             self.env["account.move"]
             .with_company(self.company_id)
@@ -347,6 +385,29 @@ class PanLoan(models.Model):
                 for line, item in zip(day_lines, due, strict=True):
                     line.with_context(pan_loan_undo=True).payment_item_id = item
         moves._post(soft=True)
+
+    def _pan_says(self, move, vals, lines):
+        """Whether a draft that waits for its day is the entry that is wanted"""
+        wanted = [command[2] for command in vals["line_ids"]]
+        return (
+            lines.move_id == (move if lines else lines.move_id.browse())
+            and all(lines.mapped("payment_item_id"))
+            and move.journal_id.id == vals["journal_id"]
+            and move.ref == vals["ref"]
+            and [
+                (item.account_id.id, item.name, item.partner_id.id, item.balance)
+                for item in move.line_ids.sorted("id")
+            ]
+            == [
+                (
+                    item["account_id"],
+                    item["name"],
+                    item["partner_id"],
+                    self.currency_id.round(item["balance"]),
+                )
+                for item in wanted
+            ]
+        )
 
     def _pan_reclassify(self, lines, first_open):
         """{day: amount} from the long-term to the short-term account: on every day, what

@@ -14,6 +14,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, new_test_user, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+from odoo.addons.pan_accounting_loan.hooks import uninstall_hook
 
 
 @tagged("post_install", "-at_install")
@@ -181,10 +182,11 @@ class TestLoan(AccountTestInvoicingCommon):
         self.check(ahead, date(2026, 1, 1))
 
     def test_change_after_lock(self):
-        """A longer loan, agreed after the year was closed: the closed year stays, the
-        first open day corrects it."""
+        """A longer loan, agreed after the year was closed: what was known before today
+        stays, and from today on the books say the new schedule."""
         loan = self.loan(12000, "2025-07-01", True, method="linear", count=24)
-        closing = self.balance(self.long, "2026-06-30")
+        history = ("2026-06-30", "2026-07-01", "2026-11-30")
+        before = [self.balance(self.long, day) for day in history]
         loan.line_ids.filtered(
             lambda line: line.date >= date(2026, 12, 1)
         ).move_id.filtered(lambda move: move.state == "posted").button_draft()
@@ -192,9 +194,9 @@ class TestLoan(AccountTestInvoicingCommon):
         self.compute(
             loan, method="linear", count=48, first_date="2027-01-01", interest_rate=6
         )
-        self.assertEqual(self.balance(self.long, "2026-06-30"), closing)
+        self.assertEqual([self.balance(self.long, day) for day in history], before)
         rows = self.read(loan)
-        for day in ("2026-07-01", "2026-12-31", "2027-06-15", "2030-12-01"):
+        for day in ("2026-12-20", "2026-12-31", "2027-06-15", "2030-12-01"):
             day = fields.Date.to_date(day)
             later = sum(p for due, p, _i in rows if due - relativedelta(years=1) > day)
             self.assertAlmostEqual(self.balance(self.long, day), 12000 - later, 2)
@@ -204,13 +206,16 @@ class TestLoan(AccountTestInvoicingCommon):
         loan = self.loan(12000, "2026-01-15", True, count=36)
         before = [row for row in self.read(loan) if row[0] <= date(2026, 12, 20)]
         moves = loan.line_ids.filtered("is_booked").move_id
+        history = [date(2026, 1, 15), date(2026, 6, 30), date(2026, 12, 19)]
+        known = [self.balance(self.long, day) for day in history]
         self.compute(loan, interest_rate=9, count=25)
+        self.assertEqual([self.balance(self.long, day) for day in history], known)
         rows = self.read(loan)
         self.assertEqual(rows[: len(before)], before)
         self.assertEqual(loan.line_ids.filtered("is_booked").move_id, moves)
         owed = 12000 - sum(p for _d, p, _i in before)
         self.assertAlmostEqual(rows[len(before)][2], round(owed * 0.09 / 12, 2), 2)
-        self.check(rows, date(2026, 1, 15))
+        self.check(rows, date(2026, 12, 20))
 
     def test_extra_repayment(self):
         """By hand, on the screen: 3000 extra, and three payments less"""
@@ -426,3 +431,109 @@ class TestLoan(AccountTestInvoicingCommon):
             self.assertEqual(form.long_term_account_id, self.long)
             form.name = "Next"
             form.amount = 1
+
+    # --- What a review found -----------------------------------------------------------
+
+    def clean(self, *accounts):
+        for account in accounts or (self.long, self.short, self.interest):
+            self.assertAlmostEqual(self.balance(account, "2099-01-01"), 0, 2)
+
+    def keeper(self):
+        return new_test_user(
+            self.env,
+            "loan_keeper_two",
+            "account.group_account_user",
+            company_id=self.company.id,
+        )
+
+    def test_bookkeeper_between_other_entries(self):
+        """Other entries got a later number: a bookkeeper still takes the loan back, and
+        corrects one payment"""
+        loan = self.loan(confirm=True)
+        bank = self.company_data["default_account_expense"]
+        for day in ("2025-05-31", "2026-11-30"):
+            self.env["account.move"].create(
+                {
+                    "date": day,
+                    "journal_id": loan.journal_id.id,
+                    "line_ids": [
+                        Command.create({"account_id": bank.id, "balance": 5}),
+                        Command.create({"account_id": bank.id, "balance": -5}),
+                    ],
+                }
+            ).action_post()
+        loan = loan.with_user(self.keeper())
+        payment = loan.line_ids[3]
+        payment.move_id.button_draft()
+        payment.interest = 77
+        self.assertTrue(payment.is_booked)
+        self.check(self.read(loan), date(2025, 1, 15))
+        loan.action_draft()
+        self.clean()
+        loan.action_confirm()
+        self.check(self.read(loan), date(2025, 1, 15))
+
+    def test_reversal_that_is_not_posted(self):
+        for state in ("draft", "cancel"):
+            loan = self.loan(confirm=True)
+            reversal = loan.line_ids[3].move_id._reverse_moves(
+                [{"date": fields.Date.to_date("2027-05-01")}]
+            )
+            if state == "cancel":
+                reversal.button_cancel()
+            self.assertEqual(reversal.state, state)
+            loan.action_cancel()
+            self.clean()
+
+    def test_draft_in_a_locked_year(self):
+        loan = self.loan(confirm=True)
+        loan.line_ids[3].move_id.button_draft()
+        self.company.fiscalyear_lock_date = "2025-12-31"
+        loan.action_cancel()
+        self.clean()
+
+    def test_repay_early_leaves_last_year(self):
+        loan = self.loan(60000, confirm=True, count=60, method="linear")
+        rows = self.read(loan)
+        ends = ("2025-12-31", "2026-06-30", "2026-12-19")
+        before = [self.balance(self.long, day) for day in ends]
+        self.env["pan.loan.repay"].create(
+            {"loan_id": loan.id, "date": "2026-12-20", "interest": 10}
+        ).action_repay()
+        self.assertEqual([self.balance(self.long, day) for day in ends], before)
+        self.assertAlmostEqual(self.balance(self.long, "2026-12-20"), 60000, 2)
+        paid = sum(p + i for _d, p, i in self.read(loan))
+        self.assertAlmostEqual(self.balance(self.short, "2026-12-20"), -paid, 2)
+        self.assertNotEqual(rows, self.read(loan))
+
+    def test_missing_entry(self):
+        loan = self.loan(confirm=True)
+        self.assertFalse(loan.has_missing_entries)
+        waiting = loan.line_ids[-1].move_id
+        waiting.unlink()
+        self.assertTrue(loan.has_missing_entries)
+        with freeze_time("2027-03-01"):
+            loan.action_make_missing()
+            self.assertFalse(loan.has_missing_entries)
+            self.assertEqual(loan.state, "closed")
+        self.check(self.read(loan), date(2025, 1, 15))
+        loan.line_ids[5].move_id.button_draft()
+        self.assertTrue(loan.has_missing_entries)
+        loan.action_make_missing()
+        self.check(self.read(loan), date(2025, 1, 15))
+
+    def test_only_what_changed_is_made_again(self):
+        loan = self.loan(12000, "2026-12-01", True, method="linear", count=60)
+        moves = {line.date: line.move_id for line in loan.line_ids}
+        loan.line_ids[20].interest += 1
+        changed = [
+            line.date for line in loan.line_ids if line.move_id != moves[line.date]
+        ]
+        self.assertEqual(changed, [loan.line_ids[20].date])
+        self.check(self.read(loan), date(2026, 12, 1))
+
+    def test_uninstall_takes_the_waiting_entries(self):
+        loan = self.loan(12000, "2026-06-01", True, count=12)
+        posted = loan.move_ids.filtered(lambda move: move.state == "posted")
+        uninstall_hook(self.env)
+        self.assertEqual(loan.move_ids, posted)
