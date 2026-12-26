@@ -128,7 +128,7 @@ that exists for 19.0 and works with this app, but is not installed by it.
 
 | Module | What was wrong |
 |---|---|
-| `account_statement_import_online` | One bank that fails stopped the others. Every bookkeeper could read the secrets |
+| `account_statement_import_online` | One bank that fails stopped the others |
 | `account_statement_import_online_ponto` | The time was converted twice, so a transaction could land on another day. A transaction that comes late, behind the last one fetched, never came. The currency of the account was not looked at |
 | `account_statement_import_online_gocardless` | An expired consent or an error counted as a day without transactions, and that day was never asked for again. The public page without a reference changed other connections. A refused refresh token blocked it for a month, a cancelled renewal ended a consent that worked, one reference on two transactions stopped all of them, or hid the one of the next month, and without a currency on the journal dollars were booked as euros |
 
