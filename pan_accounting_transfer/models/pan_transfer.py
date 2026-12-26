@@ -553,35 +553,49 @@ class PanTransferLine(models.Model):
         return result
 
     def _pan_analytic_parts(self, distribution):
-        """[(analytic, account ids, share)], together 1. Plans that are filled in apart
-        from each other are each spread over all of the item. Rows that have a plan in
-        common divide it."""
-        groups = []  # [(plans, rows)]
+        """[(analytic, account ids, share)], together 1. Rows that have a plan in common
+        divide the item. Rows of other plans go over each other: each plan is spread over
+        all of it."""
+        Account = self.env["account.analytic.account"].sudo()
+        rows, totals = [], defaultdict(float)
         for key, percent in distribution.items():
             ids = [int(i) for i in key.split(",")]
-            accounts = self.env["account.analytic.account"].sudo().browse(ids).exists()
-            plans, rows = accounts.root_plan_id, [(ids, percent / 100)]
-            for group in [group for group in groups if group[0] & plans]:
-                groups.remove(group)
-                plans, rows = plans | group[0], group[1] + rows
-            groups.append((plans, rows))
-        parts = [((), 1.0)]
-        for _plans, keys in groups:
-            total = sum(share for _ids, share in keys)
-            if total > 1:
-                keys = [(ids, share / total) for ids, share in keys]
-            rest = 1 - total if total < 1 - 1e-6 else 0
-            keys = [*keys, *([([], rest)] if rest else [])]
-            parts = [
-                ((*before, *ids), share * part)
-                for before, share in parts
-                for ids, part in keys
-            ]
+            plans = {
+                account.root_plan_id.id for account in Account.browse(ids).exists()
+            }
+            rows.append((ids, plans, percent / 100))
+            for plan in plans:
+                totals[plan] += percent / 100
+        parts = [((), frozenset(), 1.0)]
+
+        def place(ids, plans, share):
+            """Over the parts that have nothing of these plans yet. Returns what is left"""
+            nonlocal parts
+            room = sum(part for _ids, taken, part in parts if not taken & plans)
+            if room < 1e-9:
+                return share
+            ratio, placed = min(share / room, 1), []
+            for before, taken, part in parts:
+                if taken & plans:
+                    placed.append((before, taken, part))
+                    continue
+                placed.append(((*before, *ids), taken | plans, part * ratio))
+                placed.append((before, taken, part * (1 - ratio)))
+            parts = [part for part in placed if part[2] > 1e-9]
+            return share - room * ratio
+
+        # What names more plans first: the others fill what those plans have left
+        for ids, plans, share in sorted(rows, key=lambda row: -len(row[1])):
+            share /= max([1, *(totals[plan] for plan in plans)])
+            left = place(ids, plans, share)
+            if left > 1e-9 and len(plans) > 1:
+                for account in Account.browse(ids).exists():
+                    place(account.ids, {account.root_plan_id.id}, left)
         return [
             (
                 json.dumps({",".join(map(str, ids)): 100.0} if ids else {}),
                 set(ids),
                 share,
             )
-            for ids, share in parts
+            for ids, _plans, share in parts
         ]

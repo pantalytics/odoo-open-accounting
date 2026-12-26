@@ -523,6 +523,40 @@ class TestTransfer(AccountTestInvoicingCommon):
         }
         self.assertEqual(keys, {both, str(self.factory.id)})
 
+    def test_rows_with_one_plan_and_with_both(self):
+        """Sales and the shop 50, Factory 50, the web shop 50: each plan is 100"""
+        plan = self.env["account.analytic.plan"].create({"name": "Projects"})
+        shop, web = self.env["account.analytic.account"].create(
+            [{"name": name, "plan_id": plan.id} for name in ("Shop", "Web")]
+        )
+        rows = {
+            f"{self.sales.id},{shop.id}": 50,
+            str(self.factory.id): 50,
+            str(web.id): 50,
+        }
+        self.book("2026-01-05", 1000, analytic_distribution=rows)
+        self.transfer(
+            [
+                (
+                    self.one,
+                    100,
+                    {"analytic_account_ids": [Command.set(self.sales.ids)]},
+                ),
+                (self.two, 100, {}),
+            ]
+        )
+        self.check({"2026-01-31": (0, 500, 500)})
+        for account in (self.sales, self.factory, shop, web):
+            items = self.env["account.analytic.line"].search(
+                [(account.plan_id._column_name(), "=", account.id)]
+            )
+            left = {}
+            for item in items:
+                ledger = item.general_account_id
+                left[ledger] = left.get(ledger, 0) + item.amount
+            self.assertAlmostEqual(left[self.rent], 0, 2)
+            self.assertAlmostEqual(sum(left.values()), -500, 2)
+
     def test_half_or_twice_reversed(self):
         for half in (True, False):
             self.book("2026-01-05", 1000)

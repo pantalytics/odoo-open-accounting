@@ -106,6 +106,7 @@ msgid "Discard"
 msgstr "Negeren"
 
 #. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_account_bank_statement_line__display_name
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_account_journal__display_name
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__display_name
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__display_name
@@ -175,6 +176,11 @@ msgid "Last Updated on"
 msgstr "Laatst bijgewerkt op"
 
 #. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__line_id
+msgid "Line"
+msgstr "Regel"
+
+#. module: pan_accounting_bank_sync
 #. odoo-python
 #: code:addons/pan_accounting_bank_sync/models/account_journal.py:0
 msgid "New transactions: %s"
@@ -238,6 +244,12 @@ msgstr "De toestemming van de bank is verlopen. Vernieuw die."
 #: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
 msgid "The currency %s is not active."
 msgstr "De valuta %s is niet actief."
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid "The transactions could not be booked."
+msgstr "De transacties konden niet worden geboekt."
 
 #. module: pan_accounting_bank_sync
 #. odoo-python

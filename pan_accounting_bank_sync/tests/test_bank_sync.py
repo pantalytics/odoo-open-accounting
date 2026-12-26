@@ -11,7 +11,7 @@ from unittest.mock import patch
 import requests
 from freezegun import freeze_time
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, HttpCase, new_test_user, tagged
 from odoo.tools import mute_logger
@@ -44,6 +44,7 @@ class FakeBank:
         self.refused = False
         self.currency = "EUR"
         self.declined = False
+        self.no_ids = False
 
     def add(self, day, amount, text, name="Customer", account=OTHER, time="10:00:00"):
         self.transactions.append(
@@ -111,7 +112,7 @@ class FakeBank:
                             "executionDate": f"{item['day']}T{item['time']}.000Z",
                             "valueDate": f"{item['day']}T{item['time']}.000Z",
                             "amount": item["amount"],
-                            "currency": "EUR",
+                            "currency": item.get("currency", "EUR"),
                             "description": "Transfer",
                             "remittanceInformation": item["text"],
                             "counterpartName": item["name"],
@@ -164,7 +165,9 @@ class FakeBank:
                         "transactions": {
                             "booked": [
                                 {
-                                    "transactionId": self._id(item),
+                                    "transactionId": None
+                                    if self.no_ids
+                                    else self._id(item),
                                     "entryReference": item.get("reference"),
                                     "bookingDate": item["day"],
                                     "transactionAmount": {
@@ -371,6 +374,72 @@ class TestPonto(SyncCase):
             fields.Datetime.to_datetime("2026-12-12"),
         )
         self.assertEqual(len(self.lines()), 2)
+
+    def test_second_equal_payment(self):
+        """The bank writes the account number with spaces"""
+        spaced = "NL20 INGB 0001 2345 67"
+        self.bank.add("2026-12-09", 25.0, "Entry fee", account=spaced)
+        self.connect()
+        self.bank.add("2026-12-09", 25.0, "Entry fee", account=spaced)
+        for day in ("2026-12-10 18:30:00", "2026-12-11 09:00:00"):
+            with freeze_time(day):
+                self.pull()
+            self.assertEqual(self.texts().count("Entry fee"), 2)
+
+    def test_file_lines_changed_after_the_connection(self):
+        Line = self.env["account.bank.statement.line"]
+        lines = Line.create(
+            [
+                {
+                    "journal_id": self.journal.id,
+                    "date": day,
+                    "amount": amount,
+                    "payment_ref": text,
+                    "account_number": OTHER,
+                }
+                for day, amount, text in (
+                    ("2026-12-01", 121.0, "Another text in the file"),
+                    ("2026-12-05", -50.5, "Rent"),
+                )
+            ]
+        )
+        self.connect()
+        self.assertEqual(self.lines(), lines)
+        lines[0].write({"payment_ref": "Renamed", "date": "2026-12-02"})
+        lines[1].unlink()
+        for prefix, day in (("tx", "2026-12-10 18:30:00"), ("new", "2026-12-11 09:00")):
+            self.bank.prefix = prefix
+            with freeze_time(day):
+                self.pull()
+            self.assertEqual(self.lines(), lines[0])
+
+    def test_booked_before_it_was_kept(self):
+        """As with the OCA module alone, or after an uninstall"""
+        self.connect()
+        self.env["pan.bank.transaction"].sudo().search([]).unlink()
+        with freeze_time("2026-12-10 18:30:00"):
+            self.pull()
+        self.assertEqual(len(self.lines()), 2)
+        self.lines()[0].payment_ref = "Renamed"
+        self.lines()[1].unlink()
+        with freeze_time("2026-12-11 09:00:00"):
+            self.pull()
+        self.assertEqual(self.texts(), ["Renamed"])
+
+    def test_journal_of_another_company(self):
+        """Its account number is not told"""
+        other = self.setup_other_company()["company"]
+        user = new_test_user(
+            self.env,
+            "sync_other",
+            "account.group_account_manager",
+            company_id=other.id,
+            company_ids=[Command.set(other.ids)],
+        )
+        with self.assertRaises(AccessError):
+            self.env["pan.bank.connect"].with_user(user).create(
+                {"journal_id": self.journal.id}
+            )
 
     def test_late_in_a_locked_month(self):
         """Odoo books it in the open month. With another id it is still the same one"""
@@ -772,6 +841,46 @@ class TestGoCardless(SyncCase, HttpCase):
             with freeze_time(first + timedelta(days)):
                 self.pull()
             self.assertEqual(self.texts(), ["Rent 1", "Rent 2"])
+
+    def test_no_ids_at_all(self):
+        """Nor a difference between two of them: they are all booked, once"""
+        self.bank.no_ids = True
+        self.bank.add(self.days[2], 5.0, "Coffee")
+        self.bank.add(self.days[2], 5.0, "Coffee")
+        self.consent()
+        for _again in range(3):
+            self.journal.action_pan_fetch()
+            self.assertEqual(
+                self.texts(), ["Payment 1", "Payment 2", "Coffee", "Coffee"]
+            )
+        self.bank.add(self.days[2], 5.0, "Coffee")
+        self.journal.action_pan_fetch()
+        self.assertEqual(len(self.lines()), 5)
+
+    def test_other_rate_or_day(self):
+        """The rate comes in later, or the bank moves it a day: still one payment"""
+        currency = self.setup_other_currency("USD", rates=[("2020-01-01", 1.1)])
+        self.bank.add(self.days[2], 110.0, "Dollars")
+        self.bank.transactions[-1]["currency"] = "USD"
+        self.consent()
+        self.journal.action_pan_fetch()
+        self.assertEqual(self.lines()[-1].amount, 100)
+        currency.rate_ids.create(
+            {
+                "currency_id": currency.id,
+                "company_id": self.company.id,
+                "name": self.days[2],
+                "rate": 1.25,
+            }
+        )
+        self.journal.action_pan_fetch()
+        self.assertEqual(len(self.lines()), 3)
+        self.bank.prefix = "new"
+        self.journal.action_pan_fetch()
+        self.assertEqual(len(self.lines()), 3)
+        self.bank.transactions[-1]["day"] = str(fields.Date.today())
+        self.journal.action_pan_fetch()
+        self.assertEqual(len(self.lines()), 3)
 
     def test_refresh_refused(self):
         provider = self.consent()

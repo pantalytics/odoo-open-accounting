@@ -678,6 +678,18 @@ class TestLoan(AccountTestInvoicingCommon):
         for account in (self.long, self.short, self.interest):
             self.assertEqual(self.balance(account, "2040-01-01"), 0)
 
+    def test_reversed_with_the_button(self):
+        """It proposes today; the payment was of a year that is over"""
+        loan = self.loan(12000, "2026-01-15", True, method="linear")
+        rows = self.read(loan)
+        for day in ("2026-12-20", "2027-01-20"):
+            with freeze_time(day):
+                loan.line_ids[9].move_id._reverse_moves([{"date": day}], cancel=True)
+                self.assertTrue(loan.has_missing_entries)
+                loan.action_make_missing()
+                self.assertFalse(loan.has_missing_entries)
+                self.check(rows, date(2026, 1, 15))
+
     def test_lender_changes(self):
         loan = self.loan(confirm=True, day="2026-07-15")
         loan.partner_id = self.partner_a

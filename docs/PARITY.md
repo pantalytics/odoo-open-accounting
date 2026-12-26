@@ -95,7 +95,8 @@ that exists for 19.0 and works with this app, but is not installed by it.
    Taking back means deleting what may be deleted, and reversing the rest.
 5. **Loans: what is due within twelve months is always short term**, by an entry at each
    payment. A schedule that changes today changes the books from today: last year's balance
-   sheet did not know it yet. An entry that is made again says what it said before. With
+   sheet did not know it yet. An entry that is made again says what it said before, and one
+   that is reversed is reversed on its own day. With
    entries in a locked period, or payments matched with the bank, a loan does not go back to
    draft.
 6. **Transfers count what was booked up to the end of a period, less what already went
@@ -111,6 +112,9 @@ that exists for 19.0 and works with this app, but is not installed by it.
    the bank sent is kept apart from the transaction in the books, so one that somebody
    renamed, or deleted, does not come again. Fetching a period by hand brings back what was
    deleted in it.
+   Connecting fetches everything since the chosen day at once: Odoo makes about forty bank
+   transactions a second, so above some 4,000 choose a later day and import a file for the
+   days before it.
 10. **Uninstalling leaves the books as they are.** What is posted stays. Loan entries that
    wait for their day go, the credentials of the bank go, and deferrals know their invoice
    again, and the settings are back, when the module comes back.

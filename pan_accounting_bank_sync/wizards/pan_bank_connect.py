@@ -29,6 +29,7 @@ class PanBankConnect(models.TransientModel):
     acc_number = fields.Char(
         string="Account Number",
         compute="_compute_acc_number",
+        compute_sudo=False,
         store=True,
         readonly=False,
     )
@@ -46,6 +47,7 @@ class PanBankConnect(models.TransientModel):
     date_from = fields.Date(
         string="Transactions From",
         compute="_compute_date_from",
+        compute_sudo=False,
         store=True,
         readonly=False,
         precompute=True,
@@ -124,9 +126,7 @@ class PanBankConnect(models.TransientModel):
             "interval_type": "hours",
             # GoCardless answers four times a day, and once per period that is asked
             "interval_number": 8 if self.service == "gocardless" else 6,
-            "statement_creation_mode": (
-                "monthly" if self.service == "gocardless" else "daily"
-            ),
+            "statement_creation_mode": "monthly",
             "gocardless_date_type": "bookingDate",
         }
         if provider:

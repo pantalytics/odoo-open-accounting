@@ -56,6 +56,11 @@ msgid "Bank Journal"
 msgstr ""
 
 #. module: pan_accounting_bank_sync
+#: model:ir.model,name:pan_accounting_bank_sync.model_account_bank_statement_line
+msgid "Bank Statement Line"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__certificate
 msgid "Certificate"
 msgstr ""
@@ -135,6 +140,7 @@ msgid "Discard"
 msgstr ""
 
 #. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_account_bank_statement_line__display_name
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_account_journal__display_name
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__display_name
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__display_name
@@ -191,6 +197,7 @@ msgid "Has Account"
 msgstr ""
 
 #. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_account_bank_statement_line__id
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_account_journal__id
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__id
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__id
@@ -206,6 +213,11 @@ msgstr ""
 #. module: pan_accounting_bank_sync
 #: model:ir.model.fields,help:pan_accounting_bank_sync.field_online_bank_statement_provider__activity_exception_icon
 msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,help:pan_accounting_bank_sync.field_pan_bank_transaction__amount
+msgid "In the currency of the payment"
 msgstr ""
 
 #. module: pan_accounting_bank_sync
@@ -239,6 +251,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__write_date
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__write_date
 msgid "Last Updated on"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_transaction__line_id
+msgid "Line"
 msgstr ""
 
 #. module: pan_accounting_bank_sync
@@ -384,6 +401,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
 msgid "The currency %s is not active."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid "The transactions could not be booked."
 msgstr ""
 
 #. module: pan_accounting_bank_sync

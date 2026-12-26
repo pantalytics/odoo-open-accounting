@@ -27,6 +27,14 @@ class AccountMove(models.Model):
             loans._pan_update_state()
 
     def _post(self, soft=True):
+        for move in self.filtered(lambda m: m.reversed_entry_id and m.state == "draft"):
+            origin = move.reversed_entry_id
+            while origin.reversed_entry_id:
+                origin = origin.reversed_entry_id
+            # The payment is made again on its own day. Taken back on another, it would
+            # be there twice in between.
+            if origin.sudo().pan_loan_id and move.date != origin.date:
+                move.date = origin.date
         posted = super()._post(soft)
         loans = posted._pan_loans()
         loans._pan_match()

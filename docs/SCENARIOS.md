@@ -227,6 +227,7 @@ What people do with these modules, and what has to come out. Covered by:
 | B5 | administrator | a transaction comes late, a renewal is cancelled, the account is in dollars | it still comes; the old consent goes on; refused | unit TestPonto, TestGoCardless |
 | B6 | bookkeeper | renames or deletes a transaction, and the bank gives other ids | it does not come again | unit TestPonto |
 | B7 | nightly job | the bank gives one reference every month | each month is booked | unit TestGoCardless |
+| B8 | nightly job | a second equal payment on a day; the rate or the day of a payment changes; the bank gives no ids | booked once each | unit TestPonto, TestGoCardless |
 
 ## Closing, upgrading
 
