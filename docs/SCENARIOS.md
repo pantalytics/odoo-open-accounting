@@ -197,6 +197,28 @@ What people do with these modules, and what has to come out. Covered by:
 | N37 | bookkeeper | posts an invoice, or adds an older entry, after Update, then presses Post on the return | told to press Update; nothing is linked without its amounts | unit TestUpToDate |
 | N38 | bookkeeper | invoices or bills still in draft in the period | named before filing | unit TestUpToDate |
 
+## Modules installed apart
+
+`browser` here is `node tools/e2e/apart.cjs http://127.0.0.1:8069 [id]`.
+
+| Id | Who | What | Expected | Covered |
+|---|---|---|---|---|
+| D1 | bookkeeper | a bill of a year with a start and an end date | an entry per month, that adds up to the bill | browser, unit TestDeferral |
+| D2 | bookkeeper | the same in a foreign currency, a branch, a locked month, a credit note, back to draft | the balance on each day as calculated apart | unit TestDeferral |
+| L1 | bookkeeper | a loan, its schedule and Confirm | the payments of the bank's formula | browser, unit TestLoan |
+| L2 | bookkeeper | long and short term on any day; the bank payment, also a part of it | as read from the schedule | unit TestLoan |
+| L3 | bookkeeper | repays early, changes the interest, cancels | what is posted stays or is reversed; nothing is owed | browser, unit TestLoan |
+| T1 | bookkeeper | rent to two departments, 60 and 40% | an entry per month that is over | browser, unit TestTransfer |
+| T2 | bookkeeper | a bill comes late, an entry is reversed, a month is locked | made up for in its own month, or in the first open one | unit TestTransfer |
+| T3 | bookkeeper | filters on partner and analytic account | the first line that fits takes it, the analytic account goes along | unit TestTransfer |
+| F1 | bookkeeper | meals 20% not deductible | the percentage of the day of the entry | browser, unit TestFiscalCategory |
+| R1 | accountant | cash flow statement, 150 random entries | opening plus change is closing, equal to SQL sums | browser, unit TestStatements |
+| R2 | accountant | executive summary of an empty company | no errors, no figures | browser, unit TestStatements |
+| B1 | administrator | connects a bank, the service cannot be reached | told so, nothing is left behind | browser, unit TestPonto |
+| B2 | nightly job | fetches, one bank fails | the others go on; a to-do after a day | unit TestPonto |
+| B3 | nightly job | the consent ended, and is renewed | no day lost, nothing twice | unit TestGoCardless |
+| B4 | bookkeeper | looks for the secret | not readable | unit TestPonto |
+
 ## Closing, upgrading
 
 | Id | Who | What | Expected | Covered |

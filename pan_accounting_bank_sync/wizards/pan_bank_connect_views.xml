@@ -14,7 +14,7 @@
                     <field name="journal_id" options="{'no_create': True}" />
                     <field name="acc_number" readonly="has_account" force_save="1" required="not has_account" />
                     <field name="service" widget="radio" options="{'horizontal': true}" />
-                    <field name="client" required="not other_id" placeholder="" autocomplete="off" />
+                    <field name="client" required="not other_id" autocomplete="off" />
                     <field name="secret" password="True" required="not other_id" autocomplete="new-password" />
                     <field name="date_from" />
                 </group>
