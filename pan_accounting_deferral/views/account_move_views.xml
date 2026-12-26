@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="view_move_form" model="ir.ui.view">
+        <field name="name">account.move.form.deferral</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form" />
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button
+                    name="action_pan_deferral_entries"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-calendar"
+                    invisible="not pan_deferral_entry_count or move_type == 'entry'"
+                >
+                    <field name="pan_deferral_entry_count" widget="statinfo" string="Deferred Entries" />
+                </button>
+                <button
+                    name="action_pan_deferral_origin"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-calendar"
+                    invisible="not pan_deferral_origin_id"
+                >
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Deferral Of</span>
+                        <field name="pan_deferral_origin_id" class="o_stat_value" options="{'no_open': True}" />
+                    </div>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>
