@@ -16,13 +16,19 @@ msgstr ""
 #. module: pan_accounting_deferral
 #. odoo-python
 #: code:addons/pan_accounting_deferral/wizards/pan_deferral_cutoff.py:0
-msgid "%(entry)s is of this month already. Reset it to draft first."
+msgid "%(entry)s is of this month already."
 msgstr ""
 
 #. module: pan_accounting_deferral
 #. odoo-python
 #: code:addons/pan_accounting_deferral/models/account_move.py:0
 msgid "%(invoice)s has a line with a start and an end date. %(text)s"
+msgstr ""
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/models/res_company.py:0
+msgid "%s cannot be used for deferrals."
 msgstr ""
 
 #. module: pan_accounting_deferral
@@ -239,6 +245,12 @@ msgstr ""
 #. module: pan_accounting_deferral
 #. odoo-python
 #: code:addons/pan_accounting_deferral/models/account_move.py:0
+msgid "Generate the deferral entries of this month again"
+msgstr ""
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/models/account_move.py:0
 msgid "Go to Settings"
 msgstr ""
 
@@ -348,8 +360,14 @@ msgstr ""
 
 #. module: pan_accounting_deferral
 #. odoo-python
-#: code:addons/pan_accounting_deferral/wizards/pan_deferral_cutoff.py:0
+#: code:addons/pan_accounting_deferral/models/account_move.py:0
 msgid "Reversal of: %s"
+msgstr ""
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/wizards/pan_deferral_cutoff.py:0
+msgid "Select %s in the company menu too."
 msgstr ""
 
 #. module: pan_accounting_deferral

@@ -257,6 +257,7 @@ msgstr ""
 
 #. module: pan_accounting_bank_sync
 #: model:ir.model,name:pan_accounting_bank_sync.model_online_bank_statement_provider
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_account_journal__online_bank_statement_provider
 msgid "Online Bank Statement Provider"
 msgstr ""
 
@@ -266,8 +267,23 @@ msgid "Other"
 msgstr ""
 
 #. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__pan_currency
+msgid "Pan Currency"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__pan_failed_since
 msgid "Pan Failed Since"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__pan_requisition_id
+msgid "Pan Requisition"
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__pan_requisition_ref
+msgid "Pan Requisition Ref"
 msgstr ""
 
 #. module: pan_accounting_bank_sync
@@ -333,6 +349,20 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
 msgid "The consent of the bank ended. Renew it."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid "The currency %s is not active."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid ""
+"This account is in %(currency)s. Set the currency of %(journal)s to "
+"%(currency)s."
 msgstr ""
 
 #. module: pan_accounting_bank_sync

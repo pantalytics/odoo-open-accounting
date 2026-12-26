@@ -94,20 +94,29 @@ that exists for 19.0 and works with this app, but is not installed by it.
    day of the period, or on the first open day when that is locked. Nothing in a locked period changes.
    Taking back means deleting what may be deleted, and reversing the rest.
 5. **Loans: what is due within twelve months is always short term**, by an entry at each
-   payment.
+   payment. A schedule that changes today changes the books from today: last year's balance
+   sheet did not know it yet.
 6. **Transfers count what was booked up to the end of a period, less what already went
    over.** A bill that comes late still goes over. Rules are fixed while the transfer runs.
+   One account is moved by one transfer at a time, and transfers cannot go round in a circle.
+   An amount that is spread over analytic accounts is split over the lines the same way.
 7. **Fiscal categories are a report.** They book nothing.
 8. **The opening balance of a bank account is entered by hand.** A service gives
    transactions, and not always from the first day.
+9. **Bank transactions are asked for a week back**, because banks book late. The first day
+   that is fetched can have lines from a file already: there the date and the amount decide
+   whether a transaction is new, on later days the text and the other account do too.
+10. **Uninstalling leaves the books as they are.** What is posted stays. Loan entries that
+   wait for their day go, the credentials of the bank go, and deferrals know their invoice
+   again when the module comes back.
 
 ## Worked around, to report to the OCA
 
 | Module | What was wrong |
 |---|---|
 | `account_statement_import_online` | One bank that fails stopped the others. Every bookkeeper could read the secrets |
-| `account_statement_import_online_ponto` | The time was converted twice, so a transaction could land on another day |
-| `account_statement_import_online_gocardless` | An expired consent or an error counted as a day without transactions, and that day was never asked for again. The public page without a reference changed other connections |
+| `account_statement_import_online_ponto` | The time was converted twice, so a transaction could land on another day. A transaction that comes late, behind the last one fetched, never came. The currency of the account was not looked at |
+| `account_statement_import_online_gocardless` | An expired consent or an error counted as a day without transactions, and that day was never asked for again. The public page without a reference changed other connections. A refused refresh token blocked it for a month, a cancelled renewal ended a consent that worked, one reference on two transactions stopped all of them, and without a currency on the journal dollars were booked as euros |
 
 ## Not proven
 

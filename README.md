@@ -169,6 +169,10 @@ Good to know:
 - **The cash flow statement** goes by account type. A tag Operating, Investing or Financing
   Activities on an account goes before its type. A loan puts the tag Financing on its
   short-term account, unless that has one of the three.
+- **A deferral cutoff** can be generated again for the same month: it books only what
+  changed. When a bill of that month comes late, the cutoff gets a to-do.
+- **Transfers**: use one for each account. Of an account that two of them move, or of a
+  circle, the second one does not start.
 - **Locked periods** stay as they are: entries go on the first open day.
 
 ## Not there yet

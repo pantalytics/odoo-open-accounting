@@ -314,6 +314,11 @@ msgid "Has Message"
 msgstr ""
 
 #. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__has_missing_entries
+msgid "Has Missing Entries"
+msgstr ""
+
+#. module: pan_accounting_loan
 #: model:ir.model.fields,field_description:pan_accounting_loan.field_account_move__id
 #: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__id
 #: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__id
@@ -443,6 +448,11 @@ msgstr ""
 #. module: pan_accounting_loan
 #: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__long_term_account_id
 msgid "Long-Term Account"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+msgid "Make Missing Entries"
 msgstr ""
 
 #. module: pan_accounting_loan
@@ -626,6 +636,11 @@ msgstr ""
 #. module: pan_accounting_loan
 #: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__short_term_account_id
 msgid "Short-Term Account"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+msgid "Some payments have no posted entry."
 msgstr ""
 
 #. module: pan_accounting_loan

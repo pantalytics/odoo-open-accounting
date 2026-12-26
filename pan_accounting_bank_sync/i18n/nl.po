@@ -211,6 +211,20 @@ msgid "The consent of the bank ended. Renew it."
 msgstr "De toestemming van de bank is verlopen. Vernieuw die."
 
 #. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid "The currency %s is not active."
+msgstr "De valuta %s is niet actief."
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid ""
+"This account is in %(currency)s. Set the currency of %(journal)s to "
+"%(currency)s."
+msgstr "Deze rekening is in %(currency)s. Zet de valuta van %(journal)s op %(currency)s."
+
+#. module: pan_accounting_bank_sync
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_online_bank_statement_provider__pan_date_from
 #: model:ir.model.fields,field_description:pan_accounting_bank_sync.field_pan_bank_connect__date_from
 msgid "Transactions From"

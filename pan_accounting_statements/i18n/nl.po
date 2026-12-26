@@ -133,6 +133,11 @@ msgid "Last month"
 msgstr "Vorige maand"
 
 #. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_written_off
+msgid "Less Depreciation"
+msgstr "Af: afschrijving"
+
+#. module: pan_accounting_statements
 #: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_loans
 msgid "Loans and Other Non-current Liabilities"
 msgstr "Leningen en andere langlopende schulden"

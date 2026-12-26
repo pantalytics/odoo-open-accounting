@@ -16,6 +16,13 @@ msgstr ""
 #. module: pan_accounting_transfer
 #. odoo-python
 #: code:addons/pan_accounting_transfer/models/pan_transfer.py:0
+msgid ""
+"%(transfer)s moves %(account)s already. Use one transfer for each account."
+msgstr ""
+
+#. module: pan_accounting_transfer
+#. odoo-python
+#: code:addons/pan_accounting_transfer/models/pan_transfer.py:0
 msgid "%s (copy)"
 msgstr ""
 
@@ -401,6 +408,12 @@ msgstr ""
 #. module: pan_accounting_transfer
 #: model:ir.model.fields,help:pan_accounting_transfer.field_pan_transfer__website_message_ids
 msgid "Website communication history"
+msgstr ""
+
+#. module: pan_accounting_transfer
+#. odoo-python
+#: code:addons/pan_accounting_transfer/models/pan_transfer.py:0
+msgid "With the transfers that are running, what leaves %s comes back to it."
 msgstr ""
 
 #. module: pan_accounting_transfer

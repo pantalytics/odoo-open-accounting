@@ -17,14 +17,20 @@ msgstr ""
 #. module: pan_accounting_deferral
 #. odoo-python
 #: code:addons/pan_accounting_deferral/wizards/pan_deferral_cutoff.py:0
-msgid "%(entry)s is of this month already. Reset it to draft first."
-msgstr "%(entry)s is al van deze maand. Zet die eerst terug naar concept."
+msgid "%(entry)s is of this month already."
+msgstr "%(entry)s is al van deze maand."
 
 #. module: pan_accounting_deferral
 #. odoo-python
 #: code:addons/pan_accounting_deferral/models/account_move.py:0
 msgid "%(invoice)s has a line with a start and an end date. %(text)s"
 msgstr "%(invoice)s heeft een regel met een begin- en einddatum. %(text)s"
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/models/res_company.py:0
+msgid "%s cannot be used for deferrals."
+msgstr "%s kan niet worden gebruikt voor overlopende posten."
 
 #. module: pan_accounting_deferral
 #: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.view_move_form
@@ -230,6 +236,12 @@ msgstr "Boekingen maken"
 #. module: pan_accounting_deferral
 #. odoo-python
 #: code:addons/pan_accounting_deferral/models/account_move.py:0
+msgid "Generate the deferral entries of this month again"
+msgstr "Maak de overlopende posten van deze maand opnieuw"
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/models/account_move.py:0
 msgid "Go to Settings"
 msgstr "Naar instellingen"
 
@@ -317,9 +329,15 @@ msgstr "Omzet"
 
 #. module: pan_accounting_deferral
 #. odoo-python
-#: code:addons/pan_accounting_deferral/wizards/pan_deferral_cutoff.py:0
+#: code:addons/pan_accounting_deferral/models/account_move.py:0
 msgid "Reversal of: %s"
 msgstr "Tegenboeking van: %s"
+
+#. module: pan_accounting_deferral
+#. odoo-python
+#: code:addons/pan_accounting_deferral/wizards/pan_deferral_cutoff.py:0
+msgid "Select %s in the company menu too."
+msgstr "Kies ook %s in het bedrijvenmenu."
 
 #. module: pan_accounting_deferral
 #: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__move_state

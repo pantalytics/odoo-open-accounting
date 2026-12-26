@@ -17,6 +17,13 @@ msgstr ""
 #. module: pan_accounting_transfer
 #. odoo-python
 #: code:addons/pan_accounting_transfer/models/pan_transfer.py:0
+msgid ""
+"%(transfer)s moves %(account)s already. Use one transfer for each account."
+msgstr "%(transfer)s boekt %(account)s al over. Gebruik één overboeking per rekening."
+
+#. module: pan_accounting_transfer
+#. odoo-python
+#: code:addons/pan_accounting_transfer/models/pan_transfer.py:0
 msgid "%s (copy)"
 msgstr "%s (kopie)"
 
@@ -299,6 +306,12 @@ msgstr "Boekingen van de overboeking"
 #: model_terms:ir.ui.view,arch_db:pan_accounting_transfer.pan_transfer_view_form
 msgid "Transfer Now"
 msgstr "Nu overboeken"
+
+#. module: pan_accounting_transfer
+#. odoo-python
+#: code:addons/pan_accounting_transfer/models/pan_transfer.py:0
+msgid "With the transfers that are running, what leaves %s comes back to it."
+msgstr "Met de lopende overboekingen komt wat van %s af gaat er weer op terug."
 
 #. module: pan_accounting_transfer
 #: model:ir.model.fields.selection,name:pan_accounting_transfer.selection__pan_transfer__frequency__year
