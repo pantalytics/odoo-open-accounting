@@ -422,6 +422,7 @@ class TestDeferral(AccountTestInvoicingCommon):
             {"name": "Branch", "parent_id": self.company.id}
         )
         self.env.user.company_ids += branch
+        self.cr.precommit.run()  # Odoo gives a branch the chart of its parent there
         self.env = self.env(
             context=dict(self.env.context, allowed_company_ids=branch.ids)
         )
@@ -432,6 +433,8 @@ class TestDeferral(AccountTestInvoicingCommon):
         self.assertEqual(bill.company_id, branch)
         self.assertEqual(bill.pan_deferral_entry_ids.company_id, branch)
         self.assertEqual(self.balance(self.prepaid, "2025-03-31", branch), 900)
+        settings = self.env["res.config.settings"].create({"company_id": branch.id})
+        self.assertEqual(settings.pan_deferred_expense_account_id, self.prepaid)
 
     def test_who_may_only_invoice(self):
         user = new_test_user(

@@ -121,7 +121,7 @@ class AccountMove(models.Model):
         if not amounts:
             return
         company, currency = self.company_id, self.company_currency_id
-        method = company.pan_deferral_method
+        method = company._pan_deferral_setting("pan_deferral_method")
         rows = []
         for line, amount in amounts.items():
             schedule = spread(
@@ -152,7 +152,7 @@ class AccountMove(models.Model):
                 if not currency.is_zero(amount)
             ]
         rows = self.env["pan.deferral.line"].sudo().create(rows)
-        if company.pan_deferral_generate == "post":
+        if company._pan_deferral_setting("pan_deferral_generate") == "post":
             self._pan_make_deferral_entries(rows)
 
     def _pan_ask_for_setting(self, kind=None):
