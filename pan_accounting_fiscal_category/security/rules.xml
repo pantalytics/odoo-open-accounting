@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="pan_fiscal_category_company_rule" model="ir.rule">
+        <field name="name">Fiscal Category multi-company</field>
+        <field name="model_id" ref="model_pan_fiscal_category" />
+        <field name="domain_force">[('company_id', 'parent_of', company_ids)]</field>
+    </record>
+    <record id="pan_fiscal_rate_company_rule" model="ir.rule">
+        <field name="name">Fiscal Category Rate multi-company</field>
+        <field name="model_id" ref="model_pan_fiscal_rate" />
+        <field name="domain_force">[('category_id.company_id', 'parent_of', company_ids)]</field>
+    </record>
+    <record id="pan_fiscal_report_company_rule" model="ir.rule">
+        <field name="name">Fiscal Categories Report multi-company</field>
+        <field name="model_id" ref="model_pan_fiscal_report" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

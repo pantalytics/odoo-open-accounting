@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="pan_transfer_view_form" model="ir.ui.view">
+        <field name="name">pan.transfer.form</field>
+        <field name="model">pan.transfer</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object" string="Start" class="btn-primary" invisible="state != 'draft'" groups="account.group_account_user" data-hotkey="q" />
+                    <button name="action_run" type="object" string="Transfer Now" class="btn-primary" invisible="state != 'running'" groups="account.group_account_user" />
+                    <button name="action_draft" type="object" string="Reset to Draft" invisible="state != 'running'" groups="account.group_account_user" confirm="All entries of this transfer are taken back." />
+                    <field name="state" widget="statusbar" />
+                </header>
+                <sheet>
+                    <div name="button_box" class="oe_button_box">
+                        <button name="action_view_moves" type="object" class="oe_stat_button" icon="fa-bars" invisible="not move_count">
+                            <field name="move_count" widget="statinfo" string="Entries" />
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active" />
+                    <field name="active" invisible="1" />
+                    <div class="oe_title">
+                        <label for="name" />
+                        <h1><field name="name" placeholder="e.g. Office costs to departments" /></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="frequency" readonly="state != 'draft'" />
+                            <field name="date_start" readonly="state != 'draft'" />
+                            <field name="date_stop" />
+                        </group>
+                        <group>
+                            <field name="journal_id" />
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="accounts" string="Accounts">
+                            <group>
+                                <field name="account_ids" widget="many2many_tags" readonly="state != 'draft'" options="{'no_create': True}" />
+                            </group>
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle" />
+                                    <field name="company_id" column_invisible="1" />
+                                    <field name="account_id" options="{'no_create': True}" />
+                                    <field name="partner_ids" widget="many2many_tags" optional="show" options="{'no_create': True}" />
+                                    <field name="analytic_account_ids" widget="many2many_tags" optional="show" options="{'no_create': True}" groups="analytic.group_analytic_accounting" />
+                                    <field name="percent" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+    <record id="pan_transfer_view_list" model="ir.ui.view">
+        <field name="name">pan.transfer.list</field>
+        <field name="model">pan.transfer</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle" />
+                <field name="name" />
+                <field name="account_ids" widget="many2many_tags" />
+                <field name="frequency" />
+                <field name="date_start" />
+                <field name="date_stop" optional="show" />
+                <field name="company_id" groups="base.group_multi_company" optional="hide" />
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'running'" />
+            </list>
+        </field>
+    </record>
+    <record id="pan_transfer_view_search" model="ir.ui.view">
+        <field name="name">pan.transfer.search</field>
+        <field name="model">pan.transfer</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="account_ids" />
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]" />
+                <filter name="running" string="Running" domain="[('state', '=', 'running')]" />
+                <separator />
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]" />
+            </search>
+        </field>
+    </record>
+    <record id="pan_transfer_action" model="ir.actions.act_window">
+        <field name="name">Automatic Transfers</field>
+        <field name="res_model">pan.transfer</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create an automatic transfer</p>
+        </field>
+    </record>
+</odoo>
