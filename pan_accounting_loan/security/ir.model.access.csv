@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pan_loan_readonly,Loan: read-only,model_pan_loan,account.group_account_readonly,1,0,0,0
+access_pan_loan_user,Loan: bookkeeper,model_pan_loan,account.group_account_user,1,1,1,1
+access_pan_loan_line_readonly,Loan payment: read-only,model_pan_loan_line,account.group_account_readonly,1,0,0,0
+access_pan_loan_line_user,Loan payment: bookkeeper,model_pan_loan_line,account.group_account_user,1,1,1,1
+access_pan_loan_compute_user,Loan schedule: bookkeeper,model_pan_loan_compute,account.group_account_user,1,1,1,1
+access_pan_loan_repay_user,Loan repayment: bookkeeper,model_pan_loan_repay,account.group_account_user,1,1,1,1

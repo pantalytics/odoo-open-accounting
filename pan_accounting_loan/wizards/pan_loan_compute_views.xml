@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="pan_loan_compute_view_form" model="ir.ui.view">
+        <field name="name">pan.loan.compute.form</field>
+        <field name="model">pan.loan.compute</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="amount" />
+                        <field name="method" />
+                        <label for="interest_rate" />
+                        <div>
+                            <field name="interest_rate" class="oe_inline" /> %
+                        </div>
+                    </group>
+                    <group>
+                        <field name="months" />
+                        <field name="count" />
+                        <field name="first_date" />
+                        <field name="end_of_month" />
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_compute" type="object" string="Compute" class="btn-primary" data-hotkey="q" />
+                    <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="pan_loan_compute_action" model="ir.actions.act_window">
+        <field name="name">Compute Schedule</field>
+        <field name="res_model">pan.loan.compute</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_loan_id': active_id}</field>
+    </record>
+</odoo>
