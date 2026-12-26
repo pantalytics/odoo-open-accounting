@@ -167,7 +167,8 @@ class FakeBank:
                                 {
                                     "transactionId": None
                                     if self.no_ids
-                                    else self._id(item),
+                                    else item.get("id", self._id(item)),
+                                    "internalTransactionId": item.get("internal"),
                                     "entryReference": item.get("reference"),
                                     "bookingDate": item["day"],
                                     "transactionAmount": {
@@ -396,6 +397,43 @@ class TestPonto(SyncCase):
             with freeze_time(day):
                 self.pull()
             self.assertEqual(len(self.lines()), 3)
+
+    def test_other_payment_after_a_deleted_one(self):
+        """The bank takes a reservation back, and another payment has its amount"""
+        self.bank.add("2026-12-10", 25.0, "Card reservation")
+        self.connect()
+        self.bank.transactions.pop()
+        self.lines()[-1].unlink()
+        self.bank.add("2026-12-10", 25.0, "Invoice 42")
+        self.bank.transactions[-1]["nr"] = 42
+        with freeze_time("2026-12-10 18:30:00"):
+            self.pull()
+        self.assertEqual(self.texts()[-1], "Invoice 42")
+        self.assertEqual(len(self.lines()), 3)
+
+    def test_moved_and_then_other_ids(self):
+        self.bank.add("2026-12-05", 100.0, "Invoice 7")
+        self.connect()
+        self.bank.transactions[-1]["day"] = "2026-12-07"
+        for prefix, day in (("tx", "2026-12-10 18:30:00"), ("new", "2026-12-11 09:00")):
+            self.bank.prefix = prefix
+            with freeze_time(day):
+                self.pull()
+            self.assertEqual(self.texts().count("Invoice 7"), 1)
+
+    def test_other_text_and_an_equal_payment(self):
+        """The new one is booked with its own text"""
+        self.bank.add("2026-12-09", 25.0, "Shop", account=None)
+        self.connect()
+        self.bank.transactions[-1].update(text="Shop Amsterdam", nr=50)
+        self.bank.add("2026-12-09", 25.0, "Customer 9", account=None)
+        self.bank.transactions.insert(0, self.bank.transactions.pop())
+        with freeze_time("2026-12-10 18:30:00"):
+            self.pull()
+        texts = self.texts()
+        self.assertEqual(len(texts), 4)
+        self.assertIn("Shop", texts)
+        self.assertIn("Customer 9", texts)
 
     def test_ids_that_come_back(self):
         """Then a second equal payment is still a second one"""
@@ -926,6 +964,17 @@ class TestGoCardless(SyncCase, HttpCase):
             with freeze_time(f"{day} 09:00:00"):
                 self.pull()
             self.assertEqual(len(self.lines()), count)
+
+    def test_id_used_again(self):
+        self.bank.transactions.clear()
+        for number, day in enumerate(("2026-11-20", "2026-12-20")):
+            self.bank.add(day, -100.0, "Rent")
+            self.bank.transactions[-1].update(id="RENT", internal=f"own-{number}")
+        with freeze_time("2026-12-21 09:00:00"):
+            self.consent(date_from="2026-11-01")
+            for _again in range(2):
+                self.journal.action_pan_fetch()
+                self.assertEqual(len(self.lines()), 2)
 
     def test_asked_for_one_day(self):
         """What was deleted on the other days of that month stays away"""

@@ -557,18 +557,41 @@ class TestTransfer(AccountTestInvoicingCommon):
             self.assertAlmostEqual(left[self.rent], 0, 2)
             self.assertAlmostEqual(sum(left.values()), -500, 2)
 
-    def test_more_than_all_of_it(self):
-        self.book("2026-01-05", 1000, analytic_distribution={str(self.sales.id): 130})
-        self.transfer(
-            [(self.one, 100, {"analytic_account_ids": [Command.set(self.sales.ids)]})]
-        )
-        self.check({"2026-01-31": (0, 1000, 0)})
-        items = self.env["account.analytic.line"].search(
-            [("auto_account_id", "=", self.sales.id)]
-        )
-        for account, amount in ((self.rent, 0), (self.one, -1300)):
-            mine = items.filtered(lambda i, a=account: i.general_account_id == a)
-            self.assertAlmostEqual(sum(mine.mapped("amount")), amount, 2)
+    def test_more_than_all_or_less_than_nothing(self):
+        for sales, factory in ((130, 0), (-50, 150), (150, -50), (-100, 0), (50, -50)):
+            shares = {str(self.sales.id): sales, str(self.factory.id): factory}
+            shares = {key: share for key, share in shares.items() if share}
+            for sign in (1, -1):
+                move = self.book(
+                    "2026-01-05", sign * 1000, analytic_distribution=shares
+                )
+                transfer = self.transfer(
+                    [
+                        (
+                            self.one,
+                            100,
+                            {"analytic_account_ids": [Command.set(self.sales.ids)]},
+                        )
+                    ]
+                )
+                self.check({"2026-01-31": (0, sign * 1000, 0)})
+                items = self.env["account.analytic.line"].search(
+                    [("move_line_id.move_id", "in", (move | transfer.move_ids).ids)]
+                )
+                for analytic, share in ((self.sales, sales), (self.factory, factory)):
+                    mine = items.filtered(
+                        lambda item, a=analytic: item[a.plan_id._column_name()] == a
+                    )
+                    for account, amount in (
+                        (self.rent, 0),
+                        (self.one, -sign * 10 * share),
+                    ):
+                        spent = mine.filtered(
+                            lambda item, a=account: item.general_account_id == a
+                        )
+                        self.assertAlmostEqual(sum(spent.mapped("amount")), amount, 2)
+                transfer.action_draft()
+                move.button_draft()
 
     def test_half_or_twice_reversed(self):
         for half in (True, False):

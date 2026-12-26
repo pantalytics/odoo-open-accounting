@@ -4,6 +4,7 @@
 import logging
 from collections import Counter, defaultdict
 from datetime import timedelta
+from difflib import SequenceMatcher
 from uuid import uuid4
 
 import psycopg2
@@ -276,6 +277,12 @@ class OnlineBankStatementProvider(models.Model):
                 clean(item["account_number"] or "") or "",
             )
 
+        def take(line, record):
+            """The bank gives this one another id"""
+            record.unique_import_id = ids[id(line)]
+            # The OCA looks at the id in the books
+            record.line_id.unique_import_id = ids[id(line)]
+
         def match(lines, records, key, record_key):
             """The lines and the records that are left"""
             pool, left = defaultdict(list), []
@@ -287,13 +294,29 @@ class OnlineBankStatementProvider(models.Model):
                     continue
                 record = found.pop(0)
                 if record._name == Seen._name:
-                    record.unique_import_id = ids[id(line)]
-                    # The OCA looks at the id in the books
-                    record.line_id.unique_import_id = ids[id(line)]
+                    take(line, record)
                 else:
                     new.append(vals(line, record))
             rest = [record.id for found in pool.values() for record in found]
             return left, records.browse(rest)
+
+        # The bank can move it to another day, or give it another text
+        kept = {item.unique_import_id: item for item in seen}
+        for line in unfiltered:
+            if item := kept.get(ids[id(line)]):
+                now = vals(line)
+                if facts(now) != facts(item):
+                    item.write(
+                        {
+                            name: now[name]
+                            for name in (
+                                "date",
+                                "amount",
+                                "payment_ref",
+                                "account_number",
+                            )
+                        }
+                    )
 
         # Booked under this id before it was kept here
         there = Line.search([*mine, *by_id])
@@ -309,10 +332,27 @@ class OnlineBankStatementProvider(models.Model):
             if ids[id(line)] not in known and ids[id(line)] not in there
         ]
         left, others = match(left, others, lambda line: facts(vals(line)), facts)
-        # The bank gives all of a day. What it had and does not give now has another text.
-        left, others = match(
-            left, others, lambda line: facts(vals(line))[:2], lambda i: facts(i)[:2]
-        )
+        # The bank gives all of a day. What it had and does not give now has another text:
+        # the one that looks most like it. Not one that was deleted: that would hide a
+        # payment, and nobody would know.
+        pool, pairs = defaultdict(list), []
+        for record in others.filtered("line_id"):
+            pool[facts(record)[:2]].append((facts(record), record))
+        for number, line in enumerate(left):
+            ours = facts(vals(line))
+            for theirs, record in pool[ours[:2]]:
+                alike = SequenceMatcher(None, ours[2], theirs[2]).ratio()
+                same = bool(ours[3]) and ours[3] == theirs[3]
+                pairs.append((same, alike, -number, record))
+        found, taken = set(), others.browse()
+        for _same, _alike, number, record in sorted(
+            pairs, key=lambda pair: pair[:3], reverse=True
+        ):
+            if number not in found and record not in taken:
+                take(left[-number], record)
+                found.add(number)
+                taken |= record
+        left = [line for number, line in enumerate(left) if -number not in found]
         # The rest that is booked on these days is from a file
         booked = Line.search([*mine, ("date", "in", list(days))])
         booked -= Seen.search([("line_id", "in", booked.ids)]).line_id
@@ -395,6 +435,14 @@ class OnlineBankStatementProvider(models.Model):
         if "transactions" not in data:
             raise UserError(self.env._("The bank gave no answer."))
         booked = data["transactions"].get("booked", [])
+        for transaction in booked:
+            # Some banks use an id again. A day or two apart it is one that was moved.
+            if transaction.get("transactionId") and transaction.get(
+                "internalTransactionId"
+            ):
+                seen = self._pan_known(transaction["transactionId"])
+                if seen and abs(seen.date - self._pan_day(transaction)) > LATE:
+                    transaction.pop("transactionId")
         for name in GOCARDLESS_IDS:
             ids = Counter(map(self._gocardless_get_unique_import_id, booked))
             for transaction in booked:
@@ -414,20 +462,29 @@ class OnlineBankStatementProvider(models.Model):
                 self._pan_to_company_currency(transaction)
         return data
 
+    def _pan_day(self, transaction):
+        return fields.Date.to_date(
+            transaction.get("bookingDate") or transaction.get("valueDate")
+        )
+
+    def _pan_known(self, reference):
+        """What has this id already, as the bank sent it or else in the books"""
+        domain = [
+            ("journal_id", "=", self.journal_id.id),
+            ("unique_import_id", "=", self._pan_full_id(reference)),
+        ]
+        seen = self._pan_seen().search(domain, limit=1)
+        Line = self.env["account.bank.statement.line"].sudo()
+        return seen or Line.search(domain, limit=1)
+
     def _pan_check_reference(self, transaction, amount):
         """Only a reference, or nothing at all. When another day or amount has it already,
         it is not of this transaction; what it says decides then."""
         reference = transaction.get("entryReference")
         if reference:
-            domain = [
-                ("journal_id", "=", self.journal_id.id),
-                ("unique_import_id", "=", self._pan_full_id(reference)),
-            ]
-            seen = self._pan_seen().search(domain)
-            seen = seen or self.env["account.bank.statement.line"].sudo().search(domain)
-            day = transaction.get("bookingDate") or transaction.get("valueDate")
+            seen = self._pan_known(reference)
             if not seen or (
-                seen.date == fields.Date.to_date(day)
+                seen.date == self._pan_day(transaction)
                 and round(seen.amount - amount, 2) == 0
             ):
                 return

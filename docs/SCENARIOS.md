@@ -229,6 +229,7 @@ What people do with these modules, and what has to come out. Covered by:
 | B7 | nightly job | the bank gives one reference every month | each month is booked | unit TestGoCardless |
 | B8 | nightly job | a second equal payment on a day; the rate or the day of a payment changes; the bank gives no ids | booked once each | unit TestPonto, TestGoCardless |
 | B9 | bookkeeper | the bank gives one contract reference for each payment; other ids and another text; one day is fetched by hand | booked once each; what was deleted on other days stays away | unit TestPonto, TestGoCardless |
+| B10 | nightly job | a payment with the day and amount of one that was deleted; a transaction that moved a day gets another id; an id is used again a month later | booked once each | unit TestPonto, TestGoCardless |
 
 ## Closing, upgrading
 
