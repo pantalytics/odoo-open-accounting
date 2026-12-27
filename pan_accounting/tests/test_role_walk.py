@@ -48,6 +48,8 @@ class TestRoleWalk(AccountTestInvoicingCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.company = cls.company_data["company"]
+        # the Dutch return only opens for a company that files there
+        cls.company.account_fiscal_country_id = cls.env.ref("base.nl")
         for kind in ("out_invoice", "in_invoice"):
             cls.init_invoice(kind, cls.partner_a, amounts=[100], post=True)
         group = cls.env["account.asset.group"].create(

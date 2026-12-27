@@ -1035,8 +1035,7 @@ msgid "Hard Lock Date"
 msgstr "Date de verrou définitif"
 
 #. modules: account_budget_oca, account_payment_batch_oca,,
-#. account_credit_control, account_payment_mandate, account_payment_return,
-#. account_statement_import_online
+#. account_credit_control, account_payment_mandate
 #. account_payment_return, account_statement_import_online
 #: model:ir.model.fields,field_description:account_budget_oca.field_crossovered_budget__has_message
 #: model:ir.model.fields,field_description:account_payment_batch_oca.field_account_payment_order__has_message
@@ -1243,7 +1242,7 @@ msgid "Journal"
 msgstr "Journal"
 
 #. modules: account_payment_base_oca, account_payment_batch_oca,,
-#. account_credit_control, account_payment_return
+#. account_credit_control
 #. account_payment_return
 #: model:ir.model,name:account_payment_base_oca.model_account_move
 #: model:ir.model,name:account_payment_batch_oca.model_account_move
@@ -1451,8 +1450,7 @@ msgid "Max Level"
 msgstr "Niveau maximal"
 
 #. modules: account_budget_oca, account_payment_batch_oca,,
-#. account_credit_control, account_payment_return,
-#. account_statement_import_online
+#. account_credit_control, account_statement_import_online
 #. account_payment_return
 #: model:ir.model.fields,field_description:account_budget_oca.field_crossovered_budget__message_has_error
 #: model:ir.model.fields,field_description:account_payment_batch_oca.field_account_payment_order__message_has_error
@@ -1561,8 +1559,7 @@ msgid "My Activity Deadline"
 msgstr "Échéance de mon activité"
 
 #. modules: account_payment_base_oca, account_payment_batch_oca,,
-#. account_payment_sepa_base, account_statement_import_online,
-#. account_statement_import_sheet_file
+#. account_statement_import_online, account_statement_import_sheet_file
 #. account_payment_sepa_base
 #: model:ir.model.fields,field_description:account_payment_base_oca.field_account_payment_method_line__name
 #: model:ir.model.fields,field_description:account_payment_batch_oca.field_account_payment_lot__name
@@ -2224,9 +2221,7 @@ msgstr "Référence paiement"
 msgid "Payment return reason"
 msgstr "Motif du retour de paiement"
 
-#. modules: account_payment_batch_oca, account_payment_mandate,,
-#. account_payment_sepa_base, account_payment_sepa_credit_transfer,
-#. account_payment_sepa_direct_debit
+#. modules: account_payment_batch_oca, account_payment_mandate,
 #. account_payment_sepa_base, account_payment_sepa_credit_transfer,
 #. account_payment_sepa_direct_debit
 #: model:ir.actions.report,name:account_payment_batch_oca.action_print_payment_order
@@ -2865,8 +2860,7 @@ msgid "Use debit_credit_column if you have set Amount type = 'Absolute value'"
 msgstr ""
 "Utilisez la colonne débit/crédit si le type de montant est 'Valeur absolue'"
 
-#. modules: account_statement_import_online_gocardless,,
-#. account_statement_import_online_ponto
+#. modules: account_statement_import_online_gocardless,
 #. account_statement_import_online_ponto
 #: model:ir.model.fields.selection,name:account_statement_import_online_gocardless.selection__online_bank_statement_provider__gocardless_date_type__valuedate
 #: model:ir.model.fields.selection,name:account_statement_import_online_ponto.selection__online_bank_statement_provider__ponto_date_field__value_date
@@ -2889,7 +2883,7 @@ msgid "Warn If Not SEPA"
 msgstr "Avertir si non SEPA"
 
 #. modules: account_budget_oca, account_credit_control,,
-#. account_payment_return, account_statement_import_online
+#. account_statement_import_online
 #. account_payment_batch_oca, account_payment_return
 #: model:ir.model.fields,field_description:account_budget_oca.field_crossovered_budget__website_message_ids
 #: model:ir.model.fields,field_description:account_credit_control.field_credit_control_communication__website_message_ids
@@ -3154,11 +3148,6 @@ msgid "Responsible User"
 msgstr "Utilisateur responsable"
 
 #. module: account_credit_control
-#: model:ir.ui.menu,name:account_credit_control.credit_control_run_menu
-msgid "Runs"
-msgstr "Exécutions"
-
-#. module: account_credit_control
 #: model:ir.model.fields,field_description:account_credit_control.field_credit_control_line__partner_user_id
 #: model_terms:ir.ui.view,arch_db:account_credit_control.credit_control_communication_search_view
 #: model_terms:ir.ui.view,arch_db:account_credit_control.credit_control_line_search
@@ -3401,11 +3390,6 @@ msgstr "L'utilisateur peut modifier l'annotation"
 #: model:ir.model.fields,field_description:mis_builder.field_mis_report_instance__user_can_read_annotation
 msgid "User Can Read Annotation"
 msgstr "L'utilisateur peut lire l'annotation"
-
-#. module: account_asset_management
-#: model:ir.ui.menu,name:account_asset_management.menu_action_account_asset_report
-msgid "Assets analysis"
-msgstr "Analyse des immobilisations"
 
 #. module: account_asset_management
 #: model_terms:ir.actions.act_window,help:account_asset_management.action_account_asset_report
