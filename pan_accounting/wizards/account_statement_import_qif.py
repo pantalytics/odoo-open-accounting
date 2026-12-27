@@ -25,7 +25,9 @@ class AccountStatementImport(models.TransientModel):
         if self.sheet_mapping_id or not IS_QIF.match(data_file.lstrip(b"\xef\xbb\xbf")):
             return super()._parse_file(data_file)
         journal = self.env["account.journal"].browse(self.env.context.get("journal_id"))
-        currency = journal.currency_id or self.env.company.currency_id
+        currency = (
+            self._pan_currency(journal) if journal else self.env.company.currency_id
+        )
         records = self._pan_qif_records(data_file)
         days = self._pan_qif_days([record.get("D", "") for record in records])
         statement, transactions = {}, []

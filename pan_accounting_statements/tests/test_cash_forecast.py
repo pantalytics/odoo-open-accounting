@@ -169,7 +169,7 @@ class TestCashForecast(StatementsCommon):
 
     def update(self):
         path = file_path(
-            "pan_accounting_statements/migrations/19.0.1.1.0/post-migrate.py"
+            "pan_accounting_statements/migrations/19.0.1.1.0/post-cash_forecast.py"
         )
         spec = importlib.util.spec_from_file_location("post_migrate", path)
         script = importlib.util.module_from_spec(spec)

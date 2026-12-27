@@ -184,7 +184,7 @@ class TestStatements(StatementsCommon):
 
     def migrate(self):
         self.env.flush_all()
-        path = "pan_accounting_statements/migrations/19.0.1.1.0/post-migrate.py"
+        path = "pan_accounting_statements/migrations/19.0.1.1.0/post-cash_flow.py"
         run_path(file_path(path))["migrate"](self.env.cr, "19.0.1.0.0")
         self.env.invalidate_all()
 
