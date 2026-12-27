@@ -74,7 +74,7 @@ class IntrastatProductComputationLine(models.Model):
     def _prepare_declaration_line(self, line_number):
         """The OCA cuts 2.7 pieces to 2: the field is a whole number"""
         vals = super()._prepare_declaration_line(line_number)
-        vals["suppl_unit_qty"] = whole(vals["suppl_unit_qty"])
+        vals["suppl_unit_qty"] = whole(sum(self.mapped("suppl_unit_qty")))
         return vals
 
 

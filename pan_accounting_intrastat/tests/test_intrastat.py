@@ -229,6 +229,19 @@ class TestIntrastat(IntrastatCommon):
             [("94051140", "DE", "11", "DE123456788", 7.5, 0, 150.0)],
         )
 
+    def test_taken_back_in_full(self):
+        invoice = self._invoice("out_invoice", self.german, [(self.phone, 4, 50)])
+        self._refund(invoice, 4, MAR, pan_intrastat_refund="cancel")
+        declaration = self._declaration()
+        self.assertFalse(self._messages(declaration))
+        declaration.draft2confirmed()
+        self.assertFalse(declaration.declaration_line_ids)
+
+    def test_nothing_left_of_the_price(self):
+        invoice = self._invoice("out_invoice", self.german, [(self.lamp, 4, 50)])
+        self._refund(invoice, 4, MAR, pan_intrastat_refund="price")
+        self.assertEqual(self._messages(self._declaration(), True), ["No value"])
+
     def test_lower_price_without_the_goods(self):
         self._invoice(
             "out_refund",
@@ -422,7 +435,13 @@ class TestIntrastat(IntrastatCommon):
         declaration.unlink()
 
     def test_correction(self):
-        """A late bill and a lower price after February went out"""
+        """A late invoice and a lower price after February went out"""
+        # A country may have an amount below which it wants no correction
+        self.patch(
+            type(self.env["intrastat.product.declaration"]),
+            "_pan_correction_from",
+            lambda declaration: 0,
+        )
         invoice = self._invoice("out_invoice", self.german, [(self.lamp, 4, 50)])
         declaration = self._declaration()
         declaration.write({"computation_line_ids": [Command.create(self._by_hand())]})

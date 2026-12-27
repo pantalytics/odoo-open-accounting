@@ -422,6 +422,9 @@ class IntrastatProductDeclaration(models.Model):
                 move = less[:1].invoice_id
                 message = self.env._("Less than zero after the credit note")
                 yield True, message, move or self, less.invoice_id
+            elif self.currency_id.is_zero(amount) and sum(lines.mapped("weight")) > 0:
+                move = lines[:1].invoice_id
+                yield True, self.env._("No value"), move or self, lines.invoice_id
 
     def _pan_problems_of_other_months(self):
         first, _last = self._pan_period()
@@ -451,6 +454,18 @@ class IntrastatProductDeclaration(models.Model):
             yield False, message, other, self.env["account.move"]
 
     # --- Confirm and done --------------------------------------------------------------
+
+    def generate_declaration(self):
+        """Without what was taken back in full"""
+        result = super().generate_declaration()
+        self.declaration_line_ids.filtered(
+            lambda line: (
+                not line.weight
+                and not line.suppl_unit_qty
+                and line.company_currency_id.is_zero(line.amount_company_currency)
+            )
+        ).unlink()
+        return result
 
     def draft2confirmed(self):
         for declaration in self:
