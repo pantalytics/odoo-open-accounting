@@ -127,6 +127,7 @@ class PartnerVATList(models.TransientModel):
         self.ensure_one()
         commands = [Command.clear()]
         missing = self.env["res.partner"]
+        countries = {*self.env["res.country"].search([]).mapped("code"), "EL", "XI"}
         for client in self._get_listing_clients(self.company_id, int(self.year)):
             # Credit notes on last year's invoices can leave a negative amount,
             # which Intervat takes with its sign.
@@ -138,8 +139,15 @@ class PartnerVATList(models.TransientModel):
                 missing |= partners.filtered(
                     lambda p: p.is_company and p.country_id.code in ("BE", False)
                 )
-            elif client["country"] in ("BE", ""):
-                is_valid = client["country"] and self._is_valid_vat(
+            elif client["country"] in ("BE", "") or (
+                # Letters that are no country, on a customer that has none either
+                not any(partners.mapped("country_id"))
+                and (
+                    client["country"] not in countries
+                    or not self._is_valid_vat(client["country"], client["vatnum"])
+                )
+            ):
+                is_valid = client["country"] == "BE" and self._is_valid_vat(
                     "BE", client["vatnum"]
                 )
                 commands.append(

@@ -90,14 +90,29 @@ class TestClientListing(ListingCommon):
 
     def test_number_without_a_country(self):
         """Belgian when it can be, and never left out in silence"""
-        for number in "0800123405", "TVA 0477.472.701", "123":
+        for number in (
+            "0800123405",
+            "TVA 0477.472.701",
+            "123",
+            "XY 0403.170.701",
+            "VAT BE0403170701",
+            "NVT",
+        ):
             partner = self._customer(number, raw_vat=number)
             partner.country_id = False
             self._sale(partner, self.tax_21, 1000, "2025-01-01")
         lines = {p.vat: p.issue for p in self._listing().partner_ids}
         self.assertFalse(lines["BE0800123405"])
         self.assertFalse(lines["BE0477472701"])
-        self.assertTrue(lines["123"])
+        self.assertFalse(lines["BE0403170701"])
+        self.assertEqual(len(lines), 6)
+        for number in "123", "XY0403170701", "NVT":
+            self.assertTrue(lines[number])
+        # A right number of another country stays out
+        french = self._customer("French", raw_vat="FR23334175221")
+        french.country_id = False
+        self._sale(french, self.tax_21, 1000, "2025-01-01")
+        self.assertEqual(len(self._listing().partner_ids), 6)
 
     def test_one_line_per_vat_number(self):
         contact = self._customer("Buyer", country="be", is_company=False)
