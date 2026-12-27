@@ -491,6 +491,10 @@ class PanRevaluationLine(models.TransientModel):
         """The items that were open on that day"""
         self.ensure_one()
         report = self.revaluation_id
+        if self.company_id not in report._pan_companies():
+            raise AccessError(
+                self.env._("You have no access to %s.", self.company_id.sudo().name)
+            )
         done = report._pan_done(self.company_id)
         rows = (
             self.env["account.move.line"]

@@ -17,6 +17,9 @@ class AccountMove(models.Model):
         check_company=True,
     )
 
+    def _pan_flow_fields(self):
+        return super()._pan_flow_fields() | {"pan_loan_id"}
+
     def _pan_loans(self):
         """The loans these entries, or the entries they reverse, are of"""
         moves = self.sudo()

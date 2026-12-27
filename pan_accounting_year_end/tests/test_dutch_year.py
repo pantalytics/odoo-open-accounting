@@ -200,7 +200,10 @@ class TestDutchYear(AccountTestInvoicingCommon):
         rows = company._pan_returns(date(2025, 1, 1), date(2025, 12, 31))
         self.assertEqual(len(rows), 12)
         self.assertEqual(rows[1]["date_due"], date(2025, 3, 31))
-        self.env["l10n.nl.vat.statement"].search([]).write({"state": "draft"})
+        for statement in self.env["l10n.nl.vat.statement"].search(
+            [], order="to_date desc"
+        ):
+            statement.reset()
         self.env["l10n.nl.vat.statement"].search([]).unlink()
         self.file("2025-01-01", "2025-12-31")
         [row] = company._pan_returns(date(2025, 1, 1), date(2025, 12, 31))

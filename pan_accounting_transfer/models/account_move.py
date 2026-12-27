@@ -17,6 +17,9 @@ class AccountMove(models.Model):
         check_company=True,
     )
 
+    def _pan_flow_fields(self):
+        return super()._pan_flow_fields() | {"pan_transfer_id"}
+
     def action_pan_transfer(self):
         self.ensure_one()
         return {

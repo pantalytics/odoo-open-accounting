@@ -148,12 +148,6 @@ msgstr ""
 
 #. module: pan_accounting
 #. odoo-python
-#: code:addons/pan_accounting/models/account_payment_line.py:0
-msgid "%s is not confirmed."
-msgstr ""
-
-#. module: pan_accounting
-#. odoo-python
 #: code:addons/pan_accounting/wizards/account_asset_remove.py:0
 msgid "%s is removed already."
 msgstr ""
@@ -400,6 +394,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_accounting/models/account_bank_statement_line.py:0
 msgid "Choose an invoice or an account first."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/own_source.py:0
+msgid "Choose one of your own companies."
 msgstr ""
 
 #. module: pan_accounting
@@ -686,6 +686,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting.field_credit_control_communication__send_failure_detail
 #: model:ir.model.fields,field_description:pan_accounting.field_credit_control_line__send_failure_detail
 msgid "Failure Reason"
+msgstr ""
+
+#. module: pan_accounting
+#: model:ir.model,name:pan_accounting.model_pan_flow_fields
+msgid "Fields That Only the Buttons Write"
 msgstr ""
 
 #. module: pan_accounting
@@ -1059,6 +1064,18 @@ msgid "Opted out"
 msgstr ""
 
 #. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_payment_line.py:0
+msgid "Order %(order)s is in status %(state)s already. Reload the page."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_payment_line.py:0
+msgid "Order %s is matched with the bank statement. Undo that first."
+msgstr ""
+
+#. module: pan_accounting
 #: model:mis.report.kpi,description:pan_accounting.mis_report_bs_current
 msgid "Other Current Assets"
 msgstr ""
@@ -1122,6 +1139,11 @@ msgstr ""
 #. module: pan_accounting
 #: model:ir.model,name:pan_accounting.model_account_payment_order
 msgid "Payment/Debit Order"
+msgstr ""
+
+#. module: pan_accounting
+#: model:ir.model,name:pan_accounting.model_account_payment
+msgid "Payments"
 msgstr ""
 
 #. module: pan_accounting
@@ -1434,6 +1456,13 @@ msgstr ""
 
 #. module: pan_accounting
 #. odoo-python
+#: code:addons/pan_accounting/models/account_move.py:0
+#: code:addons/pan_accounting/models/flow_fields.py:0
+msgid "This changes with the buttons only."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
 #: code:addons/pan_accounting/wizards/account_statement_import.py:0
 msgid ""
 "This file does not say which bank account it is of. Go to the dashboard and "
@@ -1603,8 +1632,18 @@ msgid "Waiting to Be Matched"
 msgstr ""
 
 #. module: pan_accounting
+#: model:ir.model,name:pan_accounting.model_pan_own_source
+msgid "Window About a Record of the User"
+msgstr ""
+
+#. module: pan_accounting
 #: model:ir.model,name:pan_accounting.model_account_update_lock_date
 msgid "Wizard to Update Accounting Lock Dates"
+msgstr ""
+
+#. module: pan_accounting
+#: model:ir.model,name:pan_accounting.model_account_payment_line_create
+msgid "Wizard to create payment lines"
 msgstr ""
 
 #. module: pan_accounting

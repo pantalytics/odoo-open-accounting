@@ -9,7 +9,7 @@ from decimal import Decimal
 
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 
 from odoo.addons.pan_accounting.tests.test_camt import camt, entry, statement
 
@@ -264,6 +264,26 @@ class TestReturns(DirectDebitCommon):
         with self.assertRaises(AccessError):
             self.by_hand(order.payment_ids, user=reader)
         self.assertTrue(self.by_hand(order.payment_ids, user=self.bookkeeper, fee=1))
+
+    def test_payment_of_another_company(self):
+        order = self.collect(self.invoice(100))
+        other = self.setup_other_company(name="Other")["company"]
+        stranger = new_test_user(
+            self.env,
+            "dd_stranger",
+            "account.group_account_user",
+            company_id=other.id,
+            company_ids=[Command.set(other.ids)],
+        )
+        Return = self.env["pan.collection.return"].with_user(stranger)
+        vals = {
+            "payment_id": order.payment_ids.id,
+            "reason_id": self.env["payment.return.reason"].search([], limit=1).id,
+        }
+        with self.assertRaises(AccessError):
+            Return.create(vals)
+        with self.assertRaises(AccessError):
+            Return.onchange(vals, ["payment_id"], {"amount": {}, "partner_id": {}})
 
     # From the statement ----------------------------------------------------------------
 

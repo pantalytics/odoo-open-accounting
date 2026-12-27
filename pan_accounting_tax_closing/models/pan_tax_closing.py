@@ -45,7 +45,7 @@ FIXED = {
 class PanTaxClosing(models.Model):
     _name = "pan.tax.closing"
     _description = "Tax Closing"
-    _inherit = ["mail.thread"]
+    _inherit = ["pan.flow.fields", "mail.thread"]
     _order = "date_to desc, id desc"
     _check_company_auto = True
 
@@ -173,8 +173,10 @@ class PanTaxClosing(models.Model):
             today = fields.Date.context_today(self)
             months = 3
             start = fields.Date.start_of(today, "quarter") - relativedelta(months=3)
+        end = start + relativedelta(months=months, days=-1)
         values["date_from"] = start
-        values["date_to"] = start + relativedelta(months=months, days=-1)
+        # Not one that is still running: it cannot be closed yet
+        values["date_to"] = end < fields.Date.context_today(self) and end
         return values
 
     @api.depends("company_id", "date_from", "date_to")
@@ -664,6 +666,18 @@ class PanTaxClosing(models.Model):
             )
         )
 
+    def _pan_check_over(self):
+        """The lock date would be in the future: what is invoiced until then would go to
+        the period after it. Also for a company that stops on the way: its last period
+        ends on its last day, and is closed the day after."""
+        if self.date_to >= fields.Date.context_today(self):
+            raise UserError(
+                self.env._(
+                    "This period can be closed after %s.",
+                    format_date(self.env, self.date_to),
+                )
+            )
+
     def _pan_check_period(self):
         """Every day in one closing, in order"""
         if self._pan_by_return():
@@ -688,6 +702,7 @@ class PanTaxClosing(models.Model):
             closing._check_country_return()
             closing = closing._pan_all_companies()
             closing._pan_serialize()
+            closing._pan_check_over()
             closing._pan_check_companies()
             if closing.state == "draft":
                 closing._pan_check_period()
@@ -695,7 +710,7 @@ class PanTaxClosing(models.Model):
                 closing._pan_check_last()
             closing._pan_book()
             closing._pan_lock()
-            closing.state = "posted"
+            closing.sudo().state = "posted"
         return True
 
     def _pan_check_companies(self):
@@ -840,8 +855,11 @@ class PanTaxClosing(models.Model):
                 )
             closing.move_ids.with_context(pan_tax_closing_reset=True)._pan_take_back()
             closing.line_ids.sudo().unlink()
-            closing.state = "draft"
+            closing.sudo().state = "draft"
         return True
+
+    def _pan_flow_fields(self):
+        return super()._pan_flow_fields() | {"line_ids", "move_ids"}
 
     def write(self, vals):
         if FIXED & set(vals) and any(closing.state != "draft" for closing in self):

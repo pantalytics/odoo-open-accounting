@@ -460,7 +460,7 @@ class TestChangedBill(AccountTestInvoicingCommon):
         order.draft2open()
         self.change(bill, 500.0)
         order.action_take_open_amounts()
-        with self.assertRaisesRegex(UserError, "not confirmed"):
+        with self.assertRaisesRegex(UserError, "in status Draft already"):
             order.open2generated()
 
     def test_line_from_before_the_upgrade(self):

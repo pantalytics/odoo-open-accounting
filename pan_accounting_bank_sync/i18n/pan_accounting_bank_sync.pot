@@ -413,6 +413,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
 msgid ""
+"The transactions of this bank are being fetched already. Try again in a "
+"minute."
+msgstr ""
+
+#. module: pan_accounting_bank_sync
+#. odoo-python
+#: code:addons/pan_accounting_bank_sync/models/online_bank_statement_provider.py:0
+msgid ""
 "This account is in %(currency)s. Set the currency of %(journal)s to "
 "%(currency)s."
 msgstr ""

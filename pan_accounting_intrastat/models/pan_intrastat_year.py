@@ -13,6 +13,7 @@ class PanIntrastatYear(models.TransientModel):
 
     _name = "pan.intrastat.year"
     _description = "Intrastat Running Total"
+    _inherit = ["pan.own.source"]
 
     company_id = fields.Many2one(
         "res.company",

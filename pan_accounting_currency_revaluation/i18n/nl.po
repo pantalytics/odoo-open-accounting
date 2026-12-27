@@ -525,6 +525,12 @@ msgid "Yes"
 msgstr "Ja"
 
 #. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/wizards/pan_revaluation.py:0
+msgid "You have no access to %s."
+msgstr "Je hebt geen toegang tot %s."
+
+#. module: pan_accounting_currency_revaluation
 #: model:ir.actions.report,print_report_name:pan_accounting_currency_revaluation.action_report_pdf
 #: model:ir.actions.report,print_report_name:pan_accounting_currency_revaluation.action_report_xlsx
 msgid "object.display_name"

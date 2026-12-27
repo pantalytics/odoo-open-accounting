@@ -115,6 +115,7 @@ class ResCompany(models.Model):
 class PanLockException(models.TransientModel):
     _name = "pan.lock.exception"
     _description = "Add Lock Date Exception"
+    _inherit = ["pan.own.source"]
 
     company_id = fields.Many2one(
         "res.company", required=True, default=lambda self: self.env.company
