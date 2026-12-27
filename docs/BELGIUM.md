@@ -27,7 +27,8 @@ What `pan_l10n_be_books` does, why, and what nobody has proven yet. Sources were
   notes issued leave 01 to 47 as they are and go to 48 or 49, their VAT to 64.
 - **Below zero** in 81, 82, 83, 86, 87 or 88: the return has zero, and the rest is taken off
   the next return. That is what Community's report does. In any other grid a negative amount
-  stops the closing: it is a wrong entry.
+  stops the closing and names its entries: a wrong one, or a deposit deducted at another rate,
+  which belongs on a credit note.
 - **Closing** keeps the amounts, ties the entries to the return, books the VAT accounts (411,
   451) to 4112 or 4512, and sets the tax lock date. It stops when the VAT accounts and the
   grids differ, and names the entries. Points that a person has to judge are asked first and
@@ -48,8 +49,8 @@ What `pan_l10n_be_books` does, why, and what nobody has proven yet. Sources were
   another program, and only what is after that counts.
 - **Late entries**: Odoo moves a late invoice to the first open period by itself. What was let
   through all the same is named on the next return, with Include Earlier Entries to add it.
-  Entries of a closed return that changed are named on the next return only: whoever closes
-  that one has seen it.
+  Entries of a closed return that changed are named on the next return only, with the
+  difference per grid: whoever closes that one has seen it.
 - **Deadline**: the 20th after a month, or the next working day; the 25th after a quarter, and
   that day does not move (circular 2025/C/6). Two advisers say that it does: we follow the
   circular.
