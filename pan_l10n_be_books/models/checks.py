@@ -192,24 +192,34 @@ class VatReturn(models.Model):
                     this=self.name,
                 )
             )
-        changed, _books = others._changed_after_closing(unseen=True)
+        changed, _books, differences = others._changed_after_closing(unseen=True)
         if changed:
             messages.append(
                 self.env._(
                     "Entries changed after closing: %s. Correct that return until its "
                     "deadline. Later, book the difference here with grid 61 or 62.",
-                    self._names(changed),
+                    ", ".join(
+                        f"{r.name} ({self._differences_text(differences[r.id])})"
+                        for r in changed
+                    ),
                 )
             )
         return messages
 
+    def _differences_text(self, differences):
+        """54 -105,00 €; 03 -500,00 €"""
+        return "; ".join(
+            f"{code} {self._money(amount)}" for code, amount in differences.items()
+        )
+
     def _changed_after_closing(self, unseen=False):
-        """The closed returns of which the entries give other amounts now, and those
-        amounts {id: {grid: amount}}. One query for all of them. With unseen, less the
-        changes that somebody closed a later return with."""
+        """The closed returns of which the entries give other amounts now, those
+        amounts {id: {grid: amount}}, and what is different {id: {grid: amount}}. One
+        query for all of them. With unseen, less the changes that somebody closed a
+        later return with."""
         closed = self.filtered(lambda r: r.state != "draft" and not r.replaced_by_ids)
         if not closed:
-            return closed, {}
+            return closed, {}, {}
         # An entry stays with the version of a return that had it first
         last = {before.id: r.id for r in closed for before in r._chain()}
         tags, found = closed._tags(), {}
@@ -237,7 +247,7 @@ class VatReturn(models.Model):
             grid = tags[tag_id]
             key = last[return_id], grid.code
             found[key] = found.get(key, 0.0) + grid.sign * float(total)
-        books, changed = {}, closed.browse()
+        books, differences = {}, {}
         for record in closed.sudo():
             now = books[record.id] = {
                 code: grids.cents(found.get((record.id, code), 0.0))
@@ -245,10 +255,15 @@ class VatReturn(models.Model):
             }
             known = {line.grid: line.amount_books for line in record.line_ids}
             if unseen and record.changes_seen:
-                known = record.changes_seen
-            if any(abs(now[code] - known.get(code, 0.0)) > 0.004 for code in now):
-                changed |= record
-        return changed.sudo(False), books
+                known = record.changes_seen[-1][1]
+            different = {
+                code: grids.cents(now[code] - known.get(code, 0.0)) for code in now
+            }
+            if different := {
+                code: amount for code, amount in different.items() if amount
+            }:
+                differences[record.id] = different
+        return closed.filtered(lambda r: r.id in differences), books, differences
 
     def _check_earlier_entries(self):
         if not self._other_returns().filtered(

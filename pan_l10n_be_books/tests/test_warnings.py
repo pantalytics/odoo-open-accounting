@@ -177,7 +177,14 @@ class TestWarnings(BelgianBooksCommon):
         self.company.tax_lock_date = False
         invoice.action_post()
         third.invalidate_recordset()
-        self.assertIn(first.name, third.warnings)
+        # 100 less, seen on the second return, and then 300 more
+        self.assertIn(first.name + " (03 ", third.warnings)
+        self.assertRegex(third.warnings, r"03 .?300[.]00.*54 .?63[.]00")
+        # Closed with that one as well: a reset forgets only what it saw
+        third._close()
+        self.assertEqual([one[0] for one in first.changes_seen], [second.id, third.id])
+        third.action_draft()
+        self.assertEqual([one[0] for one in first.changes_seen], [second.id])
 
     def test_negative_grid_names_the_entry(self):
         """A deposit at 6% deducted on an invoice at 12%"""

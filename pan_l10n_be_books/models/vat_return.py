@@ -435,7 +435,6 @@ class VatReturn(models.Model):
         "current_item_ids",
         "taken_back_ids",
         "changes_seen",
-        "changes_seen_in_id",
         "open_when_closed",
         "xml_file",
         "xml_name",

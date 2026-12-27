@@ -180,10 +180,35 @@ class TestCoda(CodaCommon):
         self.assertEqual(self.booked(self.second), [20.0])
 
     def test_one_journal_and_two_accounts(self):
+        """From the card of a journal: its own file is for all accounts of the bank"""
+        third = self.first.copy({"name": "Third bank"})
         data = coda(moves=[move(10, "one")], last=False)
         data += coda(SECOND, moves=[move(20, "two")])
-        text = self.refused(data, journal_id=self.first.id)
+        text = self.refused(data, journal_id=third.id)
         self.assertIn("different from the selected journal", text)
+        text = self.refused(coda(moves=[move(10, "one")]), journal_id=self.second.id)
+        self.assertIn("different from the selected journal", text)
+        self.load(data, journal_id=self.first.id)
+        self.assertEqual(self.booked(self.first), [10.0])
+        self.assertEqual(self.booked(self.second), [20.0])
+
+    def test_one_account_and_two_currencies(self):
+        usd = self.env.ref("base.USD")
+        usd.active = True
+        data = coda(moves=[move(10, "one")], last=False)
+        data += coda(moves=[move(20, "dollar")], currency="USD")
+        _lines, told = self.load(data)
+        self.assertEqual(self.booked(self.first), [10.0])
+        self.assertIn(f"{FIRST}USD", "".join(told).replace(" ", ""))
+        dollars = self.first.copy({"name": "Dollars", "currency_id": usd.id})
+        dollars.bank_account_id = self.first.bank_account_id
+        lines, _told = self.load(coda(moves=[move(20, "dollar")], currency="USD"))
+        self.assertEqual(lines.journal_id, dollars)
+        lines, _told = self.load(
+            coda(moves=[move(30, "dollar")], currency="USD", paper="002"),
+            journal_id=dollars.id,
+        )
+        self.assertEqual(lines.journal_id, dollars)
 
     def test_an_account_of_nobody(self):
         """The others are imported, and the bookkeeper is told"""

@@ -20,15 +20,25 @@ class AccountStatementImport(models.TransientModel):
         """A journal can have a mapping for its sheets. This is no sheet."""
         if self.sheet_mapping_id and self._check_coda(file_data):
             self.sheet_mapping_id = False
-        res = super().import_single_file(file_data, result)
+        if self._pan_has_more_accounts(file_data):
+            # Each of them says itself which journal it is for
+            self = self.with_context(journal_id=False)
+        res = super(AccountStatementImport, self).import_single_file(file_data, result)
         if unknown := result.pop("pan_unknown_accounts", None):
             if not result["statement_ids"] and not result.get("pan_ignored"):
                 # Nothing is left of the file: the message that Odoo has for it
-                super().import_single_statement(unknown[0], result)
+                super(AccountStatementImport, self).import_single_statement(
+                    unknown[0], result
+                )
             result["notifications"].append(
                 self.env._(
                     "No bank journal with this account, so skipped: %s",
-                    ", ".join(dict.fromkeys(account for _cur, account, _st in unknown)),
+                    ", ".join(
+                        dict.fromkeys(
+                            f"{account} {currency}"
+                            for currency, account, _st in unknown
+                        )
+                    ),
                 )
             )
         if (
@@ -50,10 +60,22 @@ class AccountStatementImport(models.TransientModel):
     def import_single_statement(self, single_statement_data, result):
         """A bank puts all accounts of a company in one CODA file, also those that are
         not in these books"""
-        _currency, account, statements = single_statement_data
-        if any("pan_batches" in vals for vals in statements) and not self.env[
-            "account.journal"
-        ].search_count(
+        currency, account, statements = single_statement_data
+        if any("pan_batches" in vals for vals in statements):
+            if not self._pan_coda_journal(account, currency):
+                result.setdefault("pan_unknown_accounts", []).append(
+                    single_statement_data
+                )
+                return False
+            self = self.with_context(pan_coda=True)
+        return super(AccountStatementImport, self).import_single_statement(
+            single_statement_data, result
+        )
+
+    def _pan_coda_journal(self, account, currency):
+        """The bank journal with this account in this currency: one account can have
+        more than one currency"""
+        journals = self.env["account.journal"].search(
             [
                 ("type", "=", "bank"),
                 (
@@ -61,12 +83,33 @@ class AccountStatementImport(models.TransientModel):
                     "ilike",
                     sanitize_account_number(account),
                 ),
-            ],
-            limit=1,
+            ]
+        )
+        return journals.filtered(
+            lambda j: (j.currency_id or j.company_id.currency_id).name == currency
+        )[:1]
+
+    def _match_journal(self, account_number, currency):
+        if self.env.context.get("pan_coda"):
+            journal = self._pan_coda_journal(account_number, currency.name)
+            if journal.id == (self.env.context.get("journal_id") or journal.id):
+                return journal
+        return super()._match_journal(account_number, currency)
+
+    def _pan_has_more_accounts(self, file_data):
+        """A CODA file of the chosen journal and of other accounts too"""
+        chosen = self.env["account.journal"].browse(self.env.context.get("journal_id"))
+        if not chosen or not (
+            self._check_coda(file_data) or zipfile.is_zipfile(BytesIO(file_data))
         ):
-            result.setdefault("pan_unknown_accounts", []).append(single_statement_data)
             return False
-        return super().import_single_statement(single_statement_data, result)
+        found = self.with_context(active_id=self.id)._parse_file(file_data)
+        found = found if isinstance(found, list) else [found]
+        return (
+            len(found) > 1
+            and all("pan_batches" in vals for one in found for vals in one[2])
+            and any(self._pan_coda_journal(one[1], one[0]) == chosen for one in found)
+        )
 
     def _pan_parse_zip(self, data_file):
         """Banks call a CODA file .txt too, and in a zip that is no statement"""

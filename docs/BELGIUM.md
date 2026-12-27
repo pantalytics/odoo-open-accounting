@@ -86,8 +86,9 @@ half of 81 to 85 and Accountable 21%: we warn at 21%. The checks of grid 00, and
 and 57 without an amount, are warnings that Accountable describes. All of them are for the
 person to judge, none stops the closing.
 
-**Bank files:** an account in a CODA file that no bank journal has is skipped by name when
-another account of the file is known. The general import messages come from `pan_accounting`,
+**Bank files:** an account or currency in a CODA file that no bank journal has is skipped by
+name when another one of the file is known. A file with several accounts can be imported from
+the card of any of them. The general import messages come from `pan_accounting`,
 which has no French translation yet and shows bare amounts and dates in some of them.
 
 ## Scenarios

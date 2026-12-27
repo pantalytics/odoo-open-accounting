@@ -165,11 +165,6 @@ msgid "Changes Seen"
 msgstr ""
 
 #. module: pan_l10n_be_books
-#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__changes_seen_in_id
-msgid "Changes Seen In"
-msgstr ""
-
-#. module: pan_l10n_be_books
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
 msgid "Check Again"
 msgstr ""
