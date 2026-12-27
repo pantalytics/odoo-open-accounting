@@ -77,12 +77,7 @@ class VatGroup(models.Model):
     @api.model
     def _pan_companies_under(self, company):
         """With the branches that have no VAT number of their own"""
-        company = company.sudo()
-        found = company
-        for branch in company.child_ids:
-            if not branch.vat or branch.vat == company.vat:
-                found |= self._pan_companies_under(branch)
-        return found
+        return company._pan_btw_companies().sudo()
 
     def _pan_periods(self, first=date.min, last=date.max):
         """[(companies, from, to)] of the members within these days. The main company is

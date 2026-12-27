@@ -1,0 +1,255 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_l10n_nl_intrastat
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 07:21+0000\n"
+"PO-Revision-Date: 2026-12-27 07:21+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields.selection,name:pan_l10n_nl_intrastat.selection__pan_l10n_nl_intrastat_vat_line__reason__manual
+msgid "Added by Hand"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields.selection,name:pan_l10n_nl_intrastat.selection__pan_l10n_nl_intrastat_vat__declaration_type__arrivals
+msgid "Arrivals"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#. odoo-python
+#: code:addons/pan_l10n_nl_intrastat/models/pan_l10n_nl_intrastat_vat.py:0
+msgid "Choose declarations of one company and one type."
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#. odoo-python
+#: code:addons/pan_l10n_nl_intrastat/models/pan_l10n_nl_intrastat_vat.py:0
+msgid "Choose one declaration per month."
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.actions.server,name:pan_l10n_nl_intrastat.action_compare_with_vat
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_intrastat.intrastat_product_declaration_view_form
+msgid "Compare with VAT Return"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat_line__comparison_id
+msgid "Comparison"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat__create_uid
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat_line__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat__create_date
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat_line__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:intrastat.transaction,description:pan_l10n_nl_intrastat.intrastat_transaction_66
+msgid "Credit note on an earlier declaration"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat__currency_id
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat_line__currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat__declaration_ids
+msgid "Declaration"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields.selection,name:pan_l10n_nl_intrastat.selection__pan_l10n_nl_intrastat_vat_line__reason__costs
+msgid "Delivery Costs or Discount"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat__amount_difference
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat_line__amount_difference
+msgid "Difference"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields.selection,name:pan_l10n_nl_intrastat.selection__pan_l10n_nl_intrastat_vat__declaration_type__dispatches
+msgid "Dispatches"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_intrastat_product_declaration__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat_line__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_intrastat.intrastat_product_declaration_view_form
+msgid "File for CBS"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields.selection,name:pan_l10n_nl_intrastat.selection__pan_l10n_nl_intrastat_vat_line__reason__country
+msgid "Goods Did Not Cross the Border"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields.selection,name:pan_l10n_nl_intrastat.selection__pan_l10n_nl_intrastat_vat_line__reason__return
+msgid "Goods Returned"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_intrastat_product_declaration__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat_line__id
+msgid "ID"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat__amount_intrastat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat_line__amount_intrastat
+msgid "Intrastat"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model,name:pan_l10n_nl_intrastat.model_intrastat_product_declaration
+msgid "Intrastat Product Declaration"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#. odoo-python
+#: code:addons/pan_l10n_nl_intrastat/models/intrastat_product_declaration.py:0
+#: code:addons/pan_l10n_nl_intrastat/models/pan_l10n_nl_intrastat_vat.py:0
+#: model:ir.model,name:pan_l10n_nl_intrastat.model_pan_l10n_nl_intrastat_vat
+msgid "Intrastat and VAT Return"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model,name:pan_l10n_nl_intrastat.model_pan_l10n_nl_intrastat_vat_line
+msgid "Intrastat and VAT Return Difference"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat_line__move_id
+msgid "Invoice"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields.selection,name:pan_l10n_nl_intrastat.selection__pan_l10n_nl_intrastat_vat_line__reason__entry
+msgid "Journal Entry"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat__write_uid
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat_line__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat__write_date
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat_line__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat__line_ids
+msgid "Line"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields.selection,name:pan_l10n_nl_intrastat.selection__pan_l10n_nl_intrastat_vat_line__reason__product
+msgid "Line without a product"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields.selection,name:pan_l10n_nl_intrastat.selection__pan_l10n_nl_intrastat_vat_line__reason__missing
+msgid "Not in Intrastat"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields.selection,name:pan_l10n_nl_intrastat.selection__pan_l10n_nl_intrastat_vat_line__reason__tax
+msgid "Not in This Box of the VAT Return"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_intrastat.pan_l10n_nl_intrastat_vat_view_form
+msgid "Open"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields.selection,name:pan_l10n_nl_intrastat.selection__pan_l10n_nl_intrastat_vat_line__reason__month
+msgid "Other Month"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_intrastat_product_declaration__pan_l10n_nl
+msgid "Pan L10N Nl"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat_line__partner_id
+msgid "Partner"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat_line__reason
+msgid "Reason"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields.selection,name:pan_l10n_nl_intrastat.selection__pan_l10n_nl_intrastat_vat_line__reason__service
+msgid "Service"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:intrastat.transaction,description:pan_l10n_nl_intrastat.intrastat_transaction_60
+msgid "Temporary import or export, repair (shorter than 24 months)"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#. odoo-python
+#: code:addons/pan_l10n_nl_intrastat/models/intrastat_product_declaration.py:0
+msgid "The CBS wants euros, the company has another currency"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields.selection,name:pan_l10n_nl_intrastat.selection__pan_l10n_nl_intrastat_vat_line__reason__triangular
+msgid "Triangular Sale"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat__declaration_type
+msgid "Type"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat__amount_vat
+#: model:ir.model.fields,field_description:pan_l10n_nl_intrastat.field_pan_l10n_nl_intrastat_vat_line__amount_vat
+msgid "VAT Return"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_intrastat.pan_l10n_nl_intrastat_vat_view_form
+msgid "VAT Return 3b, Goods"
+msgstr ""
+
+#. module: pan_l10n_nl_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_intrastat.pan_l10n_nl_intrastat_vat_view_form
+msgid "VAT Return 4b"
+msgstr ""

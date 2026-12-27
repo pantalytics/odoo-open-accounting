@@ -403,10 +403,33 @@ class TestTaxClosing(AccountTestInvoicingCommon):
     def test_reversed_by_hand(self):
         self.book("out_invoice", Q1[0], 1000)
         closing = self.close()
-        closing.move_ids._reverse_moves([{"date": Q1[1]}], cancel=True)
-        self.assertEqual(closing.amount_total, 0)
+        entry = closing.move_ids
+        wizard = (
+            self.env["account.move.reversal"]
+            .with_context(active_model="account.move", active_ids=entry.ids)
+            .create({"date": Q1[1], "journal_id": entry.journal_id.id})
+        )
+        for button in (
+            wizard.refund_moves,
+            wizard.modify_moves,
+            entry.button_draft,
+            entry.button_cancel,
+        ):
+            with self.assertRaisesRegex(UserError, "Reset that"), self.cr.savepoint():
+                button()
+        self.env.invalidate_all()
+        self.assertEqual(-self.on_accounts(self.due_accounts), 150)
+        # Reversed by the reset, in a locked year: that reversal stays too
+        self.company.fiscalyear_lock_date = date(2025, 12, 31)
+        closing.action_draft()
+        back = entry.reversal_move_ids
+        self.assertEqual(self.on_accounts(self.due_accounts), 0)
         closing.action_post()
-        self.assertEqual(closing.amount_total, 150)
+        for button in (back._reverse_moves, back.button_draft, entry._reverse_moves):
+            with self.assertRaisesRegex(UserError, "Reset that"), self.cr.savepoint():
+                button()
+        self.env.invalidate_all()
+        self.assertEqual(-self.on_accounts(self.due_accounts), 150)
         self.assertEqual(self.on_accounts(self.vat_accounts), 0)
 
     def test_the_lock_does_not_go_back(self):

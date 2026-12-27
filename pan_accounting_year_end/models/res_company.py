@@ -13,7 +13,6 @@ from odoo import fields, models
 BELGIAN = "pan.l10n.be.vat.return"
 RECORDS = {
     "pan.oss.return": ("OSS", "filed"),
-    "pan.intrastat.return": ("Intrastat", "filed"),
 }
 
 
@@ -70,6 +69,47 @@ class ResCompany(models.Model):
             if model in self.env:
                 rows += self._pan_recorded_returns(
                     model, name, filed, date_from, date_to
+                )
+        if "intrastat.product.declaration" in self.env:
+            rows += self._pan_intrastat_returns(date_from, date_to)
+        return rows
+
+    def _pan_intrastat_returns(self, date_from, date_to):
+        """The declarations that somebody made, per month and flow the last revision. That
+        a month has none says nothing: the statistics office tells who has to declare, and
+        the OCA settings say yes for every company until somebody changes them."""
+        names = {
+            "arrivals": self.env._("Intrastat Arrivals"),
+            "dispatches": self.env._("Intrastat Dispatches"),
+        }
+        last = {}
+        for record in (
+            self.env["intrastat.product.declaration"]
+            .sudo()
+            .search(
+                [
+                    ("company_id", "=", self.id),
+                    ("year_month", ">=", f"{date_from:%Y-%m}"),
+                    ("year_month", "<=", f"{date_to:%Y-%m}"),
+                ],
+                order="year_month, declaration_type, revision",
+            )
+        ):
+            last[record.year_month, record.declaration_type] = record
+        rows = []
+        for record in last.values():
+            start = date(int(record.year), int(record.month), 1)
+            end = start + relativedelta(day=31)
+            if date_from <= end <= date_to:
+                rows.append(
+                    {
+                        "name": names[record.declaration_type],
+                        "date_from": start,
+                        "date_to": end,
+                        "date_due": month_after(end),
+                        "state": "done" if record.state == "done" else "open",
+                        "record": record,
+                    }
                 )
         return rows
 
@@ -128,10 +168,33 @@ class ResCompany(models.Model):
 
     # --- The Netherlands ---------------------------------------------------------------
 
+    def _pan_dutch_unit(self):
+        """This company and its branches without a VAT number of their own. None when it is
+        such a branch itself: it files with the company above it."""
+        if not hasattr(self, "_pan_btw_companies"):
+            # Without Dutch Bookkeeping nobody puts the branches on the return
+            own = [("company_id", "=", self.id)]
+            Statement = self.env["l10n.nl.vat.statement"].sudo()
+            if self.parent_id and not Statement.search_count(own, limit=1):
+                return self.browse()
+            return self
+        if self._pan_btw_company() != self:
+            return self.browse()
+        return self._pan_btw_companies()
+
+    def _pan_dutch_exempt(self, date_from, date_to):
+        """A scheme can say that there is no return to file: a hook of Dutch Bookkeeping"""
+        return hasattr(self, "_pan_no_vat_return") and self._pan_no_vat_return(
+            date_from, date_to
+        )
+
     def _pan_dutch_returns(self, date_from, date_to):
         """The VAT return and the ICP. Also a period without a return: a return is asked
         for every period, from the first entry with VAT on."""
         Statement = self.env["l10n.nl.vat.statement"].sudo()
+        companies = self._pan_dutch_unit()
+        if not companies:
+            return []
         # A member of a fiscal unity is on the return of another company
         all_of_them = Statement.search(
             [
@@ -145,15 +208,14 @@ class ResCompany(models.Model):
         )
         Item = self.env["account.move.line"].sudo()
         taxed = [
-            ("company_id", "=", self.id),
+            ("company_id", "in", companies.ids),
             ("parent_state", "=", "posted"),
             "|",
             ("tax_ids", "!=", False),
             ("tax_line_id", "!=", False),
         ]
         first = Item.search(taxed, order="date", limit=1).date
-        if not all_of_them and (not first or self.parent_id):
-            # A branch files with its parent company
+        if not all_of_them and not first:
             return []
         periods = [
             (statement.from_date, statement.to_date, statement)
@@ -183,7 +245,8 @@ class ResCompany(models.Model):
             covered = any(
                 first_day <= end and last >= start for first_day, last in taken
             )
-            if not covered and first and end >= first:
+            asked = first and end >= first and not self._pan_dutch_exempt(start, end)
+            if not covered and asked:
                 periods.append((start, end, Statement))
             start = end + timedelta(days=1)
         tags = (

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <!-- Only amounts read at the statistics office itself, on 27 December 2026 -->
+    <data noupdate="1">
+        <record id="threshold_nl_arrivals" model="pan.intrastat.threshold">
+            <field name="country_id" ref="base.nl" />
+            <field name="declaration_type">arrivals</field>
+            <field name="date_from">2026-01-01</field>
+            <field name="amount">0</field>
+            <field name="source">CBS, Manual Statistics Declaration International Trade in Goods 2026, 2.3: CBS sends a letter to who has to declare. https://www.cbs.nl/-/media/cbsvooruwbedrijf/international-trade-in-goods/manual-statistics-declaration-itgs-2026.pdf</field>
+        </record>
+        <record id="threshold_nl_dispatches" model="pan.intrastat.threshold">
+            <field name="country_id" ref="base.nl" />
+            <field name="declaration_type">dispatches</field>
+            <field name="date_from">2026-01-01</field>
+            <field name="amount">0</field>
+            <field name="source">CBS, Manual Statistics Declaration International Trade in Goods 2026, 2.3: CBS sends a letter to who has to declare. https://www.cbs.nl/-/media/cbsvooruwbedrijf/international-trade-in-goods/manual-statistics-declaration-itgs-2026.pdf</field>
+        </record>
+        <record id="threshold_be_arrivals" model="pan.intrastat.threshold">
+            <field name="country_id" ref="base.be" />
+            <field name="declaration_type">arrivals</field>
+            <field name="date_from">2025-01-01</field>
+            <field name="amount">1500000</field>
+            <field name="source">National Bank of Belgium, Intrastat guide part 1, 2025. https://www.nbb.be/doc/dd/onegate/data/intrastat_manual_basis_en.pdf</field>
+        </record>
+        <record id="threshold_be_dispatches" model="pan.intrastat.threshold">
+            <field name="country_id" ref="base.be" />
+            <field name="declaration_type">dispatches</field>
+            <field name="date_from">2025-01-01</field>
+            <field name="amount">1000000</field>
+            <field name="source">National Bank of Belgium, Intrastat guide part 1, 2025. https://www.nbb.be/doc/dd/onegate/data/intrastat_manual_basis_en.pdf</field>
+        </record>
+        <record id="threshold_de_arrivals" model="pan.intrastat.threshold">
+            <field name="country_id" ref="base.de" />
+            <field name="declaration_type">arrivals</field>
+            <field name="date_from">2025-01-01</field>
+            <field name="amount">3000000</field>
+            <field name="source">Destatis, Anhebung der Anmeldeschwellen ab Januar 2025. https://www.destatis.de/DE/Themen/Wirtschaft/Aussenhandel/anmeldeschwellen-2025.html</field>
+        </record>
+        <record id="threshold_de_dispatches" model="pan.intrastat.threshold">
+            <field name="country_id" ref="base.de" />
+            <field name="declaration_type">dispatches</field>
+            <field name="date_from">2025-01-01</field>
+            <field name="amount">1000000</field>
+            <field name="source">Destatis, Anhebung der Anmeldeschwellen ab Januar 2025. https://www.destatis.de/DE/Themen/Wirtschaft/Aussenhandel/anmeldeschwellen-2025.html</field>
+        </record>
+    </data>
+</odoo>

@@ -49,11 +49,8 @@ class VatStatement(models.Model):
 
     def _pan_vat_number_company(self, company):
         """A branch without a VAT number reports with that of the company above it"""
-        on_return = self._get_company_ids_full_list()
-        company = company.sudo()
-        while not company.vat and company.parent_id.id in on_return:
-            company = company.parent_id
-        return company.sudo(False)
+        filer = company._pan_btw_company()
+        return filer if filer.id in self._get_company_ids_full_list() else company
 
     def _pan_no_access(self):
         """Names of companies on this return that the user may not see"""
@@ -94,6 +91,7 @@ class VatStatement(models.Model):
         return messages
 
     def statement_update(self):
+        self._pan_set_companies()
         return super(VatStatement, self._pan_for_all()).statement_update()
 
     def post(self):

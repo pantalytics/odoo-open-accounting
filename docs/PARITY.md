@@ -1,6 +1,6 @@
 # What Odoo Enterprise's accounting does, and what is here
 
-Stock taken on 26 December 2026. The left column comes from Odoo's public documentation
+Stock taken on 27 December 2026. The left column comes from Odoo's public documentation
 for 19.0 (Finance), not from Enterprise's code. The right columns: Community, the OCA
 modules this app installs, and the modules in this repository. "OCA, apart" is a module
 that exists for 19.0 and works with this app, but is not installed by it.
@@ -13,15 +13,17 @@ that exists for 19.0 and works with this app, but is not installed by it.
 |---|---|---|
 | Bank synchronization | there | `pan_accounting_bank_sync`: Ponto (Isabel Group), or GoCardless for who has an account there. Tested against a fake bank only |
 | Import CAMT, OFX, CSV, Excel | there | `pan_accounting` |
-| Import QIF, MT940, CODA | partly | QIF: OCA, apart. MT940 is refused with the advice to take CAMT.053. No CODA for 19.0 |
+| Import CODA (Belgium) | there | `account_statement_import_coda` and `pan_l10n_be_coda` |
+| Import QIF | partly | OCA, apart. Not tried with these apps |
+| Import MT940 | not doing | Refused with the advice to take CAMT.053, which the same banks give |
 | Reconcile, models, partner mapping, bank fees, write-off | there | `account_reconcile_oca` and `pan_accounting` |
 | Matching by itself | there | `pan_accounting`, on numbers and references, no guesses |
 | Internal transfers | there | Community and the reconcile screen |
 | Loans: schedule, entries, long and short term | there | `pan_accounting_loan`. In the currency of the company, and only money that is borrowed |
 | Batch payments, SEPA credit transfer | there | `account_payment_batch_oca`, `account_payment_sepa_credit_transfer` |
-| SEPA direct debit and mandates | partly | OCA, apart: `account_payment_sepa_direct_debit` |
-| Payments returned by the bank | partly | OCA, apart: `account_payment_return` |
-| Start payments from Odoo at the bank | missing | Needs a contract with a payment provider. The SEPA file does the job |
+| SEPA direct debit and mandates | there | `pan_accounting_direct_debit`, on OCA `account_payment_sepa_direct_debit`. A customer cannot sign a mandate online |
+| Payments returned by the bank | there | `pan_accounting_direct_debit`: by hand and from CAMT.053, with the reason |
+| Start payments from Odoo at the bank | not doing | Needs a contract with a payment provider. The SEPA file does the job |
 | Netting of a customer who is a vendor | partly | In the reconcile screen; apart: OCA `account_netting` |
 | Print checks, ISR, Bacs, NACHA | not doing | Hardly used by small companies in the EU. Check layouts: OCA, apart |
 
@@ -30,11 +32,12 @@ that exists for 19.0 and works with this app, but is not installed by it.
 | Enterprise | Here | How, or what is missing |
 |---|---|---|
 | Invoices, credit notes, terms, cash discount, cash rounding, QR code, Peppol | there | Community |
-| Follow-up by levels, by mail or letter | there | `account_credit_control` and `pan_accounting`. No SMS |
-| Customer statement | partly | OCA, apart: `partner_statement` |
+| Follow-up by levels, by mail or letter | there | `account_credit_control` and `pan_accounting`. A failed email does not count, and is sent again with one button. No SMS, no WhatsApp |
+| Customer statement | there | `pan_accounting_partner_statement`, on OCA `partner_statement` |
+| 3-way matching of vendor bills | there | `pan_accounting_three_way_match`: Yes, No or Exception with the reason. It stops a payment order; Pay on the bill only warns |
 | Deferred revenue and expense from the line | there | `pan_accounting_deferral`, from the OCA's start and end date on the line |
 | Assets, models, groups, disposal | there | `account_asset_management` and `pan_accounting` |
-| Pause an asset, change its value while it runs | missing | Dispose of it and make a new one, or change the lines that are not posted |
+| Pause an asset, change its value while it runs | there | `pan_accounting_asset_change`. The depreciation accounts are those of the asset profile |
 | Reading bills with OCR | not doing | A paid service of Odoo; it is not accounting. Peppol bills come in complete |
 | Credit limit | there | Community |
 | Expense cards | not doing | Stripe, only for Enterprise |
@@ -48,33 +51,43 @@ that exists for 19.0 and works with this app, but is not installed by it.
 | Executive summary | partly | `pan_accounting_statements`. Without the short-term cash forecast. The average days are over the balance at the end |
 | General ledger, trial balance, journals, open items, aged balances | there | `account_financial_report` |
 | VAT report | there | `account_financial_report`, amounts per tax |
-| Tax return with grids, closing entry, periods | partly | Netherlands: `pan_l10n_nl_books`. Other countries: missing |
-| Tax units, VAT group | missing | Few small companies have one |
+| Tax return with grids, periods | partly | Netherlands: `pan_l10n_nl_books`. Belgium: `pan_l10n_be_books`. Other countries: amounts per tax and a closing entry, no form |
+| Closing entry, tax lock date, debt to the tax office | there | Netherlands: `pan_l10n_nl_tax_closing`. Belgium: with the return. Other countries: `pan_accounting_tax_closing` |
+| Filing a return from Odoo | missing | The Dutch return is typed over, the Belgian one is a file for Intervat. Digipoort needs a certificate |
+| OSS return: per country, corrections, payment | there | `pan_accounting_oss`. Union scheme only, a list to type over |
+| Small businesses scheme (KOR) | there | `pan_l10n_nl_kor`. Not the scheme for other EU countries |
+| Tax units, VAT group | there | `pan_l10n_nl_vat_group`, Netherlands only. Other countries: not doing, few small companies have one |
 | Carry a tax amount over to the next return | not doing | Belongs to the returns of other countries |
-| Intrastat, EC sales list | partly | The Dutch ICP is there. Intrastat is missing |
+| EC sales list | there | Netherlands: ICP. Belgium: the intra-Community listing, with a file |
+| Annual client listing (Belgium) | there | `l10n_be_vat_reports` |
+| Intrastat | there | `pan_accounting_intrastat`, on OCA `intrastat_product`. The file of the statistics office for the Netherlands only (`pan_l10n_nl_intrastat`) |
+| Audit file (XAF) | there | `pan_l10n_nl_books` |
+| Partner ledger | there | `account_financial_report`, opened from the contact |
 | Deferred revenue and expense reports | there | Reporting > Management |
 | Loan analysis | there | Reporting > Management > Loans |
 | Fiscal categories, what is not deductible | there | `pan_accounting_fiscal_category`, with percentages per date. Not per vehicle |
 | Audit trail, hashed journals | there | Community |
 | Notes on a report, custom reports | partly | MIS Builder: own reports, and notes on a figure. No tax tags as a source |
 | PDF and Excel of every report | there | MIS Builder and `account_financial_report` |
-| Consolidation | partly | Companies with one currency add up in the reports. With other currencies: missing |
+| Consolidation | there | With one currency the reports add up. With more: `pan_accounting_consolidation`, with eliminations and the translation difference. No ownership percentage |
 | Annual accounts for the chamber of commerce, Silverfin | not doing | Belgium, and a service of another vendor |
-| Automatic returns checklist | missing | Closing works without it: see Lock Dates |
+| Year-end file for the accountant | there | `pan_accounting_year_end`: PDF and Excel |
+| Automatic returns checklist | there | `pan_accounting_year_end`: Tax Returns Due, and a checklist per closing |
 
 ## Closing and control
 
 | Enterprise | Here | How, or what is missing |
 |---|---|---|
 | Lock dates, also by journal type | there | `account_lock_date_update`, Community's exceptions stay in force |
-| An exception to a lock date, for a person and a time | partly | Community has the model and obeys it. There is no button for it |
+| An exception to a lock date, for a person and a time | there | Lock Dates > Add Exception, on Community's own model and log |
 | Fiscal years of another length | there | `account_fiscal_year` and `pan_accounting` |
 | Result of the year on the balance sheet | there | `pan_accounting`, without a closing entry |
 | Automatic transfers between accounts | there | `pan_accounting_transfer` |
 | Accrued revenue and expense from orders | there | Community |
-| Unrealized currency gains and losses | missing | OCA has it for older versions. By hand, with an entry that is reversed on the first day of the next month |
-| Analytic budgets | there | `account_budget_oca` |
-| Financial budgets beside the profit and loss | partly | OCA, apart: `mis_builder_budget` |
+| Unrealized currency gains and losses | there | `pan_accounting_currency_revaluation`: a report on a day, and an entry with its reversal the next day |
+| Automatic currency rates | partly | OCA, apart: `currency_rate_update`. Not tried with these apps |
+| Analytic budgets | there | `account_budget_oca` and `pan_accounting_budget_analytic`: plans, committed amounts, revise, report |
+| Financial budgets beside the profit and loss | there | `pan_accounting_budget_financial`, on OCA `mis_builder_budget`. Opened from the budget, not from the profit and loss |
 | Analytic accounts, plans, distribution models | there | Community |
 | Taxes: cash basis, on margin, retention, fiscal positions, VIES | there | Community |
 | AvaTax | not doing | A paid service, for sales tax in the United States |
@@ -82,7 +95,7 @@ that exists for 19.0 and works with this app, but is not installed by it.
 
 ## Decisions
 
-1. **Six small modules, none of them installed by `pan_accounting`.** A company without a
+1. **Small modules, none of them installed by `pan_accounting`.** A company without a
    loan sees no menu for loans. An upgrade of `pan_accounting` changes nothing for who has it.
 2. **OCA where it is good for 19.0.** Used: start and end dates on the line, online bank
    statements with Ponto and GoCardless. There is no loan, spread, cutoff, transfer or fiscal
@@ -123,11 +136,37 @@ that exists for 19.0 and works with this app, but is not installed by it.
    again, and the settings are back, when the module comes back.
 11. **A cutoff that is reversed is gone**: the reversal gets the day of the cutoff, and the
    entry of the next day is taken back too. A part of it cannot be reversed.
+12. **A payment is stopped before it leaves, not explained afterwards.** A payment order stops when a
+   bill changed, or when the 3-way match says No or Exception. Matching is off after installing.
+13. **Direct debit: the first collection goes as FRST**, with 14 days' notice and two bank days, per
+   bank journal. The fee of a returned collection is never charged to the customer.
+14. **A return is corrected in the return.** The entry that closes a VAT return, an OSS return or a
+   currency revaluation goes back with its own record, not by itself.
+15. **One closing per country.** A company with the Dutch or the Belgian return closes with that
+   return. `pan_accounting_tax_closing` is for the other countries.
+16. **OSS: a correction is the difference** between what the books say now about a quarter and what
+   was reported about it. The rates come from the European Commission's database and need a look
+   when a country changes its rate.
+17. **KOR: an invoice that goes over 20,000 is refused**, because the law puts VAT on that sale.
+   Services to EU businesses stay on 3b and the ICP.
+18. **Consolidation takes the rate of the day of each entry**, not an average: a year is then the
+   sum of its months.
+19. **Revaluation is reversed on the next day, always**, and goes to the account itself, as
+   Community's own exchange entries do.
+20. **Intrastat comes from posted invoices**, not from stock moves. Goods without an invoice are
+   added by hand. Thresholds are filled in for Belgium and Germany only, from their own offices.
+21. **Closing a period is for the administrator**, reviewing for the bookkeeper. Closing with open
+   checks is possible, and named in the log.
 
 ## Worked around, to report to the OCA
 
 | Module | What was wrong |
 |---|---|
+| `account_asset_management` | An early removal counts the days an asset was on hold. The Excel report has the value before a change |
+| `partner_statement` | A contact person gets an empty statement, branches are left out, and the words are in the language of the user instead of the customer |
+| `intrastat_product` | Counts every credit note as a new delivery, crashes on an invalid VAT number, a customer in Great Britain or a missing transport mode, and cuts supplementary units to whole numbers |
+| `l10n_nl_tax_statement` | A return of several companies depends on the companies that the user has selected |
+| `l10n_eu_oss` (Community) | Rates without dates, some of them old |
 | `account_statement_import_online` | One bank that fails stopped the others |
 | `account_statement_import_online_ponto` | The time was converted twice, so a transaction could land on another day. A transaction that comes late, behind the last one fetched, never came. The currency of the account was not looked at |
 | `account_statement_import_online_gocardless` | An expired consent or an error counted as a day without transactions, and that day was never asked for again. The public page without a reference changed other connections. A refused refresh token blocked it for a month, a cancelled renewal ended a consent that worked, one reference on two transactions stopped all of them, or hid the one of the next month, and without a currency on the journal dollars were booked as euros |
@@ -135,6 +174,10 @@ that exists for 19.0 and works with this app, but is not installed by it.
 ## Not proven
 
 - Bank synchronization with a real bank, a real Ponto account or a real GoCardless account.
-- Moving loans, transfers, deferrals and fiscal categories from an Enterprise backup.
+- Any file at a real office or bank: a SEPA direct debit, a CAMT.053 with returned payments, the Excel
+  file in IDEP+, the file for Intervat ([BELGIUM.md](BELGIUM.md)), an OSS return that somebody typed over.
+- An accountant or tax adviser who looked at the year-end file, the KOR or the VAT group.
+- Large books: Intrastat was measured with 2,000 invoices in a month, the 3-way match with 5,000 bills.
+- Moving the data of an Enterprise backup. What goes where: [MIGRATE.md](MIGRATE.md).
 
 Written by Rutger's AI agent (Pantalytics), not reviewed by a human.
