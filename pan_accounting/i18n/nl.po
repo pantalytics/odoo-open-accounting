@@ -16,7 +16,9 @@ msgstr ""
 msgid ""
 "%(bill)s changed: %(then)s was open, now it is %(now)s. Payment line "
 "%(line)s pays %(pays)s."
-msgstr "%(bill)s is gewijzigd: er stond %(then)s open, nu %(now)s. Betaalregel %(line)s betaalt %(pays)s."
+msgstr ""
+"%(bill)s is gewijzigd: er stond %(then)s open, nu %(now)s. Betaalregel "
+"%(line)s betaalt %(pays)s."
 
 #. module: pan_accounting
 #. odoo-python
@@ -24,7 +26,9 @@ msgstr "%(bill)s is gewijzigd: er stond %(then)s open, nu %(now)s. Betaalregel %
 msgid ""
 "%(bill)s changed: it is due on %(now)s, payment line %(line)s pays on "
 "%(pays)s."
-msgstr "%(bill)s is gewijzigd: vervaldatum is %(now)s, betaalregel %(line)s betaalt op %(pays)s."
+msgstr ""
+"%(bill)s is gewijzigd: vervaldatum is %(now)s, betaalregel %(line)s betaalt "
+"op %(pays)s."
 
 #. module: pan_accounting
 #. odoo-python
@@ -32,14 +36,18 @@ msgstr "%(bill)s is gewijzigd: vervaldatum is %(now)s, betaalregel %(line)s beta
 msgid ""
 "%(bill)s changed: it is to be paid to %(now)s, payment line %(line)s pays to"
 " %(pays)s."
-msgstr "%(bill)s is gewijzigd: te betalen op %(now)s, betaalregel %(line)s betaalt op %(pays)s."
+msgstr ""
+"%(bill)s is gewijzigd: te betalen op %(now)s, betaalregel %(line)s betaalt "
+"op %(pays)s."
 
 #. module: pan_accounting
 #. odoo-python
 #: code:addons/pan_accounting/models/account_payment_line.py:0
 msgid ""
 "%(bill)s is not posted. Remove payment line %(line)s, or post the bill."
-msgstr "%(bill)s is niet geboekt. Verwijder betaalregel %(line)s, of boek de factuur."
+msgstr ""
+"%(bill)s is niet geboekt. Verwijder betaalregel %(line)s, of boek de "
+"factuur."
 
 #. module: pan_accounting
 #. odoo-python
@@ -47,13 +55,16 @@ msgstr "%(bill)s is niet geboekt. Verwijder betaalregel %(line)s, of boek de fac
 msgid ""
 "%(bill)s is of %(vendor)s, but payment line %(line)s pays %(paid)s. Remove "
 "the line and add the bill again."
-msgstr "%(bill)s is van %(vendor)s, maar betaalregel %(line)s betaalt aan %(paid)s. Verwijder de regel en voeg de factuur opnieuw toe."
+msgstr ""
+"%(bill)s is van %(vendor)s, maar betaalregel %(line)s betaalt aan %(paid)s. "
+"Verwijder de regel en voeg de factuur opnieuw toe."
 
 #. module: pan_accounting
 #. odoo-python
 #: code:addons/pan_accounting/models/account_payment_line.py:0
 msgid "%(bill)s is on payment order %(order)s. Take it off the order first."
-msgstr "%(bill)s staat op betaalopdracht %(order)s. Haal de factuur daar eerst af."
+msgstr ""
+"%(bill)s staat op betaalopdracht %(order)s. Haal de factuur daar eerst af."
 
 #. module: pan_accounting
 #. odoo-python
@@ -61,7 +72,9 @@ msgstr "%(bill)s staat op betaalopdracht %(order)s. Haal de factuur daar eerst a
 msgid ""
 "%(bill)s is paid already, or has less left to pay than payment line %(line)s"
 " says. Remove the line, or correct its amount."
-msgstr "%(bill)s is al betaald, of er staat minder open dan betaalregel %(line)s betaalt. Verwijder de regel, of verbeter het bedrag."
+msgstr ""
+"%(bill)s is al betaald, of er staat minder open dan betaalregel %(line)s "
+"betaalt. Verwijder de regel, of verbeter het bedrag."
 
 #. module: pan_accounting
 #. odoo-python
@@ -73,7 +86,8 @@ msgstr "%(bill)s: %(before)s eraf gehaald, er staat niets open."
 #. odoo-python
 #: code:addons/pan_accounting/models/account_payment_line.py:0
 msgid "%(bill)s: %(now)s is open, payment line %(line)s pays %(pays)s."
-msgstr "%(bill)s: er staat %(now)s open, betaalregel %(line)s betaalt %(pays)s."
+msgstr ""
+"%(bill)s: er staat %(now)s open, betaalregel %(line)s betaalt %(pays)s."
 
 #. module: pan_accounting
 #. odoo-python
@@ -88,7 +102,10 @@ msgid ""
 "%(count)s depreciation lines of %(first)s to %(last)s are in a locked period"
 " and were not posted: %(assets)s. Open the period, or post them from the "
 "asset: they are then booked on the first open day."
-msgstr "%(count)s afschrijvingsregels van %(first)s tot en met %(last)s vallen in een afgesloten periode en zijn niet geboekt: %(assets)s. Open de periode, of boek ze vanaf het activum: dan komen ze op de eerste open dag."
+msgstr ""
+"%(count)s afschrijvingsregels van %(first)s tot en met %(last)s vallen in "
+"een afgesloten periode en zijn niet geboekt: %(assets)s. Open de periode, of"
+" boek ze vanaf het activum: dan komen ze op de eerste open dag."
 
 #. module: pan_accounting
 #. odoo-python
@@ -109,7 +126,10 @@ msgid ""
 "%(journal)s: %(count)s of the %(total)s transactions booked now have the "
 "same day and amount as earlier ones: this period may have been imported "
 "before."
-msgstr "%(journal)s: %(count)s van de %(total)s zojuist geboekte transacties hebben dezelfde datum en hetzelfde bedrag als eerdere: deze periode is misschien al eens geïmporteerd."
+msgstr ""
+"%(journal)s: %(count)s van de %(total)s zojuist geboekte transacties hebben "
+"dezelfde datum en hetzelfde bedrag als eerdere: deze periode is misschien al"
+" eens geïmporteerd."
 
 #. module: pan_accounting
 #. odoo-python
@@ -122,19 +142,23 @@ msgstr "%(value)s past niet bij de datumnotatie %(format)s van %(mapping)s."
 #: code:addons/pan_accounting/wizards/account_statement_import_sheet_parser.py:0
 msgid ""
 "%(value)s does not fit the thousands and decimals separators of %(mapping)s."
-msgstr "%(value)s past niet bij de scheidingstekens voor duizendtallen en decimalen van %(mapping)s."
+msgstr ""
+"%(value)s past niet bij de scheidingstekens voor duizendtallen en decimalen "
+"van %(mapping)s."
 
 #. module: pan_accounting
 #. odoo-python
 #: code:addons/pan_accounting/wizards/account_statement_import_sheet_parser.py:0
 msgid "%(value)s is not the debit value nor the credit value of %(mapping)s."
-msgstr "%(value)s is niet de debetwaarde en niet de creditwaarde van %(mapping)s."
+msgstr ""
+"%(value)s is niet de debetwaarde en niet de creditwaarde van %(mapping)s."
 
 #. module: pan_accounting
 #. odoo-python
 #: code:addons/pan_accounting/models/account_payment_line.py:0
 msgid "%s has its file already. Cancel it to change it."
-msgstr "Voor %s is al een bestand gemaakt. Annuleer de opdracht om iets te wijzigen."
+msgstr ""
+"Voor %s is al een bestand gemaakt. Annuleer de opdracht om iets te wijzigen."
 
 #. module: pan_accounting
 #. odoo-python
@@ -164,7 +188,8 @@ msgstr "%s is al verwijderd."
 #. odoo-python
 #: code:addons/pan_accounting/models/account_move.py:0
 msgid "%s: fill in the label of the line, it becomes the name of the asset."
-msgstr "%s: vul de omschrijving van de regel in, die wordt de naam van het activum."
+msgstr ""
+"%s: vul de omschrijving van de regel in, die wordt de naam van het activum."
 
 #. module: pan_accounting
 #: model:ir.model.fields.selection,name:pan_accounting.selection__pan_lock_exception__duration__1h
@@ -284,6 +309,11 @@ msgid "Bank Account of the Bill"
 msgstr "Bankrekening van de factuur"
 
 #. module: pan_accounting
+#: model:ir.model,name:pan_accounting.model_account_bank_statement
+msgid "Bank Statement"
+msgstr "Bankafschrift"
+
+#. module: pan_accounting
 #: model:ir.model,name:pan_accounting.model_account_statement_import_sheet_mapping
 msgid "Bank Statement Import Sheet Mapping"
 msgstr "Kolomindeling voor import van afschriften"
@@ -310,7 +340,9 @@ msgstr "Banktransacties"
 msgid ""
 "Bank account %(account)s of %(vendor)s is archived or not trusted. Set the "
 "order back to draft and correct it."
-msgstr "Bankrekening %(account)s van %(vendor)s is gearchiveerd of niet vertrouwd. Zet de opdracht terug naar concept en verbeter dit."
+msgstr ""
+"Bankrekening %(account)s van %(vendor)s is gearchiveerd of niet vertrouwd. "
+"Zet de opdracht terug naar concept en verbeter dit."
 
 #. module: pan_accounting
 #. odoo-python
@@ -345,7 +377,8 @@ msgstr "Geblokkeerd adres"
 msgid ""
 "Booked as one transaction, because the bank gave no amount for each payment "
 "in it: %s"
-msgstr "Geboekt als één transactie, omdat de bank geen bedrag per betaling geeft: %s"
+msgstr ""
+"Geboekt als één transactie, omdat de bank geen bedrag per betaling geeft: %s"
 
 #. module: pan_accounting
 #. odoo-python
@@ -353,7 +386,9 @@ msgstr "Geboekt als één transactie, omdat de bank geen bedrag per betaling gee
 msgid ""
 "Booked, but check these before you match them. A transaction with the same "
 "day and amount is in the books already: %s"
-msgstr "Geboekt, maar controleer deze voordat je ze aflettert. Er staat al een transactie met dezelfde datum en hetzelfde bedrag in de boeken: %s"
+msgstr ""
+"Geboekt, maar controleer deze voordat je ze aflettert. Er staat al een "
+"transactie met dezelfde datum en hetzelfde bedrag in de boeken: %s"
 
 #. module: pan_accounting
 #: model:ir.model,name:pan_accounting.model_crossovered_budget_lines
@@ -364,6 +399,11 @@ msgstr "Budgetregel"
 #: model_terms:ir.ui.view,arch_db:pan_accounting.pan_lock_exception_form
 msgid "Cancel"
 msgstr "Annuleren"
+
+#. module: pan_accounting
+#: model:ir.model.fields,field_description:pan_accounting.field_account_move_line__pan_no_cash
+msgid "Change in Value Only"
+msgstr "Alleen waardeverandering"
 
 #. module: pan_accounting
 #: model:ir.model.fields,field_description:pan_accounting.field_account_payment_order__bill_changes
@@ -394,7 +434,9 @@ msgstr "Kies eerst een factuur of een rekening."
 msgid ""
 "Choose the mapping of this file: which column is the date, the description "
 "and the amount."
-msgstr "Kies de kolomindeling van dit bestand: in welke kolom staan de datum, de omschrijving en het bedrag."
+msgstr ""
+"Kies de kolomindeling van dit bestand: in welke kolom staan de datum, de "
+"omschrijving en het bedrag."
 
 #. module: pan_accounting
 #: model:ir.model,name:pan_accounting.model_res_company
@@ -504,6 +546,7 @@ msgstr "Aangemerkt als spam"
 #: model:ir.model.fields,field_description:pan_accounting.field_account_asset__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_asset_line__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_asset_remove__display_name
+#: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement_line__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_chart_template__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_financial_report_abstract_wizard__display_name
@@ -630,7 +673,9 @@ msgstr "Iedereen"
 #: code:addons/pan_accounting/wizards/account_lock_exception.py:0
 msgid ""
 "Everything until %s is under the hard lock date, that has no exceptions."
-msgstr "Alles tot en met %s valt onder de harde vergrendeling, daarop zijn geen uitzonderingen mogelijk."
+msgstr ""
+"Alles tot en met %s valt onder de harde vergrendeling, daarop zijn geen "
+"uitzonderingen mogelijk."
 
 #. module: pan_accounting
 #. odoo-python
@@ -725,6 +770,7 @@ msgstr "Brutowinst"
 #: model:ir.model.fields,field_description:pan_accounting.field_account_asset__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_asset_line__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_asset_remove__id
+#: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement_line__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_chart_template__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_financial_report_abstract_wizard__id
@@ -778,7 +824,8 @@ msgstr "Bankafschriften importeren"
 #. odoo-python
 #: code:addons/pan_accounting/wizards/account_statement_import_sheet_parser.py:0
 msgid "Import a CSV or an XLSX file. Save another sheet as XLSX."
-msgstr "Importeer een CSV- of XLSX-bestand. Sla een ander werkblad op als XLSX."
+msgstr ""
+"Importeer een CSV- of XLSX-bestand. Sla een ander werkblad op als XLSX."
 
 #. module: pan_accounting
 #. odoo-python
@@ -915,6 +962,11 @@ msgid "Message Notifications"
 msgstr "Berichtmeldingen"
 
 #. module: pan_accounting
+#: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement__pan_gap
+msgid "Missing Before"
+msgstr "Ontbreekt hiervoor"
+
+#. module: pan_accounting
 #: model_terms:ir.ui.view,arch_db:pan_accounting.sheet_mapping_form
 msgid "Money in column"
 msgstr "Kolom bij"
@@ -1037,7 +1089,9 @@ msgstr "Uitgaande e-mails"
 msgid ""
 "Overdue invoices passed over, because a payment is registered for them that "
 "is not matched with the bank yet: %s."
-msgstr "Vervallen facturen overgeslagen, omdat er een betaling voor geregistreerd is die nog niet met de bank is afgeletterd: %s."
+msgstr ""
+"Vervallen facturen overgeslagen, omdat er een betaling voor geregistreerd is"
+" die nog niet met de bank is afgeletterd: %s."
 
 #. module: pan_accounting
 #. odoo-python
@@ -1045,7 +1099,9 @@ msgstr "Vervallen facturen overgeslagen, omdat er een betaling voor geregistreer
 msgid ""
 "Overdue invoices passed over, because their last reminder was not sent yet "
 "or its email failed: %s."
-msgstr "Vervallen facturen overgeslagen, omdat de laatste herinnering nog niet verstuurd is of de e-mail mislukt is: %s."
+msgstr ""
+"Vervallen facturen overgeslagen, omdat de laatste herinnering nog niet "
+"verstuurd is of de e-mail mislukt is: %s."
 
 #. module: pan_accounting
 #: model:ir.model.fields,field_description:pan_accounting.field_account_statement_import_sheet_mapping__amount_credit_column
@@ -1076,6 +1132,19 @@ msgstr "Betaal-/incasso-opdracht"
 #: model:ir.model.fields,field_description:pan_accounting.field_mis_report_instance_period__type
 msgid "Period type"
 msgstr "Soort periode"
+
+#. module: pan_accounting
+#: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement_line__pan_possible_duplicate
+msgid "Possible Duplicate"
+msgstr "Mogelijk dubbel"
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/bank_checks.py:0
+#: model_terms:ir.ui.view,arch_db:pan_accounting.account_journal_dashboard_duplicates
+#: model_terms:ir.ui.view,arch_db:pan_accounting.bank_statement_line_search_duplicate
+msgid "Possible Duplicates"
+msgstr "Mogelijk dubbel"
 
 #. module: pan_accounting
 #: model_terms:ir.ui.view,arch_db:pan_accounting.account_asset_compute_view_form
@@ -1112,6 +1181,11 @@ msgid "Purchase Lock Date"
 msgstr "Inkoopvergrendelingsdatum"
 
 #. module: pan_accounting
+#: model_terms:ir.ui.view,arch_db:pan_accounting.account_statement_import_form_qif
+msgid "QIF"
+msgstr "QIF"
+
+#. module: pan_accounting
 #: model:ir.model.fields.selection,name:pan_accounting.selection__credit_control_communication__send_state__queued
 #: model_terms:ir.ui.view,arch_db:pan_accounting.credit_control_communication_search_failed
 msgid "Queued"
@@ -1131,6 +1205,11 @@ msgstr "Debiteuren"
 #: model:ir.model.fields,field_description:pan_accounting.field_account_statement_import_sheet_mapping__amount_debit_column
 msgid "Received column"
 msgstr "Kolom ontvangen"
+
+#. module: pan_accounting
+#: model_terms:ir.ui.view,arch_db:pan_accounting.bank_statement_line_duplicate_tree
+msgid "Reconciled"
+msgstr "Afgeletterd"
 
 #. module: pan_accounting
 #: model:ir.model,name:pan_accounting.model_account_asset_remove
@@ -1212,7 +1291,10 @@ msgid ""
 "Statement %(name)s does not add up, so nothing was imported: it opens at "
 "%(start)s, its transactions add up to %(moved)s and it closes at %(end)s. "
 "Download it again from your bank."
-msgstr "Afschrift %(name)s klopt niet, dus er is niets geïmporteerd: het beginsaldo is %(start)s, de transacties tellen op tot %(moved)s en het eindsaldo is %(end)s. Download het opnieuw bij je bank."
+msgstr ""
+"Afschrift %(name)s klopt niet, dus er is niets geïmporteerd: het beginsaldo "
+"is %(start)s, de transacties tellen op tot %(moved)s en het eindsaldo is "
+"%(end)s. Download het opnieuw bij je bank."
 
 #. module: pan_accounting
 #: model:ir.model.fields,field_description:pan_accounting.field_credit_control_communication__send_state
@@ -1250,7 +1332,15 @@ msgstr "De kolom met het betaalde geld"
 msgid ""
 "The contact was found by a name that looks like it, not by the bank account."
 " Nothing is booked on it without a check."
-msgstr "Het contact is gevonden op een naam die erop lijkt, niet op de bankrekening. Er wordt niets op geboekt zonder controle."
+msgstr ""
+"Het contact is gevonden op een naam die erop lijkt, niet op de bankrekening."
+" Er wordt niets op geboekt zonder controle."
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import_qif.py:0
+msgid "The last transaction of this file is not complete."
+msgstr "De laatste transactie in dit bestand is niet compleet."
 
 #. module: pan_accounting
 #. odoo-python
@@ -1264,7 +1354,18 @@ msgstr "De vergrendelingsdatum tijdens de uitzondering moet voor %s liggen."
 msgid ""
 "The selected companies keep their books in different currencies. Select "
 "companies with the same currency."
-msgstr "De gekozen bedrijven voeren hun boekhouding in verschillende valuta's. Kies bedrijven met dezelfde valuta."
+msgstr ""
+"De gekozen bedrijven voeren hun boekhouding in verschillende valuta's. Kies "
+"bedrijven met dezelfde valuta."
+
+#. module: pan_accounting
+#: model:ir.model.fields,help:pan_accounting.field_account_bank_statement__pan_gap
+msgid ""
+"The starting balance less the ending balance of the statement before it, and"
+" less the transactions in between that are on no statement."
+msgstr ""
+"Het beginsaldo min het eindsaldo van het vorige afschrift, en min de "
+"transacties daartussen die niet op een afschrift staan."
 
 #. module: pan_accounting
 #. odoo-python
@@ -1282,7 +1383,8 @@ msgstr "Er zit geen bankafschrift in deze zip: %s"
 #. odoo-python
 #: code:addons/pan_accounting/wizards/account_statement_import_sheet_parser.py:0
 msgid "There is no column %(name)s in this file. Its columns are: %(columns)s"
-msgstr "Er is geen kolom %(name)s in dit bestand. De kolommen zijn: %(columns)s"
+msgstr ""
+"Er is geen kolom %(name)s in dit bestand. De kolommen zijn: %(columns)s"
 
 #. module: pan_accounting
 #. odoo-python
@@ -1296,13 +1398,30 @@ msgstr "Er is geen mislukte herinnering om opnieuw te versturen."
 msgid ""
 "These are paid, blocked or have a payment that is not matched with the bank "
 "yet: %s."
-msgstr "Deze zijn betaald, geblokkeerd of hebben een betaling die nog niet met de bank is afgeletterd: %s."
+msgstr ""
+"Deze zijn betaald, geblokkeerd of hebben een betaling die nog niet met de "
+"bank is afgeletterd: %s."
 
 #. module: pan_accounting
 #. odoo-python
 #: code:addons/pan_accounting/wizards/account_statement_import.py:0
 msgid "These transactions are matched with invoices in the next few minutes."
-msgstr "Deze transacties worden in de komende minuten met facturen afgeletterd."
+msgstr ""
+"Deze transacties worden in de komende minuten met facturen afgeletterd."
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import_qif.py:0
+msgid "This QIF file has no transactions of a bank account."
+msgstr "Dit QIF-bestand bevat geen transacties van een bankrekening."
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import_qif.py:0
+msgid "This QIF file has several bank accounts. Download a file for each."
+msgstr ""
+"Dit QIF-bestand bevat meerdere bankrekeningen. Download per rekening een "
+"bestand."
 
 #. module: pan_accounting
 #. odoo-python
@@ -1310,7 +1429,9 @@ msgstr "Deze transacties worden in de komende minuten met facturen afgeletterd."
 msgid ""
 "This file does not say which bank account it is of. Go to the dashboard and "
 "click Import Statement on the right bank journal."
-msgstr "In dit bestand staat niet van welke bankrekening het is. Ga naar het dashboard en klik op Afschrift importeren bij het juiste bankdagboek."
+msgstr ""
+"In dit bestand staat niet van welke bankrekening het is. Ga naar het "
+"dashboard en klik op Afschrift importeren bij het juiste bankdagboek."
 
 #. module: pan_accounting
 #. odoo-python
@@ -1318,13 +1439,17 @@ msgstr "In dit bestand staat niet van welke bankrekening het is. Ga naar het das
 msgid ""
 "This file has more transactions than this server can import at once. "
 "Download the period in parts, of at most %s transactions each."
-msgstr "Dit bestand heeft meer transacties dan deze server in één keer kan importeren. Download de periode in delen van elk hoogstens %s transacties."
+msgstr ""
+"Dit bestand heeft meer transacties dan deze server in één keer kan "
+"importeren. Download de periode in delen van elk hoogstens %s transacties."
 
 #. module: pan_accounting
 #. odoo-python
 #: code:addons/pan_accounting/models/account_statement_import_camt_parser.py:0
 msgid "This file is damaged or incomplete. Download it again from your bank."
-msgstr "Dit bestand is beschadigd of niet compleet. Download het opnieuw bij je bank."
+msgstr ""
+"Dit bestand is beschadigd of niet compleet. Download het opnieuw bij je "
+"bank."
 
 #. module: pan_accounting
 #. odoo-python
@@ -1349,7 +1474,20 @@ msgstr "Dit boekjaar"
 msgid ""
 "This is an MT940 file. Download the statement from your bank as CAMT.053 "
 "instead."
-msgstr "Dit is een MT940-bestand. Download het afschrift bij je bank als CAMT.053."
+msgstr ""
+"Dit is een MT940-bestand. Download het afschrift bij je bank als CAMT.053."
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import_qif.py:0
+msgid "This is not a date: %s"
+msgstr "Dit is geen datum: %s"
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import_qif.py:0
+msgid "This is not an amount: %s"
+msgstr "Dit is geen bedrag: %s"
 
 #. module: pan_accounting
 #. odoo-python
@@ -1467,8 +1605,3 @@ msgstr "Herinnering"
 #: code:addons/pan_accounting/models/account_payment_line.py:0
 msgid "no bank account"
 msgstr "geen bankrekening"
-
-#. module: pan_accounting
-#: model:ir.model.fields,field_description:pan_accounting.field_account_move_line__pan_no_cash
-msgid "Change in Value Only"
-msgstr "Alleen waardeverandering"

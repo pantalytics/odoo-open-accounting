@@ -10,6 +10,7 @@ from . import (
     account_statement_import_camt_parser,
     account_statement_import_sheet_mapping,
     arrange,
+    bank_checks,
     branch_ledgers,
     credit_control_run,
     crossovered_budget_lines,

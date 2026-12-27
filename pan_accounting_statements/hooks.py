@@ -25,3 +25,7 @@ def uninstall_hook(env):
             [*ours, ("model", "=", records._name), ("res_id", "in", records.ids)]
         )
     kept.unlink()
+    # The forecast is our own code: in a report that stays it would be an error.
+    env["mis.report.kpi.expression"].search(
+        [("name", "like", "due_within(")]
+    ).kpi_id.unlink()

@@ -9,7 +9,7 @@
     "website": "https://github.com/pantalytics/odoo-open-accounting",
     "license": "LGPL-3",
     "depends": ["pan_accounting"],
-    "data": ["data/mis_reports.xml"],
+    "data": ["data/mis_reports.xml", "data/cash_forecast.xml"],
     "uninstall_hook": "uninstall_hook",
     # Part of Open Accounting: comes with it.
     "auto_install": True,

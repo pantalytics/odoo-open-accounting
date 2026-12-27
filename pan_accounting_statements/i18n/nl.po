@@ -68,6 +68,11 @@ msgid "Change in Cash"
 msgstr "Verandering in liquide middelen"
 
 #. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_value_changes
+msgid "Changes in Value of Assets"
+msgstr "Waardeveranderingen van activa"
+
+#. module: pan_accounting_statements
 #: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_purchases
 msgid "Costs and Expenses"
 msgstr "Kosten"
@@ -91,6 +96,11 @@ msgstr "Kortlopende schulden"
 #: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_depreciation
 msgid "Depreciation"
 msgstr "Afschrijving"
+
+#. module: pan_accounting_statements
+#: model:ir.model.fields,field_description:pan_accounting_statements.field_mis_report__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
 
 #. module: pan_accounting_statements
 #: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_equity
@@ -121,6 +131,11 @@ msgid "Gross Profit Margin"
 msgstr "Brutomarge"
 
 #. module: pan_accounting_statements
+#: model:ir.model.fields,field_description:pan_accounting_statements.field_mis_report__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_accounting_statements
 #: model:mis.report.instance.period,name:pan_accounting_statements.mis_instance_cash_flow_4
 #: model:mis.report.instance.period,name:pan_accounting_statements.mis_instance_summary_4
 msgid "Last fiscal year"
@@ -141,6 +156,11 @@ msgstr "Af: afschrijving"
 #: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_loans
 msgid "Loans and Other Non-current Liabilities"
 msgstr "Leningen en andere langlopende schulden"
+
+#. module: pan_accounting_statements
+#: model:ir.model,name:pan_accounting_statements.model_mis_report
+msgid "MIS Report Template"
+msgstr "Rapportsjabloon"
 
 #. module: pan_accounting_statements
 #: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_result
@@ -189,6 +209,11 @@ msgid "Revenue"
 msgstr "Omzet"
 
 #. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_cash_forecast
+msgid "Short-Term Cash Forecast (30 days)"
+msgstr "Kasprognose korte termijn (30 dagen)"
+
+#. module: pan_accounting_statements
 #: model:mis.report,description:pan_accounting_statements.mis_report_summary
 msgid "The figures of a period at a glance."
 msgstr "De cijfers van een periode in één oogopslag."
@@ -214,8 +239,3 @@ msgstr "Totaal activa"
 #: model:mis.report,description:pan_accounting_statements.mis_report_cash_flow
 msgid "Where the cash of a period came from and went to."
 msgstr "Waar het geld van een periode vandaan kwam en heen ging."
-
-#. module: pan_accounting_statements
-#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_value_changes
-msgid "Changes in Value of Assets"
-msgstr "Waardeveranderingen van activa"

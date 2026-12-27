@@ -282,6 +282,11 @@ msgid "Bank Account of the Bill"
 msgstr ""
 
 #. module: pan_accounting
+#: model:ir.model,name:pan_accounting.model_account_bank_statement
+msgid "Bank Statement"
+msgstr ""
+
+#. module: pan_accounting
 #: model:ir.model,name:pan_accounting.model_account_statement_import_sheet_mapping
 msgid "Bank Statement Import Sheet Mapping"
 msgstr ""
@@ -361,6 +366,11 @@ msgstr ""
 #. module: pan_accounting
 #: model_terms:ir.ui.view,arch_db:pan_accounting.pan_lock_exception_form
 msgid "Cancel"
+msgstr ""
+
+#. module: pan_accounting
+#: model:ir.model.fields,field_description:pan_accounting.field_account_move_line__pan_no_cash
+msgid "Change in Value Only"
 msgstr ""
 
 #. module: pan_accounting
@@ -502,6 +512,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting.field_account_asset__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_asset_line__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_asset_remove__display_name
+#: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement_line__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_chart_template__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_financial_report_abstract_wizard__display_name
@@ -723,6 +734,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting.field_account_asset__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_asset_line__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_asset_remove__id
+#: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement_line__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_chart_template__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_financial_report_abstract_wizard__id
@@ -913,6 +925,11 @@ msgid "Message Notifications"
 msgstr ""
 
 #. module: pan_accounting
+#: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement__pan_gap
+msgid "Missing Before"
+msgstr ""
+
+#. module: pan_accounting
 #: model_terms:ir.ui.view,arch_db:pan_accounting.sheet_mapping_form
 msgid "Money in column"
 msgstr ""
@@ -1076,6 +1093,19 @@ msgid "Period type"
 msgstr ""
 
 #. module: pan_accounting
+#: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement_line__pan_possible_duplicate
+msgid "Possible Duplicate"
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/bank_checks.py:0
+#: model_terms:ir.ui.view,arch_db:pan_accounting.account_journal_dashboard_duplicates
+#: model_terms:ir.ui.view,arch_db:pan_accounting.bank_statement_line_search_duplicate
+msgid "Possible Duplicates"
+msgstr ""
+
+#. module: pan_accounting
 #: model_terms:ir.ui.view,arch_db:pan_accounting.account_asset_compute_view_form
 msgid "Post"
 msgstr ""
@@ -1110,6 +1140,11 @@ msgid "Purchase Lock Date"
 msgstr ""
 
 #. module: pan_accounting
+#: model_terms:ir.ui.view,arch_db:pan_accounting.account_statement_import_form_qif
+msgid "QIF"
+msgstr ""
+
+#. module: pan_accounting
 #: model:ir.model.fields.selection,name:pan_accounting.selection__credit_control_communication__send_state__queued
 #: model_terms:ir.ui.view,arch_db:pan_accounting.credit_control_communication_search_failed
 msgid "Queued"
@@ -1128,6 +1163,11 @@ msgstr ""
 #. module: pan_accounting
 #: model:ir.model.fields,field_description:pan_accounting.field_account_statement_import_sheet_mapping__amount_debit_column
 msgid "Received column"
+msgstr ""
+
+#. module: pan_accounting
+#: model_terms:ir.ui.view,arch_db:pan_accounting.bank_statement_line_duplicate_tree
+msgid "Reconciled"
 msgstr ""
 
 #. module: pan_accounting
@@ -1252,6 +1292,12 @@ msgstr ""
 
 #. module: pan_accounting
 #. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import_qif.py:0
+msgid "The last transaction of this file is not complete."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
 #: code:addons/pan_accounting/wizards/account_lock_exception.py:0
 msgid "The lock date during the exception has to be before %s."
 msgstr ""
@@ -1262,6 +1308,13 @@ msgstr ""
 msgid ""
 "The selected companies keep their books in different currencies. Select "
 "companies with the same currency."
+msgstr ""
+
+#. module: pan_accounting
+#: model:ir.model.fields,help:pan_accounting.field_account_bank_statement__pan_gap
+msgid ""
+"The starting balance less the ending balance of the statement before it, and"
+" less the transactions in between that are on no statement."
 msgstr ""
 
 #. module: pan_accounting
@@ -1300,6 +1353,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_accounting/wizards/account_statement_import.py:0
 msgid "These transactions are matched with invoices in the next few minutes."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import_qif.py:0
+msgid "This QIF file has no transactions of a bank account."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import_qif.py:0
+msgid "This QIF file has several bank accounts. Download a file for each."
 msgstr ""
 
 #. module: pan_accounting
@@ -1347,6 +1412,18 @@ msgstr ""
 msgid ""
 "This is an MT940 file. Download the statement from your bank as CAMT.053 "
 "instead."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import_qif.py:0
+msgid "This is not a date: %s"
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import_qif.py:0
+msgid "This is not an amount: %s"
 msgstr ""
 
 #. module: pan_accounting
@@ -1464,9 +1541,4 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_accounting/models/account_payment_line.py:0
 msgid "no bank account"
-msgstr ""
-
-#. module: pan_accounting
-#: model:ir.model.fields,field_description:pan_accounting.field_account_move_line__pan_no_cash
-msgid "Change in Value Only"
 msgstr ""
