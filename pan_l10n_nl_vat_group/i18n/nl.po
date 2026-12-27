@@ -257,11 +257,6 @@ msgid "Within the VAT group"
 msgstr "Binnen de fiscale eenheid"
 
 #. module: pan_l10n_nl_vat_group
-#: model:ir.model.fields,help:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group_member__vat
-msgid "You can use '/' to indicate that the customer has no Tax ID."
-msgstr "Gebruik '/' als de klant geen btw-nummer heeft."
-
-#. module: pan_l10n_nl_vat_group
 #. odoo-python
 #: code:addons/pan_l10n_nl_vat_group/models/vat_group.py:0
 msgid "You have no access to all companies of this VAT group."

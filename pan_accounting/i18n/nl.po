@@ -1721,6 +1721,11 @@ msgid "Wizard to Update Accounting Lock Dates"
 msgstr "Wizard vergrendelingsdatums bijwerken"
 
 #. module: pan_accounting
+#: model:ir.model,name:pan_accounting.model_account_payment_line_create
+msgid "Wizard to create payment lines"
+msgstr "Betaalregels maken"
+
+#. module: pan_accounting
 #. odoo-python
 #: code:addons/pan_accounting/wizards/account_lock_exception.py:0
 msgid "You have no access to %s."
