@@ -242,6 +242,63 @@ class TestBudgetPurchase(BudgetCommon):
         order.order_line.product_qty = 1
         self.assertEqual(self.amounts(budget), [(110, 110)])
 
+    def credit(self, bill, **vals):
+        """The Credit Note button on a bill, and what is typed on it before posting"""
+        wizard = (
+            self.env["account.move.reversal"]
+            .with_context(active_model="account.move", active_ids=bill.ids)
+            .create({"date": "2024-05-01", "journal_id": bill.journal_id.id})
+        )
+        note = self.env["account.move"].browse(wizard.refund_moves()["res_id"])
+        note.invoice_line_ids.write(vals)
+        note.invoice_date = "2024-05-01"
+        note.action_post()
+        return note
+
+    def test_credit_note_for_the_price(self):
+        """What a lower price gives back is no reason to expect another bill"""
+        full = {self.key(self.a): 100}
+        for bill_price, note, wanted, over in (
+            (100, {"price_unit": 10}, (900, 900), False),
+            (100, {"quantity": 3}, (700, 1000), False),
+            # The bill was dearer: goods go back at the price of the bill, or the order
+            (110, {"quantity": 3}, (770, 1070), False),
+            (110, {"quantity": 3, "price_unit": 100}, (800, 1100), False),
+            (110, {"price_unit": 10}, (1000, 1000), False),
+        ):
+            with self.subTest(price=bill_price, note=note):
+                budget = self.budget([({self.col_p: self.a.id}, 1500)])
+                order = self.order(100, full, qty=10)
+                self.credit(self.bill(order, 10, price=bill_price), **note)
+                self.assertEqual(self.amounts(budget), [wanted])
+                left = Fraction(wanted[1] - wanted[0], 1000)
+                self.assertAlmostEqual(
+                    order.order_line._pan_unbilled(), float(left), places=6
+                )
+                more = self.order(300, full, confirm=False)
+                self.assertEqual(more.order_line.pan_over_budget, over)
+                budget.action_budget_cancel()
+                (order.invoice_ids | order.invoice_ids.reversal_move_ids).button_draft()
+                order.invoice_ids.button_cancel()
+                order.button_cancel()
+
+    def test_credit_note_in_dozens_and_dollars(self):
+        budget = self.budget([({self.col_p: self.a.id}, 5000)])
+        order = self.order(
+            2400,
+            {self.key(self.a): 100},
+            qty=1,
+            product_uom_id=self.dozen.id,
+            currency=self.foreign,
+        )
+        # 12 pieces of 200 at 2 to 1 are 1,200
+        bill = self.bill(order, 12, price=200, product_uom_id=self.unit.id)
+        self.assertEqual(self.amounts(budget), [(1200, 1200)])
+        self.credit(bill, price_unit=20)
+        self.assertEqual(self.amounts(budget), [(1080, 1080)])
+        self.credit(bill, quantity=3)
+        self.assertEqual(self.amounts(budget), [(780, 1080)])
+
     def test_cancelled(self):
         budget = self.budget([({self.col_p: self.a.id}, 1000)])
         order = self.order(100, {self.key(self.a): 100})

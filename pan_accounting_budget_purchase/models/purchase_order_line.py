@@ -113,6 +113,8 @@ class PurchaseOrderLine(models.Model):
             move = item.move_id
             if move.state != "posted" and move.payment_state != "invoicing_legacy":
                 continue
+            if move.move_type == "in_refund" and self._pan_only_price(item):
+                continue
             quantity = item.product_uom_id._compute_quantity(
                 item.quantity, self.product_uom_id, round=False
             )
@@ -120,6 +122,39 @@ class PurchaseOrderLine(models.Model):
         if not self.product_qty:
             return 0.0
         return max(1 - billed / self.product_qty, 0.0)
+
+    def _pan_only_price(self, item):
+        """A credit note at another price than its bill and the order makes the bill cheaper:
+        nothing went back. The report does the same in SQL."""
+        move, order = item.move_id, self._origin.order_id
+        known = [
+            line
+            for line in move.reversed_entry_id.invoice_line_ids
+            if line.purchase_line_id == self._origin and line.quantity
+        ]
+        if not known:
+            return False
+        prices = [
+            (line.price_subtotal / line.quantity, line.product_uom_id) for line in known
+        ]
+        if move.currency_id == order.currency_id and self._origin.product_qty:
+            prices.append(
+                (
+                    self._origin.price_subtotal / self._origin.product_qty,
+                    self._origin.product_uom_id,
+                )
+            )
+        return all(
+            abs(
+                item.price_subtotal
+                - price
+                * item.product_uom_id._compute_quantity(
+                    item.quantity, unit, round=False
+                )
+            )
+            > 1.1 * move.currency_id.rounding
+            for price, unit in prices
+        )
 
     def _pan_budget_share(self, budget_line):
         """The part of this order line that is for a budget line, or None."""

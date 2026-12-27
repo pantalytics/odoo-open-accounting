@@ -438,6 +438,7 @@ BA: `pan_accounting_budget_analytic` and `pan_accounting_budget_purchase`. BF: `
 | BA5 | buyer without accounting | an order over the budget | red line, no error | unit TestBudgetPurchase |
 | BA6 | administrator | installs over an approved budget, uninstalls with open and revised budgets, installs again | the old amounts are the same, nothing is lost | by hand, 27-12-2026; unit test_install_over_open_budgets |
 | BA7 | bookkeeper | an order confirmed on 31 December, 23:30 UTC, in Amsterdam | counts in January | unit TestBudgetPurchase |
+| BA8 | bookkeeper | a credit note that only lowers the price of a bill, or that takes goods back | the first gives nothing back to the order, the second does | unit TestBudgetPurchase |
 | BF1 | bookkeeper | 60 random amounts over random periods, up to 20 months, with parts of months | the months add up to the cent, none is more than a cent off | unit TestBudgetFinancial |
 | BF2 | bookkeeper | two budgets of April to March, 40 entries, 13 periods that start and end in a month | actual, budget, difference and % equal to our own sum per day | unit TestBudgetFinancial |
 | BF3 | bookkeeper | a budget on the bank and revenue in the balance sheet, also in the next year | opening balance plus budget; both sides equal | unit TestBudgetFinancial |

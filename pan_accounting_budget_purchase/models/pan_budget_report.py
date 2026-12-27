@@ -15,8 +15,10 @@ class PanBudgetReport(models.Model):
             "state",
             "date_approve",
             "company_id",
+            "currency_id",
             "currency_rate",
         ],
+        "account.move": ["reversed_entry_id", "currency_id", "move_type", "state"],
         "purchase.order.line": [
             "analytic_distribution",
             "product_qty",
@@ -24,7 +26,12 @@ class PanBudgetReport(models.Model):
             "pan_budget_cost",
             "pan_budget_account_id",
         ],
-        "account.move.line": ["quantity", "product_uom_id", "purchase_line_id"],
+        "account.move.line": [
+            "quantity",
+            "price_subtotal",
+            "product_uom_id",
+            "purchase_line_id",
+        ],
     }
 
     source = fields.Selection(
@@ -104,10 +111,12 @@ class PanBudgetReport(models.Model):
                     -- Drafts are not achieved yet, so here they are not billed yet.
                     SELECT COALESCE(SUM(
                         aml.quantity * COALESCE(amu.factor / NULLIF(pou.factor, 0), 1)
-                        * CASE am.move_type WHEN 'in_refund' THEN -1 ELSE 1 END
+                        * CASE WHEN am.move_type != 'in_refund' THEN 1
+                               WHEN %(only_price)s THEN 0 ELSE -1 END
                     ), 0) AS quantity
                       FROM account_move_line aml
                       JOIN account_move am ON am.id = aml.move_id
+                      JOIN res_currency amc ON amc.id = am.currency_id
                       LEFT JOIN uom_uom amu ON amu.id = aml.product_uom_id
                      WHERE aml.purchase_line_id = pol.id
                        AND am.move_type IN ('in_invoice', 'in_refund')
@@ -120,6 +129,7 @@ class PanBudgetReport(models.Model):
                 ) cost
                 """,
                 company=self._pan_same_company(SQL("po.company_id")),
+                only_price=self._pan_only_price(),
                 distribution=distribution,
             ),
             where=SQL(
@@ -132,6 +142,23 @@ class PanBudgetReport(models.Model):
                 day,
                 analytic,
             ),
+        )
+
+    def _pan_only_price(self):
+        """A credit note at another price than its bill and the order makes the bill cheaper:
+        nothing went back. The same as `_pan_only_price` of a journal item."""
+        return SQL(
+            """COALESCE((
+                SELECT BOOL_AND(ABS(aml.price_subtotal - aml.quantity
+                    * COALESCE(amu.factor / NULLIF(billu.factor, 0), 1)
+                    * bill.price_subtotal / bill.quantity) > 1.1 * amc.rounding)
+                  FROM account_move_line bill
+                  LEFT JOIN uom_uom billu ON billu.id = bill.product_uom_id
+                 WHERE bill.move_id = am.reversed_entry_id
+                   AND bill.purchase_line_id = pol.id AND bill.quantity != 0
+            ), FALSE) AND (am.currency_id != po.currency_id OR ABS(aml.price_subtotal
+                - aml.quantity * COALESCE(amu.factor / NULLIF(pou.factor, 0), 1)
+                * pol.price_subtotal / pol.product_qty) > 1.1 * amc.rounding)"""
         )
 
     def _pan_downpayments(self, kind, accounts):
