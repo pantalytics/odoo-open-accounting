@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="pan_closing_close_form" model="ir.ui.view">
+        <field name="model">pan.closing.close</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="closing_id" string="Period" />
+                    <field name="can_lock" invisible="1" />
+                    <field name="can_lock_tax" invisible="1" />
+                    <field name="date_to" string="Lock Date" invisible="not can_lock and not can_lock_tax" />
+                    <field name="lock" invisible="not can_lock" />
+                    <field name="lock_tax" invisible="not can_lock_tax" />
+                </group>
+                <separator string="Still Open" invisible="not check_ids" />
+                <field name="check_ids" invisible="not check_ids" nolabel="1" readonly="1">
+                    <list>
+                        <field name="name" />
+                        <field name="result" />
+                        <field name="status" widget="badge" decoration-warning="status == 'todo'" decoration-danger="status == 'anomaly'" />
+                    </list>
+                    <kanban>
+                        <templates>
+                            <t t-name="card">
+                                <field name="name" class="fw-bold" />
+                                <field name="result" />
+                            </t>
+                        </templates>
+                    </kanban>
+                </field>
+                <footer>
+                    <button name="action_close" type="object" string="Close" class="btn-primary" invisible="check_ids" data-hotkey="q" />
+                    <button name="action_close" type="object" string="Close Anyway" class="btn-primary" invisible="not check_ids" data-hotkey="q" />
+                    <button string="Discard" special="cancel" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="pan_closing_reopen_form" model="ir.ui.view">
+        <field name="model">pan.closing.reopen</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="closing_id" string="Period" />
+                    <field name="reason" />
+                </group>
+                <footer>
+                    <button name="action_reopen" type="object" string="Reopen" class="btn-primary" data-hotkey="q" />
+                    <button string="Discard" special="cancel" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

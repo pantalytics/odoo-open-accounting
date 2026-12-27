@@ -1,0 +1,381 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_partner_statement
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "1 - 30 Days"
+msgstr "1 - 30 dagen"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "1 Month"
+msgstr "1 maand"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "2 Months"
+msgstr "2 maanden"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "3 Months"
+msgstr "3 maanden"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "31 - 60 Days"
+msgstr "31 - 60 dagen"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "4 Months"
+msgstr "4 maanden"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "61 - 90 Days"
+msgstr "61 - 90 dagen"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "91 - 120 Days"
+msgstr "91 - 120 dagen"
+
+#. module: pan_accounting_partner_statement
+#: model:mail.template,body_html:pan_accounting_partner_statement.mail_template_statement
+msgid ""
+"<div>\n"
+"                    <p>Dear <t t-out=\"object.name or ''\">customer</t>,</p>\n"
+"                    <p>Attached is the statement of your account up to <t t-out=\"ctx.get('pan_date') or ''\">31 December 2025</t>.</p>\n"
+"                    <p>If you paid in the meantime, you do not have to do anything.</p>\n"
+"                    <p>Kind regards,<br/><t t-out=\"ctx.get('pan_company') or user.company_id.name\">Your company</t></p>\n"
+"                </div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"                    <p>Beste <t t-out=\"object.name or ''\">klant</t>,</p>\n"
+"                    <p>Hierbij ontvangt u het overzicht van uw openstaande posten tot en met <t t-out=\"ctx.get('pan_date') or ''\">31 december 2025</t>.</p>\n"
+"                    <p>Heeft u intussen betaald? Dan hoeft u niets te doen.</p>\n"
+"                    <p>Met vriendelijke groet,<br/><t t-out=\"ctx.get('pan_company') or user.company_id.name\">Uw bedrijf</t></p>\n"
+"                </div>\n"
+"            "
+
+#. module: pan_accounting_partner_statement
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.view_partner_form
+msgid "<span class=\"o_stat_text\">Partner Ledger</span>"
+msgstr "<span class=\"o_stat_text\">Relatiekaart</span>"
+
+#. module: pan_accounting_partner_statement
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.view_partner_form
+msgid "<span class=\"o_stat_text\">Statement</span>"
+msgstr "<span class=\"o_stat_text\">Overzicht</span>"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "Aging on %(ending_date)s, in %(currency)s"
+msgstr "Ouderdom op %(ending_date)s, in %(currency)s"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "Choose one of your own companies."
+msgstr "Kies een van je eigen bedrijven."
+
+#. module: pan_accounting_partner_statement
+#: model:ir.model,name:pan_accounting_partner_statement.model_res_partner
+msgid "Contact"
+msgstr "Relatie"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_activity_statement_wizard__partner_ids
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_detailed_activity_statement_wizard__partner_ids
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_outstanding_statement_wizard__partner_ids
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_statement_common_wizard__partner_ids
+msgid "Contacts"
+msgstr "Relaties"
+
+#. module: pan_accounting_partner_statement
+#: model:mail.template,name:pan_accounting_partner_statement.mail_template_statement
+msgid "Customer Statement"
+msgstr "Klantoverzicht"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.ui.menu,name:pan_accounting_partner_statement.menu_statement
+msgid "Customer Statements"
+msgstr "Klantoverzichten"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.actions.act_window,name:pan_accounting_partner_statement.detailed
+msgid "Detailed Statement"
+msgstr "Gedetailleerd overzicht"
+
+#. module: pan_accounting_partner_statement
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.activity_statement_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.detailed_activity_statement_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.outstanding_statement_form
+msgid "Discard"
+msgstr "Annuleren"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_report_partner_statement_activity_statement__display_name
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_report_partner_statement_outstanding_statement__display_name
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_res_partner__display_name
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_statement_common__display_name
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_statement_common_wizard__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: pan_accounting_partner_statement
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.activity_statement_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.detailed_activity_statement_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.outstanding_statement_form
+msgid "Everybody with open items"
+msgstr "Iedereen met openstaande posten"
+
+#. module: pan_accounting_partner_statement
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.activity_statement_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.detailed_activity_statement_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.outstanding_statement_form
+msgid "Export XLSX"
+msgstr "Exporteren naar XLSX"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_report_partner_statement_activity_statement__id
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_report_partner_statement_outstanding_statement__id
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_res_partner__id
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_statement_common__id
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_statement_common_wizard__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_activity_statement_wizard__is_sent
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_detailed_activity_statement_wizard__is_sent
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_outstanding_statement_wizard__is_sent
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_statement_common_wizard__is_sent
+msgid "Is Sent"
+msgstr "Is verzonden"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/wizards/statement_common.py:0
+msgid "No email address: %s."
+msgstr "Geen e-mailadres: %s."
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "Not Due"
+msgstr "Niet vervallen"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/wizards/statement_common.py:0
+msgid "Nothing is open."
+msgstr "Er staat niets open."
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "Older"
+msgstr "Ouder"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/wizards/statement_common.py:0
+msgid "Only a statement to a customer can be sent."
+msgstr "Alleen een overzicht voor een klant kan verzonden worden."
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "Open on %(ending_date)s, in %(currency)s"
+msgstr "Openstaand op %(ending_date)s, in %(currency)s"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "Over 120 Days"
+msgstr "Meer dan 120 dagen"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.model,name:pan_accounting_partner_statement.model_report_partner_statement_activity_statement
+msgid "Partner Activity Statement"
+msgstr "Overzicht mutaties"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_activity_statement_wizard__partner_count
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_detailed_activity_statement_wizard__partner_count
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_outstanding_statement_wizard__partner_count
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_statement_common_wizard__partner_count
+msgid "Partner Count"
+msgstr "Aantal relaties"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.actions.act_window,name:pan_accounting_partner_statement.partner_ledger
+#: model:ir.ui.menu,name:pan_accounting_partner_statement.menu_partner_ledger
+msgid "Partner Ledger"
+msgstr "Relatiekaart"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.model,name:pan_accounting_partner_statement.model_report_partner_statement_outstanding_statement
+msgid "Partner Outstanding Statement"
+msgstr "Overzicht openstaande posten"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "Payment"
+msgstr "Betaling"
+
+#. module: pan_accounting_partner_statement
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.activity_statement_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.detailed_activity_statement_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.outstanding_statement_form
+msgid "Print PDF"
+msgstr "PDF afdrukken"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/wizards/statement_common.py:0
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.activity_statement_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.detailed_activity_statement_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.outstanding_statement_form
+msgid "Send"
+msgstr "Verzenden"
+
+#. module: pan_accounting_partner_statement
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.activity_statement_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.detailed_activity_statement_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.outstanding_statement_form
+msgid "Send each of these contacts a statement by email?"
+msgstr "Elk van deze relaties een overzicht per e-mail sturen?"
+
+#. module: pan_accounting_partner_statement
+#: model:mail.template,description:pan_accounting_partner_statement.mail_template_statement
+msgid "Sent with the statement of a customer"
+msgstr "Wordt verzonden met het overzicht van een klant"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/wizards/statement_common.py:0
+msgid "Statement"
+msgstr "Overzicht"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.model,name:pan_accounting_partner_statement.model_statement_common
+msgid "Statement Reports Common"
+msgstr "Overzichten algemeen"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.model,name:pan_accounting_partner_statement.model_statement_common_wizard
+msgid "Statement Reports Common Wizard"
+msgstr "Wizard overzichten algemeen"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "Statement from %(starting_date)s to %(ending_date)s, in %(currency)s"
+msgstr ""
+"Overzicht van %(starting_date)s tot en met %(ending_date)s, in %(currency)s"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.actions.act_window,name:pan_accounting_partner_statement.outstanding
+msgid "Statement of Open Items"
+msgstr "Overzicht openstaande posten"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.actions.act_window,name:pan_accounting_partner_statement.activity
+msgid "Statement of Transactions"
+msgstr "Overzicht mutaties"
+
+#. module: pan_accounting_partner_statement
+#: model:mail.template,subject:pan_accounting_partner_statement.mail_template_statement
+msgid "Statement of {{ ctx.get('pan_company') or user.company_id.name }}"
+msgstr "Overzicht van {{ ctx.get('pan_company') or user.company_id.name }}"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "Statement up to %(ending_date)s, in %(currency)s"
+msgstr "Overzicht tot en met %(ending_date)s, in %(currency)s"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "Statements are for Accounting."
+msgstr "Overzichten zijn voor Boekhouding."
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/wizards/statement_common.py:0
+msgid "Statements sent: %s."
+msgstr "Verzonden overzichten: %s."
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "Still open on %(ending_date)s, in %(currency)s"
+msgstr "Nog openstaand op %(ending_date)s, in %(currency)s"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/wizards/statement_common.py:0
+msgid "The email template of the statement is gone."
+msgstr "Het e-mailsjabloon van het overzicht is verwijderd."
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/wizards/statement_common.py:0
+msgid "These statements are sent already."
+msgstr "Deze overzichten zijn al verzonden."
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "Total"
+msgstr "Totaal"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid ""
+"Vendor statement from %(starting_date)s to %(ending_date)s, in %(currency)s"
+msgstr ""
+"Leveranciersoverzicht van %(starting_date)s tot en met %(ending_date)s, in "
+"%(currency)s"
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
+msgid "Vendor statement up to %(ending_date)s, in %(currency)s"
+msgstr "Leveranciersoverzicht tot en met %(ending_date)s, in %(currency)s"
+
+#. module: pan_accounting_partner_statement
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.activity_statement_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.detailed_activity_statement_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.outstanding_statement_form
+msgid "View"
+msgstr "Bekijken"
