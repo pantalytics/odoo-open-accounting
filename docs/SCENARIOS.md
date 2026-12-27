@@ -21,6 +21,7 @@ The rows BE1 to BE14, of the Belgian return, are in [BELGIUM.md](BELGIUM.md).
 | M6 | bookkeeper | looks for the VAT return after ours was deleted | OCA's menu shows | unit TestDutchBooks |
 | M7 | administrator | opens every menu | no error | browser |
 | M8 | read-only, invoicing, bookkeeper | opens the list and the first record, or a new form, of every accounting menu of the installed modules | no error | unit TestRoleWalk |
+| M9 | administrator | updates with the old headings, with a menu that was moved, with a heading that was deleted | the returns are under Taxes & Fiscal; what somebody moved stays | unit TestMenus, test_upgrade_puts_the_returns_together, test_upgrade_leaves_what_was_moved, test_upgrade_after_the_heading_was_moved_or_deleted |
 
 ## Bank files
 
