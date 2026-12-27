@@ -66,3 +66,14 @@ class AccountJournal(models.Model):
             except UserError:
                 # No chart of accounts yet: asked for at the first order
                 continue
+
+    def _pan_fee_account(self):
+        """Where the bank's fee goes: the account of the journal, or that of the bank fees
+        in the chart of accounts."""
+        self.ensure_one()
+        account = self.default_expense_account_id
+        if account:
+            return account
+        template = self.env["account.chart.template"].with_company(self.company_id)
+        model = template.ref("bank_fees_reco", raise_if_not_found=False)
+        return model.line_ids.account_id[:1] if model else account

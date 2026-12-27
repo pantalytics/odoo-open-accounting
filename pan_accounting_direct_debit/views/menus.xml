@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <data noupdate="1">
+        <record id="menu_direct_debit" model="ir.ui.menu" forcecreate="0">
+            <field name="name">Direct Debits</field>
+            <field name="parent_id" ref="account.menu_finance_receivables" />
+            <field name="sequence">60</field>
+        </record>
+    </data>
+    <function model="res.company" name="_pan_arrange_direct_debit" />
+</odoo>

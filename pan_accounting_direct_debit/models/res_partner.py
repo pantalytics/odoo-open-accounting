@@ -7,6 +7,11 @@ from odoo import api, models
 class ResPartner(models.Model):
     _inherit = "res.partner"
 
+    @api.depends(
+        "commercial_partner_id.bank_ids.mandate_ids.state",
+        "commercial_partner_id.bank_ids.mandate_ids.last_debit_date",
+        "commercial_partner_id.bank_ids.mandate_ids.pan_end_date",
+    )
     @api.depends_context("company")
     def _compute_valid_mandate_id(self):
         """OCA takes the first one it meets, also one that has ended"""

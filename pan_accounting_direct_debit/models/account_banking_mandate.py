@@ -187,14 +187,7 @@ class AccountBankingMandate(models.Model):
             partner = mandate.partner_id.with_company(mandate.company_id)
             if partner.property_inbound_payment_method_line_id:
                 continue
-            method = self.env["account.payment.method.line"].search(
-                [
-                    ("company_id", "=", mandate.company_id.id),
-                    ("payment_method_id.code", "=", "sepa_direct_debit"),
-                    ("journal_id.active", "=", True),
-                ],
-                limit=1,
-            )
+            method = mandate._pan_methods()[:1]
             if method:
                 partner.sudo().property_inbound_payment_method_line_id = method
         return result
@@ -234,3 +227,35 @@ class AccountBankingMandate(models.Model):
                         mandate.display_name,
                     )
                 )
+
+    def _pan_memory(self):
+        """What a collection changes, to put it back when it did not happen"""
+        self.ensure_one()
+        return {
+            "last_debit_date": self.last_debit_date
+            and fields.Date.to_string(self.last_debit_date),
+            "state": self.state,
+            "pan_collected": self.pan_collected,
+            "pan_account_changed": self.pan_account_changed,
+        }
+
+    def _pan_methods(self):
+        return self.env["account.payment.method.line"].search(
+            [
+                ("company_id", "=", self.company_id.id),
+                ("payment_method_id.code", "=", "sepa_direct_debit"),
+                ("journal_id.active", "=", True),
+            ]
+        )
+
+    def _pan_creditor_identifier(self):
+        """On the form the customer signs: that of the bank that will collect"""
+        self.ensure_one()
+        method = self._pan_methods()
+        partner = self.partner_id.with_company(self.company_id)
+        line = partner.property_inbound_payment_method_line_id & method or method[:1]
+        return (
+            line._pan_creditor_identifier()
+            if line
+            else self.company_id.sepa_creditor_identifier
+        )

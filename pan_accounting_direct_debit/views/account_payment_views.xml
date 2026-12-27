@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="view_account_payment_form" model="ir.ui.view">
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form" />
+        <field name="arch" type="xml">
+            <header position="inside">
+                <button
+                    name="action_pan_return"
+                    type="object"
+                    string="Returned by the Bank"
+                    invisible="not pan_can_return"
+                    groups="account_payment_batch_oca.group_account_payment"
+                />
+            </header>
+            <field name="memo" position="after">
+                <field name="pan_return_id" invisible="not pan_return_id" />
+            </field>
+        </field>
+    </record>
+    <record id="account_payment_order_form" model="ir.ui.view">
+        <field name="model">account.payment.order</field>
+        <field name="inherit_id" ref="account_payment_batch_oca.account_payment_order_form" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//field[@name='payment_ids']"
+                position="attributes"
+            >
+                <attribute name="nolabel">1</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_account_payment_tree_payment_order" model="ir.ui.view">
+        <field name="model">account.payment</field>
+        <field
+            name="inherit_id"
+            ref="account_payment_batch_oca.view_account_payment_tree_payment_order"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="pan_return_id" optional="show" />
+                <field name="pan_can_return" column_invisible="1" />
+                <button
+                    name="action_pan_return"
+                    type="object"
+                    icon="fa-undo"
+                    string="Returned by the Bank"
+                    invisible="not pan_can_return"
+                    groups="account_payment_batch_oca.group_account_payment"
+                />
+            </xpath>
+        </field>
+    </record>
+    <record id="account_payment_method_line_form" model="ir.ui.view">
+        <field name="model">account.payment.method.line</field>
+        <field
+            name="inherit_id"
+            ref="account_payment_sepa_direct_debit.account_payment_method_line_form"
+        />
+        <field name="arch" type="xml">
+            <field name="sepa_creditor_identifier" position="after">
+                <field name="pan_is_direct_debit" invisible="1" />
+                <field name="pan_lead_days" invisible="not pan_is_direct_debit" />
+                <field name="pan_notice_days" invisible="not pan_is_direct_debit" />
+            </field>
+        </field>
+    </record>
+</odoo>

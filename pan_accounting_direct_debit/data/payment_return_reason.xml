@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<!-- The ISO 20022 codes that banks give in SEPA direct debit, in our own words -->
+<odoo noupdate="1">
+    <record id="reason_ac01" model="payment.return.reason">
+        <field name="code">AC01</field>
+        <field name="name">The account number is wrong or does not exist</field>
+        <field name="pan_ends_mandate" eval="True" />
+    </record>
+    <record id="reason_ac04" model="payment.return.reason">
+        <field name="code">AC04</field>
+        <field name="name">The account is closed</field>
+        <field name="pan_ends_mandate" eval="True" />
+    </record>
+    <record id="reason_ac06" model="payment.return.reason">
+        <field name="code">AC06</field>
+        <field name="name">The account is blocked</field>
+        <field name="pan_ends_mandate" eval="True" />
+    </record>
+    <record id="reason_ac13" model="payment.return.reason">
+        <field name="code">AC13</field>
+        <field name="name">The account is of a consumer, and the mandate is B2B</field>
+        <field name="pan_ends_mandate" eval="True" />
+    </record>
+    <record id="reason_ag01" model="payment.return.reason">
+        <field name="code">AG01</field>
+        <field name="name">Direct debit is not allowed on this account</field>
+        <field name="pan_ends_mandate" eval="True" />
+    </record>
+    <record id="reason_ag02" model="payment.return.reason">
+        <field name="code">AG02</field>
+        <field name="name">The bank does not know this kind of transaction</field>
+    </record>
+    <record id="reason_am04" model="payment.return.reason">
+        <field name="code">AM04</field>
+        <field name="name">Not enough money on the account</field>
+    </record>
+    <record id="reason_am05" model="payment.return.reason">
+        <field name="code">AM05</field>
+        <field name="name">Collected twice</field>
+    </record>
+    <record id="reason_be05" model="payment.return.reason">
+        <field name="code">BE05</field>
+        <field name="name">The bank does not know the creditor identifier</field>
+    </record>
+    <record id="reason_cnor" model="payment.return.reason">
+        <field name="code">CNOR</field>
+        <field name="name">The bank of the creditor does not take part</field>
+    </record>
+    <record id="reason_dnor" model="payment.return.reason">
+        <field name="code">DNOR</field>
+        <field name="name">The bank of the customer does not take part</field>
+    </record>
+    <record id="reason_ff01" model="payment.return.reason">
+        <field name="code">FF01</field>
+        <field name="name">The file is not in the right format</field>
+    </record>
+    <record id="reason_md01" model="payment.return.reason">
+        <field name="code">MD01</field>
+        <field name="name">There is no mandate, or it was revoked</field>
+        <field name="pan_ends_mandate" eval="True" />
+    </record>
+    <record id="reason_md02" model="payment.return.reason">
+        <field name="code">MD02</field>
+        <field name="name">Data of the mandate is missing or wrong</field>
+    </record>
+    <record id="reason_md06" model="payment.return.reason">
+        <field name="code">MD06</field>
+        <field name="name">The customer asked for the money back</field>
+    </record>
+    <record id="reason_md07" model="payment.return.reason">
+        <field name="code">MD07</field>
+        <field name="name">The customer is deceased</field>
+        <field name="pan_ends_mandate" eval="True" />
+    </record>
+    <record id="reason_ms02" model="payment.return.reason">
+        <field name="code">MS02</field>
+        <field name="name">Refused by the customer, no reason given</field>
+    </record>
+    <record id="reason_ms03" model="payment.return.reason">
+        <field name="code">MS03</field>
+        <field name="name">Refused by the bank, no reason given</field>
+    </record>
+    <record id="reason_rc01" model="payment.return.reason">
+        <field name="code">RC01</field>
+        <field name="name">The BIC is wrong</field>
+    </record>
+    <record id="reason_rr01" model="payment.return.reason">
+        <field name="code">RR01</field>
+        <field name="name">The account or identification of the customer is missing</field>
+    </record>
+    <record id="reason_rr02" model="payment.return.reason">
+        <field name="code">RR02</field>
+        <field name="name">The name or address of the customer is missing</field>
+    </record>
+    <record id="reason_rr03" model="payment.return.reason">
+        <field name="code">RR03</field>
+        <field name="name">The name or address of the creditor is missing</field>
+    </record>
+    <record id="reason_rr04" model="payment.return.reason">
+        <field name="code">RR04</field>
+        <field name="name">Refused for legal reasons</field>
+    </record>
+    <record id="reason_sl01" model="payment.return.reason">
+        <field name="code">SL01</field>
+        <field name="name">Blocked by the customer at the bank</field>
+    </record>
+</odoo>

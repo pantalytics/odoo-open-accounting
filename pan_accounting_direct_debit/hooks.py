@@ -11,4 +11,4 @@ def post_init_hook(env):
 
 
 def uninstall_hook(env):
-    pass
+    env["res.company"]._pan_direct_debit_menus_back()

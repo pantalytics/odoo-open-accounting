@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="pan_collection_return_form" model="ir.ui.view">
+        <field name="model">pan.collection.return</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="company_id" invisible="1" />
+                        <field name="currency_id" invisible="1" />
+                        <field name="journal_id" invisible="1" />
+                        <field name="payment_id" />
+                        <field name="partner_id" />
+                        <field name="amount" />
+                        <field name="reason_id" options="{'no_create': True}" />
+                        <field name="pan_ends_mandate" invisible="not pan_ends_mandate" />
+                    </group>
+                    <group>
+                        <field name="fee" />
+                        <field
+                            name="fee_account_id"
+                            invisible="not fee"
+                            required="fee"
+                            options="{'no_create': True}"
+                        />
+                        <field name="bank_line_id" options="{'no_create': True}" />
+                        <field name="date" />
+                    </group>
+                </group>
+                <footer>
+                    <button
+                        name="action_register"
+                        type="object"
+                        string="Register Return"
+                        class="btn-primary"
+                        data-hotkey="q"
+                    />
+                    <button string="Discard" special="cancel" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

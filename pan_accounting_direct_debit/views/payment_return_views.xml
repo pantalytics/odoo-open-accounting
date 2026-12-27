@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="payment_return_form_view" model="ir.ui.view">
+        <field name="model">payment.return</field>
+        <field name="inherit_id" ref="account_payment_return.payment_return_form_view" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='expense_partner_id']"
+                position="attributes"
+            >
+                <attribute name="required">0</attribute>
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='date']"
+                position="attributes"
+            >
+                <attribute name="optional">hide</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record id="payment_return_reason_list" model="ir.ui.view">
+        <field name="model">payment.return.reason</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="code" />
+                <field name="name" />
+                <field name="pan_ends_mandate" />
+            </list>
+        </field>
+    </record>
+    <record id="payment_return_reason_action" model="ir.actions.act_window">
+        <field name="name">Return Reasons</field>
+        <field name="res_model">payment.return.reason</field>
+        <field name="view_mode">list</field>
+    </record>
+    <menuitem
+        id="menu_payment_return_reason"
+        action="payment_return_reason_action"
+        parent="account.root_payment_menu"
+        sequence="60"
+    />
+</odoo>

@@ -1,7 +1,11 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
+import base64
 from datetime import timedelta
+from decimal import Decimal
+
+from lxml import etree
 
 from odoo import Command, fields
 from odoo.tests import new_test_user
@@ -37,6 +41,7 @@ class DirectDebitCommon(AccountTestInvoicingCommon):
         for customer, iban in zip(cls.customers, IBANS, strict=True):
             cls.account(customer, iban)
             customer.property_inbound_payment_method_line_id = cls.method
+        cls.company._pan_set_follow_up()
         cls.today = fields.Date.context_today(cls.company)
         cls.bookkeeper = cls.make_user("dd_bookkeeper", "account.group_account_user")
 
@@ -78,3 +83,72 @@ class DirectDebitCommon(AccountTestInvoicingCommon):
         if validate:
             mandate.validate()
         return mandate
+
+    # The work of a month -------------------------------------------------------
+
+    def invoice(self, amount, customer=None, days=0, move_type="out_invoice", **vals):
+        """Sent 20 days ago, so that the notice to the customer has passed"""
+        move = self.env["account.move"].create(
+            {
+                "move_type": move_type,
+                "partner_id": (customer or self.customers[0]).id,
+                "invoice_date": self.today - timedelta(days=20),
+                "invoice_payment_term_id": False,
+                "invoice_date_due": self.today + timedelta(days=days),
+                "invoice_line_ids": [
+                    Command.create({"name": "A", "price_unit": amount, "tax_ids": []})
+                ],
+                **vals,
+            }
+        )
+        move.action_post()
+        return move
+
+    def order(self, moves):
+        return self.env["account.payment.order"].browse(
+            moves.create_account_payment_line()["res_id"]
+        )
+
+    def collect(self, moves):
+        """To the bank and back"""
+        order = self.order(moves)
+        order.draft2open()
+        order.open2generated()
+        order.generated2uploaded()
+        return order
+
+    def xml(self, order):
+        return etree.fromstring(base64.b64decode(order.payment_file_id.datas))
+
+    def bank_line(self, amount, text="/", day=None, **vals):
+        return (
+            self.env["account.bank.statement.line"]
+            .with_context(_test_account_reconcile_oca=True)
+            .create(
+                {
+                    "journal_id": self.bank.id,
+                    "date": day or self.today,
+                    "payment_ref": text,
+                    "amount": amount,
+                    **vals,
+                }
+            )
+        )
+
+    def reminded(self):
+        run = self.env["credit.control.run"].create({"date": self.today})
+        run.generate_credit_lines()
+        moves = run.line_ids.move_line_id.move_id
+        run.line_ids.unlink()
+        run.unlink()
+        return moves
+
+    def balance(self, account, **where):
+        """Straight from the table, posted entries only"""
+        self.env.flush_all()
+        self.env.cr.execute(
+            "SELECT COALESCE(SUM(balance), 0) FROM account_move_line "
+            "WHERE account_id = %s AND parent_state = 'posted' AND company_id = %s",
+            [account.id, (where.get("company") or self.company).id],
+        )
+        return Decimal(str(self.env.cr.fetchone()[0])).quantize(Decimal("0.01"))
