@@ -26,4 +26,5 @@ from . import (
     test_reminder_mail,
     test_reports,
     test_upgrade,
+    test_which_journal,
 )
