@@ -11,5 +11,7 @@
     "depends": ["pan_accounting"],
     "data": ["data/mis_reports.xml"],
     "uninstall_hook": "uninstall_hook",
+    # Part of Open Accounting: comes with it.
+    "auto_install": True,
     "installable": True,
 }

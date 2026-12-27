@@ -20,5 +20,7 @@
         "views/menus.xml",
     ],
     "uninstall_hook": "uninstall_hook",
+    # Part of Open Accounting: comes with it.
+    "auto_install": True,
     "installable": True,
 }

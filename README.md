@@ -143,9 +143,12 @@ Worked around here, to report to the OCA:
 Repositories and commits: `tools/oca.txt`. No Python packages beyond Odoo's own
 are needed.
 
-## Modules to install apart
+## More modules
 
-Each is small and needs `pan_accounting`. What Enterprise does and what is here, line by
+Each is small and needs `pan_accounting`. A new install brings Loans, Automatic Transfers,
+Fiscal Categories and the statements along. Install `pan_accounting_deferral` and
+`pan_accounting_bank_sync` yourself, and after an update of an older install all of them.
+What Enterprise does and what is here, line by
 line: [docs/PARITY.md](docs/PARITY.md).
 
 | Module | Job | Menu |

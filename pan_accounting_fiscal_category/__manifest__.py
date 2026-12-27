@@ -16,5 +16,7 @@
         "views/pan_fiscal_report_views.xml",
         "views/menus.xml",
     ],
+    # Part of Open Accounting: comes with it.
+    "auto_install": True,
     "installable": True,
 }
