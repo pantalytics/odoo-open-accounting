@@ -198,7 +198,6 @@ class PanRevaluation(models.TransientModel):
             .sudo()
             ._read_group(
                 [
-                    ("currency_id", "in", (currencies | own).ids),
                     ("company_id", "in", (False, self.company_id.root_id.id)),
                     ("name", "<=", self.date),
                 ],
@@ -206,10 +205,11 @@ class PanRevaluation(models.TransientModel):
                 ["name:max"],
             )
         )
+        # The one that the others are counted in has no rates of its own
+        base = self.env["res.currency"].search([]).filtered(lambda c: c not in days)
         result = {}
         for currency in currencies:
-            # A currency that is the base of the others has no rates of its own
-            day = days.get(currency) or days.get(own)
+            day = days.get(currency) or (currency == base and days.get(own))
             rate = day and self.env["res.currency"]._get_conversion_rate(
                 own, currency, self.company_id, self.date
             )
