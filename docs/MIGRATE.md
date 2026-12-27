@@ -50,6 +50,31 @@ A mandate that was taken over with `pan_collected` goes to the bank as RCUR in i
 - `account.payment.line.bill_open_amount`, `bill_currency_id`, `bill_bank_id`, `bill_date_due`: what the bill said when the amount was set. They fill themselves at `create()`. Give `amount_currency` for a part payment.
 - `account.lock_exception` is Community's own table and comes along as it is.
 
+## `pan_accounting_asset_change`
+
+- `account.asset`: `pan_on_hold`, `pan_increase_of_id` (the asset it increases), `pan_schedule` (Json {"rows": [[first day, last day, booking day, amount]]}, all depreciation lines without value decreases; only for modified assets). `account.asset.line`: `pan_date_from`, `pan_date_to` (the days a line is about), `pan_change_id` (a value decrease). `pan.asset.change`: the history.
+- Per the public documentation Enterprise has the status On Hold, Value Decrease entries and Gross Increase assets. Take the lines over as they are, an increase as an asset with `pan_increase_of_id`. An asset on hold needs a `pan.asset.change` of type pause with `before` = {"vals", "rows"} (the plan from before the pause), else Resume has nothing to go on. Not built, not tried.
+
+## `pan_accounting_budget_analytic`
+
+- `crossovered.budget`: `budget_type` (revenue, expense, both), `state` (draft, confirm = Open, revised,
+  validate and done of before, cancel), `pan_revised_id` = the version it replaces.
+- `crossovered.budget.lines`: one column per plan (`account_id` for the project plan, `x_plan<id>_id` for
+  others), `planned_amount`, `date_from`, `date_to`; `analytic_account_id` is the first of them and is
+  filled by itself. Amounts achieved and committed are never stored.
+- The documentation of Enterprise names the same things: name, period, type, status, lines with an
+  account per plan and Budgeted. Its table names are not in the documentation; read them from the backup.
+
+## `pan_accounting_budget_financial`
+
+- `mis.budget.by.account`: name, `date_from`, `date_to`, `state` (draft, confirmed = Open, cancelled),
+  `company_id`.
+- `mis.budget.by.account.item`: account, first and last day of the month, `balance` as in the ledger
+  (revenue negative). Write items; the line per account (`pan.financial.budget.line`) comes by itself.
+  Write them while the budget is in draft.
+- The documentation of Enterprise names a budget with a name, and an amount per account in a period. Its
+  table names are not in the documentation; read them from the backup.
+
 ## `pan_accounting_consolidation`
 
 - `account.account.pan_eliminate` (boolean). Nothing in an Enterprise backup maps to it for certain: Enterprise consolidates with ledgers and horizontal groups (public documentation).
