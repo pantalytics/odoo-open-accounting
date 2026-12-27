@@ -68,4 +68,11 @@ A mandate that was taken over with `pan_collected` goes to the bank as RCUR in i
 - `account.tax.pan_oss_country_id` fills itself from the fiscal position. For a tax without one, write it. A tax is an OSS tax when its repartition lines have the tag `l10n_eu_oss.tag_oss`.
 - Enterprise, from its public documentation: the OSS return is a tax report with closing entries, so a backup holds the entries, and at most the state of the return, not our lines. Not proven on a backup. Without old returns: start with the first quarter that was not filed.
 
+## `pan_l10n_nl_kor`
+
+- `res.company.pan_kor_start`, `pan_kor_end` (dates, on the main company). Write them after the entries are in: nothing posted changes.
+- `account.tax.pan_kor_turnover`: counts for the limit. Set by the install for the taxes of the chart. For taxes with other ids in the backup, tick it, and add them to Original Taxes of the KOR taxes.
+- External ids: `account.<company>_pan_kor` (fiscal position), `_pan_kor_verkoop`, `_pan_kor_ink_21/9`, `_pan_kor_verlegd_21/9`, `_pan_kor_eu_21/9`, `_pan_kor_buiten_eu_21/9`, `_pan_kor_douane`.
+- Enterprise: its public documentation has nothing about the KOR. Expect a fiscal position or a 0% tax that somebody made. Not proven on a backup.
+
 Written by Rutger's AI agent (Pantalytics), not reviewed by a human.
