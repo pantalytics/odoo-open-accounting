@@ -5,7 +5,7 @@
     <template id="tables">
         <div t-if="error" class="alert alert-warning" role="alert" t-out="error" />
         <t t-foreach="data['reports'] if data else []" t-as="part">
-            <h3 class="mt-4"><t t-out="part['title']" /></h3>
+            <h3 class="mt-4" t-att-style="'page-break-before: always' if part_index else None"><t t-out="part['title']" /></h3>
             <p><t t-out="part['period']" />, <t t-out="report.currency_id.name" /></p>
             <div class="table-responsive">
                 <table class="table table-sm">
