@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+     Copyright 2026 Pantalytics B.V.
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+-->
+<odoo>
+    <record id="partner_vat_intra_company_rule" model="ir.rule">
+        <field name="name">Intra-Community listing: own companies</field>
+        <field name="model_id" ref="model_partner_vat_intra" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="vat_intra_client_company_rule" model="ir.rule">
+        <field name="name">Intra-Community listing customer: own companies</field>
+        <field name="model_id" ref="model_vat_intra_client" />
+        <field name="domain_force">[('intra_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="partner_vat_list_company_rule" model="ir.rule">
+        <field name="name">Annual client listing: own companies</field>
+        <field name="model_id" ref="model_partner_vat_list" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="partner_vat_list_client_company_rule" model="ir.rule">
+        <field name="name">Annual client listing customer: own companies</field>
+        <field name="model_id" ref="model_partner_vat_list_client" />
+        <field name="domain_force">[('list_id.company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

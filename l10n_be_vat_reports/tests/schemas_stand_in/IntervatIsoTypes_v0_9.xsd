@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- STAND-IN, for the tests only. Not the schema of the FPS Finance: see README.md. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.minfin.fgov.be/IsoTypes" targetNamespace="http://www.minfin.fgov.be/IsoTypes" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<!-- 'toujours "BE"' -->
+	<xs:simpleType name="BECountryCode">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="BE"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<!-- 'autre que "BE"'. EL and XI are the prefixes of VIES; that Intervat takes both is an assumption. -->
+	<xs:simpleType name="MSCountryCodeExclBE">
+		<xs:restriction base="xs:string">
+			<xs:pattern value="AT|BG|CY|CZ|DE|DK|EE|EL|ES|FI|FR|HR|HU|IE|IT|LT|LU|LV|MT|NL|PL|PT|RO|SE|SI|SK|XI"/>
+		</xs:restriction>
+	</xs:simpleType>
+</xs:schema>
