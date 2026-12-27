@@ -31,9 +31,7 @@ class PanBudgetGenerate(models.TransientModel):
         default="month",
     )
     budget_type = fields.Selection(
-        selection=lambda self: (
-            self.env["crossovered.budget"]._fields["budget_type"].selection
-        ),
+        [("revenue", "Revenue"), ("expense", "Expense"), ("both", "Both")],
         required=True,
         default="expense",
     )

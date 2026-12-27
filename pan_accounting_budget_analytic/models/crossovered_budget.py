@@ -160,7 +160,8 @@ class CrossoveredBudget(models.Model):
         self.ensure_one()
         # Two people at once make one revision.
         self.env.cr.execute(
-            "SELECT id FROM crossovered_budget WHERE id = %s FOR UPDATE", [self.id]
+            "UPDATE crossovered_budget SET write_date = write_date WHERE id = %s",
+            [self.id],
         )
         self.invalidate_recordset()
         revision = self.pan_revision_ids.filtered(lambda b: b.state != "cancel")[:1]

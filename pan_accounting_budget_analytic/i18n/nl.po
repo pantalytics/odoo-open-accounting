@@ -96,6 +96,7 @@ msgstr "Analytische plannen"
 
 #. module: pan_accounting_budget_analytic
 #: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__crossovered_budget__budget_type__both
+#: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__pan_budget_generate__budget_type__both
 #: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_report_view_search
 msgid "Both"
 msgstr "Beide"
@@ -248,6 +249,7 @@ msgstr "Negeren"
 #: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_account_analytic_account__display_name
 #: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget__display_name
 #: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__display_name
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_ir_module_module__display_name
 #: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_generate__display_name
 #: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__display_name
 #: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_res_company__display_name
@@ -261,6 +263,7 @@ msgstr "Einddatum"
 
 #. module: pan_accounting_budget_analytic
 #: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__crossovered_budget__budget_type__expense
+#: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__pan_budget_generate__budget_type__expense
 #: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_report_view_search
 msgid "Expense"
 msgstr "Kosten"
@@ -291,6 +294,7 @@ msgstr "Budgetten genereren"
 #: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_account_analytic_account__id
 #: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget__id
 #: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__id
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_ir_module_module__id
 #: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_generate__id
 #: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__id
 #: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_res_company__id
@@ -306,6 +310,11 @@ msgstr "Laatst bijgewerkt door"
 #: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_generate__write_date
 msgid "Last Updated on"
 msgstr "Laatst bijgewerkt op"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model,name:pan_accounting_budget_analytic.model_ir_module_module
+msgid "Module"
+msgstr "Module"
 
 #. module: pan_accounting_budget_analytic
 #: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__pan_budget_generate__period__month
@@ -392,6 +401,7 @@ msgstr "Kwartaal"
 
 #. module: pan_accounting_budget_analytic
 #: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__crossovered_budget__budget_type__revenue
+#: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__pan_budget_generate__budget_type__revenue
 #: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_report_view_search
 msgid "Revenue"
 msgstr "Opbrengsten"
