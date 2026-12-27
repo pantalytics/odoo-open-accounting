@@ -34,7 +34,7 @@ class PanClosing(models.Model):
         )
         return self._pan_found(
             moves.ids,
-            self.env._("%s draft entries", len(moves)),
+            self.env._("Draft entries: %s", len(moves)),
             name=self.env._("Draft Entries"),
         )
 
@@ -65,7 +65,7 @@ class PanClosing(models.Model):
         return self._pan_found(
             [row[0] for row in rows],
             self.env._(
-                "%(count)s numbers missing, before %(entries)s",
+                "Missing numbers: %(count)s, before %(entries)s",
                 count=sum(row[2] for row in rows),
                 entries=self._pan_names(row[1] for row in rows),
             ),
@@ -93,7 +93,7 @@ class PanClosing(models.Model):
         )
         return self._pan_found(
             lines.ids,
-            self.env._("%s bank transactions", len(lines)),
+            self.env._("Bank transactions: %s", len(lines)),
             model=lines._name,
             name=self.env._("Unmatched Bank Transactions"),
             view_mode="kanban,list",
@@ -207,7 +207,7 @@ class PanClosing(models.Model):
         )
         return self._pan_found(
             payments.ids,
-            self.env._("%s payments not matched with the bank", len(payments)),
+            self.env._("Payments not matched with the bank: %s", len(payments)),
             model=payments._name,
             name=self.env._("Outstanding Payments"),
         )
@@ -289,7 +289,7 @@ class PanClosing(models.Model):
         ]
         return self._pan_found_items(
             items,
-            self.env._("%s open items without a contact", len(items)),
+            self.env._("Open items without a contact: %s", len(items)),
             self.env._("Items without a Contact"),
         )
 
@@ -306,7 +306,7 @@ class PanClosing(models.Model):
         ]
         return self._pan_found_items(
             [item for items in off for item in items],
-            self.env._("%s contacts", len(off)),
+            self.env._("Contacts: %s", len(off)),
             self.env._("Negative Balances"),
             count=len(off),
         )
@@ -329,7 +329,7 @@ class PanClosing(models.Model):
         return self._pan_found_items(
             items,
             self.env._(
-                "%(count)s items, the oldest due %(day)s",
+                "Items: %(count)s, the oldest due %(day)s",
                 count=len(items),
                 day=format_date(
                     self.env, min((i["date_due"] for i in items), default=limit)
@@ -419,7 +419,7 @@ class PanClosing(models.Model):
                 lines |= rows
         return self._pan_found(
             lines.ids,
-            self.env._("%s deferrals without a posted entry", len(lines)),
+            self.env._("Deferrals without a posted entry: %s", len(lines)),
             sum(lines.mapped("amount")),
             model=lines._name,
             name=self.env._("Deferrals"),
@@ -446,7 +446,7 @@ class PanClosing(models.Model):
         return self._pan_found(
             lines.asset_id.ids,
             self.env._(
-                "%(lines)s lines of %(assets)s assets not posted",
+                "Lines not posted: %(lines)s, assets: %(assets)s",
                 lines=len(lines),
                 assets=len(lines.asset_id),
             ),
@@ -469,7 +469,7 @@ class PanClosing(models.Model):
         )
         return self._pan_found(
             assets.ids,
-            self.env._("%s draft assets", len(assets)),
+            self.env._("Draft assets: %s", len(assets)),
             sum(assets.mapped("purchase_value")),
             model=assets._name,
             name=self.env._("Assets"),
@@ -500,7 +500,7 @@ class PanClosing(models.Model):
         )
         return self._pan_found(
             lines.loan_id.ids,
-            self.env._("%s payments without a posted entry", len(lines)),
+            self.env._("Payments without a posted entry: %s", len(lines)),
             sum(lines.mapped("payment")),
             model="pan.loan",
             name=self.env._("Loans"),
@@ -577,7 +577,7 @@ class PanClosing(models.Model):
         items = [item for item in items if not self._pan_zero(item["open"])]
         return self._pan_found_items(
             items,
-            self.env._("%s open items in a foreign currency", len(items)),
+            self.env._("Open items in a foreign currency: %s", len(items)),
             self.env._("Foreign Currency"),
         )
 
@@ -680,7 +680,7 @@ class PanClosing(models.Model):
             return None
         return self._pan_found(
             moves.ids,
-            self.env._("%s entries on no return", len(moves)),
+            self.env._("Entries on no return: %s", len(moves)),
             name=self.env._("Entries on No Return"),
         )
 

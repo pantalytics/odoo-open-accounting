@@ -22,7 +22,7 @@ PERIOD = ("company_id", "kind", "day")
 
 class PanClosing(models.Model):
     _name = "pan.closing"
-    _description = "Closing"
+    _description = "Period Closing"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "date_to desc, date_from, id desc"
     _check_company_auto = True
@@ -85,7 +85,9 @@ class PanClosing(models.Model):
         today = fields.Date.context_today(self)
         for closing in self:
             if closing.kind == "year" and closing.company_id:
-                closing.day = closing.company_id._pan_fiscal_year(today, -1)["date_to"]
+                closing.day = closing.company_id._origin._pan_fiscal_year(today, -1)[
+                    "date_to"
+                ]
             else:
                 months = 3 if closing.kind == "quarter" else 1
                 closing.day = today - relativedelta(months=months)
@@ -99,7 +101,7 @@ class PanClosing(models.Model):
                 closing.date_from = closing.date_to = False
 
     def _pan_period(self):
-        year = self.company_id._pan_fiscal_year(self.day)
+        year = self.company_id._origin._pan_fiscal_year(self.day)
         if self.kind == "year":
             return year["date_from"], year["date_to"]
         start = fields.Date.start_of(self.day, "month")

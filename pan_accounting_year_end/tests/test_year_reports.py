@@ -113,6 +113,25 @@ class TestYearReports(YearEndCommon):
         [sheet] = self.report("receivable")._pan_sheets()
         self.assertIn(old.move_id.name, self.rows(sheet, kind="item"))
 
+    def test_credit_note_of_the_next_year(self):
+        """The invoice was open on the balance sheet date, whatever came later"""
+        invoice = self.init_invoice(
+            "out_invoice", self.customer, "2025-11-01", post=True, amounts=[80]
+        )
+        total = invoice.amount_total
+        self.env["account.move.reversal"].with_context(
+            active_model="account.move", active_ids=invoice.ids
+        ).create(
+            {"date": "2026-02-01", "journal_id": invoice.journal_id.id}
+        ).modify_moves()
+        self.assertEqual(invoice.amount_residual, 0)
+        for day, amount in (("2025-12-31", total), ("2026-12-31", 0)):
+            self.assertAlmostEqual(self.balance(self.receivable, day), amount)
+            [sheet] = self.report("receivable", day)._pan_sheets()
+            self.assertCells(
+                self.rows(sheet, 1).get("Total", [0, 0, 0]), [amount, amount, 0]
+            )
+
     def test_payables_are_positive(self):
         more = {"partner_id": self.other.id, "date_maturity": "2025-12-01"}
         self.entry("2025-11-01", (self.payable, -60, more), (self.expense, 60))

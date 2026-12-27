@@ -52,8 +52,9 @@
                                 (<t t-out="report.currency_id.name" />)
                             </p>
                             <t t-foreach="page['blocks']" t-as="block">
-                                <h5 t-if="block['title']" class="mt-3" t-out="block['title']" />
-                                <div class="table-responsive">
+                                <!-- In a PDF a scrolling block breaks the header of the second page -->
+                                <div t-att-class="'' if report_type == 'pdf' else 'table-responsive'" t-att-style="'page-break-inside: avoid' if len(block['rows']) &lt; 15 else ''">
+                                    <h5 t-if="block['title']" class="mt-3" t-out="block['title']" />
                                     <table class="table table-sm">
                                         <thead>
                                             <tr>
@@ -69,6 +70,7 @@
                                             <tr
                                                 t-foreach="block['rows']"
                                                 t-as="row"
+                                                style="page-break-inside: avoid"
                                                 t-att-class="{'section': 'fw-bold', 'subtotal': 'fw-bold', 'total': 'fw-bold border-top border-dark', 'alert': 'fw-bold text-danger', 'item': 'text-muted'}.get(row[0], '')"
                                             >
                                                 <t t-foreach="block['columns']" t-as="column">

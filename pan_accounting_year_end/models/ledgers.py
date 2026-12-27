@@ -29,7 +29,7 @@ class FinancialReportWizard(models.AbstractModel):
 
     def _pan_fy_start(self):
         for wizard in self:
-            company = wizard.company_id or self.env.company
+            company = wizard.company_id._origin or self.env.company
             wizard.fy_start_date = (
                 wizard.date_from
                 and company._pan_fiscal_year(wizard.date_from)["date_from"]

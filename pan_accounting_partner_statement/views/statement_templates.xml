@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <template id="aging_buckets" inherit_id="partner_statement.aging_buckets">
+        <xpath expr="//t[@t-foreach='bucket_labels']" position="attributes">
+            <attribute name="t-foreach">pan_bucket_labels(o)</attribute>
+        </xpath>
+    </template>
+</odoo>

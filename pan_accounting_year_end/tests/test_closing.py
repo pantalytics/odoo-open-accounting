@@ -82,7 +82,7 @@ class TestClosing(YearEndCommon):
         self.env.invalidate_all()
         check = self.check(closing, "sequence")
         self.assertEqual((check.status, check.item_count), ("todo", 1))
-        self.assertIn("5 numbers", check.result)
+        self.assertIn("Missing numbers: 5", check.result)
         self.assertEqual(
             check.action_open_items()["domain"], [("id", "in", moves[3].ids)]
         )
@@ -330,6 +330,15 @@ class TestClosing(YearEndCommon):
         self.assertEqual(self.company.fiscalyear_lock_date, self.day("2024-12-31"))
         self.assertFalse(self.company.tax_lock_date)
         self.assertIn("A bill came late", closing.message_ids[0].body)
+
+    def test_sale_and_purchase_locks_stay(self):
+        self.company.sale_lock_date = "2025-06-30"
+        self.company.purchase_lock_date = "2026-01-31"
+        closing = self.closing()
+        self.close(closing)
+        closing._pan_reopen("test")
+        self.assertEqual(self.company.sale_lock_date, self.day("2025-06-30"))
+        self.assertEqual(self.company.purchase_lock_date, self.day("2026-01-31"))
 
     def test_reopen_leaves_a_later_lock(self):
         closing = self.closing()

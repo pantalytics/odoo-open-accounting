@@ -62,6 +62,8 @@ class PanReturnDue(models.TransientModel):
                         "defaults": row.get("context") or {},
                     }
                 )
+        # The list of the last time: with a refresh of the page it would show up again
+        self.sudo().search([("create_uid", "=", self.env.uid)]).unlink()
         return self.sudo().create(rows)
 
     @api.model

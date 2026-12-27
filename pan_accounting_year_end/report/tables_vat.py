@@ -270,7 +270,9 @@ class PanYearReport(models.TransientModel):
                 returns[line.code, "omzet"] += line.omzet
                 returns[line.code, "btw"] += line.btw
         rows = []
-        for key in sorted({*books, *returns}):
+        for key in sorted(
+            {*books, *returns}, key=lambda key: (key[0], key[1] == "btw")
+        ):
             code, column = key
             difference = books[key] - returns[key]
             named = unfiled[key] + elsewhere[key] + foreign[key]

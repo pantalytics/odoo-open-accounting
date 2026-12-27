@@ -17,6 +17,23 @@
             </list>
         </field>
     </record>
+    <record id="pan_closing_template_kanban" model="ir.ui.view">
+        <field name="model">pan.closing.template</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold" />
+                        <div class="d-flex flex-wrap gap-3">
+                            <span><field name="for_month" widget="boolean_toggle" /> Month</span>
+                            <span><field name="for_quarter" widget="boolean_toggle" /> Quarter</span>
+                            <span><field name="for_year" widget="boolean_toggle" /> Year</span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
     <record id="pan_closing_template_search" model="ir.ui.view">
         <field name="model">pan.closing.template</field>
         <field name="arch" type="xml">
@@ -30,7 +47,7 @@
     <record id="pan_closing_template_action" model="ir.actions.act_window">
         <field name="name">Closing Checks</field>
         <field name="res_model">pan.closing.template</field>
-        <field name="view_mode">list</field>
+        <field name="view_mode">list,kanban</field>
         <field name="context">{'active_test': False}</field>
     </record>
 </odoo>

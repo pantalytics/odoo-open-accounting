@@ -72,7 +72,7 @@ class PanYearReport(models.TransientModel):
     @api.depends("date_to", "company_ids")
     def _compute_dates(self):
         for report in self:
-            company = report.company_ids[:1] or self.env.company
+            company = report.company_ids[:1]._origin or self.env.company
             if not report.date_to:
                 report.date_from = report.compare_from = report.compare_to = False
                 continue
@@ -152,9 +152,9 @@ class PanYearReport(models.TransientModel):
         if value is None or value is False:
             return ""
         if kind == "money":
-            return formatLang(
-                self.env, value + 0.0, digits=self.currency_id.decimal_places
-            )
+            # Without the rest of a sum of floats: that would print as -0.00
+            value = self.currency_id.round(value) + 0.0
+            return formatLang(self.env, value, digits=self.currency_id.decimal_places)
         return format_date(self.env, value) if kind == "date" else value
 
     # --- For the sheets -------------------------------------------------------------------

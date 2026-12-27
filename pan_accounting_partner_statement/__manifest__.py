@@ -17,6 +17,7 @@
         "security/ir.model.access.csv",
         "data/mail_template.xml",
         "wizards/statement_views.xml",
+        "views/statement_templates.xml",
         "views/res_partner_views.xml",
         "views/menus.xml",
     ],

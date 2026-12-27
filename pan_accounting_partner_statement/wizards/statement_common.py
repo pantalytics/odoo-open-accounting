@@ -187,7 +187,7 @@ class StatementCommon(models.AbstractModel):
             )
         self.is_sent = True
         sent = len(partners) - len(without)
-        message = self.env._("%s statements sent.", sent)
+        message = self.env._("Statements sent: %s.", sent)
         if without:
             message += " " + self.env._(
                 "No email address: %s.", ", ".join(without.mapped("display_name"))

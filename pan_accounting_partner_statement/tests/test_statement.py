@@ -114,6 +114,49 @@ class TestStatement(AccountTestInvoicingCommon):
             self.due(values, self.customer), {self.company.currency_id.name: 135}
         )
 
+    def test_language_of_the_contact(self):
+        """A Dutch customer of somebody who works in English"""
+        self.env["res.lang"]._activate_lang("nl_NL")
+        self.env["ir.module.module"].search(
+            [
+                (
+                    "name",
+                    "in",
+                    ("partner_statement", "pan_accounting_partner_statement"),
+                )
+            ]
+        )._update_translations(["nl_NL"], overwrite=True)
+        self.customer.lang = "nl_NL"
+        self.env.flush_all()
+        for name, title in (
+            ("outstanding", "Overzicht tot en met 30-04-2025, in "),
+            ("activity", "Overzicht van 01-02-2025 tot en met 30-04-2025, in "),
+        ):
+            more = {"date_start": "2025-02-01"} if name == "activity" else {}
+            data = self.wizard(
+                self.customer, name=name, show_aging_buckets=True, **more
+            )._prepare_statement()
+            page = (
+                self.env["ir.actions.report"]
+                .with_context(lang="en_US")
+                ._render_qweb_html(
+                    f"partner_statement.{name}_statement", data["partner_ids"], data
+                )[0]
+                .decode()
+            )
+            for word in (
+                title,
+                "Omschrijving",
+                "saldo" if name == "activity" else "Saldo",
+                "1 - 30 dagen",
+                "Naam:",
+            ):
+                self.assertIn(word, page)
+            for word in ("Due Date", "Days", "Statement of Account", "Aging"):
+                self.assertNotIn(word, page)
+            if name == "activity":
+                self.assertIn("Betaling", page)
+
     def test_contact_person(self):
         """The invoices are on the company"""
         wizard = self.wizard(self.person)
@@ -206,7 +249,7 @@ class TestStatement(AccountTestInvoicingCommon):
         before = self.customer.message_ids
         with mute_logger("odoo.addons.mail.models.mail_mail"):
             action = wizard.action_send()
-        self.assertIn("1 statements sent", action["params"]["message"])
+        self.assertIn("Statements sent: 1", action["params"]["message"])
         self.assertIn("No Mail", action["params"]["message"])
         message = self.customer.message_ids - before
         self.assertEqual(len(message), 1)
