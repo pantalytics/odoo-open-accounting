@@ -85,8 +85,10 @@ class TestDutchClosing(DutchBooksCommon):
                       ON r.account_move_line_id = ml.id
                  JOIN account_account_tag t ON t.id = r.account_account_tag_id
                 WHERE ml.parent_state = 'posted' AND t.name->>'en_US' ILIKE '%%(btw)%%'
+                  AND ml.company_id = %s
                   AND COALESCE(m.invoice_date, ml.date) BETWEEN %s AND %s
              GROUP BY 1""",
+            self.company.id,
             first,
             last,
         )
@@ -412,3 +414,42 @@ class TestDutchClosing(DutchBooksCommon):
         statement.post()
         self.assertEqual(statement.pan_closing_due, 21)
         self.assertEqual(self.on(home[:1]), -38)
+
+    def test_a_branch(self):
+        """On the return and in the entry of the company, and once"""
+        branch = self.env["res.company"].create(
+            {"name": "Branch", "parent_id": self.company.id}
+        )
+        self.env.user.company_ids += branch
+        self.cr.precommit.run()
+
+        def sell(amount):
+            move = self._book(
+                "out_invoice", self.customer_nl, 1, self.tax["btw_21"]
+            ).copy({"company_id": branch.id, "invoice_date": date(2026, 2, 10)})
+            move.invoice_line_ids.price_unit = amount
+            move.action_post()
+            self.assertEqual(move.company_id, branch)
+
+        sell(5000)
+        statement = self.make_return()
+        statement.post()
+        # 21% of 1 and of 5000, down
+        self.assertEqual(statement.pan_filing_total, 1050)
+        self.assertEqual(self.on(self.debt), -1050)
+        left = """SELECT COALESCE(SUM(balance), 0) FROM account_move_line
+                   WHERE parent_state = 'posted' AND account_id = %s"""
+        vat = self.tax["btw_21"].repartition_line_ids.account_id
+        self.assertEqual(self.sql(left, vat.id), [(0,)])
+        entry = statement.pan_closing_ids.move_ids
+        with self.assertRaisesRegex(UserError, "Reset that"):
+            entry._reverse_moves([{"date": date(2026, 4, 1)}], cancel=True)
+        # The year is locked: the reset reverses the entry
+        self.company.fiscalyear_lock_date = date(2026, 12, 31)
+        statement.reset()
+        self.assertEqual(entry.state, "posted")
+        self.assertEqual(self.on(self.debt), 0)
+        statement.statement_update()
+        statement.post()
+        self.assertEqual(self.on(self.debt), -1050)
+        self.assertEqual(self.sql(left, vat.id), [(0,)])
