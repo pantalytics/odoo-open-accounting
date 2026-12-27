@@ -265,6 +265,8 @@ class IntrastatProductDeclaration(models.Model):
         """The amounts of the lines, and only the lines that are for this declaration. The
         OCA counts every credit note as another delivery, and loses a cent of the costs."""
         first, _last = self._pan_period()
+        # The OCA switches off reading ahead: one query for each field of each line
+        invoice = invoice.with_context(prefetch_fields=True)
         amounts = {
             line.id: data for line, data in invoice._pan_intrastat_lines().items()
         }

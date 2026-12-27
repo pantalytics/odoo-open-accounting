@@ -77,7 +77,8 @@ class AccountMove(models.Model):
             postcode = partner.zip or ""
             if not (vat.upper()[:2] == "XI" or postcode.strip().upper()[:2] == "BT"):
                 return country.browse()
-        return country & self._pan_intrastat_countries()
+        union = country in self.env.ref("base.europe").country_ids
+        return country if union or country.code in ("XI", "GB") else country.browse()
 
     def _pan_intrastat_vat(self):
         """The VAT number of who gets the goods, in the country they go to. In a triangular
