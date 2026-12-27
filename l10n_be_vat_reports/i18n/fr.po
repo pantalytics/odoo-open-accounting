@@ -24,13 +24,21 @@ msgstr "%s n'a pas de numéro de TVA belge."
 
 #. module: l10n_be_vat_reports
 #: model:ir.actions.report,print_report_name:l10n_be_vat_reports.l10n_be_vat_listing_consignment_xml_report
-msgid "'BE VAT Client Listing Consignment'"
-msgstr "'Liste annuelle des clients assujettis'"
+msgid ""
+"'BE VAT Client Listing Consignment BE%s %s' % (object.declarant_vat, "
+"object.year)"
+msgstr ""
+"'BE VAT Client Listing Consignment BE%s %s' % (object.declarant_vat, "
+"object.year)"
 
 #. module: l10n_be_vat_reports
 #: model:ir.actions.report,print_report_name:l10n_be_vat_reports.l10n_be_vat_intra_consignment_xml_report
-msgid "'BE VAT Intra Consignment'"
-msgstr "'Relevé intracommunautaire'"
+msgid ""
+"'BE VAT Intra Consignment BE%s %s' % (object.declarant_vat, "
+"object._get_file_period())"
+msgstr ""
+"'BE VAT Intra Consignment BE%s %s' % (object.declarant_vat, "
+"object._get_file_period())"
 
 #. module: l10n_be_vat_reports
 #: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__31
@@ -95,6 +103,12 @@ msgstr "Montant"
 #: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.report_l10nvatpartnerlisting
 msgid "Annual Client Listing"
 msgstr "Liste annuelle des clients assujettis"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/partner_vat_list.py:0
+msgid "Annual Client Listing %s"
+msgstr "Liste annuelle des clients assujettis %s"
 
 #. module: l10n_be_vat_reports
 #: model:ir.actions.report,name:l10n_be_vat_reports.l10n_be_vat_listing_consignment_xml_report
@@ -177,10 +191,10 @@ msgstr "Société"
 #. odoo-python
 #: code:addons/l10n_be_vat_reports/wizard/vat_declaration_mixin.py:0
 msgid ""
-"Correct these customers, or remove them from the list:\n"
+"Correct these customers and press Refresh, or remove them from the list:\n"
 "%s"
 msgstr ""
-"Corrigez ces clients, ou retirez-les de la liste :\n"
+"Corrigez ces clients et cliquez sur Actualiser, ou retirez-les de la liste :\n"
 "%s"
 
 #. module: l10n_be_vat_reports
@@ -226,6 +240,8 @@ msgid "Customer"
 msgstr "Client"
 
 #. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/vat_declaration_mixin.py:0
 #: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list_client__partner_ids
 #: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_intra_client__partner_ids
 #: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.partner_vat_list_view_form_clients
@@ -346,6 +362,12 @@ msgstr "Relevé"
 #: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.view_vat_intra_wizard
 msgid "Intra-Community Listing"
 msgstr "Relevé des opérations intracommunautaires"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/l10n_be_vat_intra.py:0
+msgid "Intra-Community Listing %(period)s %(year)s"
+msgstr "Relevé des opérations intracommunautaires %(period)s %(year)s"
 
 #. module: l10n_be_vat_reports
 #: model:ir.actions.report,name:l10n_be_vat_reports.l10n_be_vat_intra_consignment_xml_report
@@ -660,6 +682,12 @@ msgid ""
 msgstr ""
 "Vous devez avoir accès à %(companies)s, qui partage le numéro de TVA de "
 "%(company)s."
+
+#. module: l10n_be_vat_reports
+#: model:ir.actions.report,print_report_name:l10n_be_vat_reports.action_report_l10nvatintraprint
+#: model:ir.actions.report,print_report_name:l10n_be_vat_reports.action_report_l10nvatpartnerlisting
+msgid "object.display_name"
+msgstr "object.display_name"
 
 #. module: l10n_be_vat_reports
 #: model:ir.model.fields,help:l10n_be_vat_reports.field_partner_vat_intra__period_code

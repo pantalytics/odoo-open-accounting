@@ -114,7 +114,18 @@ class PartnerVATIntra(models.TransientModel):
     def _compute_display_name(self):
         periods = dict(self._fields["period"]._description_selection(self.env))
         for vat_intra in self:
-            vat_intra.display_name = f"{periods.get(vat_intra.period)} {vat_intra.year}"
+            vat_intra.display_name = self.env._(
+                "Intra-Community Listing %(period)s %(year)s",
+                period=periods.get(vat_intra.period) or "",
+                year=vat_intra.year,
+            )
+
+    def _get_file_period(self):
+        """2026-Q3, 2026-11 or 2026"""
+        period = self.period
+        if period == "00":
+            return str(self.year)
+        return f"{self.year}-" + (f"Q{period[1]}" if period[0] == "3" else period)
 
     def _inverse_period_code(self):
         for vat_intra in self:

@@ -47,6 +47,7 @@
                         groups="account.group_account_user,account.group_account_manager"
                         string="Not Filed"
                         type="object"
+                        confirm="Clear the filing date of this return?"
                         invisible="state != 'filed' or replaced_by_ids or intervat_reference"
                     />
                     <button

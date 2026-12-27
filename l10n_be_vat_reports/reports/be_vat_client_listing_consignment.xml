@@ -56,7 +56,7 @@
             name="report_file"
         >l10n_be_vat_reports.l10n_be_vat_listing_consignment_xml_template</field>
         <field name="report_type">qweb-xml</field>
-        <field name="print_report_name">'BE VAT Client Listing Consignment'</field>
+        <field name="print_report_name">'BE VAT Client Listing Consignment BE%s %s' % (object.declarant_vat, object.year)</field>
         <field name="model">partner.vat.list</field>
         <field name="xml_declaration">true</field>
     </record>

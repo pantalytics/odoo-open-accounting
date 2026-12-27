@@ -23,7 +23,6 @@ class PartnerVATList(models.TransientModel):
     _name = "partner.vat.list"
     _description = "Annual Client Listing"
     _inherit = ["vat.declaration.mixin"]
-    _rec_name = "year"
 
     year = fields.Char(
         required=True,
@@ -48,6 +47,13 @@ class PartnerVATList(models.TransientModel):
     )
     total_turnover = fields.Monetary(compute="_compute_totals")
     total_vat = fields.Monetary("Total VAT", compute="_compute_totals")
+
+    @api.depends("year")
+    def _compute_display_name(self):
+        for vat_list in self:
+            vat_list.display_name = self.env._(
+                "Annual Client Listing %s", vat_list.year
+            )
 
     @api.constrains("year")
     def _check_year(self):
@@ -175,6 +181,9 @@ class PartnerVATList(models.TransientModel):
             "type": "ir.actions.act_window",
             "target": "current",
         }
+
+    def action_open_missing(self):
+        return self._open_customers(self.missing_vat_partner_ids)
 
     def create_xml(self):
         self.ensure_one()

@@ -32,3 +32,6 @@ class VATIntraClient(models.TransientModel):
         for intra in self.intra_id:
             for seq, client in enumerate(intra.client_ids, start=1):
                 client.seq = seq
+
+    def action_open_customer(self):
+        return self.intra_id._open_customers(self.partner_ids)

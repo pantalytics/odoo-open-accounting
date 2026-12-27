@@ -270,6 +270,25 @@ class TestClientListing(ListingCommon):
         self.assertIn("BE0477472701", html)
         self.assertIn("1,234.50", html)
 
+    def test_correct_a_customer(self):
+        wrong = self._customer("Wrong", raw_vat="BE0123456789")
+        self._sale(wrong, self.tax_21, 1000, "2025-01-01")
+        bare = self._customer("Bare")
+        self._sale(bare, self.tax_21, 1000, "2025-01-01")
+        listing = self._listing()
+        self.assertEqual(listing.partner_ids.action_open_customer()["res_id"], wrong.id)
+        self.assertEqual(listing.action_open_missing()["res_id"], bare.id)
+        with self.assertRaisesRegex(UserError, "press Refresh"):
+            listing.create_xml()
+        wrong.vat = bare.vat = "BE0477472701"
+        self.assertIsNone(listing.action_refresh(), "It stays on the page")
+        self.assertEqual(self._lines(listing), [("BE0477472701", 2000, 420)])
+        report = self.env.ref(
+            "l10n_be_vat_reports.l10n_be_vat_listing_consignment_xml_report"
+        )
+        self.assertIn("BE%s %s", report.print_report_name)
+        self.assertEqual(listing.display_name, "Annual Client Listing 2025")
+
     def test_not_in_euro(self):
         self._sale(self.customer, self.tax_21, 1000, "2025-01-01")
         listing = self._listing()

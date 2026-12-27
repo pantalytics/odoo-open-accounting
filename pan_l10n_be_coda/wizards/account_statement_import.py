@@ -10,6 +10,7 @@ from odoo.tools import float_compare
 from odoo.tools.misc import formatLang
 
 from odoo.addons.account_statement_import_coda.wizard.coda_parser import records
+from odoo.addons.base.models.res_bank import sanitize_account_number
 
 
 class AccountStatementImport(models.TransientModel):
@@ -20,6 +21,16 @@ class AccountStatementImport(models.TransientModel):
         if self.sheet_mapping_id and self._check_coda(file_data):
             self.sheet_mapping_id = False
         res = super().import_single_file(file_data, result)
+        if unknown := result.pop("pan_unknown_accounts", None):
+            if not result["statement_ids"] and not result.get("pan_ignored"):
+                # Nothing is left of the file: the message that Odoo has for it
+                super().import_single_statement(unknown[0], result)
+            result["notifications"].append(
+                self.env._(
+                    "No bank journal with this account, so skipped: %s",
+                    ", ".join(dict.fromkeys(account for _cur, account, _st in unknown)),
+                )
+            )
         if (
             not result["statement_ids"]
             and not result.get("pan_ignored")
@@ -35,6 +46,27 @@ class AccountStatementImport(models.TransientModel):
                 )
             )
         return res
+
+    def import_single_statement(self, single_statement_data, result):
+        """A bank puts all accounts of a company in one CODA file, also those that are
+        not in these books"""
+        _currency, account, statements = single_statement_data
+        if any("pan_batches" in vals for vals in statements) and not self.env[
+            "account.journal"
+        ].search_count(
+            [
+                ("type", "=", "bank"),
+                (
+                    "bank_account_id.sanitized_acc_number",
+                    "ilike",
+                    sanitize_account_number(account),
+                ),
+            ],
+            limit=1,
+        ):
+            result.setdefault("pan_unknown_accounts", []).append(single_statement_data)
+            return False
+        return super().import_single_statement(single_statement_data, result)
 
     def _pan_parse_zip(self, data_file):
         """Banks call a CODA file .txt too, and in a zip that is no statement"""

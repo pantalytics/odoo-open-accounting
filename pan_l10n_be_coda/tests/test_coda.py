@@ -185,6 +185,28 @@ class TestCoda(CodaCommon):
         text = self.refused(data, journal_id=self.first.id)
         self.assertIn("different from the selected journal", text)
 
+    def test_an_account_of_nobody(self):
+        """The others are imported, and the bookkeeper is told"""
+        stranger = "BE43000000000101"
+        data = coda(moves=[move(10, "one")], last=False)
+        data += coda(stranger, moves=[move(20, "two")])
+        for content, name in (
+            (data, "statement.coda"),
+            (
+                self.zip(
+                    a_cod=coda(stranger, moves=[move(20, "two")]),
+                    b_cod=coda(moves=[move(11, "other")], paper="002"),
+                ),
+                "all.zip",
+            ),
+        ):
+            with self.subTest(name=name):
+                lines, told = self.load(content, name)
+                self.assertEqual(len(lines), 1)
+                self.assertEqual(lines.journal_id, self.first)
+                self.assertIn(stranger, " ".join(told))
+        self.assertIn(stranger, self.refused(coda(stranger, moves=[move(1, "x")])))
+
     # In a zip --------------------------------------------------------------------
 
     def zip(self, **files):

@@ -210,12 +210,31 @@ class VATDeclarationMixin(models.AbstractModel):
                 )
             )
 
+    def action_refresh(self):
+        """The list again, on the same page"""
+        self.get_partners()
+
+    @api.model
+    def _open_customers(self, partners):
+        action = {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Customers"),
+            "res_model": "res.partner",
+            "domain": [("id", "in", partners.ids)],
+            "view_mode": "list,form",
+            "context": {"active_test": False},
+        }
+        if len(partners) == 1:
+            action.update(res_id=partners.id, view_mode="form")
+        return action
+
     def _check_client_issues(self, clients):
         issues = clients.filtered("issue")
         if issues:
             raise UserError(
                 self.env._(
-                    "Correct these customers, or remove them from the list:\n%s",
+                    "Correct these customers and press Refresh, or remove them from the "
+                    "list:\n%s",
                     "\n".join(f"{c.display_name}: {c.issue}" for c in issues),
                 )
             )

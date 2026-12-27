@@ -184,6 +184,11 @@ msgid "Choose a year from 2000 to 2100."
 msgstr "Kies een jaar van 2000 tot 2100."
 
 #. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "Clear the filing date of this return?"
+msgstr "De indieningsdatum van deze aangifte wissen?"
+
+#. module: pan_l10n_be_books
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.vat_confirm_view_form
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
 msgid "Close Return"
@@ -367,6 +372,7 @@ msgstr "Negeren"
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__display_name
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_partner_vat_intra__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_res_company__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_res_config_settings__display_name
 msgid "Display Name"
@@ -544,6 +550,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__id
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_partner_vat_intra__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_res_company__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_res_config_settings__id
 msgid "ID"
@@ -605,9 +612,10 @@ msgid "Intervat has this return: %s."
 msgstr "Intervat heeft deze aangifte: %s."
 
 #. module: pan_l10n_be_books
+#: model:ir.model,name:pan_l10n_be_books.model_partner_vat_intra
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
 msgid "Intra-Community Listing"
-msgstr "Intracommunautaire opgave"
+msgstr "Opgave van de intracommunautaire handelingen"
 
 #. module: pan_l10n_be_books
 #. odoo-python
@@ -835,6 +843,7 @@ msgstr ""
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__period
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_partner_vat_intra__period
 msgid "Period"
 msgstr "Periode"
 
@@ -1261,6 +1270,7 @@ msgstr ""
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__year
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_partner_vat_intra__year
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_search
 msgid "Year"
 msgstr "Jaar"

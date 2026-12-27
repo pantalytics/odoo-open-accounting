@@ -27,3 +27,6 @@ class VATListingClients(models.TransientModel):
         for vat_list in self.list_id:
             for seq, client in enumerate(vat_list.partner_ids, start=1):
                 client.seq = seq
+
+    def action_open_customer(self):
+        return self.list_id._open_customers(self.partner_ids)

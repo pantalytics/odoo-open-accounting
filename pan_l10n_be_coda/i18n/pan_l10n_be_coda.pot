@@ -39,6 +39,12 @@ msgstr ""
 #. module: pan_l10n_be_coda
 #. odoo-python
 #: code:addons/pan_l10n_be_coda/wizards/account_statement_import.py:0
+msgid "No bank journal with this account, so skipped: %s"
+msgstr ""
+
+#. module: pan_l10n_be_coda
+#. odoo-python
+#: code:addons/pan_l10n_be_coda/wizards/account_statement_import.py:0
 msgid ""
 "Statement %(name)s does not add up, so nothing was imported: it opens at "
 "%(start)s, its transactions add up to %(moved)s and it closes at %(end)s. "
@@ -55,6 +61,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_l10n_be_coda/wizards/account_statement_import.py:0
 msgid ""
-"This file says that more statements follow, and they are not in it. "
-"Compare the last balance with your bank."
+"This file says that more statements follow, and they are not in it. Compare "
+"the last balance with your bank."
 msgstr ""

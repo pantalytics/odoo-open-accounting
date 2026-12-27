@@ -10,6 +10,7 @@
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">l10n_be_vat_reports.report_l10nvatintraprint</field>
         <field name="report_file">l10n_be_vat_reports.report_l10nvatintraprint</field>
+        <field name="print_report_name">object.display_name</field>
     </record>
     <record model="ir.actions.report" id="action_report_l10nvatpartnerlisting">
         <field name="model">partner.vat.list</field>
@@ -21,5 +22,6 @@
         <field
             name="report_file"
         >l10n_be_vat_reports.report_l10nvatpartnerlisting</field>
+        <field name="print_report_name">object.display_name</field>
     </record>
 </odoo>

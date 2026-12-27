@@ -24,13 +24,21 @@ msgstr "%s heeft geen Belgisch btw-nummer."
 
 #. module: l10n_be_vat_reports
 #: model:ir.actions.report,print_report_name:l10n_be_vat_reports.l10n_be_vat_listing_consignment_xml_report
-msgid "'BE VAT Client Listing Consignment'"
-msgstr "'Jaarlijkse klantenlijst'"
+msgid ""
+"'BE VAT Client Listing Consignment BE%s %s' % (object.declarant_vat, "
+"object.year)"
+msgstr ""
+"'BE VAT Client Listing Consignment BE%s %s' % (object.declarant_vat, "
+"object.year)"
 
 #. module: l10n_be_vat_reports
 #: model:ir.actions.report,print_report_name:l10n_be_vat_reports.l10n_be_vat_intra_consignment_xml_report
-msgid "'BE VAT Intra Consignment'"
-msgstr "'Intracommunautaire opgave'"
+msgid ""
+"'BE VAT Intra Consignment BE%s %s' % (object.declarant_vat, "
+"object._get_file_period())"
+msgstr ""
+"'BE VAT Intra Consignment BE%s %s' % (object.declarant_vat, "
+"object._get_file_period())"
 
 #. module: l10n_be_vat_reports
 #: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__31
@@ -94,17 +102,23 @@ msgstr "Bedrag"
 #: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.partner_vat_list_view_form_parameters
 #: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.report_l10nvatpartnerlisting
 msgid "Annual Client Listing"
-msgstr "Jaarlijkse klantenlijst"
+msgstr "Jaarlijkse klantenlisting"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/partner_vat_list.py:0
+msgid "Annual Client Listing %s"
+msgstr "Jaarlijkse klantenlisting %s"
 
 #. module: l10n_be_vat_reports
 #: model:ir.actions.report,name:l10n_be_vat_reports.l10n_be_vat_listing_consignment_xml_report
 msgid "Annual Client Listing - XML"
-msgstr "Jaarlijkse klantenlijst - XML"
+msgstr "Jaarlijkse klantenlisting - XML"
 
 #. module: l10n_be_vat_reports
 #: model:ir.model,name:l10n_be_vat_reports.model_partner_vat_list_client
 msgid "Annual Client Listing Customer"
-msgstr "Klant op de jaarlijkse klantenlijst"
+msgstr "Klant op de jaarlijkse klantenlisting"
 
 #. module: l10n_be_vat_reports
 #: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__04
@@ -177,10 +191,10 @@ msgstr "Bedrijf"
 #. odoo-python
 #: code:addons/l10n_be_vat_reports/wizard/vat_declaration_mixin.py:0
 msgid ""
-"Correct these customers, or remove them from the list:\n"
+"Correct these customers and press Refresh, or remove them from the list:\n"
 "%s"
 msgstr ""
-"Verbeter deze klanten, of verwijder ze uit de lijst:\n"
+"Verbeter deze klanten en druk op Vernieuwen, of verwijder ze uit de lijst:\n"
 "%s"
 
 #. module: l10n_be_vat_reports
@@ -226,6 +240,8 @@ msgid "Customer"
 msgstr "Klant"
 
 #. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/vat_declaration_mixin.py:0
 #: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list_client__partner_ids
 #: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_intra_client__partner_ids
 #: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.partner_vat_list_view_form_clients
@@ -346,6 +362,12 @@ msgstr "Opgave"
 #: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.view_vat_intra_wizard
 msgid "Intra-Community Listing"
 msgstr "Opgave van de intracommunautaire handelingen"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/l10n_be_vat_intra.py:0
+msgid "Intra-Community Listing %(period)s %(year)s"
+msgstr "Opgave van de intracommunautaire handelingen %(period)s %(year)s"
 
 #. module: l10n_be_vat_reports
 #: model:ir.actions.report,name:l10n_be_vat_reports.l10n_be_vat_intra_consignment_xml_report
@@ -658,6 +680,12 @@ msgid ""
 msgstr ""
 "U hebt toegang nodig tot %(companies)s, met hetzelfde btw-nummer als "
 "%(company)s."
+
+#. module: l10n_be_vat_reports
+#: model:ir.actions.report,print_report_name:l10n_be_vat_reports.action_report_l10nvatintraprint
+#: model:ir.actions.report,print_report_name:l10n_be_vat_reports.action_report_l10nvatpartnerlisting
+msgid "object.display_name"
+msgstr "object.display_name"
 
 #. module: l10n_be_vat_reports
 #: model:ir.model.fields,help:l10n_be_vat_reports.field_partner_vat_intra__period_code

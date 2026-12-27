@@ -1,4 +1,4 @@
-from . import account_move, res_company, vat_return
+from . import account_move, intra_listing, res_company, vat_return
 
 # isort: split
 # The parts of a return, each in its own file: they need the model to be there

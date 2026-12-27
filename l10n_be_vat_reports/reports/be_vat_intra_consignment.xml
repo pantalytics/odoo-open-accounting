@@ -58,7 +58,7 @@
             name="report_file"
         >l10n_be_vat_reports.l10n_be_vat_intra_consignment_xml_template</field>
         <field name="report_type">qweb-xml</field>
-        <field name="print_report_name">'BE VAT Intra Consignment'</field>
+        <field name="print_report_name">'BE VAT Intra Consignment BE%s %s' % (object.declarant_vat, object._get_file_period())</field>
         <field name="model">partner.vat.intra</field>
         <field name="xml_declaration">true</field>
     </record>

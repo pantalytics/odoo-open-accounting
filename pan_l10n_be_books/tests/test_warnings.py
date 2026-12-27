@@ -4,6 +4,8 @@
 
 from datetime import date
 
+from freezegun import freeze_time
+
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
@@ -141,6 +143,17 @@ class TestWarnings(BelgianBooksCommon):
         self.company.tax_lock_date = date(2026, 3, 31)
         second.invalidate_recordset()
         self.assertFalse(second.warnings, "Filed elsewhere")
+
+    def test_listing_proposes_the_period_of_the_return(self):
+        Listing = self.env["partner.vat.intra"].with_company(self.company)
+        for day, periodicity, expected in (
+            ("2026-11-10", "quarter", "332026"),
+            ("2026-01-10", "quarter", "342025"),
+            ("2026-01-10", "month", "122025"),
+        ):
+            self.company.pan_be_vat_periodicity = periodicity
+            with self.subTest(day=day, per=periodicity), freeze_time(day):
+                self.assertEqual(Listing.create({}).period_code, expected)
 
     def test_change_is_named_once(self):
         """Not again on every later return: somebody would pay it twice"""
