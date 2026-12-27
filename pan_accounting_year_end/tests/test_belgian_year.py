@@ -8,7 +8,7 @@ from freezegun import freeze_time
 
 from odoo import Command
 from odoo.exceptions import AccessError
-from odoo.tests import new_test_user, tagged
+from odoo.tests import Form, new_test_user, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
@@ -330,6 +330,13 @@ class TestThreeCountries(BelgianYearCommon):
         dutch = ("open", date(2026, 4, 30), "l10n.nl.vat.statement")
         expected = {(self.company, VAT): belgian, (self.nl, VAT): dutch}
         self.assertEqual(self.rows(self.three), expected)
+        row = self.env["pan.return.due"].search(
+            [("company_id", "=", self.nl.id), ("date_to", "=", "2026-03-31")]
+        )
+        with Form.from_action(self.env, row.action_open()) as form:
+            self.assertEqual(form.company_id, self.nl)
+            self.assertEqual(form.name, "Company NL: 2026-01-01 2026-03-31")
+        form.record.unlink()
         closing = self.env["pan.tax.closing"].create(
             {
                 "company_id": self.de.id,

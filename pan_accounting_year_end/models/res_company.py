@@ -268,6 +268,10 @@ class ResCompany(models.Model):
                     "default_from_date": fields.Date.to_string(start),
                     "default_to_date": fields.Date.to_string(end),
                     "default_company_id": self.id,
+                    # OCA fills in the name of the fiscal year
+                    "default_name": Statement._statement_display_name(
+                        self.name, start, end
+                    ),
                 },
             }
             # Belastingdienst: within a month after the period, a yearly return before 1 April
