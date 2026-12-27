@@ -189,6 +189,64 @@ class TestVatGroup(DutchBooksCommon):
         position = position.with_company(self.works)._get_fiscal_position(partner)
         self.assertTrue(position.pan_vat_group)
 
+    def test_only_your_own_companies(self):
+        """Who puts a company in a group empties its return"""
+        self.sell(self.main, self.customer_nl, 1000)
+        admin = new_test_user(
+            self.env,
+            "shop.admin",
+            "account.group_account_manager,base.group_system",
+            company_id=self.shop.id,
+            company_ids=[Command.set(self.shop.ids)],
+        )
+        Group = self.env["pan.l10n.nl.vat.group"].with_user(admin)
+        Member = self.env["pan.l10n.nl.vat.group.member"].with_user(admin)
+        day = date(2026, 1, 1)
+        vals = {"name": "Mine", "vat": "000000012B01", "company_id": self.shop.id}
+        taken = {"company_id": self.main.id, "date_from": day}
+        free = self._create_company(name="Free", country_id=self.env.ref("base.nl").id)
+        with self.assertRaises(AccessError):
+            Group.create(
+                {
+                    **vals,
+                    "member_ids": [
+                        Command.create({"company_id": free.id, "date_from": day})
+                    ],
+                }
+            )
+        with self.assertRaises(AccessError):
+            Group.create({**vals, "company_id": self.main.id})
+        mine = Group.create(vals)
+        theirs = self.group.member_ids.with_user(admin)
+        for wrong in (
+            lambda: Member.create({**taken, "group_id": mine.id}),
+            lambda: mine.write({"member_ids": [Command.create(taken)]}),
+            lambda: mine.write({"company_id": self.works.id}),
+            lambda: theirs.write({"group_id": mine.id}),
+            lambda: theirs.unlink(),
+            lambda: Member.create(
+                {
+                    "group_id": self.group.id,
+                    "company_id": self.shop.id,
+                    "date_from": day,
+                }
+            ),
+        ):
+            with self.assertRaises(AccessError), self.cr.savepoint():
+                wrong()
+            self.env.invalidate_all()
+        self.assertFalse(mine.member_ids)
+        self.assertEqual(self.group.member_ids.company_id, self.works)
+        shown = Member.onchange(
+            {**taken, "group_id": mine.id}, ["company_id"], {"vat": {}}
+        )
+        self.assertFalse(shown["value"].get("vat"))
+        self.assertEqual(self.box(self.make_return(), "1a"), (1000, 210))
+
+    def test_a_running_quarter(self):
+        with self.assertRaisesRegex(UserError, "can be closed after"):
+            self.make_return((date(2026, 7, 1), date(2026, 9, 30))).post()
+
     def test_icp_per_member(self):
         """Toelichting ICP 2026, page 8: each company of the unit files its own"""
         self.sell(self.main, self.customer_de, 500, "btw_X0_producten")

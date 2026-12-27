@@ -18,6 +18,10 @@ SHEETS = {
     "specification": "_pan_sheet_specification",
     "vat": "_pan_sheet_vat",
 }
+# The PDF program stops at some thousands of rows, and nobody reads them on paper. An
+# account of the statements is never left out: there are not that many.
+SHOWN = 200
+STATEMENTS = ("balance_sheet", "profit_loss", "trial_balance")
 
 
 class PanYearReport(models.TransientModel):
@@ -139,8 +143,24 @@ class PanYearReport(models.TransientModel):
             )
         self.env.flush_all()
         codes = SHEETS if self.report == "all" else [self.report]
-        sheets = [getattr(self, SHEETS[code])() for code in codes]
-        return [sheet for sheet in sheets if sheet]
+        sheets = [(code, getattr(self, SHEETS[code])()) for code in codes]
+        return [{**sheet, "code": code} for code, sheet in sheets if sheet]
+
+    def _pan_shown_rows(self, page, block):
+        """The rows for the PDF and the screen. The totals are always there, over
+        everything; the Excel file has every row."""
+        rows = block["rows"]
+        if page["code"] in STATEMENTS:
+            return rows
+        ends = ("total", "alert")
+        places = [i for i, row in enumerate(rows) if row[0] not in ends]
+        if len(places) <= SHOWN:
+            return rows
+        cut = places[SHOWN]
+        left = sum(row[0] in ("line", "item") for row in rows[cut:])
+        more = self.env._("and %s more, see the Excel file", left)
+        kept = [row for row in rows[cut:] if row[0] in ends]
+        return [*rows[:cut], ("more", [more]), *kept]
 
     def _pan_period(self):
         return " - ".join(

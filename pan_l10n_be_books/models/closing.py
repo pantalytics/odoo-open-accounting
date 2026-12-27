@@ -8,6 +8,7 @@ from collections import defaultdict
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Command, Domain
+from odoo.tools import SQL
 from odoo.tools.misc import format_date
 
 from . import grids
@@ -154,11 +155,22 @@ class VatReturn(models.Model):
         self._close()
         return True
 
+    def _wait_for_others(self):
+        """Somebody else can be closing it. When that is done the database refuses this
+        one, Odoo starts it again, and it sees the new state."""
+        self.flush_recordset()
+        self.env.cr.execute(
+            SQL(
+                "UPDATE %s SET write_date = write_date WHERE id IN %s",
+                SQL.identifier(self._table),
+                tuple(self.ids),
+            )
+        )
+        self.invalidate_recordset()
+
     def _check_can_close(self):
         self.check_access("write")
-        # Somebody else can be closing it: wait for nobody, look again.
-        self.lock_for_update()
-        self.invalidate_recordset()
+        self._wait_for_others()
         if self.state != "draft":
             raise UserError(self.env._("Return %s is closed.", self.name))
         if self._is_stale():
@@ -244,8 +256,7 @@ class VatReturn(models.Model):
     def action_draft(self):
         self.ensure_one()
         self.check_access("write")
-        self.lock_for_update()
-        self.invalidate_recordset()
+        self._wait_for_others()
         if self.state != "closed":
             raise UserError(
                 self.env._("Only a closed return that is not filed goes back to draft.")
@@ -309,8 +320,7 @@ class VatReturn(models.Model):
     def action_file(self):
         self.ensure_one()
         self.check_access("write")
-        self.lock_for_update()
-        self.invalidate_recordset()
+        self._wait_for_others()
         if self.state != "closed":
             raise UserError(self.env._("Close the return first."))
         self.sudo().write(
@@ -325,8 +335,7 @@ class VatReturn(models.Model):
         """Marked by mistake, or Intervat did not take it"""
         self.ensure_one()
         self.check_access("write")
-        self.lock_for_update()
-        self.invalidate_recordset()
+        self._wait_for_others()
         if self.state != "filed" or self.replaced_by_ids:
             raise UserError(self.env._("Only the last filed return can be set back."))
         if self.intervat_reference:
@@ -340,8 +349,7 @@ class VatReturn(models.Model):
         """A new return for the same period, open to whoever makes it"""
         self.ensure_one()
         self.check_access("write")
-        self.lock_for_update()
-        self.invalidate_recordset()
+        self._wait_for_others()
         if self.state != "filed":
             raise UserError(self.env._("Only a filed return can be corrected."))
         if self.replaced_by_ids:

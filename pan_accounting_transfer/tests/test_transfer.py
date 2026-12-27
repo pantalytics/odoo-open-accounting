@@ -638,3 +638,20 @@ class TestTransfer(AccountTestInvoicingCommon):
         self.book("2026-02-05", 7)
         self.transfer([(self.two, 100, {})], date_start="2026-02-01")
         self.check({"2026-04-30": (1000, 0, 7)})
+
+    def test_state_not_by_hand(self):
+        self.book("2026-01-05", 1000)
+        transfer = self.transfer([(self.one, 100, {})])
+        user = new_test_user(
+            self.env,
+            "transfer_hand",
+            "account.group_account_user",
+            company_id=self.company.id,
+        )
+        own = transfer.with_user(user)
+        own.action_run()
+        self.assertTrue(own.move_ids)
+        with self.assertRaisesRegex(UserError, "with the buttons only"):
+            own.state = "draft"
+        with self.assertRaisesRegex(UserError, "with the buttons only"):
+            own.move_ids[0].pan_transfer_id = False

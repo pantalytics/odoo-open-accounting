@@ -690,3 +690,27 @@ class TestRevaluation(AccountTestInvoicingCommon):
         self.assertEqual(report.journal_id, journal)
         self.assertEqual(report.income_account_id, gain)
         self.assertEqual(report.expense_account_id, self.loss)
+
+    def test_items_of_another_company(self):
+        """A line can be made for any company, so the button looks again"""
+        user = new_test_user(
+            self.env,
+            "reval_other",
+            "account.group_account_user",
+            company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)],
+        )
+        other = self.setup_other_company(name="Other")["company"]
+        report = (
+            self.env["pan.revaluation"].with_user(user).create({"date": "2025-06-30"})
+        )
+        line = report.line_ids.create(
+            {
+                "revaluation_id": report.id,
+                "company_id": other.id,
+                "account_id": self.receivable.id,
+                "currency_id": self.eur.id,
+            }
+        )
+        with self.assertRaises(AccessError):
+            line.action_items()

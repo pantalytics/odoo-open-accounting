@@ -7,7 +7,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import formatLang
+from odoo.tools import format_date, formatLang
 
 from odoo.addons.pan_l10n_nl_books.models import filing
 
@@ -158,7 +158,12 @@ class VatStatement(models.Model):
         }
         closing = self.pan_closing_ids
         if not closing:
-            closing = closing.create({**values, "pan_nl_statement_id": self.id})
+            closing.check_access("create")
+            closing = (
+                closing.sudo()
+                .create({**values, "pan_nl_statement_id": self.id})
+                .sudo(False)
+            )
         elif closing.state == "draft":
             closing.write(values)
         closing.action_post()
@@ -175,7 +180,23 @@ class VatStatement(models.Model):
             "view_mode": "form",
         }
 
+    def write(self, vals):
+        """Reset takes the closing entry back too. A new state alone would leave it in the
+        books, and the return could then be deleted."""
+        if vals.get("state") == "draft" and any(
+            statement.pan_closing_posted for statement in self
+        ):
+            raise UserError(self.env._("This changes with the buttons only."))
+        return super().write(vals)
+
     def post(self):
+        if not self.parent_id and self.to_date >= fields.Date.context_today(self):
+            raise UserError(
+                self.env._(
+                    "This period can be closed after %s.",
+                    format_date(self.env, self.to_date),
+                )
+            )
         res = super().post()
         every = self._pan_for_all()
         if self.line_ids and not self.parent_id and not every._pan_closing_message():

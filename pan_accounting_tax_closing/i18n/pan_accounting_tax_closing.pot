@@ -479,6 +479,12 @@ msgstr ""
 #. module: pan_accounting_tax_closing
 #. odoo-python
 #: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
+msgid "This period can be closed after %s."
+msgstr ""
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
 msgid ""
 "This return is also of %s. Ask somebody who has access to all companies on "
 "it."

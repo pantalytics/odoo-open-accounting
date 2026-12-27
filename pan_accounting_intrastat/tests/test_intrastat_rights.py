@@ -94,3 +94,17 @@ class TestIntrastatRights(IntrastatCommon):
         declaration.action_gather()
         found = declaration.computation_line_ids
         self.assertEqual(sum(found.mapped("amount_company_currency")), 200)
+
+    def test_running_total_of_another_company(self):
+        self._invoice("out_invoice", self.german, [(self.lamp, 4, 50)])
+        other = self.setup_other_company()["company"]
+        Year = self.env["pan.intrastat.year"].with_user(
+            self._user("group_account_user", other)
+        )
+        vals = {"company_id": self.company.id, "year": 2026}
+        with self.assertRaises(AccessError):
+            Year.create(vals)
+        with self.assertRaises(AccessError):
+            Year.onchange(
+                vals, ["company_id"], {"line_ids": {"fields": {"dispatches": {}}}}
+            )

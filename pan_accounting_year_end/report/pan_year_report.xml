@@ -53,7 +53,8 @@
                             </p>
                             <t t-foreach="page['blocks']" t-as="block">
                                 <!-- In a PDF a scrolling block breaks the header of the second page -->
-                                <div t-att-class="'' if report_type == 'pdf' else 'table-responsive'" t-att-style="'page-break-inside: avoid' if len(block['rows']) &lt; 15 else ''">
+                                <t t-set="rows" t-value="report._pan_shown_rows(page, block)" />
+                                <div t-att-class="'' if report_type == 'pdf' else 'table-responsive'" t-att-style="'page-break-inside: avoid' if len(rows) &lt; 15 else ''">
                                     <h5 t-if="block['title']" class="mt-3" t-out="block['title']" />
                                     <table class="table table-sm">
                                         <thead>
@@ -68,20 +69,23 @@
                                         </thead>
                                         <tbody>
                                             <tr
-                                                t-foreach="block['rows']"
+                                                t-foreach="rows"
                                                 t-as="row"
                                                 style="page-break-inside: avoid"
-                                                t-att-class="{'section': 'fw-bold', 'subtotal': 'fw-bold', 'total': 'fw-bold border-top border-dark', 'alert': 'fw-bold text-danger', 'item': 'text-muted'}.get(row[0], '')"
+                                                t-att-class="{'section': 'fw-bold', 'subtotal': 'fw-bold', 'total': 'fw-bold border-top border-dark', 'alert': 'fw-bold text-danger', 'item': 'text-muted', 'more': 'fst-italic'}.get(row[0], '')"
                                             >
-                                                <t t-foreach="block['columns']" t-as="column">
-                                                    <t
-                                                        t-set="value"
-                                                        t-value="row[1][column_index] if column_index &lt; len(row[1]) else None"
-                                                    />
-                                                    <td
-                                                        t-att-class="'text-end text-nowrap' if column[1] == 'money' else 'text-nowrap' if column[1] == 'date' else 'ps-3' if row[0] == 'item' and column_first else ''"
-                                                        t-out="report._pan_cell(value, column[1])"
-                                                    />
+                                                <td t-if="row[0] == 'more'" t-att-colspan="len(block['columns'])" t-out="row[1][0]" />
+                                                <t t-else="">
+                                                    <t t-foreach="block['columns']" t-as="column">
+                                                        <t
+                                                            t-set="value"
+                                                            t-value="row[1][column_index] if column_index &lt; len(row[1]) else None"
+                                                        />
+                                                        <td
+                                                            t-att-class="'text-end text-nowrap' if column[1] == 'money' else 'text-nowrap' if column[1] == 'date' else 'ps-3' if row[0] == 'item' and column_first else ''"
+                                                            t-out="report._pan_cell(value, column[1])"
+                                                        />
+                                                    </t>
                                                 </t>
                                             </tr>
                                         </tbody>

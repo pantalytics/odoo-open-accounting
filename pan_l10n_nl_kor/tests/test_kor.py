@@ -567,6 +567,26 @@ class TestKor(DutchBooksCommon):
         with self.assertRaises(AccessError):
             self.company.with_user(seller).pan_kor_start = False
 
+    def test_turnover_of_another_company(self):
+        self.join()
+        self.make("out_invoice", self.customer_nl, self.lamp, 17000)
+        other = self.setup_other_company(name="Other BV")["company"]
+        stranger = new_test_user(
+            self.env,
+            "kor_stranger",
+            "account.group_account_manager",
+            company_id=other.id,
+            company_ids=[Command.set(other.ids)],
+        )
+        Overview = self.env["pan.kor.overview"].with_user(stranger)
+        vals = {"company_id": self.company.id}
+        with self.assertRaises(AccessError):
+            Overview.create(vals).read(["turnover"])
+        with self.assertRaises(AccessError):
+            Overview.onchange({**vals, "year": 2025}, ["year"], {"turnover": {}})
+        with self.assertRaises(AccessError):
+            Overview.new(vals).action_view_items()
+
     # --- The taxes themselves ------------------------------------------------------------
 
     def test_every_tax_has_its_counterpart(self):

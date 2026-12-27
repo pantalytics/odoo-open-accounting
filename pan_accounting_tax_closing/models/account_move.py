@@ -17,6 +17,9 @@ class AccountMove(models.Model):
         ondelete="set null",
     )
 
+    def _pan_flow_fields(self):
+        return super()._pan_flow_fields() | {"pan_tax_closing_id"}
+
     def button_draft(self):
         """The closing would say that the VAT is moved while it is not"""
         if not self.env.context.get("pan_tax_closing_reset"):

@@ -12,6 +12,8 @@ from odoo.exceptions import UserError
 class PanAssetModify(models.TransientModel):
     _name = "pan.asset.modify"
     _description = "Modify an Asset"
+    _inherit = ["pan.own.source"]
+    _pan_source = "asset_id"
     _check_company_auto = True
 
     asset_id = fields.Many2one("account.asset", required=True, readonly=True)

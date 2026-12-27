@@ -12,6 +12,15 @@ from odoo.exceptions import UserError
 class AccountMove(models.Model):
     _inherit = "account.move"
 
+    def _pan_flow_fields(self):
+        """What says which record made this entry: see pan.flow.fields"""
+        return set()
+
+    def write(self, vals):
+        if not self.env.su and self._pan_flow_fields() & set(vals):
+            raise UserError(self.env._("This changes with the buttons only."))
+        return super().write(vals)
+
     def create_account_payment_line(self):
         """Add to Payment Order: a bill without a payment method takes the company's
         SEPA credit transfer, instead of an error on every bill of a new vendor. So does

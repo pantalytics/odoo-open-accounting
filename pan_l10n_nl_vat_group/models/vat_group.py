@@ -12,7 +12,7 @@ https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zake
 from datetime import date
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 
 class VatGroup(models.Model):
@@ -52,14 +52,29 @@ class VatGroup(models.Model):
                     )
         self.member_ids._check_company()
 
+    def _pan_check_own(self, companies=()):
+        """Who is in a group has no return of its own any more, so that is only for who
+        has access to all companies in it"""
+        if self.env.su:
+            return
+        group = self.sudo()
+        found = {*companies, *(group.company_id | group.member_ids.company_id).ids}
+        if found - {False, None, *self.env.user.company_ids.ids}:
+            raise AccessError(
+                self.env._("You have no access to all companies of this VAT group.")
+            )
+
     @api.model_create_multi
     def create(self, vals_list):
+        self.browse()._pan_check_own({vals.get("company_id") for vals in vals_list})
         groups = super().create(vals_list)
+        groups._pan_check_own()
         for group in groups:
             group.company_id._pan_make_vat_group_position()
         return groups
 
     def write(self, vals):
+        self._pan_check_own({vals.get("company_id")})
         posted = "company_id" in vals and self._pan_posted()
         if posted:
             raise UserError(
@@ -68,9 +83,14 @@ class VatGroup(models.Model):
                 )
             )
         res = super().write(vals)
+        self._pan_check_own()
         if "company_id" in vals:
             self.company_id._pan_make_vat_group_position()
         return res
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_no_access(self):
+        self._pan_check_own()
 
     # Who -------------------------------------------------------------------------------
 
@@ -167,7 +187,7 @@ class VatGroupMember(models.Model):
         "pan.l10n.nl.vat.group", required=True, ondelete="cascade", index=True
     )
     company_id = fields.Many2one("res.company", required=True)
-    vat = fields.Char(string="VAT Number", related="company_id.vat")
+    vat = fields.Char(string="VAT Number", compute="_compute_vat")
     date_from = fields.Date(string="Joined On", required=True)
     date_to = fields.Date(string="Last Day")
 
@@ -175,6 +195,14 @@ class VatGroupMember(models.Model):
         "CHECK(date_to IS NULL OR date_to >= date_from)",
         "The last day is before the first day.",
     )
+
+    @api.depends("company_id.vat")
+    @api.depends_context("uid")
+    def _compute_vat(self):
+        own = self.env.user.company_ids
+        for member in self:
+            company = member.company_id
+            member.vat = (self.env.su or company in own) and company.vat
 
     @api.constrains("company_id", "date_from", "date_to", "group_id")
     def _check_company(self):
@@ -206,15 +234,19 @@ class VatGroupMember(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         groups = self.group_id.browse({vals.get("group_id") for vals in vals_list})
-        before = groups.exists()._pan_posted()
+        groups = groups.exists()
+        groups._pan_check_own({vals.get("company_id") for vals in vals_list})
+        before = groups._pan_posted()
         members = super().create(vals_list)
+        members.group_id._pan_check_own()
         members.group_id._pan_check_posted(before)
         for member in members:
             member.company_id._pan_make_vat_group_position()
         return members
 
     def write(self, vals):
-        groups = self.group_id
+        groups = self.group_id | self.group_id.browse(vals.get("group_id"))
+        groups._pan_check_own({vals.get("company_id")})
         before = groups._pan_posted()
         res = super().write(vals)
         groups._pan_check_posted(before)
@@ -225,6 +257,7 @@ class VatGroupMember(models.Model):
 
     def unlink(self):
         groups = self.group_id
+        groups._pan_check_own()
         before = groups._pan_posted()
         res = super().unlink()
         groups._pan_check_posted(before)

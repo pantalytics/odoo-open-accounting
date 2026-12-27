@@ -19,6 +19,9 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, new_test_user, tagged
 from odoo.tools import mute_logger
 
+from odoo.addons.pan_accounting.locking import wait_for
+from odoo.addons.pan_accounting_oss.models import pan_oss_return
+
 from .common import Q1, Q2, Q3, OssCommon, cents
 
 ASK = "odoo.addons.pan_accounting_oss.models.pan_oss_return.requests.get"
@@ -551,6 +554,8 @@ class TestOssReturn(OssCommon):
         self.sell(date(2026, 5, 5), "DE", (self.goods, 1, de), post=False).with_user(
             seller
         ).action_post()
+        with self.assertRaisesRegex(UserError, "with the buttons only"):
+            ret.with_user(keeper).state = "draft"
         ret.with_user(keeper).action_draft()
         other = self.env["res.company"].create({"name": "Other"})
         stranger = new_test_user(
@@ -569,18 +574,17 @@ class TestOssReturn(OssCommon):
         self.sell(date(2026, 1, 5), "DE", (self.goods, 100, self.oss("DE", 19)))
         ret = self.ret(Q1)
         locked = []
-        original = type(ret).lock_for_update
 
-        def lock(records, **kwargs):
+        def lock(records):
             locked.append(records.ids)
-            original(records, **kwargs)
+            wait_for(records)
             # What the other did while this one waited
             self.env.cr.execute(
                 "UPDATE pan_oss_return SET state = 'filed' WHERE id = %s", [ret.id]
             )
 
         with (
-            patch.object(type(ret), "lock_for_update", lock),
+            patch.object(pan_oss_return, "wait_for", lock),
             self.assertRaisesRegex(UserError, "filed already"),
         ):
             ret.action_file()

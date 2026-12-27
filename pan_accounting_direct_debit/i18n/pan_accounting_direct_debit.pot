@@ -503,18 +503,6 @@ msgstr ""
 
 #. module: pan_accounting_direct_debit
 #. odoo-python
-#: code:addons/pan_accounting_direct_debit/models/account_payment_order.py:0
-msgid "Order %(order)s is in status %(state)s already. Reload the page."
-msgstr ""
-
-#. module: pan_accounting_direct_debit
-#. odoo-python
-#: code:addons/pan_accounting_direct_debit/models/account_payment_order.py:0
-msgid "Order %s is matched with the bank statement. Undo that first."
-msgstr ""
-
-#. module: pan_accounting_direct_debit
-#. odoo-python
 #: code:addons/pan_accounting_direct_debit/models/payment_return.py:0
 msgid "Paid or collected again since: %s."
 msgstr ""

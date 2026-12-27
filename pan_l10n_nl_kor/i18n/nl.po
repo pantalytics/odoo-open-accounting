@@ -312,6 +312,12 @@ msgstr ""
 
 #. module: pan_l10n_nl_kor
 #. odoo-python
+#: code:addons/pan_l10n_nl_kor/wizards/kor_overview.py:0
+msgid "The overview is for who has access to the main company."
+msgstr "Het overzicht is voor wie toegang heeft tot het hoofdbedrijf."
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
 #: code:addons/pan_l10n_nl_kor/models/res_company.py:0
 msgid "The scheme can start again on %s at the earliest."
 msgstr "De regeling kan op zijn vroegst op %s weer ingaan."

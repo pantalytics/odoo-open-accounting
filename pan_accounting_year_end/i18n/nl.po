@@ -1904,6 +1904,12 @@ msgid "Year-End Reports"
 msgstr "Jaarrapporten"
 
 #. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/wizards/pan_year_report.py:0
+msgid "and %s more, see the Excel file"
+msgstr "en nog %s, zie het Excel-bestand"
+
+#. module: pan_accounting_year_end
 #: model:ir.actions.report,print_report_name:pan_accounting_year_end.action_report_pdf
 #: model:ir.actions.report,print_report_name:pan_accounting_year_end.action_report_xlsx
 msgid "object.display_name"

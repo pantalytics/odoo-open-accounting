@@ -9,6 +9,8 @@ from dateutil.relativedelta import relativedelta
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 
+from odoo.addons.pan_accounting.locking import wait_for
+
 from ..schedule import month_end
 
 
@@ -40,6 +42,7 @@ class PanDeferralCutoff(models.TransientModel):
         self.env["account.move"].check_access("create")
         day = month_end(self.date)
         companies = self._pan_companies(day)
+        wait_for(companies)
         entries, done = self.env["account.move"], self.env["account.move"]
         for company in companies:
             entry, earlier = self._pan_cutoff(company, day)

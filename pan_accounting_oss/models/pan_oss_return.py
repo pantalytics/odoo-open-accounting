@@ -12,6 +12,8 @@ from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import SQL, float_is_zero, float_round, format_date
 
+from odoo.addons.pan_accounting.locking import wait_for
+
 from .. import rules
 
 ECB = "https://data-api.ecb.europa.eu/service/data/EXR/D.{code}.EUR.SP00.A"
@@ -26,7 +28,7 @@ def cents(amount):
 class PanOssReturn(models.Model):
     _name = "pan.oss.return"
     _description = "OSS Return"
-    _inherit = ["mail.thread", "mail.activity.mixin"]
+    _inherit = ["pan.flow.fields", "mail.thread", "mail.activity.mixin"]
     _order = "date_from desc, id desc"
     _check_company_auto = True
 
@@ -243,6 +245,9 @@ class PanOssReturn(models.Model):
                 ret.payment_state = "not_paid"
 
     # --- What may change, and when -------------------------------------------------
+
+    def _pan_flow_fields(self):
+        return AFTER_FILING
 
     def write(self, vals):
         filed = self.filtered(lambda ret: ret.state == "filed")
@@ -786,11 +791,11 @@ class PanOssReturn(models.Model):
     # --- Filed -------------------------------------------------------------------------
 
     def action_file(self):
+        self.check_access("write")
         for ret in self:
             # Two people who press it at the same time make one entry.
             returns = self.search([("company_id", "=", ret.company_id.id)])
-            returns.lock_for_update()
-            returns.invalidate_recordset(["state"])
+            wait_for(returns)
             if ret.state != "draft":
                 raise UserError(self.env._("%s is filed already.", ret.name))
             # [GUIDE] "may not submit the One Stop Shop VAT return before the end of the
@@ -814,14 +819,14 @@ class PanOssReturn(models.Model):
             if problems := ret._pan_problems(values):
                 raise UserError("\n".join(problems))
             ret._pan_make_entry()
-            ret.state = "filed"
+            ret.sudo().state = "filed"
 
     def action_draft(self):
         """For who pressed the button by mistake: the tax office takes a return once"""
+        self.check_access("write")
         for ret in self:
             returns = self.search([("company_id", "=", ret.company_id.id)])
-            returns.lock_for_update()
-            returns.invalidate_recordset(["state"])
+            wait_for(returns)
             later = returns.filtered(
                 lambda r, ret=ret: r.state == "filed" and r.date_from > ret.date_from
             )
@@ -835,7 +840,9 @@ class PanOssReturn(models.Model):
                     self.env._("Unreconcile the payment of %s first.", ret.name)
                 )
             move = ret.move_id
-            ret.write({"state": "draft", "move_id": False, "payable_item_id": False})
+            ret.sudo().write(
+                {"state": "draft", "move_id": False, "payable_item_id": False}
+            )
             move.with_context(pan_oss_undo=True)._pan_take_back()
 
     def _pan_oss_accounts(self):
@@ -937,9 +944,9 @@ class PanOssReturn(models.Model):
             )
         )
         move._post(soft=False)
-        self.move_id = move
+        self.sudo().move_id = move
         if self.amount_due:
-            self.payable_item_id = move.line_ids.filtered(
+            self.sudo().payable_item_id = move.line_ids.filtered(
                 lambda item: (
                     item.date_maturity
                     and item.account_id == payable

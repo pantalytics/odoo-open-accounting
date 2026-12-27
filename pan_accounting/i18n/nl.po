@@ -150,12 +150,6 @@ msgstr "%s is geen bedrag."
 
 #. module: pan_accounting
 #. odoo-python
-#: code:addons/pan_accounting/models/account_payment_line.py:0
-msgid "%s is not confirmed."
-msgstr "%s is niet bevestigd."
-
-#. module: pan_accounting
-#. odoo-python
 #: code:addons/pan_accounting/wizards/account_asset_remove.py:0
 msgid "%s is removed already."
 msgstr "%s is al verwijderd."
@@ -387,6 +381,12 @@ msgstr "Kies een gebruiker van %s."
 #: code:addons/pan_accounting/models/account_bank_statement_line.py:0
 msgid "Choose an invoice or an account first."
 msgstr "Kies eerst een factuur of een rekening."
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/own_source.py:0
+msgid "Choose one of your own companies."
+msgstr "Kies een van je eigen bedrijven."
 
 #. module: pan_accounting
 #. odoo-python
@@ -672,6 +672,11 @@ msgstr "Fout"
 #: model:ir.model.fields,field_description:pan_accounting.field_credit_control_line__send_failure_detail
 msgid "Failure Reason"
 msgstr "Reden van de fout"
+
+#. module: pan_accounting
+#: model:ir.model,name:pan_accounting.model_pan_flow_fields
+msgid "Fields That Only the Buttons Write"
+msgstr "Velden die alleen de knoppen wijzigen"
 
 #. module: pan_accounting
 #: model_terms:ir.ui.view,arch_db:pan_accounting.credit_control_run_form
@@ -1007,6 +1012,19 @@ msgid "Opted out"
 msgstr "Afgemeld"
 
 #. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_payment_line.py:0
+msgid "Order %(order)s is in status %(state)s already. Reload the page."
+msgstr "Opdracht %(order)s heeft al status %(state)s. Ververs de pagina."
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_payment_line.py:0
+msgid "Order %s is matched with the bank statement. Undo that first."
+msgstr ""
+"Opdracht %s is afgeletterd met het bankafschrift. Maak dat eerst ongedaan."
+
+#. module: pan_accounting
 #: model:mis.report.kpi,description:pan_accounting.mis_report_bs_current
 msgid "Other Current Assets"
 msgstr "Overige vlottende activa"
@@ -1071,6 +1089,11 @@ msgstr "Betaalmethodes"
 #: model:ir.model,name:pan_accounting.model_account_payment_order
 msgid "Payment/Debit Order"
 msgstr "Betaal-/incasso-opdracht"
+
+#. module: pan_accounting
+#: model:ir.model,name:pan_accounting.model_account_payment
+msgid "Payments"
+msgstr "Betalingen"
 
 #. module: pan_accounting
 #: model:ir.model.fields,field_description:pan_accounting.field_mis_report_instance_period__type
@@ -1306,6 +1329,13 @@ msgstr "Deze transacties worden in de komende minuten met facturen afgeletterd."
 
 #. module: pan_accounting
 #. odoo-python
+#: code:addons/pan_accounting/models/account_move.py:0
+#: code:addons/pan_accounting/models/flow_fields.py:0
+msgid "This changes with the buttons only."
+msgstr "Dit wijzigt alleen met de knoppen."
+
+#. module: pan_accounting
+#. odoo-python
 #: code:addons/pan_accounting/wizards/account_statement_import.py:0
 msgid ""
 "This file does not say which bank account it is of. Go to the dashboard and "
@@ -1445,6 +1475,11 @@ msgstr "Geldig voor"
 #: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement_line__pan_to_match
 msgid "Waiting to Be Matched"
 msgstr "Wacht op afletteren"
+
+#. module: pan_accounting
+#: model:ir.model,name:pan_accounting.model_pan_own_source
+msgid "Window About a Record of the User"
+msgstr "Venster over een record van de gebruiker"
 
 #. module: pan_accounting
 #: model:ir.model,name:pan_accounting.model_account_update_lock_date

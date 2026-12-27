@@ -412,3 +412,38 @@ class TestDutchClosing(DutchBooksCommon):
         statement.post()
         self.assertEqual(statement.pan_closing_due, 21)
         self.assertEqual(self.on(home[:1]), -38)
+
+    def test_period_that_is_not_over(self):
+        statement = self.make_return((date(2027, 1, 1), date(2027, 1, 31)))
+        with self.assertRaisesRegex(UserError, "can be closed after"):
+            statement.post()
+        self.assertEqual(statement.state, "draft")
+        self.assertFalse(self.company.tax_lock_date)
+
+    def test_state_not_by_hand(self):
+        self._book_quarter()
+        statement = self._statement()
+        statement.post()
+        user = new_test_user(
+            self.env,
+            "nl_by_hand",
+            "account.group_account_user",
+            company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)],
+        )
+        own = statement.with_user(user)
+        with self.assertRaisesRegex(UserError, "with the buttons only"):
+            own.state = "draft"
+        with self.assertRaisesRegex(UserError, "with the buttons only"):
+            own.pan_closing_ids.pan_nl_statement_id = False
+        with self.assertRaisesRegex(UserError, "with the buttons only"):
+            self.env["pan.tax.closing"].with_user(user).create(
+                {
+                    "date_from": date(2027, 1, 1),
+                    "date_to": date(2027, 1, 31),
+                    "pan_nl_statement_id": statement.id,
+                }
+            )
+        own.reset()
+        self.assertEqual(statement.state, "draft")
+        self.assertFalse(statement.pan_closing_posted)

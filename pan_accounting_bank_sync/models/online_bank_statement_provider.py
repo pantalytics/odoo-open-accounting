@@ -65,7 +65,13 @@ class OnlineBankStatementProvider(models.Model):
             return super()._pull(date_since, date_until)
         self = self.sudo().with_context(pan_match_later=True)
         if not self.env.context.get("scheduled"):
-            self.lock_for_update(allow_referencing=True)
+            if len(self.try_lock_for_update(allow_referencing=True)) < len(self):
+                raise UserError(
+                    self.env._(
+                        "The transactions of this bank are being fetched already. Try "
+                        "again in a minute."
+                    )
+                )
             if not self.env.context.get("pan_fetch"):
                 self = self.with_context(
                     pan_asked=[

@@ -11,6 +11,7 @@ BOOKED = ("loan_id", "date", "principal", "interest")
 class PanLoanLine(models.Model):
     _name = "pan.loan.line"
     _description = "Loan Payment"
+    _inherit = ["pan.flow.fields"]
     _order = "date, id"
     _rec_name = "date"
 
@@ -88,6 +89,9 @@ class PanLoanLine(models.Model):
         return bool(others.move_id - moves - moves._pan_reversals())
 
     # --- A payment that is in the books stays as it is ---------------------------------
+
+    def _pan_flow_fields(self):
+        return {"move_id", "payment_item_id"}
 
     def _pan_check_booked(self):
         if self.env.context.get("pan_loan_undo"):
