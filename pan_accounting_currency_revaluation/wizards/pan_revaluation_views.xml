@@ -6,7 +6,7 @@
         <field name="name">pan.revaluation.form</field>
         <field name="model">pan.revaluation</field>
         <field name="arch" type="xml">
-            <form create="0" delete="0" duplicate="0">
+            <form js_class="pan_revaluation_form" create="0" delete="0" duplicate="0">
                 <header>
                     <button name="action_book" type="object" string="Create Entry" class="btn-primary" groups="account.group_account_user" data-hotkey="q" />
                     <button name="action_print" type="object" string="Print" />
@@ -42,9 +42,9 @@
                             <field name="currency_id" />
                             <field name="company_id" groups="base.group_multi_company" optional="show" />
                             <field name="account_id" />
-                            <field name="amount_currency" />
+                            <field name="amount_currency" string="In Currency" />
                             <field name="booked" sum="Total" />
-                            <field name="value" sum="Total" />
+                            <field name="value" string="Closing Value" sum="Total" />
                             <field name="difference" sum="Total" decoration-success="difference &gt; 0" decoration-danger="difference &lt; 0" />
                             <button name="action_items" type="object" string="Journal Items" class="btn-link" />
                             <button name="action_exclude" type="object" string="Exclude" class="btn-link" invisible="excluded" groups="account.group_account_user" />

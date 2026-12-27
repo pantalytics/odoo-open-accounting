@@ -105,7 +105,7 @@ class PanRevaluation(models.TransientModel):
     def _compute_line_ids(self):
         for report in self:
             report.line_ids = [Command.clear()] + [
-                Command.create(vals) for vals in report._pan_rows()
+                Command.create(vals) for vals, _parts in report._pan_rows()
             ]
 
     @api.depends("line_ids.difference")
@@ -148,7 +148,8 @@ class PanRevaluation(models.TransientModel):
         )
 
     def _pan_open(self, companies, done):
-        """[(company id, account id, currency id, in currency, booked)]"""
+        """[(company id, account id, currency id, partner id, in currency, booked)]
+        with the partner of receivables and payables only"""
         done = done or self._pan_done(companies)
         return (
             self.env["account.move.line"]
@@ -168,7 +169,12 @@ class PanRevaluation(models.TransientModel):
                     ALWAYS,
                     NEVER,
                 ),
-                key=SQL("l.company_id, l.account_id, l.currency_id"),
+                key=SQL(
+                    """l.company_id, l.account_id, l.currency_id,
+                       CASE WHEN a.account_type IN ('asset_receivable',
+                                                    'liability_payable')
+                            THEN l.partner_id END"""
+                ),
             )
         )
 
@@ -182,7 +188,7 @@ class PanRevaluation(models.TransientModel):
             self.env["res.currency"]
             .with_context(active_test=False)
             .browse(
-                {row[2] for row in self._pan_open(companies, False) if any(row[3:])}
+                {row[2] for row in self._pan_open(companies, False) if any(row[4:])}
             )
             .sorted("name")
         )
@@ -215,49 +221,74 @@ class PanRevaluation(models.TransientModel):
         return result
 
     def _pan_rows(self):
+        """[(values of the line, {partner id: difference})]"""
         if not self.company_id or not self.date:
             return []
         companies = self._pan_companies()
         rates = {rate.currency_id.id: rate.rate for rate in self.rate_ids}
-        own = self.company_id.currency_id
+        own, late = self.company_id.currency_id, None
         Account = self.env["account.account"].with_company(self.company_id).sudo()
-        rows, late = [], None
-        for company, account, currency, foreign, booked in self._pan_open(
+        Currency = self.env["res.currency"].with_context(active_test=False)
+        groups = defaultdict(dict)
+        for company, account, currency, partner, foreign, booked in self._pan_open(
             companies, False
         ):
-            foreign = self.env["res.currency"].browse(currency).round(foreign)
-            booked = own.round(booked)
-            if not foreign and not booked:
-                continue
+            foreign, booked = (
+                Currency.browse(currency).round(foreign),
+                own.round(booked),
+            )
+            if foreign or booked:
+                groups[company, account, currency][partner] = (foreign, booked)
+        rows = []
+        for (company, account, currency), parts in groups.items():
+            foreign = Currency.browse(currency).round(sum(p[0] for p in parts.values()))
+            booked = own.round(sum(p[1] for p in parts.values()))
             if currency not in rates:
                 # Booked after the rates were looked up
                 late = late or self._pan_rates()
                 rates[currency] = late[currency]["rate"]
             rate = rates[currency]
             excluded = Account.browse(account).pan_revaluation == "no"
-            value = own.round(foreign / rate) if rate or not foreign else booked
-            rows.append(
-                {
-                    "company_id": company,
-                    "account_id": account,
-                    "currency_id": currency,
-                    "amount_currency": foreign,
-                    "rate": rate,
-                    "booked": booked,
-                    "value": value,
-                    "difference": 0 if excluded else own.round(value - booked),
-                    "excluded": excluded,
+            known = rate or not any(part[0] for part in parts.values())
+            value = own.round(foreign / rate) if known and foreign else 0
+            value = value if known else booked
+            difference = own.round(value - booked) if not excluded else 0
+            shares = {}
+            if known and not excluded:
+                shares = {
+                    partner: own.round(
+                        (own.round(part[0] / rate) if part[0] else 0) - part[1]
+                    )
+                    for partner, part in parts.items()
                 }
-            )
+                # The cents of the rounding go to the largest one
+                largest = max(
+                    parts, key=lambda partner, parts=parts: abs(parts[partner][1])
+                )
+                shares[largest] += difference - sum(shares.values())
+            vals = {
+                "company_id": company,
+                "account_id": account,
+                "currency_id": currency,
+                "amount_currency": foreign,
+                "rate": rate,
+                "booked": booked,
+                "value": value,
+                "difference": difference,
+                "excluded": excluded,
+            }
+            rows.append((vals, shares))
         order = {company.id: number for number, company in enumerate(companies)}
         rows.sort(
             key=lambda row: (
-                self.env["res.currency"].browse(row["currency_id"]).name,
-                order[row["company_id"]],
-                Account.browse(row["account_id"]).code or "",
+                Currency.browse(row[0]["currency_id"]).name,
+                order[row[0]["company_id"]],
+                Account.browse(row[0]["account_id"]).code or "",
             )
         )
-        return [{**row, "sequence": number} for number, row in enumerate(rows)]
+        for number, (vals, _parts) in enumerate(rows):
+            vals["sequence"] = number
+        return rows
 
     # --- Entries ---------------------------------------------------------------------
 
@@ -278,15 +309,15 @@ class PanRevaluation(models.TransientModel):
             )
         )
         rows = defaultdict(list)
-        for row in self._pan_rows():
-            if row["amount_currency"] and not row["rate"] and not row["excluded"]:
+        for row, parts in self._pan_rows():
+            if not row["rate"] and not row["excluded"]:
                 raise UserError(
                     self.env._(
                         "Fill in the rate of %s.",
                         self.env["res.currency"].browse(row["currency_id"]).name,
                     )
                 )
-            rows[row["company_id"]].append(row)
+            rows[row["company_id"]].append((row, parts))
         done = self._pan_done(companies)
         done.filtered(lambda move: move.state == "draft")._pan_take_back()
         done = done.exists().filtered(lambda move: move.state == "posted")
@@ -309,27 +340,25 @@ class PanRevaluation(models.TransientModel):
     def _pan_entry(self, company, rows, earlier):
         own = company.currency_id
         amounts, names = defaultdict(float), {}
-        for row in rows:
-            difference = row["difference"]
-            if not difference:
-                continue
-            key = row["account_id"], row["currency_id"]
-            currency = self.env["res.currency"].browse(row["currency_id"])
-            amounts[key] += difference
-            names[key] = self.env._(
-                "%(amount)s at %(rate)s",
-                amount=currency.format(row["amount_currency"]),
-                rate=f"{row['rate']:.6f}",
-            )
-            gains, losses = self.income_account_id, self.expense_account_id
-            account = gains if difference > 0 else losses
-            if not (gains and losses and self.journal_id):
+        gains, losses = self.income_account_id, self.expense_account_id
+        for row, parts in rows:
+            if any(parts.values()) and not (gains and losses and self.journal_id):
                 raise UserError(
                     self.env._("Fill in the journal and the accounts of the entry.")
                 )
-            amounts[account.id, own.id] -= difference
+            currency = self.env["res.currency"].browse(row["currency_id"])
+            names[row["account_id"], currency.id] = self.env._(
+                "%(currency)s at %(rate)s",
+                currency=currency.name,
+                rate=f"{row['rate']:.6f}",
+            )
+            for partner, difference in parts.items():
+                amounts[row["account_id"], currency.id, partner or False] += difference
+            account = gains if row["difference"] > 0 else losses
+            amounts[account.id, own.id, False] -= row["difference"]
         for item in earlier.line_ids:
-            amounts[item.account_id.id, item.currency_id.id] -= item.balance
+            key = item.account_id.id, item.currency_id.id, item.partner_id.id
+            amounts[key] -= item.balance
         label = self.env._(
             "Unrealized currency results %s", format_date(self.env, self.date)
         )
@@ -338,13 +367,14 @@ class PanRevaluation(models.TransientModel):
                 {
                     "account_id": account,
                     "currency_id": currency,
+                    "partner_id": partner,
                     "balance": balance,
                     "amount_currency": balance if currency == own.id else 0,
                     "name": names.get((account, currency), label),
                     "tax_ids": [Command.clear()],
                 }
             )
-            for (account, currency), amount in amounts.items()
+            for (account, currency, partner), amount in amounts.items()
             if (balance := own.round(amount))
         ]
         Move = self.env["account.move"].with_company(company)

@@ -379,6 +379,35 @@ class TestRevaluation(AccountTestInvoicingCommon):
         )
         self.assertEqual(self.result("2025-07-01"), 0)
 
+    def test_partners(self):
+        """Each partner has its own item in the entry, matched with its own reversal"""
+        begin, day = "2025-06-05", "2025-06-30"
+        amounts = {self.partner_a: 33.33, self.partner_b: 77.77}
+        for partner, amount in amounts.items():
+            self.partner_a = partner
+            partner.property_account_receivable_id = self.receivable
+            self.invoice(begin, amount)
+        entry, back = self.book(day)
+        items = entry.line_ids.filtered(lambda i: i.account_id == self.receivable)
+        self.assertEqual(items.partner_id, self.partner_b | next(iter(amounts)))
+        for item in items:
+            change = value(amounts[item.partner_id], "EUR", day) - value(
+                amounts[item.partner_id], "EUR", begin
+            )
+            self.assertAlmostEqual(item.balance, float(change), delta=0.011)
+            self.assertTrue(item.reconciled)
+            other = (
+                item.matched_debit_ids.debit_move_id
+                | item.matched_credit_ids.credit_move_id
+            )
+            self.assertEqual(other.move_id, back)
+            self.assertEqual(other.partner_id, item.partner_id)
+        total = sum(Decimal(str(amount)) for amount in amounts.values())
+        self.assertEqual(
+            self.balance(self.receivable, day) - self.balance(self.receivable, begin),
+            value(total, "EUR", day) - self.balance(self.receivable, begin),
+        )
+
     def test_draft_and_reversal(self):
         day = "2025-06-30"
         self.invoice("2025-06-05", 1000)

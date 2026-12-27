@@ -17,5 +17,10 @@
         "report/revaluation_report.xml",
         "wizards/pan_revaluation_views.xml",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "pan_accounting_currency_revaluation/static/src/revaluation_form.js"
+        ],
+    },
     "installable": True,
 }
