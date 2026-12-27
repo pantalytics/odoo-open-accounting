@@ -289,3 +289,106 @@ class TestDutchClosing(DutchBooksCommon):
         statement = self.make_return((date(2026, 1, 1), date(2026, 12, 31)))
         statement.post()
         self.assertEqual(statement.pan_closing_ids.date_due, date(2027, 3, 31))
+
+    def test_small_businesses_scheme(self):
+        """Only what is reverse-charged is to be paid, and nothing is deducted"""
+        if "pan_kor_start" not in self.company:
+            self.skipTest("Needs pan_l10n_nl_kor")
+        self.company.pan_kor_start = date(2026, 1, 1)
+        product, service = self.env["product.product"].create(
+            [
+                {
+                    "name": kind,
+                    "type": kind,
+                    "taxes_id": [Command.set(self.tax["btw_21"].ids)],
+                    "supplier_taxes_id": [Command.set(self.tax["btw_21_buy"].ids)],
+                }
+                for kind in ("consu", "service")
+            ]
+        )
+        us = self.env["res.partner"].create(
+            {"name": "Smith Inc", "country_id": self.env.ref("base.us").id}
+        )
+        transferred = self.chart.ref("fiscal_position_template_transferred")
+        for kind, partner, what, amount, vals in (
+            ("out_invoice", self.customer_nl, product, 1000, {}),
+            ("in_invoice", self.vendor_nl, product, 100, {}),
+            ("in_invoice", self.vendor_de, product, 1000.30, {}),
+            ("in_invoice", us, service, 200, {}),
+            (
+                "in_invoice",
+                self.vendor_nl,
+                service,
+                300,
+                {"fiscal_position_id": transferred.id},
+            ),
+        ):
+            self.env["account.move"].create(
+                {
+                    "move_type": kind,
+                    "partner_id": partner.id,
+                    "invoice_date": date(2026, 2, 1),
+                    "date": date(2026, 2, 1),
+                    "invoice_line_ids": [
+                        Command.create({"product_id": what.id, "price_unit": amount})
+                    ],
+                    **vals,
+                }
+            ).action_post()
+        statement = self.make_return()
+        self.assertNotIn("no closing entry", statement.pan_check_messages)
+        statement.post()
+        boxes = {ln.code: ln.btw for ln in statement.line_ids if ln.btw}
+        self.assertEqual(
+            boxes, {"4b": 210.06, "4a": 42, "2a": 63, "5a": 315.06, "5c": 315.06}
+        )
+        # 4b 210.06, 4a 42.00, 2a 63.00, each in whole euros
+        self.assertEqual(statement.pan_closing_due, 210 + 42 + 63)
+        self.assertEqual(self.on(self.debt), -315)
+        self.assertFalse(self.vat_left())
+
+    def test_with_the_one_stop_shop(self):
+        """Two returns, two debts, in either order, also on the same account"""
+        if "pan.oss.return" not in self.env:
+            self.skipTest("Needs pan_accounting_oss")
+        self.company._map_eu_taxes()
+        german = self.env["account.tax"].search(
+            [
+                ("company_id", "=", self.company.id),
+                ("pan_oss_country_id", "=", self.env.ref("base.de").id),
+                ("amount", "=", 19),
+            ],
+            limit=1,
+        )
+        home = self.tax["btw_21"].repartition_line_ids.account_id
+        accounts = german.repartition_line_ids.account_id
+        for first, last in QUARTERS[:2]:
+            day = first + timedelta(days=9)
+            self._book("out_invoice", self.customer_nl, 100, self.tax["btw_21"], day)
+            self.customer_de.vat = False
+            self._book("out_invoice", self.customer_de, 200, german, day)
+            oss = self.env["pan.oss.return"].create(
+                {"year": first.year, "quarter": str((first.month + 2) // 3)}
+            )
+            oss.action_update()
+            if first == QUARTERS[0][0]:
+                oss.action_file()
+            statement = self.make_return((first, last))
+            statement.post()
+            if first != QUARTERS[0][0]:
+                oss.action_file()
+            self.assertEqual(statement.pan_closing_due, 21)
+            self.assertEqual(oss.amount_due, 38)
+            for account in home | accounts:
+                self.assertEqual(self.on(account), 0, account.code)
+            due = statement.pan_closing_ids.move_ids.line_ids
+            self.assertFalse(due & oss.move_id.line_ids)
+        # The German VAT is on the account of the Dutch, as some set it up
+        german.repartition_line_ids.filtered("account_id").account_id = home[:1]
+        first, last = QUARTERS[2]
+        self._book("out_invoice", self.customer_nl, 100, self.tax["btw_21"], first)
+        self._book("out_invoice", self.customer_de, 200, german, first)
+        statement = self.make_return((first, last))
+        statement.post()
+        self.assertEqual(statement.pan_closing_due, 21)
+        self.assertEqual(self.on(home[:1]), -38)

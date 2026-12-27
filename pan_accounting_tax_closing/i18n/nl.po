@@ -71,7 +71,7 @@ msgstr "Rekeningen"
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_needaction
 msgid "Action Needed"
-msgstr ""
+msgstr "Actie nodig"
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__amount_due
@@ -213,12 +213,12 @@ msgstr ""
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_follower_ids
 msgid "Followers"
-msgstr ""
+msgstr "Volgers"
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_partner_ids
 msgid "Followers (Partners)"
-msgstr ""
+msgstr "Volgers (relaties)"
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__date_from
@@ -228,7 +228,7 @@ msgstr "Van"
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__has_message
 msgid "Has Message"
-msgstr ""
+msgstr "Heeft bericht"
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_account_move__id
@@ -242,18 +242,18 @@ msgstr "ID"
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,help:pan_accounting_tax_closing.field_pan_tax_closing__message_needaction
 msgid "If checked, new messages require your attention."
-msgstr ""
+msgstr "Indien aangevinkt vragen nieuwe berichten je aandacht."
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,help:pan_accounting_tax_closing.field_pan_tax_closing__message_has_error
 #: model:ir.model.fields,help:pan_accounting_tax_closing.field_pan_tax_closing__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
-msgstr ""
+msgstr "Indien aangevinkt konden sommige berichten niet worden bezorgd."
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_is_follower
 msgid "Is Follower"
-msgstr ""
+msgstr "Is volger"
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__journal_id
@@ -291,12 +291,12 @@ msgstr "Lid van de fiscale eenheid"
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_has_error
 msgid "Message Delivery error"
-msgstr ""
+msgstr "Fout bij bezorgen bericht"
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_ids
 msgid "Messages"
-msgstr ""
+msgstr "Berichten"
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__move_count
@@ -311,22 +311,22 @@ msgstr "Negatief is terug te vragen."
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_needaction_counter
 msgid "Number of Actions"
-msgstr ""
+msgstr "Aantal acties"
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_has_error_counter
 msgid "Number of errors"
-msgstr ""
+msgstr "Aantal fouten"
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,help:pan_accounting_tax_closing.field_pan_tax_closing__message_needaction_counter
 msgid "Number of messages requiring action"
-msgstr ""
+msgstr "Aantal berichten dat actie vraagt"
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,help:pan_accounting_tax_closing.field_pan_tax_closing__message_has_error_counter
 msgid "Number of messages with delivery error"
-msgstr ""
+msgstr "Aantal berichten met bezorgfout"
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields.selection,name:pan_accounting_tax_closing.selection__pan_tax_closing_line__kind__advance
@@ -405,7 +405,7 @@ msgstr "Rekening afrondingsverschillen"
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_has_sms_error
 msgid "SMS Delivery error"
-msgstr ""
+msgstr "Fout bij bezorgen sms"
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__state
@@ -531,9 +531,9 @@ msgstr "Btw in de boekhouding"
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__website_message_ids
 msgid "Website Messages"
-msgstr ""
+msgstr "Websiteberichten"
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,help:pan_accounting_tax_closing.field_pan_tax_closing__website_message_ids
 msgid "Website communication history"
-msgstr ""
+msgstr "Communicatiegeschiedenis website"

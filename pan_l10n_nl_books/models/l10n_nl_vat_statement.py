@@ -375,14 +375,13 @@ class VatStatement(models.Model):
         if not at_customs or not customs:
             return []
         items = self._get_all_statement_move_lines()
+        # By tax group: the small businesses scheme has a customs tax of its own
+        taxes = items.tax_line_id | items.tax_ids
+        came = customs in taxes or customs.tax_group_id in taxes.tax_group_id
         unknown = items.filtered(
             lambda ml: (
                 at_customs in ml.tax_ids
-                and (
-                    ml.product_id.type == "service"
-                    or not ml.product_id
-                    and customs not in items.tax_line_id
-                )
+                and (ml.product_id.type == "service" or not ml.product_id and not came)
             )
         )
         if not unknown:
@@ -527,6 +526,9 @@ class VatStatement(models.Model):
             & since
             & Domain(self.env["account.move.line"]._get_tax_exigible_domain())
         )
+        # Sales with only VAT of the One Stop Shop go on the OSS return.
+        if oss := self.env.ref("l10n_eu_oss.tag_oss", raise_if_not_found=False):
+            items = items.filtered(lambda ml: oss not in ml.tax_tag_ids)
         # Ticked on the tab, so this return has them.
         added = self.unreported_move_ids.filtered("l10n_nl_vat_statement_include")
         items = items.filtered(lambda ml: ml.move_id not in added)
