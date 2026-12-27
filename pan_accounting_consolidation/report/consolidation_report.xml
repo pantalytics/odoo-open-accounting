@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <template id="tables">
+        <div t-if="error" class="alert alert-warning" role="alert" t-out="error" />
+        <t t-foreach="data['reports'] if data else []" t-as="part">
+            <h3 class="mt-4" t-att-style="'page-break-before: always' if part_index else None"><t t-out="part['title']" /></h3>
+            <p><t t-out="part['period']" />, <t t-out="report.currency_id.name" /></p>
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th />
+                            <th t-foreach="data['columns']" t-as="column" class="text-end" t-out="column[1]" />
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="part['rows']" t-as="row" t-att-class="'fw-bold' if row['level'] else None">
+                            <td t-out="row['name']" />
+                            <td t-foreach="data['columns']" t-as="column" class="text-end text-nowrap" t-out="report._pan_format(row['amounts'][column[0]])" />
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_consolidation">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="report">
+                <t t-call="web.internal_layout">
+                    <t t-set="data" t-value="report._pan_data()" />
+                    <t t-set="error" t-value="False" />
+                    <div class="page">
+                        <t t-call="pan_accounting_consolidation.tables" />
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="paperformat" model="report.paperformat">
+        <field name="name">Consolidated Reports</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">20</field>
+        <field name="margin_bottom">15</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_spacing">10</field>
+    </record>
+    <record id="action_report_pdf" model="ir.actions.report">
+        <field name="name">Consolidated Reports</field>
+        <field name="model">pan.consolidation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pan_accounting_consolidation.report_consolidation</field>
+        <field name="print_report_name">object.display_name</field>
+        <field name="paperformat_id" ref="paperformat" />
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
+    </record>
+    <record id="action_report_xlsx" model="ir.actions.report">
+        <field name="name">Consolidated Reports (XLSX)</field>
+        <field name="model">pan.consolidation</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">pan_accounting_consolidation.xlsx</field>
+        <field name="report_file">consolidated_reports</field>
+        <field name="print_report_name">object.display_name</field>
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
+    </record>
+</odoo>
