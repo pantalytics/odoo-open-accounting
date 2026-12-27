@@ -55,12 +55,14 @@ class PanCollectionReturn(models.TransientModel):
     @api.depends("payment_id", "fee")
     def _compute_bank_line_id(self):
         for wizard in self:
+            # A bank can refuse it before the collection date
+            sent = wizard.payment_id.payment_order_id.date_generated
             lines = self.env["account.bank.statement.line"].search(
                 [
                     ("journal_id", "=", wizard.journal_id.id),
                     ("is_reconciled", "=", False),
                     ("amount", "=", -(wizard.amount + wizard.fee)),
-                    ("date", ">=", wizard.payment_id.date),
+                    ("date", ">=", sent),
                 ]
             )
             wizard.bank_line_id = lines if len(lines) == 1 else False

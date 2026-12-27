@@ -96,7 +96,7 @@ class TestReturns(DirectDebitCommon):
         self.assertTrue(self.bank_line(160, order.payment_lot_ids.name).is_reconciled)
         payment = order.payment_ids.filtered(lambda p: p.amount == 100)
         self.assertFalse(self.reminded())
-        line = self.bank_line(-102.50, "STORNO", self.today + timedelta(3))
+        line = self.bank_line(-102.50, "STORNO", self.today)
         self.assertFalse(line.is_reconciled)
         returned = self.by_hand(payment, fee=2.5)
         self.assertTrue(line.is_reconciled, "the bank line of the amount is proposed")
@@ -203,6 +203,11 @@ class TestReturns(DirectDebitCommon):
                 )
             ]
             again.action_confirm()
+
+    def test_not_in_the_future(self):
+        order = self.collect(self.invoice(100))
+        with self.assertRaisesRegex(UserError, "future"):
+            self.by_hand(order.payment_ids, date=self.today + timedelta(1))
 
     def test_not_before_it_was_sent(self):
         order = self.order(self.invoice(100))

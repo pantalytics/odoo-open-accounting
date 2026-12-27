@@ -111,6 +111,9 @@ class PaymentReturn(models.Model):
                     "Returned already: %s.", ", ".join(done.mapped("display_name"))
                 )
             )
+        # Odoo leaves an entry of later in draft
+        if self.date > fields.Date.context_today(self):
+            raise UserError(self.env._("The return date is in the future."))
         if ours.company_id != self.company_id:
             raise UserError(self.env._("The collection is of another company."))
         for line in self.line_ids:

@@ -34,6 +34,8 @@ class AccountMove(models.Model):
         self.ensure_one()
         if not self._pan_is_collected():
             return []
+        # Who sends invoices does not see the orders
+        self = self.sudo()
         method = self.preferred_payment_method_line_id
         today = fields.Date.context_today(self)
         found = []
@@ -120,32 +122,33 @@ class AccountMove(models.Model):
                         currency=move.currency_id.name,
                     )
                 )
-            old = move.mandate_id
-            refused = old and old._pan_refused()
-            if old and not refused:
-                continue
-            new = move.partner_id.with_company(move.company_id).valid_mandate_id
-            if new:
-                move.mandate_id = new
-                if refused:
-                    move.message_post(
-                        body=self.env._(
-                            "%(why)s This is collected with mandate %(mandate)s.",
-                            why=refused,
-                            mandate=new.unique_mandate_reference,
-                        )
-                    )
-            elif refused:
-                raise UserError(refused)
-            else:
-                raise UserError(
-                    self.env._(
-                        "%(customer)s has no valid mandate, so %(invoice)s cannot be "
-                        "collected.",
-                        customer=move.commercial_partner_id.display_name,
-                        invoice=move.display_name,
-                    )
+            if error := move._pan_renew_mandate():
+                raise UserError(error)
+
+    def _pan_renew_mandate(self):
+        """Take the mandate that can be used now; why there is none, or False"""
+        self.ensure_one()
+        old = self.mandate_id
+        refused = old and old._pan_refused()
+        if old and not refused:
+            return False
+        new = self.partner_id.with_company(self.company_id).valid_mandate_id
+        if not new:
+            return refused or self.env._(
+                "%(customer)s has no valid mandate, so %(invoice)s cannot be collected.",
+                customer=self.commercial_partner_id.display_name,
+                invoice=self.display_name,
+            )
+        self.mandate_id = new
+        if refused:
+            self.message_post(
+                body=self.env._(
+                    "%(why)s This is collected with mandate %(mandate)s.",
+                    why=refused,
+                    mandate=new.unique_mandate_reference,
                 )
+            )
+        return False
 
     def create_account_payment_line(self):
         self._pan_take_direct_debit()

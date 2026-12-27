@@ -6,6 +6,9 @@
         <field name="model">payment.return</field>
         <field name="inherit_id" ref="account_payment_return.payment_return_form_view" />
         <field name="arch" type="xml">
+            <field name="payment_method_line_id" position="attributes">
+                <attribute name="readonly">state in ('done', 'cancelled')</attribute>
+            </field>
             <xpath
                 expr="//field[@name='line_ids']/list/field[@name='expense_partner_id']"
                 position="attributes"
@@ -39,7 +42,7 @@
     <menuitem
         id="menu_payment_return_reason"
         action="payment_return_reason_action"
-        parent="account.root_payment_menu"
+        parent="account.account_invoicing_menu"
         sequence="60"
     />
 </odoo>

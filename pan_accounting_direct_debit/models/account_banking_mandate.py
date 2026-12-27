@@ -223,7 +223,7 @@ class AccountBankingMandate(models.Model):
             if mandate._pan_was_collected() or mandate.payment_line_ids:
                 raise UserError(
                     self.env._(
-                        "Mandate %s was used for a collection. Cancel it instead.",
+                        "Mandate %s was used for a collection. Revoke it instead.",
                         mandate.display_name,
                     )
                 )

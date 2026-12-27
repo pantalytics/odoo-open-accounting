@@ -30,6 +30,16 @@
             </xpath>
         </field>
     </record>
+    <record id="view_move_form_returned" model="ir.ui.view">
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account_payment_return.view_move_form" />
+        <field name="arch" type="xml">
+            <field name="returned_payment" position="attributes">
+                <attribute name="string">Collection Returned</attribute>
+                <attribute name="invisible">not returned_payment</attribute>
+            </field>
+        </field>
+    </record>
     <record id="view_invoice_tree" model="ir.ui.view">
         <field name="model">account.move</field>
         <field name="inherit_id" ref="account_payment_batch_oca.view_invoice_tree" />

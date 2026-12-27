@@ -209,6 +209,40 @@ class TestCollection(DirectDebitCommon):
             self.balance(self.method.payment_account_id), Decimal("654.80")
         )
 
+    def test_a_batch_by_due_date(self):
+        for customer in self.customers[:3]:
+            self.mandate(customer)
+        first, second, third = self.customers[:3]
+        due = self.invoice(100, first)
+        credit = self.invoice(30, first, move_type="out_refund", days=60)
+        later = self.invoice(50, first, days=30)
+        self.invoice(10, second)
+        self.invoice(25, second, move_type="out_refund")
+        other = self.invoice(40, third)
+        other.preferred_payment_method_line_id = False
+        order = self.env["account.payment.order"].create(
+            {
+                "payment_type": "inbound",
+                "payment_method_line_id": self.method.id,
+                "journal_id": self.bank.id,
+            }
+        )
+        wizard = (
+            self.env["account.payment.line.create"]
+            .with_context(active_model=order._name, active_id=order.id)
+            .create({"date_type": "due", "due_date": self.today + timedelta(7)})
+        )
+        wizard.populate()
+        self.assertEqual(wizard.move_line_ids.move_id, due | credit)
+        self.assertNotIn(later, wizard.move_line_ids.move_id)
+        old = due.mandate_id
+        old.cancel()
+        new = self.mandate(first)
+        wizard.create_payment_lines()
+        self.assertEqual(order.payment_line_ids.mandate_id, new)
+        order.draft2open()
+        self.assertEqual(order.payment_ids.amount, 70)
+
     def test_credit_note_alone(self):
         self.mandate()
         order = self.order(self.invoice(10, move_type="out_refund"))
@@ -522,6 +556,29 @@ class TestCollection(DirectDebitCommon):
         self.assertNotIn("We will collect", text)
         self.assertIn("Payment Communication", text)
 
+    def test_in_the_language_of_the_customer(self):
+        self.env["res.lang"]._activate_lang("nl_NL")
+        self.mandate()
+        self.customers[0].lang = "nl_NL"
+        text = self.html(self.invoice(1210.5, days=30))
+        self.assertIn("Wij incasseren 1.210,50 € op", text)
+        self.assertNotIn("We will collect", text)
+
+    def test_menus_and_the_way_back(self):
+        self.env["res.lang"]._activate_lang("nl_NL")
+        company = self.env["res.company"]
+        company._pan_arrange_direct_debit()
+        ours = self.env.ref("pan_accounting_direct_debit.menu_direct_debit")
+        self.assertEqual(len(ours.child_id), 3)
+        orders = self.env.ref(
+            "account_payment_batch_oca.account_payment_order_inbound_menu"
+        ).with_context(lang="nl_NL")
+        self.assertEqual(orders.name, "Incasso-opdrachten")
+        company._pan_direct_debit_menus_back()
+        self.assertFalse(ours.child_id)
+        self.assertEqual(orders.with_context(lang="en_US").name, "Debit Orders")
+        self.assertNotEqual(orders.name, "Incasso-opdrachten")
+
     def test_the_invoice_tells_the_day_of_the_order(self):
         self.mandate()
         invoice = self.invoice(100)
@@ -572,6 +629,7 @@ class TestCollection(DirectDebitCommon):
             "account_payment_sepa_direct_debit.sepa_direct_debit_mandate", mandate.ids
         )[0]
         text = html.decode()
+        self.assertEqual(text.count(self.company.name), 3)
         for part in (mandate.unique_mandate_reference, CREDITOR, "Customer 0"):
             self.assertIn(part, text)
         self.company.sepa_creditor_identifier = False
@@ -595,6 +653,30 @@ class TestCollection(DirectDebitCommon):
         order = self.collect(invoice.with_user(self.bookkeeper))
         self.assertEqual(order.state, "uploaded")
         self.assertEqual(order.with_user(reader).payment_lot_ids.amount, 10)
+
+    def test_who_sends_invoices(self):
+        """Without the orders: the text for the customer is the same"""
+        self.mandate()
+        seller = self.make_user("dd_seller", "account.group_account_invoice")
+        invoice = self.invoice(100)
+        self.order(invoice).draft2open()
+        self.env.invalidate_all()
+        mine = invoice.with_user(seller)
+        self.assertEqual(mine.pan_collection_date, invoice.pan_collection_date)
+        self.assertEqual(len(mine._pan_collection_texts()), 1)
+        with (
+            self.assertRaises(AccessError),
+            mute_logger("odoo.addons.base.models.ir_rule"),
+        ):
+            self.invoice(10).with_user(seller).create_account_payment_line()
+
+    def test_copies_are_new(self):
+        mandate = self.mandate()
+        order = self.collect(self.invoice(100))
+        copy = order.copy()
+        self.assertEqual(copy.state, "draft")
+        self.assertFalse(copy.payment_ids or copy.pan_mandates_before)
+        self.assertFalse(mandate.copy().pan_collected)
 
     def test_a_branch_collects_for_itself(self):
         """With its own bank, mandate and identifier"""

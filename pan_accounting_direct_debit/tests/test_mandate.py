@@ -184,7 +184,7 @@ class TestMandate(DirectDebitCommon):
             with self.assertRaisesRegex(UserError, "new mandate"):
                 mandate.write(vals)
         mandate.write({"unique_mandate_reference": "NEW", "format": "sepa_core"})
-        with self.assertRaisesRegex(UserError, "Cancel it"):
+        with self.assertRaisesRegex(UserError, "Revoke it"):
             mandate.unlink()
         self.mandate(validate=False).unlink()
 

@@ -12,5 +12,30 @@
         >
             <span t-out="doc._pan_creditor_identifier()" />
         </xpath>
+        <!-- OCA names the creditor in the text of a B2B mandate only -->
+        <xpath
+            expr="(//strong[@t-if=&quot;doc.format == 'sepa_b2b'&quot;][span[@t-field='doc.company_id.name']])[1]"
+            position="attributes"
+        >
+            <attribute name="t-if">True</attribute>
+        </xpath>
+        <xpath
+            expr="(//strong[@t-if=&quot;doc.format == 'sepa_b2b'&quot;][span[@t-field='doc.company_id.name']])[1]"
+            position="attributes"
+        >
+            <attribute name="t-if">True</attribute>
+        </xpath>
+        <xpath
+            expr="(//t[@t-if=&quot;doc.format == 'sepa_b2b'&quot;][span[@t-field='doc.company_id.name']])[1]"
+            position="attributes"
+        >
+            <attribute name="t-if">True</attribute>
+        </xpath>
+        <xpath
+            expr="(//t[@t-if=&quot;doc.format == 'sepa_b2b'&quot;][span[@t-field='doc.company_id.name']])[1]"
+            position="attributes"
+        >
+            <attribute name="t-if">True</attribute>
+        </xpath>
     </template>
 </odoo>

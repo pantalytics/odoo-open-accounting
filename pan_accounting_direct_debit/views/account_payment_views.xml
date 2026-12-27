@@ -20,18 +20,6 @@
             </field>
         </field>
     </record>
-    <record id="account_payment_order_form" model="ir.ui.view">
-        <field name="model">account.payment.order</field>
-        <field name="inherit_id" ref="account_payment_batch_oca.account_payment_order_form" />
-        <field name="arch" type="xml">
-            <xpath
-                expr="//field[@name='payment_ids']"
-                position="attributes"
-            >
-                <attribute name="nolabel">1</attribute>
-            </xpath>
-        </field>
-    </record>
     <record id="view_account_payment_tree_payment_order" model="ir.ui.view">
         <field name="model">account.payment</field>
         <field
@@ -39,7 +27,13 @@
             ref="account_payment_batch_oca.view_account_payment_tree_payment_order"
         />
         <field name="arch" type="xml">
-            <xpath expr="//list" position="inside">
+            <field name="journal_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="payment_method_line_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="partner_id" position="after">
                 <field name="pan_return_id" optional="show" />
                 <field name="pan_can_return" column_invisible="1" />
                 <button
@@ -50,7 +44,7 @@
                     invisible="not pan_can_return"
                     groups="account_payment_batch_oca.group_account_payment"
                 />
-            </xpath>
+            </field>
         </field>
     </record>
     <record id="account_payment_method_line_form" model="ir.ui.view">
