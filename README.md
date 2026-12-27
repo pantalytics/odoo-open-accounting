@@ -120,6 +120,10 @@ What this module adds itself:
 
 **Bank files**
 
+- In the background only numbers and references match. On the reconcile screen a payment that
+  names no bill gets the one open item of the same contact and amount as a proposal. One that
+  fits nothing is marked On Account, and Reconcile asks first.
+- A file that is no bank statement is refused, with the formats to download.
 - A file goes to the bank journal with exactly its account number (the IBAN, or the whole
   national number), in its currency, in the current company. A branch uses the journals of its
   parent too, for who has access to that parent. When the number is on more than one journal,
@@ -206,6 +210,7 @@ What this module adds itself:
 
 **Assets, reports and closing**
 
+- The first asset needs an asset profile: a bookkeeper makes it from the empty list.
 - The balance sheet and the profit and loss are built on account types, so they work on any
   chart of accounts, with columns for a fiscal year that does not start in January. With several
   companies selected they add them up, by the fiscal year of the first one. Companies that keep
