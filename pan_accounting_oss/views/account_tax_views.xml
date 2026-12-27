@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="view_tax_form" model="ir.ui.view">
+        <field name="name">account.tax.form.oss</field>
+        <field name="model">account.tax</field>
+        <field name="inherit_id" ref="account.view_tax_form" />
+        <field name="arch" type="xml">
+            <field name="tax_group_id" position="after">
+                <field name="pan_is_oss" invisible="1" />
+                <field name="pan_oss_country_id" invisible="not pan_is_oss" options="{'no_create': True}" />
+            </field>
+        </field>
+    </record>
+</odoo>
