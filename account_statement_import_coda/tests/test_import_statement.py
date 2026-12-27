@@ -18,6 +18,10 @@ class TestCodaFile(TransactionCase):
 
     def setUp(self):
         super().setUp()
+        if not self.env.company.chart_template:  # a database without demo data
+            self.env["account.chart.template"].try_loading(
+                "generic_coa", company=self.env.company, install_demo=False
+            )
         bank_account = self.env["res.partner.bank"].create(
             {
                 "acc_number": "BE46737018594236",

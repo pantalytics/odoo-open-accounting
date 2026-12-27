@@ -6,43 +6,52 @@ import logging
 import re
 
 from dateutil import parser as date_parser
+from markupsafe import escape
 
 from odoo import api, models
 from odoo.exceptions import UserError
 
+from odoo.addons.base.models.res_bank import sanitize_account_number
+
+from .coda_parser import (
+    AmountSign,
+    CodaParser,
+    CodaParserException,
+    DamagedFile,
+    MovementRecordType,
+)
+
 _logger = logging.getLogger(__name__)
 
-try:
-    from coda.parser import Parser
-    from coda.statement import AmountSign, MovementRecordType
-except ImportError:
+if CodaParserException is None:
     _logger.error(
         "CODA parser unavailable because the `pycoda` Python library cannot "
         "be found. It can be downloaded and installed from "
         "`https://pypi.python.org/pypi/pycoda`."
     )
-    Parser = None
 
 
 class AccountStatementImport(models.TransientModel):
     _inherit = "account.statement.import"
 
     def _check_coda(self, data_file):
-        if Parser is None:
+        if CodaParserException is None:
             return False
-        try:
-            # Matches the first 24 characters of a CODA file, as defined by
-            # the febelfin specifications
-            return re.match(rb"0{5}\d{9}05[ D] {7}", data_file) is not None
-        except Exception:
-            return False
+        # Matches the first 24 characters of a CODA file, as defined by
+        # the febelfin specifications
+        return (
+            re.match(rb"(\xef\xbb\xbf)?\s*0{5}\d{9}05[ D] {7}", data_file) is not None
+        )
 
     def _get_acc_number(self, acc_number):
         # fix for Triodos Bank coda file
         # Check if we match the exact acc_number or the end of an acc number
         # in order to return the iban number when the coda
+        sanitized = sanitize_account_number(acc_number)
+        if not sanitized:
+            return acc_number
         journal = self.env["account.journal"].search(
-            [("bank_acc_number", "=like", "%" + acc_number)]
+            [("bank_account_id.sanitized_acc_number", "=like", "%" + sanitized)]
         )
         # if not found or ambiguious
         if not journal or len(journal) > 1:
@@ -54,27 +63,34 @@ class AccountStatementImport(models.TransientModel):
     def _parse_file(self, data_file):
         if not self._check_coda(data_file):
             return super()._parse_file(data_file)
-        vals_bank_statements = []
+        accounts = {}
         try:
-            statements = Parser().parse(data_file)
-            for statement in statements:
-                vals_bank_statements.append(self.get_st_vals(statement))
+            for statement in CodaParser().parse(data_file):
+                accounts.setdefault(
+                    (statement.currency, statement.acc_number), []
+                ).append(self.get_st_vals(statement))
+        except UserError:
+            raise
+        except DamagedFile as e:
+            raise UserError(
+                self.env._(
+                    "This file is damaged or incomplete. Download it again from "
+                    "your bank."
+                )
+            ) from e
         except Exception as e:
-            _logger.exception("Error when parsing coda file")
+            _logger.info("Error when parsing coda file", exc_info=True)
             raise UserError(
                 self.env._(
                     "The following problem occurred during import. "
                     "The file might not be valid.\n\n %s",
-                    e,
+                    e.msg if isinstance(e, CodaParserException) else e,
                 )
             ) from e
-
-        acc_number = None
-        currency = None
-        if statements:
-            acc_number = statements[0].acc_number
-            currency = statement.currency
-        return currency, self._get_acc_number(acc_number), vals_bank_statements
+        return [
+            (currency, self._get_acc_number(acc_number), vals)
+            for (currency, acc_number), vals in accounts.items()
+        ]
 
     def get_st_vals(self, statement):
         """
@@ -103,25 +119,38 @@ class AccountStatementImport(models.TransientModel):
             "date": statement_date,
             "transactions": transactions,
         }
-        name = statement.paper_seq_number
+        # A bank without statements on paper leaves zeros
+        name = next(
+            (
+                number
+                for number in (statement.paper_seq_number, statement.coda_seq_number)
+                if number and number.strip("0")
+            ),
+            statement_date,
+        )
         if name:
             year = ""
-            if statement_date:
+            if statement_date and name != statement_date:
                 parsed_date = date_parser.parse(statement_date)
                 year = f"{parsed_date.year}/"
-            vals.update({"name": f"{year}{statement.paper_seq_number}"})
+            vals.update({"name": f"{year}{name}"})
 
         globalisation_dict = {
             st.ref_move: st
             for st in statement.movements
             if st.type == MovementRecordType.GLOBALISATION
         }
+        # The information records of a movement come right after it. Those of a total that
+        # is not booked itself are for each of its details.
         information_dict = {}
-        # build a dict of information by transaction_ref. The transaction_ref
-        # refers to the transaction_ref of a movement record
-        for info_line in statement.informations:
-            infos = information_dict.setdefault(info_line.transaction_ref, [])
-            infos.append(info_line)
+        for movement in statement.movements:
+            infos = information_dict.setdefault(movement, [])
+            if (
+                movement.parent
+                and movement.parent.type == MovementRecordType.GLOBALISATION
+            ):
+                infos += information_dict[movement.parent]
+            infos += movement.informations
 
         for sequence, line in enumerate(
             filter(
@@ -156,7 +185,7 @@ class AccountStatementImport(models.TransientModel):
             note.append(
                 self.env._("Counter Party Address") + ": " + line.counterparty_address
             )
-        infos = information_dict.get(line.transaction_ref, [])
+        infos = information_dict.get(line, [])
         if line.communication or infos:
             communications = []
             if line.communication:
@@ -164,7 +193,25 @@ class AccountStatementImport(models.TransientModel):
             for info in infos:
                 communications.append(info.communication)
             note.append(self.env._("Communication") + ": " + " ".join(communications))
-        return note and "\n".join(note) or None
+        # Details that do not add up to the line are not booked, so tell them here
+        for detail in line.details:
+            note.append(self.get_st_line_note(detail, information_dict))
+        return "\n".join(filter(None, note)) or None
+
+    def get_st_line_label(self, line):
+        """What the counterparty wrote, or else what says most about the line"""
+        while line:
+            free = [i.communication for i in line.informations if not i.is_structured]
+            label = (
+                line.communication
+                or " ".join(free).strip()
+                or line.payment_reference
+                or line.counterparty_name
+            )
+            if label:
+                return label
+            line = line.parent
+        return None
 
     def get_st_line_vals(self, line, globalisation_dict, information_dict):
         """
@@ -186,24 +233,19 @@ class AccountStatementImport(models.TransientModel):
         amount = line.transaction_amount
         if line.transaction_amount_sign == AmountSign.DEBIT:
             amount = -amount
+        note = self.get_st_line_note(line, information_dict)
         return {
             "date": line.entry_date or datetime.datetime.now().date(),
             "amount": amount,
-            "payment_ref": line.communication or line.ref,
+            "payment_ref": self.get_st_line_label(line) or line.ref,
             "ref": line.ref,
             "partner_name": line.counterparty_name or None,
             "account_number": line.counterparty_number or None,
-            "narration": self.get_st_line_note(line, information_dict),
+            # The field is HTML, the bank's text is not
+            "narration": note and str(escape(note)),
             "unique_import_id": line.ref
             + "-"
             + line.transaction_ref
             + "-"
             + line.transaction_date,
         }
-
-    @api.model
-    def _complete_statement(self, stmts_vals, journal_id, account_number):
-        stmts_vals = super()._complete_statement(stmts_vals, journal_id, account_number)
-        journal = self.env["account.journal"].browse(journal_id)
-        stmts_vals["name"] = "{}/{}".format(journal.code, stmts_vals["name"])
-        return stmts_vals
