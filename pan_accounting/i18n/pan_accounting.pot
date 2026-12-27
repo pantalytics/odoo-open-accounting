@@ -504,6 +504,11 @@ msgid "Company"
 msgstr ""
 
 #. module: pan_accounting
+#: model:ir.model,name:pan_accounting.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: pan_accounting
 #: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement_line__pan_contact_guessed
 msgid "Contact Found by Name"
 msgstr ""
@@ -657,6 +662,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting.field_report_account_financial_report_general_ledger__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_report_account_financial_report_trial_balance__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_res_company__display_name
+#: model:ir.model.fields,field_description:pan_accounting.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_trial_balance_report_wizard__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_vat_report_wizard__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_wiz_asset_move_reverse__display_name
@@ -897,6 +903,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting.field_report_account_financial_report_general_ledger__id
 #: model:ir.model.fields,field_description:pan_accounting.field_report_account_financial_report_trial_balance__id
 #: model:ir.model.fields,field_description:pan_accounting.field_res_company__id
+#: model:ir.model.fields,field_description:pan_accounting.field_res_config_settings__id
 #: model:ir.model.fields,field_description:pan_accounting.field_trial_balance_report_wizard__id
 #: model:ir.model.fields,field_description:pan_accounting.field_vat_report_wizard__id
 #: model:ir.model.fields,field_description:pan_accounting.field_wiz_asset_move_reverse__id
@@ -1086,6 +1093,11 @@ msgstr ""
 msgid ""
 "More than one bank journal has account number %(number)s: %(journals)s. Go "
 "to the dashboard and click Import Statement on the right one."
+msgstr ""
+
+#. module: pan_accounting
+#: model:ir.model.fields,field_description:pan_accounting.field_credit_control_policy__name
+msgid "Name"
 msgstr ""
 
 #. module: pan_accounting

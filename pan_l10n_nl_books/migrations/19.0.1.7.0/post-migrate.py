@@ -4,7 +4,11 @@
 from odoo import Command, api
 
 TAXES = "account.account_reports_taxes_and_fiscal_menu"
-GROUPS = ("account.group_account_manager", "account.group_account_user")
+GROUPS = (
+    "account.group_account_manager",
+    "account.group_account_user",
+    "account.group_account_readonly",
+)
 # (menu, sequence it had, sequence)
 RETURNS = (("menu_dutch_vat_return", 10, 10), ("menu_dutch_audit_file", 20, 50))
 COPIES = ("menu_dutch_general_ledger", "menu_dutch_trial_balance")

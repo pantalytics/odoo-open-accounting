@@ -82,6 +82,7 @@ msgstr "Valuta"
 #: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_move__display_name
 #: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_tax__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_ir_ui_menu__display_name
 #: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_l10n_nl_vat_statement__display_name
 #: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__display_name
 #: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_res_company__display_name
@@ -118,6 +119,7 @@ msgstr "Fiscale positie"
 #: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_move__id
 #: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_move_line__id
 #: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_tax__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_ir_ui_menu__id
 #: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_l10n_nl_vat_statement__id
 #: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__id
 #: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_res_company__id
@@ -195,6 +197,11 @@ msgstr "Nog over"
 #: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__limit
 msgid "Limit"
 msgstr "Grens"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model,name:pan_l10n_nl_kor.model_ir_ui_menu
+msgid "Menu"
+msgstr "Menu"
 
 #. module: pan_l10n_nl_kor
 #: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__messages
@@ -302,7 +309,6 @@ msgid "Tax"
 msgstr "Btw"
 
 #. module: pan_l10n_nl_kor
-#: model:ir.model.fields,help:pan_l10n_nl_kor.field_pan_kor_overview__start
 #: model:ir.model.fields,help:pan_l10n_nl_kor.field_res_company__pan_kor_start
 #: model:ir.model.fields,help:pan_l10n_nl_kor.field_res_config_settings__pan_kor_start
 msgid ""
@@ -316,7 +322,6 @@ msgid "The last day of the KOR is not before its first day."
 msgstr "De laatste dag van de KOR ligt niet voor de eerste dag."
 
 #. module: pan_l10n_nl_kor
-#: model:ir.model.fields,help:pan_l10n_nl_kor.field_pan_kor_overview__end
 #: model:ir.model.fields,help:pan_l10n_nl_kor.field_res_company__pan_kor_end
 #: model:ir.model.fields,help:pan_l10n_nl_kor.field_res_config_settings__pan_kor_end
 msgid ""

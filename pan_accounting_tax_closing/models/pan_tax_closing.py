@@ -539,10 +539,17 @@ class PanTaxClosing(models.Model):
             )
         found = groups.filtered(complete)[:1]
         if not found:
+            message = self.env._(
+                "Fill in the Tax Payable Account and the Tax Receivable Account on a tax "
+                "group of %s.",
+                self.country_id.name,
+            )
+            # Only an administrator can do it, and only when there is one to open
+            manager = self.env.user.has_group("account.group_account_manager")
+            if not groups or not manager:
+                raise UserError(message)
             raise RedirectWarning(
-                self.env._(
-                    "Fill in the Tax Payable Account and the Tax Receivable Account."
-                ),
+                message,
                 groups._get_records_action(name=self.env._("Tax Groups")),
                 self.env._("Tax Groups"),
             )

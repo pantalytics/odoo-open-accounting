@@ -67,8 +67,16 @@ class TestIntrastat(IntrastatCommon):
         declaration = self._declaration()
         declaration.action_gather()
         self.assertEqual(len(declaration.computation_line_ids), 1)
+        self.env.flush_all()
+        self.cr.precommit.run()
+        logged = declaration.message_ids.sudo().tracking_value_ids.field_id
+        self.assertNotIn("action", logged.mapped("name"))
         declaration.write({"computation_line_ids": [Command.create(self._by_hand())]})
-        declaration.action_gather()
+        self.env["res.lang"]._activate_lang("nl_NL")
+        declaration.with_context(lang="nl_NL").action_gather()
+        self.assertIn(
+            "Regels opgehaald uit de facturen", declaration.message_ids[:1].body
+        )
         self.assertEqual(len(declaration.computation_line_ids), 2)
         by_hand = declaration.computation_line_ids.filtered("pan_manual")
         self.assertEqual(by_hand.pan_statistical_value, 70)

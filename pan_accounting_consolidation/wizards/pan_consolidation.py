@@ -87,6 +87,28 @@ class Rates:
         return self._of(self.target, day) / self._of(currency, day)
 
 
+class ResCompany(models.Model):
+    _inherit = "res.company"
+
+    def _pan_every(self):
+        """To choose from all companies of the user, and not only from the ticked ones"""
+        if self.env.context.get("pan_every_company"):
+            return self.with_context(allowed_company_ids=self.env.user.company_ids.ids)
+        return self
+
+    @api.model
+    def web_name_search(self, name, specification, domain=None, **kwargs):
+        return super(ResCompany, self._pan_every()).web_name_search(
+            name, specification, domain, **kwargs
+        )
+
+    @api.model
+    def web_search_read(self, domain, specification, **kwargs):
+        return super(ResCompany, self._pan_every()).web_search_read(
+            domain, specification, **kwargs
+        )
+
+
 class PanConsolidation(models.TransientModel):
     _name = "pan.consolidation"
     _description = "Consolidated Reports"
@@ -104,9 +126,7 @@ class PanConsolidation(models.TransientModel):
         "res.company",
         string="Companies",
         required=True,
-        default=lambda self: self.env.companies.filtered(
-            lambda company: company.parent_id not in self.env.companies
-        ),
+        default=lambda self: self._pan_default_companies(),
     )
     date_from = fields.Date(
         string="From", required=True, default=lambda self: self._pan_period()[0]
@@ -119,6 +139,43 @@ class PanConsolidation(models.TransientModel):
     )
     line_ids = fields.One2many("pan.consolidation.line", "report_id")
     html = fields.Html(compute="_compute_html", sanitize=False)
+
+    @api.model
+    def _pan_default_companies(self):
+        """Those that are selected. One company is no group: then all of the user."""
+
+        def main(companies):
+            return companies.filtered(lambda c: c.parent_id not in companies)
+
+        chosen = main(self.env.companies)
+        return chosen if len(chosen) > 1 else main(self.env.user.company_ids)
+
+    def _pan_all_companies(self):
+        """With every company of the user selected, whatever is ticked in the company
+        menu: the chosen ones that are not ticked would be left out without a word."""
+        companies = self.env.companies | self.env.user.company_ids
+        if companies == self.env.companies:
+            return self
+        if self.ids:
+            self.invalidate_recordset(["company_ids"])
+        return self.with_context(allowed_company_ids=companies.ids)
+
+    # The browser always sends the ticked companies along
+
+    def web_read(self, specification):
+        return super(PanConsolidation, self._pan_all_companies()).web_read(
+            specification
+        )
+
+    def web_save(self, vals, specification, next_id=None):
+        return super(PanConsolidation, self._pan_all_companies()).web_save(
+            vals, specification, next_id=next_id
+        )
+
+    def onchange(self, values, field_names, fields_spec):
+        return super(PanConsolidation, self._pan_all_companies()).onchange(
+            values, field_names, fields_spec
+        )
 
     @api.model
     def _pan_period(self):
@@ -143,7 +200,7 @@ class PanConsolidation(models.TransientModel):
         "eliminate_partners",
     )
     def _compute_html(self):
-        for report in self:
+        for report in self._pan_all_companies():
             values = {"report": report, "error": False, "data": None}
             try:
                 values["data"] = report._pan_data()
@@ -173,18 +230,12 @@ class PanConsolidation(models.TransientModel):
                 self.env._("Fill in the period, the currency and the companies.")
             )
         family = self.env["res.company"].sudo().search([("id", "child_of", chosen.ids)])
-        if missing := family - self.env.companies:
+        missing = (family | self.company_id) - self.env.user.company_ids
+        if missing and not self.env.su:
             raise UserError(
                 self.env._(
-                    "Select %s in the company menu too.",
-                    ", ".join(missing.mapped("display_name")),
-                )
-            )
-        if self.company_id not in self.env.companies:
-            raise UserError(
-                self.env._(
-                    "Select %s in the company menu too.",
-                    self.company_id.sudo().display_name,
+                    "You have no access to %s.",
+                    ", ".join(missing.sudo().mapped("name")),
                 )
             )
         groups = {company: self.env["res.company"] for company in chosen}
@@ -298,6 +349,7 @@ class PanConsolidation(models.TransientModel):
     def _pan_data(self):
         """The columns and the rows of both reports. In each column what is owned is equal
         to what is owed and the equity."""
+        self = self._pan_all_companies()  # noqa: PLW0642
         groups = self._pan_groups()
         column_of = {
             branch.id: company.id
@@ -401,17 +453,20 @@ class PanConsolidation(models.TransientModel):
 
     @api.model
     def action_open(self):
+        chosen = Command.set(self._pan_default_companies().ids)
+        self = self._pan_all_companies()  # noqa: PLW0642
         return {
             "type": "ir.actions.act_window",
             "name": self.env._("Consolidated Reports"),
             "res_model": self._name,
             "view_mode": "form",
-            "res_id": self.create({}).id,
+            "res_id": self.create({"company_ids": [chosen]}).id,
         }
 
     def action_accounts(self):
         """The accounts behind the figures, each in the currency of its company too"""
         self.ensure_one()
+        self = self._pan_all_companies()  # noqa: PLW0642
         self.line_ids = [Command.clear()] + [
             Command.create(row) for row in self._pan_accounts()
         ]
@@ -421,16 +476,21 @@ class PanConsolidation(models.TransientModel):
             "res_model": "pan.consolidation.line",
             "view_mode": "list",
             "domain": [("report_id", "=", self.id)],
-            "context": {"create": False, "search_default_group_kind": 1},
+            "context": {
+                "create": False,
+                "search_default_group_kind": 1,
+            },
         }
 
     def action_print(self):
+        self = self._pan_all_companies()  # noqa: PLW0642
         self._pan_data()
         return self.env.ref(
             "pan_accounting_consolidation.action_report_pdf"
         ).report_action(self, config=False)
 
     def action_export(self):
+        self = self._pan_all_companies()  # noqa: PLW0642
         self._pan_data()
         return self.env.ref(
             "pan_accounting_consolidation.action_report_xlsx"
@@ -468,7 +528,14 @@ class PanConsolidationLine(models.TransientModel):
 
     def action_items(self):
         self.ensure_one()
-        report = self.report_id
+        if self.company_id not in self.env.companies:
+            raise UserError(
+                self.env._(
+                    "Select %s in the company menu too.", self.company_id.sudo().name
+                )
+            )
+        report = self.report_id._pan_all_companies()
+        account = self.account_id.with_env(report.env)
         companies = self.env["res.company"].union(*report._pan_groups().values())
         ids = report._pan_query(
             companies,
@@ -483,7 +550,7 @@ class PanConsolidationLine(models.TransientModel):
         )
         return {
             "type": "ir.actions.act_window",
-            "name": self.account_id.display_name,
+            "name": account.display_name,
             "res_model": "account.move.line",
             "view_mode": "list,form",
             "views": [

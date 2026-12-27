@@ -11,7 +11,7 @@
                 <button name="pan_view_closing" type="object" class="oe_stat_button" icon="fa-book" invisible="not pan_closing_posted">
                     <field name="pan_closing_due" widget="statinfo" string="Amount Due" />
                 </button>
-                <button name="pan_create_closing" string="Closing Entry" type="object" class="oe_stat_button" icon="fa-book" invisible="state == 'draft' or pan_closing_posted or parent_id" />
+                <button name="pan_create_closing" groups="account.group_account_user,account.group_account_manager" string="Closing Entry" type="object" class="oe_stat_button" icon="fa-book" invisible="state == 'draft' or pan_closing_posted or parent_id" />
                 <field name="pan_closing_posted" invisible="1" />
             </div>
         </field>

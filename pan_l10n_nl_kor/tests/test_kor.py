@@ -673,6 +673,15 @@ class TestKor(DutchBooksCommon):
         )
         with self.assertRaises(AccessError):
             self.env["pan.kor.overview"].with_user(seller).create({})
+        menu = self.env.ref("pan_l10n_nl_kor.menu_kor_overview")
+        abroad = self.env["res.company"].create(
+            {"name": "Abroad", "country_id": self.env.ref("base.us").id}
+        )
+        reader.sudo().company_ids |= abroad
+        for company, shown in ((self.company, True), (abroad, False)):
+            env = self.env(user=reader, context={"allowed_company_ids": company.ids})
+            menus = env["ir.ui.menu"].load_web_menus(False)
+            self.assertEqual(menu.id in menus, shown, company.name)
         with self.assertRaises(AccessError):
             self.company.with_user(seller).pan_kor_start = False
 

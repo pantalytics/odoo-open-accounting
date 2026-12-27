@@ -9,6 +9,7 @@ brengen"); and each part gives its own VAT number to a business abroad.
 https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/hoe_werkt_de_btw/voor_wie_geldt_de_btw/fiscale_eenheid/gevolgen_fiscale_eenheid_voor_de_btw
 """
 
+import re
 from datetime import date
 
 from odoo import api, fields, models
@@ -37,6 +38,16 @@ class VatGroup(models.Model):
     member_ids = fields.One2many(
         "pan.l10n.nl.vat.group.member", "group_id", string="Members", copy=False
     )
+
+    @api.constrains("vat")
+    def _check_vat(self):
+        """Nine digits, B and two digits, with or without NL and dots"""
+        for group in self.filtered("vat"):
+            number = re.sub(r"[^0-9A-Z]", "", group.vat.upper()).removeprefix("NL")
+            if not re.fullmatch(r"\d{9}B\d{2}", number):
+                raise ValidationError(
+                    self.env._("A VAT return number looks like 123456789B01.")
+                )
 
     @api.constrains("company_id", "active")
     def _check_company(self):

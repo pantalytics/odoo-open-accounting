@@ -219,9 +219,12 @@ msgstr "Aangegeven in hele bedragen"
 #. module: pan_accounting_tax_closing
 #. odoo-python
 #: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
-msgid "Fill in the Tax Payable Account and the Tax Receivable Account."
+msgid ""
+"Fill in the Tax Payable Account and the Tax Receivable Account on a tax "
+"group of %s."
 msgstr ""
-"Vul de rekening voor te betalen btw en de rekening voor te vorderen btw in."
+"Vul de rekening voor te betalen btw en die voor te ontvangen btw in op een "
+"belastinggroep van %s."
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_follower_ids

@@ -120,6 +120,12 @@ msgid "An amount in grid %(bases)s, but no VAT in grid %(taxes)s."
 msgstr ""
 
 #. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/ir_ui_menu.py:0
+msgid "Annual Client Listing (BE)"
+msgstr ""
+
+#. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__ask_payment
 msgid "Ask for Payment Forms"
 msgstr ""
@@ -356,6 +362,7 @@ msgstr ""
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_lock_exception__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_ir_ui_menu__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__display_name
@@ -527,6 +534,7 @@ msgstr ""
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_lock_exception__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_move__id
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_ir_ui_menu__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__id
@@ -599,6 +607,12 @@ msgstr ""
 
 #. module: pan_l10n_be_books
 #. odoo-python
+#: code:addons/pan_l10n_be_books/models/ir_ui_menu.py:0
+msgid "Intra-Community Listing (BE)"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#. odoo-python
 #: code:addons/pan_l10n_be_books/models/grids.py:0
 msgid "Intra-Community acquisitions carried out in Belgium and ABC sales"
 msgstr ""
@@ -662,6 +676,11 @@ msgstr ""
 #. module: pan_l10n_be_books
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
 msgid "Mark this return as filed at Intervat?"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model,name:pan_l10n_be_books.model_ir_ui_menu
+msgid "Menu"
 msgstr ""
 
 #. module: pan_l10n_be_books
@@ -1117,6 +1136,12 @@ msgstr ""
 #: model:ir.actions.act_window,name:pan_l10n_be_books.action_vat_return
 #: model:ir.ui.menu,name:pan_l10n_be_books.menu_vat_return
 msgid "VAT Returns"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/ir_ui_menu.py:0
+msgid "VAT Returns (BE)"
 msgstr ""
 
 #. module: pan_l10n_be_books

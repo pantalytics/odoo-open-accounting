@@ -8,3 +8,8 @@ access_bookkeeper_xaf_export,xaf export bookkeeper,l10n_nl_xaf_auditfile_export.
 access_bookkeeper_icp_line,icp line bookkeeper,model_pan_l10n_nl_icp_line,account.group_account_user,1,1,1,1
 access_bookkeeper_compare_line,compare line bookkeeper,model_pan_l10n_nl_compare_line,account.group_account_user,1,1,1,1
 access_bookkeeper_vat_confirm,vat confirm bookkeeper,model_pan_l10n_nl_vat_confirm,account.group_account_user,1,1,1,0
+access_readonly_vat_statement,vat statement auditor,l10n_nl_tax_statement.model_l10n_nl_vat_statement,account.group_account_readonly,1,0,0,0
+access_readonly_vat_statement_line,vat statement line auditor,l10n_nl_tax_statement.model_l10n_nl_vat_statement_line,account.group_account_readonly,1,0,0,0
+access_readonly_xaf_export,xaf export auditor,l10n_nl_xaf_auditfile_export.model_xaf_auditfile_export,account.group_account_readonly,1,0,0,0
+access_readonly_icp_line,icp line auditor,model_pan_l10n_nl_icp_line,account.group_account_readonly,1,0,0,0
+access_readonly_compare_line,compare line auditor,model_pan_l10n_nl_compare_line,account.group_account_readonly,1,0,0,0

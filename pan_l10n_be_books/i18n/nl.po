@@ -119,6 +119,12 @@ msgid "An amount in grid %(bases)s, but no VAT in grid %(taxes)s."
 msgstr "Een bedrag in rooster %(bases)s, maar geen btw in rooster %(taxes)s."
 
 #. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/ir_ui_menu.py:0
+msgid "Annual Client Listing (BE)"
+msgstr "Jaarlijkse klantenlisting (BE)"
+
+#. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__ask_payment
 msgid "Ask for Payment Forms"
 msgstr "Aanvraag betaalformulieren"
@@ -364,6 +370,7 @@ msgstr "Negeren"
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_lock_exception__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_ir_ui_menu__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__display_name
@@ -542,6 +549,7 @@ msgstr ""
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_lock_exception__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_move__id
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_ir_ui_menu__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__id
@@ -614,6 +622,12 @@ msgstr "Opgave van de intracommunautaire handelingen"
 
 #. module: pan_l10n_be_books
 #. odoo-python
+#: code:addons/pan_l10n_be_books/models/ir_ui_menu.py:0
+msgid "Intra-Community Listing (BE)"
+msgstr "Intracommunautaire opgave (BE)"
+
+#. module: pan_l10n_be_books
+#. odoo-python
 #: code:addons/pan_l10n_be_books/models/grids.py:0
 msgid "Intra-Community acquisitions carried out in Belgium and ABC sales"
 msgstr "Intracommunautaire verwervingen verricht in België en ABC-verkopen"
@@ -678,6 +692,11 @@ msgstr "Markeren als ingediend"
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
 msgid "Mark this return as filed at Intervat?"
 msgstr "Deze aangifte als ingediend bij Intervat markeren?"
+
+#. module: pan_l10n_be_books
+#: model:ir.model,name:pan_l10n_be_books.model_ir_ui_menu
+msgid "Menu"
+msgstr "Menu"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_has_error
@@ -1161,6 +1180,12 @@ msgstr "Periodiciteit btw-aangifte"
 #: model:ir.ui.menu,name:pan_l10n_be_books.menu_vat_return
 msgid "VAT Returns"
 msgstr "Btw-aangiften"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/ir_ui_menu.py:0
+msgid "VAT Returns (BE)"
+msgstr "Btw-aangiften (BE)"
 
 #. module: pan_l10n_be_books
 #. odoo-python

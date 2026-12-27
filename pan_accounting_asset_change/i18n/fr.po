@@ -1,0 +1,519 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_asset_change
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 07:04+0000\n"
+"PO-Revision-Date: 2026-12-27 07:04+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "%(asset)s starts on %(date)s. Choose a later date."
+msgstr "%(asset)s commence le %(date)s. Choisissez une date ultérieure."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "%(asset)s was changed on %(date)s. Choose a later date."
+msgstr "%(asset)s a été modifiée le %(date)s. Choisissez une date ultérieure."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_move.py:0
+msgid ""
+"%(entry)s belongs to a change of the asset %(asset)s. Undo the change on the"
+" asset."
+msgstr ""
+"%(entry)s fait partie d'une modification de l'immobilisation %(asset)s. "
+"Annulez la modification sur l'immobilisation."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "%s is in a locked period. Choose a later date."
+msgstr "%s est dans une période verrouillée. Choisissez une date ultérieure."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "%s is not on hold."
+msgstr "%s n'est pas suspendue."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+msgid "%s is not running anymore."
+msgstr "%s n'est plus en cours."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "%s is not running."
+msgstr "%s n'est pas en cours."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "%s is on hold. Resume it first."
+msgstr "%s est suspendue. Reprenez-la d'abord."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+msgid "%s was changed again after this. Undo that first."
+msgstr ""
+"%s a encore été modifiée après cela. Annulez d'abord cette modification."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/wizards/pan_asset_modify.py:0
+msgid "%s was changed in the meantime. Open this window again."
+msgstr "%s a été modifiée entre-temps. Rouvrez cette fenêtre."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "%s was modified. Undo that first, or modify it again."
+msgstr "%s a été modifiée. Annulez d'abord cela, ou modifiez-la à nouveau."
+
+#. module: pan_accounting_asset_change
+#: model:ir.model,name:pan_accounting_asset_change.model_account_asset
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__asset_id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__asset_id
+msgid "Asset"
+msgstr "Immobilisation"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model,name:pan_accounting_asset_change.model_pan_asset_change
+msgid "Asset Change"
+msgstr "Modification d'immobilisation"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model,name:pan_accounting_asset_change.model_account_asset_line
+msgid "Asset depreciation table line"
+msgstr "Ligne du tableau d'amortissement"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__before
+msgid "Before"
+msgstr "Avant"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+msgid "Book Value"
+msgstr "Valeur comptable"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__value_after
+msgid "Book Value After"
+msgstr "Valeur comptable après"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__value_before
+msgid "Book Value Before"
+msgstr "Valeur comptable avant"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__can_undo
+msgid "Can Undo"
+msgstr "Peut annuler"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__change_type
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__change_type
+msgid "Change"
+msgstr "Modification"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset__pan_change_ids
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+msgid "Changes"
+msgstr "Modifications"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__child_ids
+msgid "Child"
+msgstr "Enfant"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "Choose an ending date after %s."
+msgstr "Choisissez une date de fin après le %s."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "Choose the counterpart account."
+msgstr "Choisissez le compte de contrepartie."
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__company_id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__account_id
+msgid "Counterpart Account"
+msgstr "Compte de contrepartie"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__create_date
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__currency_id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__currency_id
+msgid "Currency"
+msgstr "Devise"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__book_value
+msgid "Current Book Value"
+msgstr "Valeur comptable actuelle"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__date
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__date
+msgid "Date"
+msgstr "Date"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+msgid ""
+"Depreciation of %(asset)s is posted from %(date)s on. Take that back first."
+msgstr ""
+"L'amortissement de %(asset)s est comptabilisé à partir du %(date)s. Annulez-"
+"le d'abord."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid ""
+"Depreciation of %(asset)s is posted up to %(date)s. Choose a later date."
+msgstr ""
+"L'amortissement de %(asset)s est comptabilisé jusqu'au %(date)s. Choisissez "
+"une date ultérieure."
+
+#. module: pan_accounting_asset_change
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.pan_asset_modify_view_form
+msgid "Discard"
+msgstr "Ignorer"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset__display_name
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset_remove__display_name
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__display_name
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields.selection,name:pan_accounting_asset_change.selection__pan_asset_change__state__done
+msgid "Done"
+msgstr "Terminé"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__date_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+msgid "Ending Date"
+msgstr "Date de fin"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__end_after
+msgid "Ending Date After"
+msgstr "Date de fin après"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__end_before
+msgid "Ending Date Before"
+msgstr "Date de fin avant"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.pan_asset_modify_view_form
+msgid "From"
+msgstr "Du"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset__id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset_line__id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset_remove__id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_move__id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset__pan_increase_of_id
+msgid "Increase Of"
+msgstr "Augmentation de"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+#: model:ir.model,name:pan_accounting_asset_change.model_account_move
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__move_id
+msgid "Journal Entry"
+msgstr "Pièce comptable"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__write_uid
+msgid "Last Updated by"
+msgstr "Mis à jour par"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__write_date
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__write_date
+msgid "Last Updated on"
+msgstr "Mis à jour le"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+msgid "Modify"
+msgstr "Modifier"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model,name:pan_accounting_asset_change.model_pan_asset_modify
+msgid "Modify an Asset"
+msgstr "Modifier une immobilisation"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__value
+msgid "New Book Value"
+msgstr "Nouvelle valeur comptable"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__note
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__note
+msgid "Note"
+msgstr "Note"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "Nothing changes."
+msgstr "Rien ne change."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "Nothing is left to depreciate of %(asset)s on %(date)s."
+msgstr "Il ne reste rien à amortir de %(asset)s au %(date)s."
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset__pan_on_hold
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__on_hold
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_search
+msgid "On Hold"
+msgstr "Suspendue"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset__pan_increase_count
+msgid "Pan Increase Count"
+msgstr ""
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset__pan_modified
+msgid "Pan Modified"
+msgstr ""
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset__pan_schedule
+msgid "Pan Schedule"
+msgstr ""
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__parent_id
+msgid "Parent"
+msgstr "Parent"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields.selection,name:pan_accounting_asset_change.selection__pan_asset_change__change_type__pause
+#: model:ir.model.fields.selection,name:pan_accounting_asset_change.selection__pan_asset_modify__change_type__pause
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.pan_asset_modify_view_form
+msgid "Pause"
+msgstr "Pause"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset_line__pan_date_to
+msgid "Period End"
+msgstr "Fin de période"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset_line__pan_date_from
+msgid "Period Start"
+msgstr "Début de période"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/wizards/account_asset_remove.py:0
+msgid "Post the depreciation up to %s first."
+msgstr "Comptabilisez d'abord l'amortissement jusqu'au %s."
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields.selection,name:pan_accounting_asset_change.selection__pan_asset_change__change_type__reevaluate
+#: model:ir.model.fields.selection,name:pan_accounting_asset_change.selection__pan_asset_modify__change_type__reevaluate
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.pan_asset_modify_view_form
+msgid "Re-evaluate"
+msgstr "Réévaluer"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__months
+msgid "Remaining Months"
+msgstr "Mois restants"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model,name:pan_accounting_asset_change.model_account_asset_remove
+msgid "Remove Asset"
+msgstr "Sortir l'immobilisation"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields.selection,name:pan_accounting_asset_change.selection__pan_asset_change__change_type__resume
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.pan_asset_modify_view_form
+msgid "Resume"
+msgstr "Reprendre"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__date_resume
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__date_resume
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.pan_asset_modify_view_form
+msgid "Resume From"
+msgstr "Reprendre à partir du"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "Resume after %s."
+msgstr "Reprenez après le %s."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__salvage_value
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+msgid "Salvage Value"
+msgstr "Valeur résiduelle"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__salvage_after
+msgid "Salvage Value After"
+msgstr "Valeur résiduelle après"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__salvage_before
+msgid "Salvage Value Before"
+msgstr "Valeur résiduelle avant"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__seen_change_id
+msgid "Seen Change"
+msgstr "Modification vue"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__state
+msgid "Status"
+msgstr "Statut"
+
+#. module: pan_accounting_asset_change
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+msgid "The change is taken back, with its journal entry."
+msgstr "La modification est annulée, avec sa pièce comptable."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid ""
+"The salvage value is between zero and the value of the asset itself, %s."
+msgstr ""
+"La valeur résiduelle se situe entre zéro et la valeur de l'immobilisation "
+"elle-même, %s."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+msgid "This change was made on %s. Undo it there."
+msgstr "Cette modification a été faite sur %s. Annulez-la là."
+
+#. module: pan_accounting_asset_change
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+msgid "Undo"
+msgstr "Annuler"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields.selection,name:pan_accounting_asset_change.selection__pan_asset_change__state__undone
+msgid "Undone"
+msgstr "Annulée"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+msgid "Undone: %(change)s from %(date)s"
+msgstr "Annulé : %(change)s du %(date)s"
+
+#. module: pan_accounting_asset_change
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+msgid "User"
+msgstr "Utilisateur"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset_line__pan_change_id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__decrease
+msgid "Value Decrease"
+msgstr "Diminution de valeur"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__increase_asset_id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__increase
+msgid "Value Increase"
+msgstr "Augmentation de valeur"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset__pan_increase_ids
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+msgid "Value Increases"
+msgstr "Augmentations de valeur"

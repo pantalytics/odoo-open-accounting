@@ -64,6 +64,9 @@ class CreditControlRun(models.Model):
 class CreditControlPolicy(models.Model):
     _inherit = "credit.control.policy"
 
+    # OCA makes three policies with an English name, on the customer and in the settings
+    name = fields.Char(translate=True)
+
     def _move_lines_domain(self, credit_control_run):
         """Nobody gets a reminder for an item with No Follow-Up on it, for a customer who is
         followed up by hand, or for an invoice with a payment on its way."""

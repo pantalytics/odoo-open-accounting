@@ -95,8 +95,28 @@
                     position="move"
                 />
             </xpath>
+            <!-- Read-only: to look at, without what changes something -->
+            <xpath expr="//div[@name='button_box']/button[@name='statement_update']" position="attributes">
+                <attribute name="groups">account.group_account_user,account.group_account_manager</attribute>
+            </xpath>
+            <xpath expr="//button[@name='reset']" position="attributes">
+                <attribute name="groups">account.group_account_user,account.group_account_manager</attribute>
+            </xpath>
+            <xpath expr="//group[@name='statement_lines']" position="attributes">
+                <attribute name="groups">account.group_account_user,account.group_account_manager</attribute>
+            </xpath>
+            <xpath expr="//button[@name='add_all_undeclared_invoices']" position="attributes">
+                <attribute name="groups">account.group_account_user,account.group_account_manager</attribute>
+            </xpath>
+            <xpath expr="//button[@name='l10n_nl_add_move_in_statement']" position="attributes">
+                <attribute name="groups">account.group_account_user,account.group_account_manager</attribute>
+            </xpath>
+            <xpath expr="//button[@name='l10n_nl_unlink_move_from_statement']" position="attributes">
+                <attribute name="groups">account.group_account_user,account.group_account_manager</attribute>
+            </xpath>
             <!-- Something open: the same button, that asks first -->
             <xpath expr="//button[@name='post']" position="attributes">
+                <attribute name="groups">account.group_account_user,account.group_account_manager</attribute>
                 <attribute
                     name="invisible"
                 >state != 'draft' or not pan_ready</attribute>
@@ -104,6 +124,7 @@
             <xpath expr="//button[@name='post']" position="after">
                 <button
                     name="pan_confirm_post"
+                    groups="account.group_account_user,account.group_account_manager"
                     string="Post"
                     invisible="state != 'draft' or pan_ready"
                     type="object"
@@ -112,6 +133,7 @@
                 />
             </xpath>
             <xpath expr="//button[@name='finalize']" position="attributes">
+                <attribute name="groups">account.group_account_user,account.group_account_manager</attribute>
                 <attribute
                     name="invisible"
                 >state != 'posted' or not pan_ready</attribute>
@@ -119,6 +141,7 @@
             <xpath expr="//button[@name='finalize']" position="after">
                 <button
                     name="pan_confirm_finalize"
+                    groups="account.group_account_user,account.group_account_manager"
                     string="Finalize"
                     invisible="state != 'posted' or pan_ready"
                     type="object"
@@ -168,6 +191,7 @@
                     </group>
                     <button
                         name="pan_icp_update"
+                        groups="account.group_account_user,account.group_account_manager"
                         string="Update ICP"
                         type="object"
                         invisible="state == 'final'"
@@ -225,6 +249,7 @@
                     </group>
                     <button
                         name="pan_compare_update"
+                        groups="account.group_account_user,account.group_account_manager"
                         string="Compare with Odoo"
                         type="object"
                         invisible="state == 'final'"
@@ -248,6 +273,15 @@
                     </field>
                 </page>
             </xpath>
+        </field>
+    </record>
+    <record id="form_xaf_auditfile_export" model="ir.ui.view">
+        <field name="model">xaf.auditfile.export</field>
+        <field name="inherit_id" ref="l10n_nl_xaf_auditfile_export.form_xaf_auditfile_export" />
+        <field name="arch" type="xml">
+            <button name="button_generate" position="attributes">
+                <attribute name="groups">account.group_account_user,account.group_account_manager</attribute>
+            </button>
         </field>
     </record>
 </odoo>

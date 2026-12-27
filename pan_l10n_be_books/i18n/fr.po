@@ -6,11 +6,15 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 09:42+0000\n"
+"PO-Revision-Date: 2026-12-27 09:42+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Plural-Forms: nplurals=2; plural=n > 1;\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #. module: pan_l10n_be_books
 #. odoo-python
@@ -90,12 +94,12 @@ msgstr ""
 #. module: pan_l10n_be_books
 #: model:ir.model,name:pan_l10n_be_books.model_account_lock_exception
 msgid "Account Lock Exception"
-msgstr ""
+msgstr "Exception au verrouillage comptable"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_needaction
 msgid "Action Needed"
-msgstr ""
+msgstr "Nécessite une action"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__amount
@@ -120,6 +124,12 @@ msgid "An amount in grid %(bases)s, but no VAT in grid %(taxes)s."
 msgstr "Un montant en grille %(bases)s, mais pas de TVA en grille %(taxes)s."
 
 #. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/ir_ui_menu.py:0
+msgid "Annual Client Listing (BE)"
+msgstr "Listing annuel des clients (BE)"
+
+#. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__ask_payment
 msgid "Ask for Payment Forms"
 msgstr "Demande de formules de paiement"
@@ -132,7 +142,7 @@ msgstr "Demande de restitution"
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_attachment_count
 msgid "Attachment Count"
-msgstr ""
+msgstr "Nombre de pièces jointes"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__balance
@@ -161,12 +171,12 @@ msgstr "Ligne de déclaration TVA belge"
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__can_correct
 msgid "Can Correct"
-msgstr ""
+msgstr "Peut corriger"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__changes_seen
 msgid "Changes Seen"
-msgstr ""
+msgstr "Modifications vues"
 
 #. module: pan_l10n_be_books
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
@@ -366,6 +376,7 @@ msgstr "Ignorer"
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_lock_exception__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_ir_ui_menu__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__display_name
@@ -467,12 +478,12 @@ msgstr "La date de dépôt ne peut pas être dans le futur."
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_follower_ids
 msgid "Followers"
-msgstr ""
+msgstr "Abonnés"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_partner_ids
 msgid "Followers (Partners)"
-msgstr ""
+msgstr "Abonnés (Partenaires)"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields.selection,name:pan_l10n_be_books.selection__pan_l10n_be_vat_return__xml_check__valid
@@ -535,21 +546,22 @@ msgstr "Les grilles 56 et 57 dépassent 21% des grilles 85 et 87"
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__has_entries
 msgid "Has Entries"
-msgstr ""
+msgstr "A des écritures comptables"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__has_listing
 msgid "Has Listing"
-msgstr ""
+msgstr "A un relevé"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__has_message
 msgid "Has Message"
-msgstr ""
+msgstr "A un message"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_lock_exception__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_move__id
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_ir_ui_menu__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__id
@@ -557,7 +569,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_res_company__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_res_config_settings__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: pan_l10n_be_books
 #. odoo-python
@@ -580,13 +592,13 @@ msgstr "IV. Taxes dues"
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,help:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_needaction
 msgid "If checked, new messages require your attention."
-msgstr ""
+msgstr "Si coché, de nouveaux messages demandent votre attention."
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,help:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_has_error
 #: model:ir.model.fields,help:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
-msgstr ""
+msgstr "Si coché, certains messages ont une erreur de livraison."
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__include_earlier
@@ -622,6 +634,12 @@ msgstr "Relevé des opérations intracommunautaires"
 
 #. module: pan_l10n_be_books
 #. odoo-python
+#: code:addons/pan_l10n_be_books/models/ir_ui_menu.py:0
+msgid "Intra-Community Listing (BE)"
+msgstr "Relevé intracommunautaire (BE)"
+
+#. module: pan_l10n_be_books
+#. odoo-python
 #: code:addons/pan_l10n_be_books/models/grids.py:0
 msgid "Intra-Community acquisitions carried out in Belgium and ABC sales"
 msgstr "Acquisitions intracommunautaires effectuées en Belgique et ventes ABC"
@@ -641,7 +659,7 @@ msgstr "Biens d'investissement"
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_is_follower
 msgid "Is Follower"
-msgstr ""
+msgstr "Est un abonné"
 
 #. module: pan_l10n_be_books
 #: model:ir.model,name:pan_l10n_be_books.model_account_move
@@ -675,7 +693,7 @@ msgstr "Ligne"
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__lock_date_before
 msgid "Lock Date Before"
-msgstr ""
+msgstr "Date de verrouillage avant"
 
 #. module: pan_l10n_be_books
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
@@ -688,15 +706,20 @@ msgid "Mark this return as filed at Intervat?"
 msgstr "Marquer cette déclaration comme déposée via Intervat ?"
 
 #. module: pan_l10n_be_books
+#: model:ir.model,name:pan_l10n_be_books.model_ir_ui_menu
+msgid "Menu"
+msgstr "Menu"
+
+#. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_has_error
 msgid "Message Delivery error"
-msgstr ""
+msgstr "Erreur d'envoi du message"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__messages
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_ids
 msgid "Messages"
-msgstr ""
+msgstr "Messages"
 
 #. module: pan_l10n_be_books
 #. odoo-python
@@ -747,22 +770,22 @@ msgstr "Non vérifié avec le schéma"
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_needaction_counter
 msgid "Number of Actions"
-msgstr ""
+msgstr "Nombre d'actions"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_has_error_counter
 msgid "Number of errors"
-msgstr ""
+msgstr "Nombre d'erreurs"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,help:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_needaction_counter
 msgid "Number of messages requiring action"
-msgstr ""
+msgstr "Nombre de messages nécessitant une action"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,help:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_has_error_counter
 msgid "Number of messages with delivery error"
-msgstr ""
+msgstr "Nombre de messages avec des erreurs d'envoi"
 
 #. module: pan_l10n_be_books
 #. odoo-python
@@ -925,7 +948,7 @@ msgstr "Écritures de clôture extournées"
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_has_sms_error
 msgid "SMS Delivery error"
-msgstr ""
+msgstr "Erreur d'envoi SMS"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__xml_check
@@ -940,7 +963,7 @@ msgstr "Erreurs de schéma"
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__sequence
 msgid "Sequence"
-msgstr ""
+msgstr "Séquence"
 
 #. module: pan_l10n_be_books
 #. odoo-python
@@ -1169,6 +1192,12 @@ msgstr "Déclarations TVA"
 
 #. module: pan_l10n_be_books
 #. odoo-python
+#: code:addons/pan_l10n_be_books/models/ir_ui_menu.py:0
+msgid "VAT Returns (BE)"
+msgstr "Déclarations TVA (BE)"
+
+#. module: pan_l10n_be_books
+#. odoo-python
 #: code:addons/pan_l10n_be_books/models/grids.py:0
 msgid "VAT due by the declarant, at the rate of 12%"
 msgstr ""
@@ -1259,17 +1288,17 @@ msgstr "Diverses régularisations TVA en faveur du déclarant"
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__website_message_ids
 msgid "Website Messages"
-msgstr ""
+msgstr "Messages du site web"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,help:pan_l10n_be_books.field_pan_l10n_be_vat_return__website_message_ids
 msgid "Website communication history"
-msgstr ""
+msgstr "Historique de communication du site web"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__xml_name
 msgid "Xml Name"
-msgstr ""
+msgstr "Nom XML"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__year

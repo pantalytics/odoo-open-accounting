@@ -26,4 +26,5 @@ from . import (
     reminder_mail,
     report_wizards,
     res_company,
+    res_config_settings,
 )

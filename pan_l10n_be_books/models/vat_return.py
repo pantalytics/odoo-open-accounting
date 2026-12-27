@@ -127,7 +127,9 @@ class VatReturn(models.Model):
         )
         known = last.date_to or company.sudo().tax_lock_date
         today = fields.Date.context_today(self)
-        if known and known < today:
+        # After a return always the next period, also when that is not over: any other one
+        # is there already
+        if last or known and known < today:
             return grids.period_of(fields.Date.add(known, days=1), periodicity)
         first = grids.days_of(*grids.period_of(today, periodicity))[0]
         return grids.period_of(fields.Date.subtract(first, days=1), periodicity)
