@@ -220,7 +220,7 @@ group by 1, 2, 3
             "res_model": "partner.vat.intra",
             "views": [(resource_id, "form")],
             "type": "ir.actions.act_window",
-            "target": "inline",
+            "target": "current",
         }
 
     def get_company_address(self, company):

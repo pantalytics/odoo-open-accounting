@@ -2,6 +2,7 @@
 # Copyright 2018 ACSONE SA/NV
 # Copyright 2020 Coop IT Easy SC
 
+import re
 from datetime import date
 
 from odoo import api, fields, models
@@ -149,9 +150,7 @@ where
         }
         self.env.cr.execute(query, args)
         for seq, record in enumerate(self.env.cr.dictfetchall(), start=1):
-            record["vat"] = self.env["res.partner"].fix_eu_vat_number(
-                be_id, record["vat"]
-            )
+            record["vat"] = re.sub(r"\W", "", record["vat"]).upper()
             record["seq"] = seq
             partners |= partner_vat_list_client_model.create(record)
 
@@ -170,7 +169,7 @@ where
             "res_model": "partner.vat.list",
             "views": [(resource_id, "form")],
             "type": "ir.actions.act_window",
-            "target": "inline",
+            "target": "current",
         }
 
     def create_xml(self):
