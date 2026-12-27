@@ -216,7 +216,9 @@ class TestAmounts(BelgianBooksCommon):
         invoice = self._book("out_invoice", [(1000, SALE[21])], post=False)
         invoice.invoice_line_ids.tax_ids = tax
         invoice.action_post()
-        self.assertFalse(self._amounts(self._make()))
+        first = self._make()
+        self.assertFalse(self._amounts(first))
+        first._close()
         self._register_payment(invoice, payment_date=date(2026, 5, 4), amount=605)
         self.assertFalse(self._make("2q").blocking)
         self.assertEqual(

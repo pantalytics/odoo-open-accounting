@@ -31,12 +31,17 @@ What `pan_l10n_be_books` does, why, and what nobody has proven yet. Sources were
 - **Closing** keeps the amounts, ties the entries to the return, books the VAT accounts (411,
   451) to 4112 or 4512, and sets the tax lock date. It stops when the VAT accounts and the
   grids differ, and names the entries. Points that a person has to judge are asked first and
-  kept on the return.
+  kept on the return. Returns close in order of period: a later one takes over what an earlier
+  one left below zero. The closing entry goes back with the return only. VAT for the One Stop
+  Shop (`l10n_eu_oss`) stays on its account: that is another return.
 - **Back to draft** works on the last closed return that is not filed. The closing entry is
-  cancelled, or reversed when its journal is hashed, and the lock date goes back.
+  cancelled, or reversed when its journal is hashed, and the lock date goes back. A return
+  marked as filed by mistake, or refused by Intervat, goes back with Not Filed as long as it has
+  no Intervat reference.
 - **Correcting a filed return** gives a new one for the whole period that replaces it, until
   the deadline. Whoever starts it can book in that period meanwhile, nobody else. Its closing
-  entry has the difference only. After the deadline there is no corrective return (royal
+  entry has the difference only, on 4512 and 4112 each, so that both have what the last version
+  says. An entry that gets a later date is on the return of that date. After the deadline there is no corrective return (royal
   decree no. 1, article 17 § 4, since 2025): what changed goes on the next one.
 - **Late entries**: Odoo moves a late invoice to the first open period by itself. What was let
   through all the same is named on the next return, with Include Earlier Entries to add it.

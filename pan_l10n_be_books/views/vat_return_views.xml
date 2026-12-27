@@ -38,6 +38,12 @@
                         invisible="state != 'closed'"
                     />
                     <button
+                        name="action_not_filed"
+                        string="Not Filed"
+                        type="object"
+                        invisible="state != 'filed' or replaced_by_ids or intervat_reference"
+                    />
+                    <button
                         name="action_correct"
                         string="Correct"
                         type="object"

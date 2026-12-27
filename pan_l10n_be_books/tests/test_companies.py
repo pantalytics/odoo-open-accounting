@@ -100,9 +100,12 @@ class TestCompanies(BelgianBooksCommon):
         for company, amount in ((self.company, 100), (shop, 20), (own, 3)):
             self._book("out_invoice", [(amount, SALE[21])], company=company)
         self.assertEqual(self._amounts(self._make())["03"], 120)
-        self.assertEqual(self._amounts(self._make(company=own))["03"], 3)
         with self.assertRaises(ValidationError):
             self._make(company=shop)
+        vat_return = self._make(company=own)
+        self.assertEqual(self._amounts(vat_return)["03"], 3)
+        vat_return._close()
+        self.assertEqual(vat_return.closing_move_id.company_id, own)
 
     def test_periodicity_of_each_company(self):
         other = self.setup_other_company(name="Monthly BV")["company"]

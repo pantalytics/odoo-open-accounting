@@ -210,6 +210,58 @@ class TestClosing(BelgianBooksCommon):
         self.assertEqual(self._to_pay(), (0, 40))
         self.assertEqual(self._vat_accounts(), 0)
 
+    def test_closing_entry_goes_back_with_the_return_only(self):
+        self._quarter()
+        vat_return = self._make()
+        vat_return._close()
+        entry = vat_return.closing_move_id
+        for method in (entry.button_draft, entry.button_cancel):
+            with self.assertRaises(UserError):
+                method()
+        with self.assertRaises(UserError):
+            entry.unlink()
+        vat_return.action_draft()
+        self.assertEqual(entry.state, "cancel")
+
+    def test_vat_of_the_one_stop_shop_stays(self):
+        """It is on the same accounts, and on another return"""
+        if "l10n_eu_oss" not in self.env["ir.module.module"]._installed():
+            self.skipTest("l10n_eu_oss is not installed")
+        self.company._map_eu_taxes()
+        tax = self.env["account.tax"].search(
+            [
+                ("company_id", "=", self.company.id),
+                (
+                    "repartition_line_ids.tag_ids",
+                    "in",
+                    self.env.ref("l10n_eu_oss.tag_oss").ids,
+                ),
+                ("type_tax_use", "=", "sale"),
+            ],
+            limit=1,
+        )
+        self._book("out_invoice", [(100, SALE[21])])
+        invoice = self._book("out_invoice", [(1000, SALE[21])], post=False)
+        invoice.invoice_line_ids.tax_ids = tax
+        invoice.action_post()
+        vat_return = self._make()
+        self.assertFalse(vat_return.blocking)
+        vat_return._close()
+        self.assertEqual(self._to_pay(), (21, 0))
+        self.assertEqual(self._vat_accounts(), -invoice.amount_tax)
+
+    def test_marked_as_filed_by_mistake(self):
+        self._quarter()
+        vat_return = self._make()
+        vat_return._close()
+        vat_return.action_file()
+        vat_return.action_not_filed()
+        self.assertEqual((vat_return.state, vat_return.filed_on), ("closed", False))
+        vat_return.action_file()
+        vat_return.intervat_reference = "0123-456"
+        with self.assertRaisesRegex(UserError, "0123-456"):
+            vat_return.action_not_filed()
+
     def test_next_default_period(self):
         self._make()._close()
         vat_return = self.Return.with_context(

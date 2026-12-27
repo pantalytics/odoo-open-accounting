@@ -2,14 +2,14 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 """A filed return is replaced until its deadline; after that the next return has it."""
 
-from datetime import date
+from datetime import date, datetime
 
 from freezegun import freeze_time
 
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
-from .common import SALE, BelgianBooksCommon
+from .common import FEBRUARY, SALE, BelgianBooksCommon
 
 
 @tagged("post_install", "-at_install")
@@ -17,6 +17,8 @@ from .common import SALE, BelgianBooksCommon
 class TestCorrection(BelgianBooksCommon):
     def setUp(self):
         super().setUp()
+        # The clock of the database, which lock exceptions look at
+        self.patch(self.env.cr, "now", lambda: datetime(2026, 4, 10))
         self.ledger = self._quarter()
         self.filed = self._make()
         self.filed._close()
@@ -52,7 +54,7 @@ class TestCorrection(BelgianBooksCommon):
             sum(entry.line_ids.mapped("balance")), 0, "The entry is balanced"
         )
         codes = {ln.account_id.code[:4]: ln.balance for ln in entry.line_ids}
-        self.assertEqual(codes["4112"], 21)
+        self.assertEqual(codes["4512"], 21, "Less to pay, not something to get")
 
     def test_period_is_open_to_who_corrects_only(self):
         other = self._create_accountant("colleague")
@@ -80,6 +82,99 @@ class TestCorrection(BelgianBooksCommon):
                 "group_ids": [(6, 0, self.env.ref("account.group_account_user").ids)],
             }
         )
+
+    def _on(self, prefix):
+        items = self.env["account.move.line"].search(
+            [
+                ("company_id", "=", self.company.id),
+                ("account_id.code", "=like", f"{prefix}%"),
+                ("parent_state", "=", "posted"),
+            ]
+        )
+        return round(sum(items.mapped("balance")), 2)
+
+    def test_current_account_is_what_the_return_says(self):
+        """Also when there was something to pay first, and something to get later"""
+        correction = self._correct()
+        bill = self._book("in_invoice", [(9000, "VAT-IN-V81-21")])
+        correction.action_update()
+        correction._close()
+        self.assertGreater(correction.amount_to_receive, 0)
+        self.assertEqual(self._on("4512"), 0)
+        self.assertEqual(self._on("4112"), correction.amount_to_receive)
+        correction.action_file()
+        again = self.Return.browse(correction.action_correct()["res_id"])
+        bill.button_draft()
+        again.action_update()
+        again._close()
+        self.assertEqual(self._on("4512"), -self.filed.amount_to_pay)
+        self.assertEqual(self._on("4112"), 0)
+
+    def test_same_accounts_on_the_tax_groups(self):
+        """Tax groups with the VAT accounts themselves: nothing is booked twice"""
+        self._correct()._close()
+        vat = self._tax("VAT-OUT-21-L").invoice_repartition_line_ids.account_id
+        self.filed._tax_groups().write({"tax_payable_account_id": vat.id})
+        following = self._make("2q")
+        with freeze_time("2026-07-02"):
+            following._close()
+        self.assertFalse(following.closing_move_id)
+
+    def test_entry_with_another_date(self):
+        """The most ordinary correction: it belongs in the next quarter"""
+        invoice = self._book("out_invoice", [(70, SALE[21])], post=False)
+        correction = self._correct()
+        invoice.action_post()
+        correction.action_update()
+        correction._close()
+        correction.action_file()
+        again = self.Return.browse(correction.action_correct()["res_id"])
+        invoice.button_draft()
+        invoice.write({"invoice_date": date(2026, 4, 2), "date": date(2026, 4, 2)})
+        invoice.action_post()
+        again.action_update()
+        self._assert_ledger(again, self.ledger)
+        again._close()
+        self.assertFalse(again.warnings)
+        self.assertEqual(
+            self._amounts(self._make("2q")), {"03": 70, "54": 14.7, "71": 14.7}
+        )
+
+    def test_added_entry_is_free_when_the_correction_is_deleted(self):
+        correction = self._correct()
+        bill = self._book("in_invoice", [(1000, "VAT-IN-V81-21")])
+        correction.action_update()
+        correction._close()
+        self.assertEqual(bill.pan_be_vat_return_id, correction)
+        correction.action_draft()
+        correction.unlink()
+        self.assertFalse(bill.pan_be_vat_return_id)
+        following = self._make("2q")
+        self.assertIn(bill.name, following.warnings)
+        self.assertNotIn("changed after closing", following.warnings)
+        following.include_earlier = True
+        self.assertEqual(self._amounts(following), {"81": 1000, "59": 210, "72": 210})
+
+    def test_choices_for_the_file_stay(self):
+        following = self._make("2q")
+        choices = ("ask_restitution", "ask_payment", "client_listing_nihil")
+        following.write(dict.fromkeys(choices, True))
+        with freeze_time("2026-07-02"):
+            following._close()
+            following.action_file()
+            correction = self.Return.browse(following.action_correct()["res_id"])
+        self.assertTrue(correction.ask_restitution)
+        self.assertTrue(correction.ask_payment)
+        self.assertTrue(correction.client_listing_nihil)
+
+    def test_lock_date_changes_meanwhile(self):
+        """Odoo then makes the exceptions of the company again"""
+        correction = self._correct()
+        self.company.tax_lock_date = date(2026, 4, 5)
+        self.assertEqual(self._book("out_invoice", [(10, SALE[21])]).date, FEBRUARY)
+        correction.unlink()
+        late = self._book("out_invoice", [(10, SALE[21])])
+        self.assertGreater(late.date, date(2026, 4, 5))
 
     def test_given_up(self):
         """Deleting the correction locks the period again"""

@@ -86,6 +86,11 @@ msgstr ""
 "Daarna komen verbeteringen in de volgende aangifte."
 
 #. module: pan_l10n_be_books
+#: model:ir.model,name:pan_l10n_be_books.model_account_lock_exception
+msgid "Account Lock Exception"
+msgstr ""
+
+#. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_needaction
 msgid "Action Needed"
 msgstr ""
@@ -175,6 +180,12 @@ msgstr "Belgische btw-aangifte met open punten afsluiten"
 
 #. module: pan_l10n_be_books
 #. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "Close or delete first: %s."
+msgstr "Eerst afsluiten of verwijderen: %s."
+
+#. module: pan_l10n_be_books
+#. odoo-python
 #: code:addons/pan_l10n_be_books/models/closing.py:0
 msgid "Close the return first."
 msgstr "Sluit de aangifte eerst af."
@@ -223,6 +234,11 @@ msgstr "Configuratie-instellingen"
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
 msgid "Correct"
 msgstr "Verbeteren"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_lock_exception__pan_be_vat_return_id
+msgid "Corrected Belgian VAT Return"
+msgstr "Verbeterde Belgische btw-aangifte"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__replaced_by_ids
@@ -330,6 +346,7 @@ msgid "Discard"
 msgstr "Negeren"
 
 #. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_lock_exception__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_move__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__display_name
@@ -499,6 +516,7 @@ msgid "Has Message"
 msgstr ""
 
 #. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_lock_exception__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_move__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__id
@@ -556,6 +574,12 @@ msgstr "Intervat-bestand"
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__intervat_reference
 msgid "Intervat Reference"
 msgstr "Intervat-referentie"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+msgid "Intervat has this return: %s."
+msgstr "Intervat heeft deze aangifte: %s."
 
 #. module: pan_l10n_be_books
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
@@ -620,11 +644,6 @@ msgid "Lock Date Before"
 msgstr ""
 
 #. module: pan_l10n_be_books
-#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__lock_exception_id
-msgid "Lock Exception"
-msgstr ""
-
-#. module: pan_l10n_be_books
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
 msgid "Mark as Filed"
 msgstr "Markeren als ingediend"
@@ -676,6 +695,7 @@ msgstr ""
 " het jaar, of de laatste bij stopzetting."
 
 #. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_search
 msgid "Not Filed"
 msgstr "Niet ingediend"
@@ -684,12 +704,6 @@ msgstr "Niet ingediend"
 #: model:ir.model.fields.selection,name:pan_l10n_be_books.selection__pan_l10n_be_vat_return__xml_check__not_checked
 msgid "Not checked against the schema"
 msgstr "Niet gecontroleerd met het schema"
-
-#. module: pan_l10n_be_books
-#. odoo-python
-#: code:addons/pan_l10n_be_books/models/checks.py:0
-msgid "Not closed yet: %s."
-msgstr "Nog niet afgesloten: %s."
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_needaction_counter
@@ -730,6 +744,12 @@ msgstr ""
 #: code:addons/pan_l10n_be_books/models/closing.py:0
 msgid "Only a filed return can be corrected."
 msgstr "Alleen een ingediende aangifte kan verbeterd worden."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+msgid "Only the last filed return can be set back."
+msgstr "Alleen de laatste ingediende aangifte kan terug."
 
 #. module: pan_l10n_be_books
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
@@ -826,6 +846,7 @@ msgstr ""
 
 #. module: pan_l10n_be_books
 #. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
 #: code:addons/pan_l10n_be_books/models/closing.py:0
 msgid "Return %s is closed already."
 msgstr "Aangifte %s is al afgesloten."
@@ -934,6 +955,15 @@ msgstr "De bedragen komen uit de boekingen."
 #. odoo-python
 #: code:addons/pan_l10n_be_books/models/checks.py:0
 msgid ""
+"The books are locked until %s, so the closing entry is dated after that."
+msgstr ""
+"De boeken zijn vergrendeld tot %s, dus de afsluitboeking krijgt een latere "
+"datum."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
 "The intra-Community listing has %(listed)s, grids 44 and 46 less 48 have "
 "%(on_return)s."
 msgstr ""
@@ -962,6 +992,16 @@ msgstr "Er is al een aangifte voor deze periode."
 #: code:addons/pan_l10n_be_books/models/checks.py:0
 msgid "There is no return between %(last)s and %(this)s."
 msgstr "Er ontbreekt een aangifte tussen %(last)s en %(this)s."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/account_move.py:0
+msgid ""
+"This is the closing entry of VAT return %s. Set that return to draft "
+"instead."
+msgstr ""
+"Dit is de afsluitboeking van btw-aangifte %s. Zet die aangifte terug naar "
+"concept."
 
 #. module: pan_l10n_be_books
 #: model:ir.model.constraint,message:pan_l10n_be_books.constraint_pan_l10n_be_vat_return_one_correction
@@ -1016,6 +1056,11 @@ msgstr "Gebruik de knoppen van de aangifte."
 #: code:addons/pan_l10n_be_books/models/grids.py:0
 msgid "V. Deductible tax"
 msgstr "V. Aftrekbare belasting"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__current_item_ids
+msgid "VAT Current Account"
+msgstr "Rekening-courant btw"
 
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__amount_to_pay

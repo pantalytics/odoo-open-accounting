@@ -44,6 +44,16 @@ class VatReturn(models.Model):
             messages.append(self.env._("The return is in euros only."))
         if self.date_to >= fields.Date.context_today(self):
             messages.append(self.env._("The period is not over yet."))
+        later = self._closed_later()
+        if later:
+            messages.append(self.env._("Return %s is closed already.", later.name))
+        open_before = self._other_returns().filtered(
+            lambda r: r.state == "draft" and r.date_to < self.date_from
+        )
+        if open_before:
+            messages.append(
+                self.env._("Close or delete first: %s.", self._names(open_before))
+            )
         if self.replaces_id and self._past_deadline():
             messages.append(self._too_late())
         amounts = self._amounts()
@@ -109,7 +119,19 @@ class VatReturn(models.Model):
         messages += self._check_customers_abroad()
         messages += self._check_rules()
         messages += self._check_file()
+        messages += self._check_closing_date()
         return messages
+
+    def _other_returns(self):
+        """Of this company, in their last version"""
+        return self.search(
+            [
+                ("company_id", "=", self.company_id.id),
+                ("id", "not in", self._chain().ids),
+                ("replaced_by_ids", "=", False),
+            ],
+            order="date_from",
+        )
 
     def _money(self, amount):
         return formatLang(self.env, amount, currency_obj=self.currency_id)
@@ -154,17 +176,7 @@ class VatReturn(models.Model):
 
     def _check_earlier_returns(self):
         messages = []
-        others = self.search(
-            [
-                ("company_id", "=", self.company_id.id),
-                ("date_to", "<", self.date_from),
-                ("replaced_by_ids", "=", False),
-            ],
-            order="date_from",
-        )
-        drafts = others.filtered(lambda r: r.state == "draft")
-        if drafts:
-            messages.append(self.env._("Not closed yet: %s.", self._names(drafts)))
+        others = self._other_returns().filtered(lambda r: r.date_to < self.date_from)
         day_before = fields.Date.subtract(self.date_from, days=1)
         if others and others[-1].date_to != day_before:
             messages.append(
@@ -174,7 +186,7 @@ class VatReturn(models.Model):
                     this=self.name,
                 )
             )
-        changed = (others - drafts)._changed_after_closing()
+        changed = others._changed_after_closing()
         if changed:
             messages.append(
                 self.env._(
@@ -191,12 +203,14 @@ class VatReturn(models.Model):
         closed = self.filtered(lambda r: r.state != "draft" and not r.replaced_by_ids)
         if not closed:
             return closed
+        # An entry stays with the version of a return that had it first
+        last = {before.id: r.id for r in closed for before in r._chain()}
         tags, found = closed._tags(), {}
         Line = self.env["account.move.line"].sudo()
         items = Line._search(
             Domain("parent_state", "=", "posted")
             & Domain(Line._get_tax_exigible_domain())
-            & Domain("move_id.pan_be_vat_return_id", "in", closed.ids)
+            & Domain("move_id.pan_be_vat_return_id", "in", list(last))
         )
         self.env.flush_all()
         rows = self.env.execute_query(
@@ -214,7 +228,7 @@ class VatReturn(models.Model):
         )
         for return_id, tag_id, total in rows:
             grid = tags[tag_id]
-            key = return_id, grid.code
+            key = last[return_id], grid.code
             found[key] = found.get(key, 0.0) + grid.sign * float(total)
         return closed.filtered(
             lambda r: any(
@@ -334,6 +348,19 @@ class VatReturn(models.Model):
 
     def _codes(self, codes):
         return self.env._(" or ").join(codes)
+
+    def _check_closing_date(self):
+        """Odoo gives an entry in a locked period a later day by itself"""
+        company = self.company_id.sudo()
+        locks = company._get_violated_lock_dates(self.date_to, False, None)
+        if not locks:
+            return []
+        return [
+            self.env._(
+                "The books are locked until %s, so the closing entry is dated after that.",
+                format_date(self.env, locks[-1][0]),
+            )
+        ]
 
     def _check_file(self):
         messages, company = [], self.company_id

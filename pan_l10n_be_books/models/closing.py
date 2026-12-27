@@ -17,12 +17,17 @@ class VatReturn(models.Model):
     _inherit = "pan.l10n.be.vat.return"
 
     closing_move_id = fields.Many2one(
-        "account.move", string="Closing Entry", readonly=True, copy=False
+        "account.move",
+        string="Closing Entry",
+        readonly=True,
+        copy=False,
+        ondelete="restrict",
+    )
+    # Its items on 4112 and 4512, whatever accounts the tax groups have later
+    current_item_ids = fields.Many2many(
+        "account.move.line", readonly=True, copy=False, string="VAT Current Account"
     )
     lock_date_before = fields.Date(readonly=True, copy=False)
-    lock_exception_id = fields.Many2one(
-        "account.lock_exception", readonly=True, copy=False
-    )
 
     # Which items -------------------------------------------------------------
 
@@ -38,6 +43,10 @@ class VatReturn(models.Model):
             & Domain("tax_tag_ids", "in", list(self._tags(names)))
             & Domain("account_id.internal_group", "not in", ("income", "expense"))
         )
+        # The VAT of other countries for the One Stop Shop return, on the same accounts
+        oss = self.env.ref("l10n_eu_oss.tag_oss", raise_if_not_found=False)
+        if oss:
+            tax &= Domain("tax_tag_ids", "not in", oss.ids)
         return tax | by_hand
 
     def _closing_balances(self):
@@ -53,42 +62,35 @@ class VatReturn(models.Model):
         return found
 
     def _closing_values(self):
-        """[values of an item] of the closing entry, without what earlier versions of
-        this return closed already."""
+        """([values of an item] on the VAT accounts, [the same] on the VAT current
+        account) of the closing entry, less what earlier versions of this return booked"""
         self.ensure_one()
         currency = self.currency_id
         per_account = defaultdict(float)
         for (account, _group), balance in self._closing_balances().items():
             per_account[account] -= balance
-        for move in (self._chain() - self).closing_move_id:
-            for line in move.sudo().line_ids - self._counterparts(move):
+        current = defaultdict(float)
+        if not currency.is_zero(self.balance):
+            current[self._current_account(self.balance)] = -self.balance
+        for before in (self._chain() - self).sudo():
+            for line in before.closing_move_id.line_ids - before.current_item_ids:
                 per_account[line.account_id] -= line.balance
-        values = [
-            {
-                "account_id": account.id,
-                "name": self.env._("VAT return %s", self.name),
-                "balance": currency.round(balance),
-            }
-            for account, balance in sorted(
-                per_account.items(), key=lambda item: item[0].code or ""
-            )
-            if not currency.is_zero(balance)
-        ]
-        due = currency.round(sum(item["balance"] for item in values))
-        if not currency.is_zero(due):
-            values.append(
+            for line in before.current_item_ids:
+                current[line.account_id] -= line.balance
+        return tuple(
+            [
                 {
-                    "account_id": self._current_account(due).id,
+                    "account_id": account.id,
                     "name": self.env._("VAT return %s", self.name),
-                    "balance": -due,
+                    "balance": currency.round(balance),
                 }
-            )
-        return values
-
-    def _counterparts(self, move):
-        accounts = self._tax_groups().tax_payable_account_id
-        accounts |= self._tax_groups().tax_receivable_account_id
-        return move.sudo().line_ids.filtered(lambda ln: ln.account_id in accounts)
+                for account, balance in sorted(
+                    balances.items(), key=lambda item: item[0].code or ""
+                )
+                if not currency.is_zero(balance)
+            ]
+            for balances in (per_account, current)
+        )
 
     def _tax_groups(self):
         return (
@@ -157,8 +159,8 @@ class VatReturn(models.Model):
         self._check_can_close()
         record = self.sudo()
         record.open_when_closed = self.warnings
-        values = record._closing_values()
-        if values:
+        vat_accounts, current_account = record._closing_values()
+        if vat_accounts or current_account:
             journal = record._closing_journal()
             move = (
                 self.env["account.move"]
@@ -167,22 +169,31 @@ class VatReturn(models.Model):
                 .create(
                     {
                         "move_type": "entry",
+                        "company_id": self.company_id.id,
                         "journal_id": journal.id,
                         "date": self.date_to,
                         "ref": self.env._("VAT return %s", self.name),
-                        "line_ids": [Command.create(item) for item in values],
+                        "line_ids": [
+                            Command.create({**item, "sequence": number})
+                            for number, item in enumerate(
+                                vat_accounts + current_account
+                            )
+                        ],
                     }
                 )
             )
             move._post(soft=False)
             record.closing_move_id = move
+            record.current_item_ids = move.line_ids.sorted("sequence")[
+                len(vat_accounts) :
+            ]
         record._link_entries()
+        record.replaces_id._let_nobody_correct()
         company = record.company_id
         record.lock_date_before = company.tax_lock_date
         if not company.tax_lock_date or company.tax_lock_date < self.date_to:
             company.tax_lock_date = self.date_to
         record.write({"state": "closed", "closed_on": fields.Datetime.now()})
-        record.replaces_id.lock_exception_id.action_revoke()
         record._make_xml()
 
     def _closing_journal(self):
@@ -217,15 +228,7 @@ class VatReturn(models.Model):
             raise UserError(
                 self.env._("Only a closed return that is not filed goes back to draft.")
             )
-        later = self.search(
-            [
-                ("company_id", "=", self.company_id.id),
-                ("state", "!=", "draft"),
-                ("date_from", ">", self.date_to),
-            ],
-            order="date_from",
-            limit=1,
-        )
+        later = self._closed_later()
         if later:
             raise UserError(self.env._("Return %s is closed already.", later.name))
         record = self.sudo()
@@ -242,11 +245,19 @@ class VatReturn(models.Model):
         self.action_update()
         return True
 
+    def _closed_later(self):
+        return self.search(
+            [
+                ("company_id", "=", self.company_id.id),
+                ("state", "!=", "draft"),
+                ("date_from", ">", self.date_to),
+            ],
+            order="date_from",
+            limit=1,
+        )
+
     def _take_back_closing_move(self):
         move = self.closing_move_id
-        if not move or move.state != "posted":
-            self.closing_move_id = False
-            return
         if move.line_ids.matched_debit_ids or move.line_ids.matched_credit_ids:
             raise UserError(
                 self.env._(
@@ -254,6 +265,10 @@ class VatReturn(models.Model):
                     move.name,
                 )
             )
+        # First off the return, which keeps its closing entry as it is
+        self.write({"closing_move_id": False, "current_item_ids": [Command.clear()]})
+        if not move:
+            return
         if move.inalterable_hash:
             move._reverse_moves(
                 [{"date": move.date, "ref": self.env._("Reversal of %s", move.name)}],
@@ -262,7 +277,6 @@ class VatReturn(models.Model):
         else:
             move.button_draft()
             move.button_cancel()
-        self.closing_move_id = False
 
     # File and correct --------------------------------------------------------
 
@@ -279,6 +293,21 @@ class VatReturn(models.Model):
                 "filed_on": self.filed_on or fields.Date.context_today(self),
             }
         )
+        return True
+
+    def action_not_filed(self):
+        """Marked by mistake, or Intervat did not take it"""
+        self.ensure_one()
+        self.check_access("write")
+        self.lock_for_update()
+        self.invalidate_recordset()
+        if self.state != "filed" or self.replaced_by_ids:
+            raise UserError(self.env._("Only the last filed return can be set back."))
+        if self.intervat_reference:
+            raise UserError(
+                self.env._("Intervat has this return: %s.", self.intervat_reference)
+            )
+        self.sudo().write({"state": "closed", "filed_on": False})
         return True
 
     def action_correct(self):
@@ -299,6 +328,9 @@ class VatReturn(models.Model):
                 "year": self.year,
                 "period": self.period,
                 "replaces_id": self.id,
+                "client_listing_nihil": self.client_listing_nihil,
+                "ask_restitution": self.ask_restitution,
+                "ask_payment": self.ask_payment,
             }
         )
         self._let_correct()
@@ -316,16 +348,26 @@ class VatReturn(models.Model):
 
     def _let_correct(self):
         """Whoever corrects this return may change entries of its period meanwhile"""
-        record = self.sudo()
-        record.lock_exception_id.action_revoke()
-        record.lock_exception_id = record.env["account.lock_exception"].create(
+        self._let_nobody_correct()
+        self.env["account.lock_exception"].sudo().create(
             {
                 "company_id": self.company_id.id,
                 "user_id": self.env.uid,
                 "tax_lock_date": fields.Date.subtract(self.date_from, days=1),
+                "end_datetime": fields.Datetime.to_datetime(
+                    fields.Date.add(self.deadline, days=1)
+                ),
                 "reason": self.env._("Correction of VAT return %s", self.name),
+                "pan_be_vat_return_id": self.id,
             }
         )
+
+    def _let_nobody_correct(self):
+        """Odoo makes the exceptions of a company again when a lock date changes, so they
+        are looked up"""
+        self.env["account.lock_exception"].sudo().search(
+            [("pan_be_vat_return_id", "in", self.ids)]
+        ).action_revoke()
 
     def _open(self):
         return {
@@ -352,5 +394,5 @@ class VatReturn(models.Model):
         """A correction that nobody makes closes the period again"""
         corrected = self.replaces_id
         res = super().unlink()
-        corrected.sudo().lock_exception_id.action_revoke()
+        corrected._let_nobody_correct()
         return res

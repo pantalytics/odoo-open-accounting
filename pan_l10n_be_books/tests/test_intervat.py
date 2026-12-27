@@ -53,12 +53,12 @@ class TestIntervat(BelgianBooksCommon):
         self.assertEqual(self._structure(vat_return), [])
 
     def test_period_and_declarant(self):
-        for period, name, value in (("11m", "Month", "11"), ("1q", "Quarter", "1")):
+        for period, name, value in (("1q", "Quarter", "1"), ("11m", "Month", "11")):
             vat_return, root = self._closed(period, year=2025)
             node = root.find(".//v:Period", NS)
             self.assertEqual(node.findtext(f"v:{name}", namespaces=NS), value)
             self.assertEqual(node.findtext("v:Year", namespaces=NS), "2025")
-        self.assertEqual(vat_return.xml_name, "VAT-BE0477472701-2025-Q1.xml")
+        self.assertEqual(vat_return.xml_name, "VAT-BE0477472701-2025-11.xml")
         self.assertEqual(root.findtext(".//c:VATNumber", namespaces=NS), "0477472701")
         self.assertEqual(root.findtext(".//c:Phone", namespaces=NS), "003225551212")
 

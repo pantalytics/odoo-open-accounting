@@ -83,6 +83,11 @@ msgid ""
 msgstr ""
 
 #. module: pan_l10n_be_books
+#: model:ir.model,name:pan_l10n_be_books.model_account_lock_exception
+msgid "Account Lock Exception"
+msgstr ""
+
+#. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_needaction
 msgid "Action Needed"
 msgstr ""
@@ -172,6 +177,12 @@ msgstr ""
 
 #. module: pan_l10n_be_books
 #. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "Close or delete first: %s."
+msgstr ""
+
+#. module: pan_l10n_be_books
+#. odoo-python
 #: code:addons/pan_l10n_be_books/models/closing.py:0
 msgid "Close the return first."
 msgstr ""
@@ -218,6 +229,11 @@ msgstr ""
 #. module: pan_l10n_be_books
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
 msgid "Correct"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_lock_exception__pan_be_vat_return_id
+msgid "Corrected Belgian VAT Return"
 msgstr ""
 
 #. module: pan_l10n_be_books
@@ -318,6 +334,7 @@ msgid "Discard"
 msgstr ""
 
 #. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_lock_exception__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_move__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__display_name
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__display_name
@@ -480,6 +497,7 @@ msgid "Has Message"
 msgstr ""
 
 #. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_lock_exception__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_move__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__id
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__id
@@ -536,6 +554,12 @@ msgstr ""
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__intervat_reference
 msgid "Intervat Reference"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+msgid "Intervat has this return: %s."
 msgstr ""
 
 #. module: pan_l10n_be_books
@@ -601,11 +625,6 @@ msgid "Lock Date Before"
 msgstr ""
 
 #. module: pan_l10n_be_books
-#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__lock_exception_id
-msgid "Lock Exception"
-msgstr ""
-
-#. module: pan_l10n_be_books
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
 msgid "Mark as Filed"
 msgstr ""
@@ -655,6 +674,7 @@ msgid ""
 msgstr ""
 
 #. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_search
 msgid "Not Filed"
 msgstr ""
@@ -662,12 +682,6 @@ msgstr ""
 #. module: pan_l10n_be_books
 #: model:ir.model.fields.selection,name:pan_l10n_be_books.selection__pan_l10n_be_vat_return__xml_check__not_checked
 msgid "Not checked against the schema"
-msgstr ""
-
-#. module: pan_l10n_be_books
-#. odoo-python
-#: code:addons/pan_l10n_be_books/models/checks.py:0
-msgid "Not closed yet: %s."
 msgstr ""
 
 #. module: pan_l10n_be_books
@@ -706,6 +720,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_l10n_be_books/models/closing.py:0
 msgid "Only a filed return can be corrected."
+msgstr ""
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+msgid "Only the last filed return can be set back."
 msgstr ""
 
 #. module: pan_l10n_be_books
@@ -797,6 +817,7 @@ msgstr ""
 
 #. module: pan_l10n_be_books
 #. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
 #: code:addons/pan_l10n_be_books/models/closing.py:0
 msgid "Return %s is closed already."
 msgstr ""
@@ -901,6 +922,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_l10n_be_books/models/checks.py:0
 msgid ""
+"The books are locked until %s, so the closing entry is dated after that."
+msgstr ""
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
 "The intra-Community listing has %(listed)s, grids 44 and 46 less 48 have "
 "%(on_return)s."
 msgstr ""
@@ -926,6 +954,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_l10n_be_books/models/checks.py:0
 msgid "There is no return between %(last)s and %(this)s."
+msgstr ""
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/account_move.py:0
+msgid ""
+"This is the closing entry of VAT return %s. Set that return to draft "
+"instead."
 msgstr ""
 
 #. module: pan_l10n_be_books
@@ -980,6 +1016,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_l10n_be_books/models/grids.py:0
 msgid "V. Deductible tax"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__current_item_ids
+msgid "VAT Current Account"
 msgstr ""
 
 #. module: pan_l10n_be_books

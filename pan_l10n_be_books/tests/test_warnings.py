@@ -2,6 +2,8 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 """What the return says before somebody closes it."""
 
+from datetime import date
+
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
@@ -125,9 +127,27 @@ class TestWarnings(BelgianBooksCommon):
 
     def test_earlier_return_open_or_missing(self):
         first = self._make()
-        self.assertIn("Not closed yet: 2026/Q1", self._make("2q").warnings)
+        second = self._make("2q")
+        self.assertIn("Close or delete first: 2026/Q1", second.blocking)
+        with self.assertRaisesRegex(UserError, "2026/Q1"):
+            second._close()
         first._close()
+        second.invalidate_recordset()
+        self.assertFalse(second.blocking)
         self.assertIn("no return between", self._make("4q").warnings)
+
+    def test_earlier_return_after_a_later_one(self):
+        """What it carries over would be lost"""
+        self._make("2q")._close()
+        self.assertIn("2026/Q2 is closed already", self._make().blocking)
+
+    def test_books_locked(self):
+        self._book("out_invoice", [(100, SALE[21])])
+        vat_return = self._make()
+        self.assertNotIn("The books are locked", vat_return.warnings)
+        self.company.fiscalyear_lock_date = date(2026, 3, 31)
+        vat_return.invalidate_recordset()
+        self.assertIn("The books are locked until", vat_return.warnings)
 
     def test_rules(self):
         def codes(**amounts):

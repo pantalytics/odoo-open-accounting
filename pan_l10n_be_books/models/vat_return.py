@@ -207,6 +207,8 @@ class VatReturn(models.Model):
         linked = Domain("move_id.pan_be_vat_return_id", "in", self._chain().ids)
         if self.state != "draft":
             return domain & linked
+        # An entry that got a later day while its return is corrected is not on it
+        linked &= Domain("date", "<=", self.date_to)
         free = self._days_domain()
         if self.include_earlier:
             free |= self._earlier_domain()
@@ -389,7 +391,7 @@ class VatReturn(models.Model):
         "closed_on",
         "closing_move_id",
         "lock_date_before",
-        "lock_exception_id",
+        "current_item_ids",
         "open_when_closed",
         "xml_file",
         "xml_name",
@@ -438,7 +440,7 @@ class VatReturn(models.Model):
 
     def _link_entries(self):
         """On the entries, without a write on each: they are posted, and nothing about
-        them changes."""
+        them changes. What an earlier version of this return has stays there."""
         self.ensure_one()
         moves = (
             self.env["account.move.line"]
@@ -455,21 +457,30 @@ class VatReturn(models.Model):
         self.env.cr.execute(
             SQL(
                 """UPDATE account_move SET pan_be_vat_return_id = %s
-                    WHERE id IN (SELECT move_id FROM account_move_line WHERE id IN %s)""",
+                    WHERE pan_be_vat_return_id IS NULL
+                      AND id IN (SELECT move_id FROM account_move_line WHERE id IN %s)""",
                 self.id,
                 moves.subselect(),
+            )
+        )
+        # What got a later day is for the return of that day
+        self.env.cr.execute(
+            SQL(
+                """UPDATE account_move SET pan_be_vat_return_id = NULL
+                    WHERE pan_be_vat_return_id IN %s AND date > %s""",
+                tuple(self._chain().ids),
+                self.date_to,
             )
         )
         self.env["account.move"].invalidate_model(["pan_be_vat_return_id"])
 
     def _unlink_entries(self):
-        """Back to the return that this one corrects, if any"""
+        """What an earlier version of this return has stays there"""
         self.env.flush_all()
         self.env.cr.execute(
             SQL(
-                "UPDATE account_move SET pan_be_vat_return_id = %s"
+                "UPDATE account_move SET pan_be_vat_return_id = NULL"
                 " WHERE pan_be_vat_return_id = %s",
-                self.replaces_id.id or None,
                 self.id,
             )
         )
