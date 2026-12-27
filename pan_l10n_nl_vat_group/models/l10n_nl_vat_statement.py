@@ -100,6 +100,29 @@ class VatStatement(models.Model):
             domain &= (before | after) if end != date.max else before
         return domain
 
+    def _pan_posted_for(self):
+        """A company that joined or left on the way files the other days itself"""
+
+        def covers(statement):
+            first = max(statement.from_date, self.from_date)
+            last = min(statement.to_date, self.to_date)
+            return any(
+                self.company_id.id in companies.ids and start <= first and last <= end
+                for companies, start, end in statement.pan_vat_group_id._pan_periods()
+            )
+
+        return (
+            super()
+            ._pan_posted_for()
+            .filtered(
+                lambda st: (
+                    st.company_id == self.company_id
+                    or not st.pan_vat_group_id
+                    or covers(st)
+                )
+            )
+        )
+
     def _pan_drafts(self):
         """The same for what is not posted yet"""
 

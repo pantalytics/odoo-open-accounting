@@ -9,6 +9,7 @@
                 <header>
                     <button name="action_review" string="Start Review" type="object" class="btn-primary" invisible="state != 'open' or not id" groups="account.group_account_user" />
                     <button name="action_close" string="Close" type="object" class="btn-primary" invisible="state != 'review'" groups="account.group_account_manager" />
+                    <button name="action_refresh" string="Show Checks" type="object" class="btn-primary" invisible="id" groups="account.group_account_user" />
                     <button name="action_refresh" string="Refresh" type="object" invisible="state == 'closed' or not id" groups="account.group_account_user" />
                     <button name="action_year_file" string="Year-End File" type="object" invisible="kind != 'year' or not id" />
                     <button name="action_open" string="Back to Open" type="object" invisible="state != 'review'" groups="account.group_account_user" />
@@ -31,6 +32,7 @@
                         <group>
                             <field name="company_id" groups="base.group_multi_company" readonly="state != 'open'" />
                             <field name="open_count" />
+                            <field name="waits_for" invisible="state != 'review'" groups="!account.group_account_manager" />
                             <field name="anomaly_count" invisible="not anomaly_count" />
                             <field name="closed_by_id" invisible="state != 'closed'" />
                             <field name="closed_on" invisible="state != 'closed'" />

@@ -9,6 +9,18 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "%s is final for this period. Put corrections on the next return."
+msgstr ""
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "%s is posted for this period. Reset it to draft to correct it."
+msgstr ""
+
+#. module: pan_l10n_nl_books
 #: model:ir.model.fields,field_description:pan_l10n_nl_books.field_res_company__pan_article_23 model:ir.model.fields,field_description:pan_l10n_nl_books.field_res_config_settings__pan_article_23
 msgid "Article 23 Permit"
 msgstr ""

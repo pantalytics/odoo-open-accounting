@@ -74,8 +74,29 @@ class PanReturnDue(models.TransientModel):
         )
         return {**action, "domain": [("id", "in", rows.ids)]}
 
+    def action_refresh(self):
+        """In place of the list that is there, not on top of it"""
+        return {**self.action_list(), "target": "main"}
+
+    def _pan_may_open(self):
+        """Not every role that sees what is due may see, or make, the return itself"""
+        Return = self.env[self.res_model]
+        if self.res_id:
+            return Return.browse(self.res_id).has_access("read")
+        return Return.has_access("create")
+
     def action_open(self):
         self.ensure_one()
+        if not self.res_model or not self._pan_may_open():
+            return {
+                "type": "ir.actions.act_window",
+                "name": self.name,
+                "res_model": self._name,
+                "res_id": self.id,
+                "view_mode": "form",
+                "views": [[False, "form"]],
+                "target": "new",
+            }
         return {
             "type": "ir.actions.act_window",
             "res_model": self.res_model,

@@ -2,7 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
 from odoo import Command, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tools import SQL, format_date
 
 REPORTS = {
@@ -100,13 +100,15 @@ class StatementCommon(models.AbstractModel):
             )
         )
         title = self.with_context(lang=partner.lang or self.env.lang).env._("Statement")
+        # As from the composer: posting links it to the contact. Who invoices may not
+        # change contacts, so may not put a file on one either.
         return self.env["ir.attachment"].create(
             {
                 "name": f"{title} {partner.name} {self.date_end}.pdf",
                 "raw": content,
                 "mimetype": "application/pdf",
-                "res_model": "res.partner",
-                "res_id": partner.id,
+                "res_model": "mail.compose.message",
+                "res_id": 0,
             }
         )
 
@@ -121,22 +123,56 @@ class StatementCommon(models.AbstractModel):
 
     def _pan_mail_context(self, partner):
         return {
+            "pan_statement": True,
             "pan_company": self.company_id.name,
             "pan_date": format_date(self.env, self.date_end, lang_code=partner.lang),
         }
 
-    def action_send(self):
-        """One contact: the email to look at first. More: an email for each."""
+    def _pan_check_send(self):
         self.ensure_one()
+        if not self.env.user.has_group("account.group_account_invoice"):
+            raise AccessError(self.env._("Only who invoices can send a statement."))
         if self.account_type != "asset_receivable":
             raise UserError(self.env._("Only a statement to a customer can be sent."))
+
+    def action_ask_send(self):
+        """More than one: say how many customers get an email"""
+        self._pan_check_send()
+        partners, _data = self._pan_with_content()
+        if not partners:
+            raise UserError(self.env._("Nothing is open."))
+        without = partners.filtered(lambda p: not self._pan_to(p).email)
+        ask = self.env["pan.statement.send"].create(
+            {
+                "wizard_model": self._name,
+                "wizard_id": self.id,
+                "customer_count": len(partners - without),
+                "without_email": ", ".join(without.mapped("display_name")),
+            }
+        )
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Send Statements"),
+            "res_model": ask._name,
+            "res_id": ask.id,
+            "view_mode": "form",
+            "views": [[False, "form"]],
+            "target": "new",
+        }
+
+    def _pan_to(self, partner):
+        return partner.browse(partner.address_get(["invoice"])["invoice"])
+
+    def action_send(self):
+        """One contact: the email to look at first. More: an email for each."""
+        self._pan_check_send()
         partners, data = self._pan_with_content()
         if not partners:
             raise UserError(self.env._("Nothing is open."))
         template = self._pan_template()
         if len(self._pan_partners()) == 1:
             attachment = self._pan_attachment(partners, data)
-            to = partners.browse(partners.address_get(["invoice"])["invoice"])
+            to = self._pan_to(partners)
             return {
                 "type": "ir.actions.act_window",
                 "name": self.env._("Send"),
@@ -167,12 +203,12 @@ class StatementCommon(models.AbstractModel):
             raise UserError(self.env._("These statements are sent already."))
         without = partners.browse()
         for partner in partners:
-            to = partners.browse(partner.address_get(["invoice"])["invoice"])
+            to = self._pan_to(partner)
             if not to.email:
                 without += partner
                 continue
             mail = template.with_context(**self._pan_mail_context(partner))
-            partner.message_post(
+            partner.with_context(pan_statement=True).message_post(
                 subject=mail._render_field("subject", partner.ids, compute_lang=True)[
                     partner.id
                 ],

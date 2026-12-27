@@ -117,6 +117,16 @@ msgid "Contacts"
 msgstr "Relaties"
 
 #. module: pan_accounting_partner_statement
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_pan_statement_send__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_pan_statement_send__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_accounting_partner_statement
 #: model:mail.template,name:pan_accounting_partner_statement.mail_template_statement
 msgid "Customer Statement"
 msgstr "Klantoverzicht"
@@ -127,6 +137,11 @@ msgid "Customer Statements"
 msgstr "Klantoverzichten"
 
 #. module: pan_accounting_partner_statement
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_pan_statement_send__customer_count
+msgid "Customers"
+msgstr "Klanten"
+
+#. module: pan_accounting_partner_statement
 #: model:ir.actions.act_window,name:pan_accounting_partner_statement.detailed
 msgid "Detailed Statement"
 msgstr "Gedetailleerd overzicht"
@@ -135,10 +150,15 @@ msgstr "Gedetailleerd overzicht"
 #: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.activity_statement_form
 #: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.detailed_activity_statement_form
 #: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.outstanding_statement_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.pan_statement_send_form
 msgid "Discard"
 msgstr "Annuleren"
 
 #. module: pan_accounting_partner_statement
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_general_ledger_report_wizard__display_name
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_pan_statement_send__display_name
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_report_a_f_r_report_general_ledger_xlsx__display_name
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_report_account_financial_report_general_ledger__display_name
 #: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_report_partner_statement_activity_statement__display_name
 #: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_report_partner_statement_outstanding_statement__display_name
 #: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_res_partner__display_name
@@ -162,6 +182,25 @@ msgid "Export XLSX"
 msgstr "Exporteren naar XLSX"
 
 #. module: pan_accounting_partner_statement
+#: model:ir.model,name:pan_accounting_partner_statement.model_report_account_financial_report_general_ledger
+msgid "General Ledger Report"
+msgstr "Rapport grootboek"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.model,name:pan_accounting_partner_statement.model_general_ledger_report_wizard
+msgid "General Ledger Report Wizard"
+msgstr "Rapport grootboek"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.model,name:pan_accounting_partner_statement.model_report_a_f_r_report_general_ledger_xlsx
+msgid "General Ledger XLSL Report"
+msgstr "Rapport grootboek (XLSX)"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_general_ledger_report_wizard__id
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_pan_statement_send__id
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_report_a_f_r_report_general_ledger_xlsx__id
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_report_account_financial_report_general_ledger__id
 #: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_report_partner_statement_activity_statement__id
 #: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_report_partner_statement_outstanding_statement__id
 #: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_res_partner__id
@@ -177,6 +216,21 @@ msgstr "ID"
 #: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_statement_common_wizard__is_sent
 msgid "Is Sent"
 msgstr "Is verzonden"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_pan_statement_send__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_pan_statement_send__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_pan_statement_send__without_email
+msgid "No Email Address"
+msgstr "Geen e-mailadres"
 
 #. module: pan_accounting_partner_statement
 #. odoo-python
@@ -210,6 +264,12 @@ msgstr "Alleen een overzicht voor een klant kan verzonden worden."
 
 #. module: pan_accounting_partner_statement
 #. odoo-python
+#: code:addons/pan_accounting_partner_statement/wizards/statement_common.py:0
+msgid "Only who invoices can send a statement."
+msgstr "Alleen wie factureert, kan een overzicht verzenden."
+
+#. module: pan_accounting_partner_statement
+#. odoo-python
 #: code:addons/pan_accounting_partner_statement/report/statement_common.py:0
 msgid "Open on %(ending_date)s, in %(currency)s"
 msgstr "Openstaand op %(ending_date)s, in %(currency)s"
@@ -234,10 +294,17 @@ msgid "Partner Count"
 msgstr "Aantal relaties"
 
 #. module: pan_accounting_partner_statement
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/report/partner_ledger.py:0
 #: model:ir.actions.act_window,name:pan_accounting_partner_statement.partner_ledger
 #: model:ir.ui.menu,name:pan_accounting_partner_statement.menu_partner_ledger
 msgid "Partner Ledger"
 msgstr "Relatiekaart"
+
+#. module: pan_accounting_partner_statement
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.report_partner_ledger_title
+msgid "Partner Ledger -"
+msgstr "Relatiekaart -"
 
 #. module: pan_accounting_partner_statement
 #: model:ir.model,name:pan_accounting_partner_statement.model_report_partner_statement_outstanding_statement
@@ -263,15 +330,16 @@ msgstr "PDF afdrukken"
 #: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.activity_statement_form
 #: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.detailed_activity_statement_form
 #: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.outstanding_statement_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.pan_statement_send_form
 msgid "Send"
 msgstr "Verzenden"
 
 #. module: pan_accounting_partner_statement
-#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.activity_statement_form
-#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.detailed_activity_statement_form
-#: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.outstanding_statement_form
-msgid "Send each of these contacts a statement by email?"
-msgstr "Elk van deze relaties een overzicht per e-mail sturen?"
+#. odoo-python
+#: code:addons/pan_accounting_partner_statement/wizards/statement_common.py:0
+#: model:ir.model,name:pan_accounting_partner_statement.model_pan_statement_send
+msgid "Send Statements"
+msgstr "Overzichten verzenden"
 
 #. module: pan_accounting_partner_statement
 #: model:mail.template,description:pan_accounting_partner_statement.mail_template_statement
@@ -379,3 +447,13 @@ msgstr "Leveranciersoverzicht tot en met %(ending_date)s, in %(currency)s"
 #: model_terms:ir.ui.view,arch_db:pan_accounting_partner_statement.outstanding_statement_form
 msgid "View"
 msgstr "Bekijken"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_pan_statement_send__wizard_id
+msgid "Wizard"
+msgstr "Wizard"
+
+#. module: pan_accounting_partner_statement
+#: model:ir.model.fields,field_description:pan_accounting_partner_statement.field_pan_statement_send__wizard_model
+msgid "Wizard Model"
+msgstr "Wizardmodel"

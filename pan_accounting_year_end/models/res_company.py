@@ -249,7 +249,6 @@ class ResCompany(models.Model):
             row = {
                 "date_from": start,
                 "date_to": end,
-                "state": "done" if statement.state in ("posted", "final") else "open",
                 "record": statement,
                 "model": statement._name,
                 "context": {
@@ -262,7 +261,14 @@ class ResCompany(models.Model):
             due = month_after(end)
             if yearly:
                 due = end + relativedelta(months=3, day=31)
-            rows.append({**row, "name": self.env._("VAT Return"), "date_due": due})
+            rows.append(
+                {
+                    **row,
+                    "name": self.env._("VAT Return"),
+                    "date_due": due,
+                    "state": self._pan_dutch_state(statement, due),
+                }
+            )
             supplies = Item.search_count(
                 [
                     *taxed[:2],
@@ -273,10 +279,25 @@ class ResCompany(models.Model):
                 limit=1,
             )
             if supplies:
+                due = month_after(end)
                 rows.append(
-                    {**row, "name": self.env._("ICP"), "date_due": month_after(end)}
+                    {
+                        **row,
+                        "name": self.env._("ICP"),
+                        "date_due": due,
+                        "state": self._pan_dutch_state(statement, due),
+                    }
                 )
         return rows
+
+    def _pan_dutch_state(self, statement, due):
+        """Posting closes the figures, the last step says that they were sent. Who never
+        took that step has no list of returns of years ago."""
+        year_ago = fields.Date.context_today(self) - relativedelta(years=1)
+        filed = statement.state == "final" or (
+            statement.state == "posted" and due < year_ago
+        )
+        return "done" if filed else "open"
 
     # --- Other countries, from the VAT closing entry --------------------------------------
 

@@ -6,7 +6,7 @@ from datetime import date
 from freezegun import freeze_time
 
 from odoo import Command
-from odoo.tests import tagged
+from odoo.tests import Form, new_test_user, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
@@ -63,7 +63,7 @@ class TestDutchYear(AccountTestInvoicingCommon):
         move.action_post()
         return move
 
-    def file(self, start, end, post=True):
+    def file(self, start, end, post=True, final=True):
         statement = self.env["l10n.nl.vat.statement"].create(
             {
                 "name": f"{start}",
@@ -75,7 +75,89 @@ class TestDutchYear(AccountTestInvoicingCommon):
         statement.statement_update()
         if post:
             statement.post()
+        if post and final:
+            statement.finalize()
         return statement
+
+    def test_posted_is_not_filed(self):
+        """Only the last step says it was sent. Of a year ago, posted is enough."""
+        self.book("2024-08-10", 100, self.eu, self.german)
+        self.book("2024-11-10", 100, self.high)
+        self.file("2024-07-01", "2024-09-30", final=False)
+        self.file("2024-10-01", "2024-12-31", final=False)
+        quarter = self.file("2025-01-01", "2025-03-31", final=False)
+
+        def due():
+            return {
+                (row["name"], row["date_to"]): row["state"]
+                for row in self.env.company._pan_returns(
+                    date(2024, 7, 1), date(2025, 3, 31)
+                )
+            }
+
+        first = {
+            ("VAT Return", date(2024, 9, 30)): "done",
+            ("ICP", date(2024, 9, 30)): "done",
+            ("VAT Return", date(2024, 12, 31)): "done",
+        }
+        last = ("VAT Return", date(2025, 3, 31))
+        self.assertEqual(due(), {**first, last: "open"})
+        row = (
+            self.env["pan.return.due"]
+            ._pan_fill()
+            .filtered(lambda row: row.date_to == date(2025, 3, 31))
+        )
+        self.assertEqual((row.state, row.res_id), ("late", quarter.id))
+        self.assertEqual(self.checked(self.env.company, last[1], "returns")[1], 1)
+        quarter.finalize()
+        self.assertEqual(due(), {**first, last: "done"})
+        self.assertEqual(
+            self.checked(self.env.company, last[1], "returns"), ("passed", 0)
+        )
+        # On the day a year after it was due it still counts, the day after not
+        with freeze_time("2026-04-30"):
+            self.env.cr.execute(
+                "UPDATE l10n_nl_vat_statement SET state = 'posted' WHERE id = %s",
+                [quarter.id],
+            )
+            self.env.invalidate_all()
+            self.assertEqual(due()[last], "open")
+        with freeze_time("2026-05-01"):
+            self.assertEqual(due()[last], "done")
+
+    def test_reader_clicks_a_return(self):
+        """Read-only accounting has no VAT returns: what is due, and no error"""
+        self.book("2025-05-10", 100, self.high)
+        self.file("2025-04-01", "2025-06-30", final=False)
+        reader = new_test_user(
+            self.env,
+            "due_reader",
+            "base.group_user,account.group_account_readonly",
+            company_id=self.env.company.id,
+            company_ids=[Command.set(self.env.company.ids)],
+        )
+        rows = self.env["pan.return.due"].with_user(reader)._pan_fill().sudo(False)
+        self.assertTrue(rows.filtered("res_id"))
+        self.assertTrue(rows.filtered(lambda row: not row.res_id))
+        for row in rows:
+            action = row.action_open()
+            self.assertEqual(action["res_model"], "pan.return.due")
+            record = self.env[action["res_model"]].with_user(reader)
+            self.assertTrue(record.browse(action["res_id"]).read(["name", "state"]))
+
+    def test_title_of_a_return_from_the_list(self):
+        self.book("2025-05-10", 100, self.high)
+        row = (
+            self.env["pan.return.due"]
+            ._pan_fill()
+            .filtered(lambda row: row.date_to == date(2025, 6, 30))
+        )
+        form = Form(
+            self.env["l10n.nl.vat.statement"].with_context(
+                **row.action_open()["context"]
+            )
+        )
+        self.assertIn("2025-04-01 2025-06-30", form.name)
 
     def test_what_is_due(self):
         self.book("2025-05-10", 100, self.high)
@@ -113,7 +195,7 @@ class TestDutchYear(AccountTestInvoicingCommon):
 
     def test_monthly_and_yearly(self):
         self.book("2025-01-10", 100, self.high)
-        self.file("2025-01-01", "2025-01-31")
+        self.file("2025-01-01", "2025-01-31", final=False)
         company = self.env.company
         rows = company._pan_returns(date(2025, 1, 1), date(2025, 12, 31))
         self.assertEqual(len(rows), 12)
@@ -247,12 +329,13 @@ class TestDutchYear(AccountTestInvoicingCommon):
         self.assertEqual(self.checked(main, day, "left_out"), ("passed", 0))
         self.sell(branch, "2025-02-11", 5000)
         self.sell(below, "2025-02-12", 200)
-        self.assertEqual(self.checked(main, day, "returns"), ("passed", 0))
         self.assertEqual(self.checked(main, day, "left_out"), ("todo", 2))
         statement.reset()
         statement.statement_update()
         self.assertEqual(self.checked(main, day, "returns"), ("todo", 1))
         statement.post()
+        self.assertEqual(self.checked(main, day, "returns"), ("todo", 1))
+        statement.finalize()
         self.assertEqual(self.checked(main, day, "returns"), ("passed", 0))
         self.assertEqual(self.checked(main, day, "left_out"), ("passed", 0))
         self.assertEqual(statement.btw_total, 1302)

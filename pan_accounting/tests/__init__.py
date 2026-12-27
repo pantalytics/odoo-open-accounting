@@ -25,6 +25,7 @@ from . import (
     test_random_books,
     test_reminder_mail,
     test_reports,
+    test_role_walk,
     test_upgrade,
     test_which_journal,
 )

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="pan_statement_send_form" model="ir.ui.view">
+        <field name="model">pan.statement.send</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="customer_count" />
+                    <field name="without_email" invisible="not without_email" />
+                </group>
+                <footer>
+                    <button name="action_send" string="Send" type="object" class="btn-primary" invisible="not customer_count" />
+                    <button string="Discard" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

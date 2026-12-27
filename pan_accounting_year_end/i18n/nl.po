@@ -1412,6 +1412,8 @@ msgstr "Debiteuren per relatie gelijk aan de rekeningen"
 
 #. module: pan_accounting_year_end
 #: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_kanban
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_list
 msgid "Refresh"
 msgstr "Vernieuwen"
 
@@ -1938,3 +1940,13 @@ msgstr "Jaarrapporten"
 #: model:ir.actions.report,print_report_name:pan_accounting_year_end.action_report_xlsx
 msgid "object.display_name"
 msgstr "object.display_name"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+msgid "Show Checks"
+msgstr "Controles tonen"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__waits_for
+msgid "Waiting for"
+msgstr "Wacht op"

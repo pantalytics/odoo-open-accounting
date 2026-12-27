@@ -129,6 +129,34 @@ class ResCompany(models.Model):
         )
         return float(self.env.cr.fetchone()[0])
 
+    def _pan_kor_untaxed(self, start, end):
+        """Posted turnover without any tax, so not counted: what the VAT return names"""
+        companies = self._pan_kor_companies()
+        day = Domain("move_id.invoice_date", ">=", start) & Domain(
+            "move_id.invoice_date", "<=", end
+        )
+        day |= (
+            Domain("move_id.invoice_date", "=", False)
+            & Domain("date", ">=", start)
+            & Domain("date", "<=", end)
+        )
+        return (
+            self.env["account.move.line"]
+            .sudo()
+            .search(
+                day
+                & Domain("company_id", "in", companies.ids)
+                & Domain("parent_state", "=", "posted")
+                & Domain("display_type", "=", "product")
+                & Domain("tax_ids", "=", False)
+                & Domain("tax_line_id", "=", False)
+                & Domain("tax_tag_ids", "=", False)
+                & Domain("balance", "!=", 0)
+                & Domain("account_id.account_type", "=", "income")
+                & self.env["l10n.nl.vat.statement"].sudo()._pan_sales_domain(companies)
+            )
+        )
+
     def _pan_kor_companies(self):
         return (
             self.sudo()
@@ -199,6 +227,17 @@ class ResCompany(models.Model):
                     amount=money(turnover),
                     limit=money(kor.LIMIT),
                     left=money(kor.LIMIT - turnover),
+                )
+            )
+        untaxed = root._pan_kor_untaxed(first, last)
+        if not root.currency_id.is_zero(sum(untaxed.mapped("balance"))):
+            moves = untaxed.move_id.sorted("date")
+            messages.append(
+                _(
+                    "Sales without a tax, not in the turnover: %(moves)s (%(amount)s).",
+                    moves=", ".join(moves[:10].mapped("name"))
+                    + (", ..." if moves[10:] else ""),
+                    amount=money(-sum(untaxed.mapped("balance"))),
                 )
             )
         if start > day:
