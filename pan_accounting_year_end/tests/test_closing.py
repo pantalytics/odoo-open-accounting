@@ -225,6 +225,31 @@ class TestClosing(YearEndCommon):
         self.assertEqual(self.found(closing, "depreciation"), ("todo", 1, 250))
         asset._compute_entries(closing.date_to)
         self.assertEqual(self.found(closing, "depreciation")[0], "passed")
+        # Taken back on the asset, it is a line to post again
+        line = asset.depreciation_line_ids.filtered(
+            lambda line: line.type == "depreciate" and line.move_id
+        )
+        self.env["wiz.asset.move.reverse"].create(
+            {"line_id": line.id, "date_reversal": "2025-12-31"}
+        ).reverse_move()
+        self.assertEqual(self.found(closing, "depreciation"), ("todo", 1, 250))
+        self.assertNotIn("by hand", self.check(closing, "depreciation").result)
+        asset._compute_entries(closing.date_to)
+        self.assertEqual(self.found(closing, "depreciation")[0], "passed")
+        # Reversed by hand, the asset still has it as posted. In January: this year does
+        # not lose it, and January says so.
+        january = self.closing("2026-01-31", "month")
+        self.assertEqual(self.found(january, "depreciation")[0], "passed")
+        back = line.move_id._reverse_moves([{"date": "2026-01-10"}], cancel=True)
+        self.assertEqual(self.found(closing, "depreciation")[0], "passed")
+        self.assertEqual(self.found(january, "depreciation"), ("todo", 1, 250))
+        back._reverse_moves([{"date": "2026-01-10"}], cancel=True)
+        self.assertEqual(self.found(january, "depreciation")[0], "passed")
+        line.move_id._reverse_moves([{"date": "2025-12-31"}], cancel=True)
+        self.assertEqual(self.found(closing, "depreciation"), ("todo", 1, 250))
+        self.assertEqual(
+            self.check(closing, "depreciation").result, "Entries reversed by hand: 1"
+        )
 
     # --- Decisions ------------------------------------------------------------------------
 
@@ -442,6 +467,75 @@ class TestClosing(YearEndCommon):
         closing = self.closing()
         # 200 at 2.0 was 100, at 4.0 it is 50
         self.assertEqual(self.found(closing, "currency"), ("todo", 1, -50))
+
+    def test_deferral_reversed_by_hand(self):
+        if "pan.deferral.line" not in self.env:
+            self.skipTest("Without the app for deferrals")
+        Account = self.env["account.account"]
+        self.company.write(
+            {
+                "pan_deferral_method": "month",
+                "pan_deferral_generate": "post",
+                "pan_deferred_expense_account_id": Account.create(
+                    {
+                        "name": "Paid in advance",
+                        "code": "199001",
+                        "account_type": "asset_prepayments",
+                    }
+                ).id,
+            }
+        )
+
+        def bill():
+            move = self.env["account.move"].create(
+                {
+                    "move_type": "in_invoice",
+                    "partner_id": self.customer.id,
+                    "invoice_date": "2025-10-01",
+                    "date": "2025-10-01",
+                    "invoice_line_ids": [
+                        Command.create(
+                            {
+                                "name": "A year",
+                                "price_unit": 1200,
+                                "start_date": "2025-10-01",
+                                "end_date": "2026-09-30",
+                                "tax_ids": [Command.clear()],
+                            }
+                        )
+                    ],
+                }
+            )
+            move.action_post()
+            return move
+
+        closing, move = self.closing(), bill()
+        self.assertEqual(self.found(closing, "deferral")[0], "passed")
+        entries = move.pan_deferral_entry_ids.sorted("date")
+        november = entries.filtered(lambda m: m.date == self.day("2025-11-30"))
+        back = november._reverse_moves([{"date": "2025-12-15"}], cancel=True)
+        self.assertEqual(self.found(closing, "deferral"), ("todo", 1, 100))
+        self.assertEqual(
+            self.check(closing, "deferral").result, "Entries reversed by hand: 1"
+        )
+        back._reverse_moves([{"date": "2025-12-15"}], cancel=True)
+        self.assertEqual(self.found(closing, "deferral")[0], "passed")
+        # The one that took all of it out of the profit and loss
+        entries[0]._reverse_moves([{"date": "2025-12-15"}], cancel=True)
+        self.assertEqual(self.found(closing, "deferral"), ("todo", 12, 1200))
+        # The bill itself taken back: nothing is left to defer
+        move.button_draft()
+        self.assertEqual(self.found(closing, "deferral")[0], "passed")
+
+        # In one entry per month
+        self.company.pan_deferral_generate = "manual"
+        bill()
+        self.assertEqual(self.found(closing, "deferral"), ("todo", 9, 900))
+        self.env["pan.deferral.cutoff"].create({"date": "2025-12-31"}).generate()
+        self.assertEqual(self.found(closing, "deferral")[0], "passed")
+        cutoff = self.env["account.move"].search([("pan_deferral_cutoff", "=", True)])
+        cutoff._reverse_moves([{"date": "2025-12-31"}], cancel=True)
+        self.assertEqual(self.found(closing, "deferral"), ("todo", 9, 900))
 
     def test_loan_and_deferral(self):
         closing = self.closing()

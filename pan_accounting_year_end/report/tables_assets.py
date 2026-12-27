@@ -5,7 +5,14 @@ from collections import defaultdict
 
 from odoo import models
 
-PARTS = ("opening", "additions", "disposals", "depreciation", "closing")
+PARTS = (
+    "opening",
+    "additions",
+    "revaluation",
+    "disposals",
+    "depreciation",
+    "closing",
+)
 
 
 class PanYearReport(models.TransientModel):
@@ -54,6 +61,9 @@ class PanYearReport(models.TransientModel):
             if line.init_entry or line.move_id.state == "posted":
                 old = line.line_date < self.date_from
                 (spent_before if old else spent_now)[line.asset_id] += line.amount
+        # What pan_accounting_asset_change adds to the value of an asset is an asset of its
+        # own. Nobody bought it.
+        revalued = "pan_increase_of_id" in assets._fields
         cost, spent = {}, {}
         for asset in assets:
             gone = asset.state == "removed" and asset.date_remove
@@ -62,10 +72,12 @@ class PanYearReport(models.TransientModel):
             now = gone and gone <= self.date_to
             value = asset.purchase_value
             old = asset.date_start < self.date_from
+            bought = not (revalued and asset.pan_increase_of_id)
             total = spent_before[asset] + spent_now[asset]
             cost[asset] = {
                 "opening": value if old else 0.0,
-                "additions": 0.0 if old else value,
+                "additions": value if bought and not old else 0.0,
+                "revaluation": 0.0 if bought or old else value,
                 "disposals": -value if now else 0.0,
                 "depreciation": 0.0,
                 "closing": 0.0 if now else value,
@@ -73,6 +85,7 @@ class PanYearReport(models.TransientModel):
             spent[asset] = {
                 "opening": spent_before[asset],
                 "additions": 0.0,
+                "revaluation": 0.0,
                 "disposals": -total if now else 0.0,
                 "depreciation": spent_now[asset],
                 "closing": 0.0 if now else total,
@@ -113,14 +126,14 @@ class PanYearReport(models.TransientModel):
     def _pan_asset_block(self, title, assets, amounts):
         _ = self.env._
         depreciation = title == _("Accumulated Depreciation")
-        parts = [
-            part
-            for part in PARTS
-            if part != ("additions" if depreciation else "depreciation")
-        ]
+        without = {"additions", "revaluation"} if depreciation else {"depreciation"}
+        if not any(amounts[asset]["revaluation"] for asset in amounts):
+            without.add("revaluation")
+        parts = [part for part in PARTS if part not in without]
         names = {
             "opening": _("Opening"),
             "additions": _("Additions"),
+            "revaluation": _("Revaluation"),
             "disposals": _("Disposals"),
             "depreciation": _("Depreciation"),
             "closing": _("Closing"),
