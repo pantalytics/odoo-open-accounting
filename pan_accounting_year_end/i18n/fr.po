@@ -2002,3 +2002,9 @@ msgstr "En attente de"
 #: code:addons/pan_accounting_year_end/wizards/pan_year_report.py:0
 msgid "and %s more, see the Excel file"
 msgstr "et encore %s, voir le fichier Excel"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_check.py:0
+msgid "Select %s in the company menu too."
+msgstr "Sélectionnez aussi %s dans le menu des sociétés."

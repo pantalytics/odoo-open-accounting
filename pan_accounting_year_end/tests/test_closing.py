@@ -507,7 +507,12 @@ class TestClosing(YearEndCommon):
             journal=journal,
         )
         self.assertEqual(self.found(closing, "draft"), ("todo", 1, 0))
-        action = self.check(closing, "draft").action_open_items()
+        # The list would be empty: the browser only shows the companies that are selected
+        check = self.check(closing, "draft")
+        with self.assertRaisesRegex(UserError, "Select Branch in the company menu"):
+            check.with_context(allowed_company_ids=self.company.ids).action_open_items()
+        both = (self.company | branch).ids
+        action = check.with_context(allowed_company_ids=both).action_open_items()
         self.assertIn(branch.id, action["context"]["allowed_company_ids"])
         self.close(closing)
         of_branch = self.closing(company_id=branch.id)

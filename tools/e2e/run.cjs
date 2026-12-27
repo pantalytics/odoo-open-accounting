@@ -116,8 +116,15 @@ const { URL, call, check, done, equal, file, message, on, open, scenario, settle
         page.errors = page.errors.filter((e) => !/UserError/.test(e));
         equal(await count("account.bank.statement.line", [["payment_ref", "=", "Twice"], mine]), 1, "lines");
     }));
+    await scenario("F4", "an empty file is refused as it is chosen", on(page, async () => {
+        const before = await count("account.bank.statement.line", [mine]);
+        await open(page, IMPORT);
+        await page.setInputFiles(".modal input[type=file]", file("zero.xml", ""));
+        await settled(page);
+        answer(/file is empty.*CAMT\.053/s, await message(page));
+        equal(await count("account.bank.statement.line", [mine]), before, "lines");
+    }));
     for (const [id, name, content, words] of [
-        ["F4", "zero.xml", "", /./],
         ["F5", "half.xml", camt("S3", 0, [[1, "Half"]]).slice(0, 600), /./],
         ["F6", "photo.png", Buffer.from("89504e470d0a1a0a0000000d49484452", "hex"), /./],
         ["F7", "bank.csv", "Date;Amount;Name\n01-01-2026;1,00;A\n", /mapping/i],

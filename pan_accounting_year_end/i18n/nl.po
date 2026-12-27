@@ -2005,3 +2005,9 @@ msgstr "en nog %s, zie het Excel-bestand"
 #: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
 msgid "Delete"
 msgstr "Verwijderen"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_check.py:0
+msgid "Select %s in the company menu too."
+msgstr "Kies %s ook in het bedrijvenmenu."

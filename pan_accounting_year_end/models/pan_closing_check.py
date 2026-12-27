@@ -200,6 +200,23 @@ class PanClosingCheck(models.Model):
             raise UserError(self.env._("There is nothing to show."))
         family = self.closing_id._pan_family() & self.env.user.company_ids
         action = dict(found["action"])
+        # The browser asks for the companies of the company menu, whatever an action says:
+        # items of another one would be left out of the list without a word.
+        Model = self.env.get(action.get("res_model"))
+        if action.get("domain") and Model is not None and "company_id" in Model._fields:
+            Model = Model.with_context(allowed_company_ids=family.ids)
+            groups = Model._read_group(
+                [*action["domain"], ("company_id", "in", family.ids)], ["company_id"]
+            )
+            hidden = self.env["res.company"].union(*(company for (company,) in groups))
+            hidden -= self.env.companies
+            if hidden:
+                raise UserError(
+                    self.env._(
+                        "Select %s in the company menu too.",
+                        ", ".join(hidden.mapped("name")),
+                    )
+                )
         action["context"] = {
             **action.get("context", {}),
             "allowed_company_ids": family.ids,

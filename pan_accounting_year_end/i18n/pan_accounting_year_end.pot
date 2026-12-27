@@ -2000,3 +2000,9 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
 msgid "Delete"
 msgstr ""
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_check.py:0
+msgid "Select %s in the company menu too."
+msgstr ""
