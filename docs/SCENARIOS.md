@@ -644,4 +644,4 @@ IST: `pan_accounting_intrastat`. NIS: the CBS, `pan_l10n_nl_intrastat`.
 | U8 | administrator | upgrades with a part payment and a changed bill on an order, and with old reminders | nothing changes; the order asks about the two lines | by hand, 27-12-2026 |
 | U9 | administrator | upgrades a year of books with open work of every kind, from 19.0 and from the open pull request, twice | no entry, balance, return, lock date or setting changes; the second time changes nothing; the open work goes on | by script with SQL before and after, 27-12-2026 |
 | U10 | somebody with API access | gives a new invoice or entry the link of a loan, a transfer, a deferral or a closing | refused; the button never takes back an invoice, or an entry of another company | unit TestFlowFields |
-| U11 | the night jobs | find a record that somebody has open | the rest goes on; that one a few minutes later | unit TestLocking |
+| U11 | the night jobs | find a record that somebody has open | the rest goes on; that one a few minutes later | unit test_locking |
