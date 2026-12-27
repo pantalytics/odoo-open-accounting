@@ -52,6 +52,12 @@
                 <attribute name="string">File</attribute>
                 <attribute name="invisible">not xml_attachment_id</attribute>
             </field>
+            <field name="total_amount" position="attributes">
+                <attribute name="invisible">state == 'draft'</attribute>
+            </field>
+            <field name="num_decl_lines" position="attributes">
+                <attribute name="invisible">state == 'draft'</attribute>
+            </field>
             <field name="total_amount" position="after">
                 <field name="pan_date_update" invisible="not pan_date_update" />
                 <field name="pan_date_done" invisible="not pan_date_done" />
@@ -59,14 +65,24 @@
             <page name="computation_lines" position="before">
                 <page string="To Check" name="pan_checks" invisible="not pan_check_count">
                     <field name="pan_check_count" invisible="1" />
-                    <field name="pan_check_ids">
+                    <field name="pan_check_ids" mode="list,kanban">
                         <list limit="200" decoration-danger="blocking">
-                            <field name="blocking" />
+                            <field name="blocking" width="80px" />
                             <field name="message" />
                             <field name="record" />
-                            <field name="move_ids" widget="many2many_tags" optional="show" />
+                            <field name="move_ids" widget="many2many_tags" optional="hide" />
                             <button name="action_open" type="object" string="Open" icon="fa-external-link" />
                         </list>
+                        <kanban>
+                            <field name="blocking" />
+                            <templates>
+                                <t t-name="card">
+                                    <span t-att-class="record.blocking.raw_value ? 'text-danger fw-bold' : ''"><field name="message" /></span>
+                                    <field name="record" />
+                                    <button name="action_open" type="object" class="btn btn-secondary btn-sm mt-2 align-self-start">Open</button>
+                                </t>
+                            </templates>
+                        </kanban>
                     </field>
                 </page>
             </page>
@@ -101,6 +117,52 @@
                 <attribute name="column_invisible">0</attribute>
                 <attribute name="optional">hide</attribute>
             </field>
+        </field>
+    </record>
+
+    <!-- On a phone the lines were only numbers -->
+    <record id="intrastat_product_computation_line_view_kanban" model="ir.ui.view">
+        <field name="name">intrastat.product.computation.line.kanban.pan</field>
+        <field name="model">intrastat.product.computation.line</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="company_currency_id" />
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between fw-bold">
+                            <field name="hs_code_id" />
+                            <field name="amount_company_currency" />
+                        </div>
+                        <field name="product_id" />
+                        <div class="d-flex justify-content-between">
+                            <span><field name="src_dest_country_code" /> <field name="transaction_code" /></span>
+                            <span><field name="weight" /> kg</span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <!-- On a phone the lines were only numbers -->
+    <record id="intrastat_product_declaration_line_view_kanban" model="ir.ui.view">
+        <field name="name">intrastat.product.declaration.line.kanban.pan</field>
+        <field name="model">intrastat.product.declaration.line</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="company_currency_id" />
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between fw-bold">
+                            <field name="hs_code_id" />
+                            <field name="amount_company_currency" />
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span><field name="src_dest_country_code" /> <field name="transaction_code" /></span>
+                            <span><field name="weight" /> kg</span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
         </field>
     </record>
 

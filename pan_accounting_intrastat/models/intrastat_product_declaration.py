@@ -53,6 +53,19 @@ class IntrastatProductDeclaration(models.Model):
             ("dispatches", self.env._("Dispatches")),
         ]
 
+    @api.depends("declaration_type", "year_month", "revision")
+    def _compute_display_name(self):
+        labels = dict(self._get_declaration_type())
+        for declaration in self:
+            name = f"{labels.get(declaration.declaration_type, '')} {declaration.year_month or ''}"
+            if declaration.revision > 1:
+                name = self.env._(
+                    "%(name)s, correction %(number)s",
+                    name=name,
+                    number=declaration.revision - 1,
+                )
+            declaration.display_name = name.strip()
+
     @api.depends("pan_check_ids")
     def _compute_pan_check_count(self):
         for declaration in self:

@@ -32,7 +32,7 @@
                     <field name="line_ids" readonly="1">
                         <list>
                             <field name="currency_id" column_invisible="1" />
-                            <field name="month" widget="date" options="{'numeric': false}" />
+                            <field name="name" />
                             <field name="arrivals" sum="1" />
                             <field name="arrivals_total" />
                             <field name="dispatches" sum="1" />

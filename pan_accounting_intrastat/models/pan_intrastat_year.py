@@ -4,6 +4,7 @@
 from datetime import date
 
 from odoo import api, fields, models
+from odoo.tools import format_date
 
 
 class PanIntrastatYear(models.TransientModel):
@@ -46,7 +47,8 @@ class PanIntrastatYear(models.TransientModel):
             lines, running = [], dict.fromkeys(totals, 0)
             for month in range(1, 13):
                 day = date(record.year, month, 1)
-                vals = {"month": day}
+                name = format_date(self.env, day, date_format="MMMM")
+                vals = {"month": day, "name": name}
                 for flow, months in totals.items():
                     running[flow] += months.get(day, 0)
                     vals[flow] = months.get(day, 0)
@@ -97,7 +99,8 @@ class PanIntrastatYearLine(models.TransientModel):
 
     year_id = fields.Many2one("pan.intrastat.year", required=True, ondelete="cascade")
     currency_id = fields.Many2one(related="year_id.currency_id")
-    month = fields.Date()
+    month = fields.Date(string="First Day")
+    name = fields.Char(string="Month")
     arrivals = fields.Monetary()
     arrivals_total = fields.Monetary(string="Arrivals This Year")
     dispatches = fields.Monetary()
