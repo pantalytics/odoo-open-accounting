@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from lxml import html
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, tagged
 from odoo.tools import mute_logger
@@ -190,6 +190,157 @@ class TestStatement(AccountTestInvoicingCommon):
             self.due(self.values(self.wizard()), self.customer),
             {self.company.currency_id.name: 135, "GBP": 50},
         )
+
+    def test_exchange_differences(self):
+        """Invoices in pounds, paid for a part at other rates, with entries that only change
+        what they are worth in the books: the balance is what is open in pounds."""
+        pound = self.setup_other_currency(
+            "GBP",
+            rates=[
+                ("2025-01-01", 1.1),
+                ("2025-02-01", 1.3),
+                ("2025-03-01", 0.9),
+                ("2025-04-01", 1.7),
+            ],
+        )
+        partner = self.env["res.partner"].create({"name": "Overseas"})
+        for amount, day, paid, paid_on in (
+            (1000, "2025-01-10", 1000, "2025-02-15"),
+            (700, "2025-02-05", 150, "2025-03-20"),
+            (33.33, "2025-03-05", 11.11, "2025-04-20"),
+        ):
+            bill = self.invoice(partner, amount, day, currency=pound)
+            self.env["account.payment.register"].with_context(
+                active_model="account.move", active_ids=bill.ids
+            ).create(
+                {"amount": paid, "currency_id": pound.id, "payment_date": paid_on}
+            )._create_payments()
+        own = self.company.currency_id
+        # An unrealized difference, and an item of zero in the currency of the company
+        for day, currency, balance in (
+            ("2025-03-31", pound, 45.67),
+            ("2025-04-01", pound, -45.67),
+            ("2025-04-02", own, 0),
+            ("2025-04-03", own, 20),
+        ):
+            self.env["account.move"].create(
+                {
+                    "date": day,
+                    "line_ids": [
+                        Command.create(
+                            {
+                                "account_id": account.id,
+                                "partner_id": partner.id,
+                                "currency_id": currency.id,
+                                "amount_currency": 0 if currency == pound else amount,
+                                "balance": amount,
+                            }
+                        )
+                        for account, amount in (
+                            (self.receivable, balance),
+                            (self.company_data["default_account_revenue"], -balance),
+                        )
+                    ],
+                }
+            ).action_post()
+        self.env.flush_all()
+        self.cr.execute(
+            """SELECT date, currency_id, amount_currency, balance FROM account_move_line
+                WHERE partner_id = %s AND account_id = %s""",
+            (partner.id, self.receivable.id),
+        )
+        items = self.cr.fetchall()
+        differences = [i for i in items if i[1] == pound.id and not i[2] and i[3]]
+        self.assertGreaterEqual(len(differences), 5)
+
+        def expected(day):
+            day = fields.Date.to_date(day)
+            found = {
+                currency.name: round(
+                    float(sum(i[2] for i in items if i[0] <= day and i[1] == key)), 2
+                )
+                for key, currency in ((pound.id, pound), (own.id, own))
+            }
+            return {name: amount for name, amount in found.items() if amount}
+
+        self.assertEqual(expected("2025-04-30"), {"GBP": 572.22, own.name: 20})
+        self.compare_statements(partner, expected)
+
+    def compare_statements(self, partner, expected):
+        """The three statements, for periods that start and end between all of it"""
+        for end in ("2025-01-31", "2025-02-28", "2025-03-31", "2025-04-30"):
+            due = self.due(self.values(self.wizard(partner, date_end=end)), partner)
+            self.assertEqual({k: v for k, v in due.items() if v}, expected(end), end)
+            for start in ("2025-01-01", "2025-02-01", "2025-02-16", "2025-04-01"):
+                if start > end:
+                    continue
+                for kind in ("activity", "detailed.activity"):
+                    data = self.wizard(
+                        partner, name=kind, date_start=start, date_end=end
+                    )._prepare_statement()
+                    values = self.env[
+                        f"report.partner_statement.{kind.replace('.', '_')}_statement"
+                    ]._get_report_values(partner.ids, data)
+                    with self.subTest(kind=kind, start=start, end=end):
+                        due = self.due(values, partner)
+                        self.assertEqual(
+                            {k: v for k, v in due.items() if v}, expected(end)
+                        )
+                        for key, found in values["data"][partner.id][
+                            "currencies"
+                        ].items():
+                            moved = sum(
+                                line["amount"]
+                                for line in found["lines"]
+                                if not line["reconciled_line"]
+                            )
+                            self.assertAlmostEqual(
+                                found["balance_forward"] + moved,
+                                expected(end).get(values["Currencies"][key].name, 0),
+                            )
+
+    def test_paid_in_another_currency(self):
+        """1000 pounds, of which a customer pays a part in dollars, twice"""
+        pound = self.setup_other_currency(
+            "GBP", rates=[("2025-01-01", 0.5), ("2025-02-01", 0.8), ("2025-03-01", 0.4)]
+        )
+        partner = self.env["res.partner"].create({"name": "Overseas"})
+        bill = self.invoice(partner, 1000, "2025-01-10", currency=pound)
+        own = self.company.currency_id
+        for amount, day in ((500, "2025-02-15"), (300, "2025-03-20")):
+            self.env["account.payment.register"].with_context(
+                active_model="account.move", active_ids=bill.ids
+            ).create(
+                {
+                    "amount": amount,
+                    "currency_id": own.id,
+                    "payment_date": day,
+                    "payment_difference_handling": "open",
+                }
+            )._create_payments()
+        # 500 at 0.8, and 300 at 0.4
+        self.assertEqual(bill.amount_residual, 480)
+        left = (("2025-01-01", 1000), ("2025-02-15", 600), ("2025-03-20", 480))
+        self.compare_statements(
+            partner,
+            lambda end: {"GBP": [left_ for day, left_ in left if day <= end][-1]},
+        )
+        values = self.values(
+            self.wizard(partner, name="activity", date_start="2025-02-01")
+        )
+        found = values["data"][partner.id]["currencies"][pound.id]
+        self.assertEqual(
+            [(line["ref"], line["amount"]) for line in found["lines"]],
+            [("Payment", -400), ("Payment", -120)],
+        )
+
+    def test_zero_in_the_currency_of_the_company(self):
+        """Nothing changes there: also an invoice of nothing is listed"""
+        free = self.invoice(self.customer, 0, "2025-03-15")
+        values = self.values(self.wizard(name="activity", date_start="2025-02-01"))
+        [found] = values["data"][self.customer.id]["currencies"].values()
+        self.assertIn(free.name, [line["move_id"] for line in found["lines"]])
+        self.assertEqual((found["balance_forward"], found["amount_due"]), (100, 135))
 
     def test_branch(self):
         branch = self.env["res.company"].create(
