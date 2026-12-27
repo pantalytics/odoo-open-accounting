@@ -13,7 +13,7 @@ Apps for Odoo 19 Community, one on top of the other:
 - **CODA** (`account_statement_import_coda` from the OCA, with `pan_l10n_be_coda` for the
   import screen of `pan_accounting`): bank files of Belgian banks. Needs the Python library
   in `requirements.txt`; the other apps do without.
-- **Small modules** for one job each: the next table.
+- **Small modules** for one job each: the table below.
 
 # Which module does what
 
@@ -86,8 +86,8 @@ What this module adds itself:
 
 - A file goes to the bank journal with exactly its account number (the IBAN, or the whole
   national number), in its currency, in the current company. A branch uses the journals of its
-  parent too. When the number is on more than one journal, start from the card of the right one
-  on the dashboard.
+  parent too, for who has access to that parent. When the number is on more than one journal,
+  start from the card of the right one on the dashboard.
 - A file without an account number goes to the journal of the card it was started from. From
   the menu it is refused. One statement without a number between others that have one: the
   whole file is refused.
@@ -158,8 +158,8 @@ What this module adds itself:
 - It passes over an invoice with No Follow-Up on it, a customer with manual reminders, and an
   invoice that is covered by registered payments not matched with the bank yet. Is less
   registered, or did less arrive, then it reminds of the rest. When it cannot tell which
-  payment arrived, it does not remind. When the
-  reminders are sent it looks again, and asks for what is due that day.
+  payment arrived, it does not remind. When the reminders are sent it looks again, and asks for
+  what is due that day.
 - A reminder counts when its email went out, or its letter was printed. An email that failed,
   was cancelled or came back is Failed, with the reason, and its invoice stays at its level. The
   next run does not make it again. Send Failed Again sends it once.
@@ -434,7 +434,7 @@ ledgers in Reporting > Ledgers, or Reporting > OCA accounting reports without `p
   goes on the next return, with Include Undeclared Invoices. A separate correction return
   (suppletie) is not made here: do that in Mijn Belastingdienst Zakelijk.
 - **Branches.** A branch without a VAT number, or with that of the company above it, is on the
-  return and the ICP of that company by itself. A branch with its own number files itself, so
+  return and the ICP of that company. A branch with its own number files itself, so
   fill that number in before the first Update. Whoever makes the return needs access to those
   branches; one that is missing is named.
 - **ICP declaration.** A tab on the same return: per EU customer the VAT
@@ -476,7 +476,7 @@ ledgers in Reporting > Ledgers, or Reporting > OCA accounting reports without `p
 
 | Piece | Source | Notes |
 |---|---|---|
-| VAT return screen, rubrieken 1a to 5g, posting and locking | OCA `l10n_nl_tax_statement` 19.0 (AGPL-3) | Dependency, unchanged |
+| VAT return screen, rubrieken 1a to 5g, posting and locking | OCA `l10n_nl_tax_statement` 19.0 (AGPL-3) | Dependency, with the fixes below |
 | General ledger, trial balance, aged balance | OCA `account_financial_report` 19.0 (AGPL-3) | Dependency, unchanged; needs `date_range` (OCA/server-ux) and `report_xlsx` (OCA/reporting-engine) |
 | XAF audit file | OCA `l10n_nl_xaf_auditfile_export` 18.0 (AGPL-3) | **No 19.0 port upstream.** Ported here in `l10n_nl_xaf_auditfile_export/`, OCA licence and authors kept, meant to go back upstream. Fixed: archived accounts, taxes and contacts with entries are on the lists, a branch exports the lists of its parent, and the opening balance has the result of earlier years. The OCA tests pass, one with another expectation: an opening balance has to balance. Version 4.0 is new here, from the [specification](https://odb.belastingdienst.nl/documentatie/xml-auditfile-financieel-xaf-4-0-3/) |
 | ICP declaration | OCA `l10n_nl_tax_statement_icp` 18.0 has one, **no 19.0 port** | Built here instead (LGPL-3). OCA's splits goods from services by product type and tax name; Odoo 19's `l10n_nl` already tags rubriek 3b as `3bg` goods, `3bs` services and `3bt` ABC, so this one reads those tags |

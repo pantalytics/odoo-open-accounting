@@ -62,8 +62,8 @@ What `pan_l10n_be_books` does, why, and what nobody has proven yet. Sources were
   were filed on time is for the person to know. What is not refunded goes to the provision
   account at the FPS (4118), never to the next return: that entry is not made here.
 - **Companies**: a branch without a VAT number of its own, or with that of its company, is on
-  the return of the company. One with its own number files itself; a "/" as VAT number is none. The lock date of its
-  company holds for it too, as Odoo has it: close such a branch first, the company says so. A company with another
+  the return of the company. One with its own number files itself; a "/" as VAT number is none. The
+  lock date of its company holds for it too, as Odoo has it: close such a branch first, the company says so. A company with another
   fiscal country than Belgium files no return here, so a Dutch and a Belgian company in one
   database each keep their own.
 
@@ -159,7 +159,8 @@ Ids as in [SCENARIOS.md](SCENARIOS.md); all are unit tests of `pan_l10n_be_books
 ## A part for both countries
 
 Little is shared yet: the list of returns that are due, and the rule that one return closes a
-company ([COUNTRY-RETURNS.md](COUNTRY-RETURNS.md)). The two modules do the same in these places, and a third country would too. Then they belong in a module of their own,
+company ([COUNTRY-RETURNS.md](COUNTRY-RETURNS.md)). The two modules do the same in these places,
+and a third country would too. Then they belong in a module of their own,
 `pan_account_vat_return`, with the grids, the rules and the file left to the country:
 
 | Part | Netherlands | Belgium |

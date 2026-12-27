@@ -149,6 +149,7 @@ The rows BE1 to BE14, of the Belgian return, are in [BELGIUM.md](BELGIUM.md).
 | P27 | bookkeeper | posts a bill again with fewer instalments while it is on an order | refused, names the order | unit TestChangedBill |
 | P28 | bookkeeper | with `account_payment_discount`: a bill of 100 with 2% goes to 200 | the line goes from 98 to 196 | by hand, 27-12-2026 |
 | P29 | bookkeeper | Send Reminders before anything is approved; Create Payment Lines when nothing is found | told so | unit TestReminderMail, TestPaymentRun |
+| P30 | bookkeeper | a button on an old screen of a payment order; cancels one that the bank refused and does it again | refused, the status is named, no second file; possible | unit TestPaymentRun test_old_screens |
 
 ## Reports, assets and budgets
 
@@ -175,6 +176,7 @@ The rows BE1 to BE14, of the Belgian return, are in [BELGIUM.md](BELGIUM.md).
 | A10 | administrator | takes back a depreciation or a removal: in draft, posted, with the audit trail, with Allow Reversal | a draft is deleted, the rest deleted or reversed | unit TestAssetUndo |
 | A11 | bookkeeper | asset of a branch with the profile and journal of the parent: depreciate by hand and at night, take back, book again, sell | all entries of the branch, in the journal of the parent; amounts right | unit TestDepreciation test_branch_with_the_profile_of_its_parent |
 | A12 | bookkeeper | the same with a company that is no family | refused | unit TestDepreciation test_an_unrelated_company_is_still_refused |
+| A13 | two people | Create Move or Post Depreciation on the same line at once, or from an old tab | one entry | unit TestDepreciationOnce |
 | B1 | bookkeeper | budget against what is booked | equal | unit test_budget |
 | B2 | bookkeeper | a budget of zero, of one day, with its dates turned around, copied, deleted | no error | unit TestBudgetByHand |
 | B3 | bookkeeper of another company, who may only read | looks at our budget | sees none; reads it | unit TestBudgetByHand |
@@ -243,6 +245,7 @@ behind it.
 | DEF3 | bookkeeper | a bill of a closed-off month comes late; the cutoff is posted again | a to-do on the cutoff; generating again books the difference | unit TestDeferral |
 | DEF4 | bookkeeper | a cutoff is reversed with its button, on another day, and the reversal is reversed | as if it was never there; then as it was | unit TestDeferral |
 | DEF5 | bookkeeper | a year from the 16th by days, months and full months | first month 49.32, 50 and 100 of 1,200 | unit TestDeferral, TestSchedule |
+| DEF6 | two people | Generate Deferral Entries for one month at once | booked once, the second is told | unit test_two_cutoffs_at_once |
 | LOA1 | bookkeeper | a loan, its schedule and Confirm | the payments of the bank's formula | browser L1, unit TestLoan |
 | LOA2 | bookkeeper | long and short term on any day; the bank payment, also a part of it | as read from the schedule | unit TestLoan |
 | LOA3 | bookkeeper | repays early, changes the interest, cancels | what is posted stays or is reversed; nothing is owed | browser L3, unit TestLoan |
@@ -469,6 +472,7 @@ TC: `pan_accounting_tax_closing`. NTC: the Dutch return, `pan_l10n_nl_tax_closin
 | TC16 | bookkeeper | had closings before the Belgian or Dutch app | readable, blocks the same period, can be taken back | unit test_closed_before_belgium, test_closed_before_the_netherlands |
 | TC17 | bookkeeper NL with a German VAT number | closes Germany | only the German VAT, tax lock date stays | unit test_foreign_vat_number |
 | TC18 | shop in NL, BE and DE | sells to France with OSS | OSS VAT stays on its account in all three | unit test_one_stop_shop |
+| TC19 | bookkeeper | closes a period that is not over; asks for a new closing while the period runs | refused, with the first day it can; the last day is left empty | unit test_period_that_is_not_over, test_running_period_is_not_proposed |
 | NTC1 | bookkeeper | posts four quarters | VAT accounts zero; 1590 equals the filed amounts, both by SQL | unit test_a_year |
 | NTC2 | bookkeeper | private use at 1d by hand | in the amount to pay | unit test_correction_by_hand |
 | NTC3 | bookkeeper | 5d by hand; closed by hand before | no entry, a reason | unit test_books_and_return_differ, test_closed_by_hand |
@@ -477,6 +481,7 @@ TC: `pan_accounting_tax_closing`. NTC: the Dutch return, `pan_l10n_nl_tax_closin
 | NTC6 | shop with OSS | both returns, in either order | two debts, each its own | unit test_with_the_one_stop_shop |
 | NTC7 | KOR | 2a, 4a, 4b | only these are to be paid | unit test_small_businesses_scheme |
 | NTC8 | bookkeeper | branch without a VAT number; reverses the entry by hand; resets in a locked year and posts again | one entry for both; refused; the debt equals the return, by SQL | unit test_a_branch |
+| NTC9 | bookkeeper | posts a return for a period that is not over, also of a VAT group | refused | unit test_period_that_is_not_over, test_a_running_quarter |
 
 ## VAT group
 
@@ -601,6 +606,7 @@ IST: `pan_accounting_intrastat`. NIS: the CBS, `pan_l10n_nl_intrastat`.
 | YE28 | bookkeeper | makes a new checklist, reviews it | checks after one button; who closes is named | unit test_a_new_checklist_shows_its_checks |
 | YE29 | bookkeeper BE | what is due, per month and per quarter, listings, a correction | dates of the tax office; filed is done | unit TestBelgianYear |
 | YE30 | bookkeeper with NL, BE and DE | Tax Returns Due and year-end file for all | each its own return; the comparison is about the Dutch company | unit TestThreeCountries |
+| YE31 | accountant | year-end file with more than 200 rows in a list | the PDF has 200, how many more there are, and the totals of all; the XLSX has every row | unit test_long_lists |
 
 ## Closing, upgrading
 
@@ -611,6 +617,9 @@ IST: `pan_accounting_intrastat`. NIS: the CBS, `pan_l10n_nl_intrastat`.
 | C3 | administrator of Accounting | gives one user an exception to a lock date for an hour | that user can post there, others not, it ends by itself, it is in the log of the company | unit TestLockException, by hand on the screen, 27-12-2026 |
 | C4 | administrator of Accounting | an exception to a period under the hard lock | refused | unit TestLockException |
 | C5 | bookkeeper, invoicing only, who may only read, administrator of another company | adds or revokes an exception | refused | unit TestLockException |
+| C6 | two people | book the same thing at once, with two connections | the second waits and looks again | unit TestWaitFor |
+| C7 | a call from outside | sets a running loan or transfer, or a posted tax closing, back to draft; writes the link from an entry to its bill | refused | unit test_state_not_by_hand, test_origin_not_by_hand |
+| C8 | user of one company | asks for the items or figures of another one in a window: depreciation, revaluation, Intrastat, KOR, returned collections, VAT group | refused | unit test_lines_of_another_company, test_items_of_another_company, test_running_total_of_another_company, test_turnover_of_another_company, test_payment_of_another_company, test_only_your_own_companies |
 | U1 | administrator | upgrade after records were changed or deleted | changes stay, no error | unit test_upgrade |
 | U2 | administrator | uninstall | the menus are back | unit test_upgrade |
 | U3 | administrator | install in old books | nothing is depreciated by itself | unit test_upgrade |
