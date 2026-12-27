@@ -46,6 +46,7 @@
         "views/account_payment_order_views.xml",
         "views/account_lock_exception_views.xml",
         "views/account_statement_import_views.xml",
+        "views/bank_checks_views.xml",
     ],
     "assets": {
         "web.assets_backend": ["pan_accounting/static/src/reconcile_phone.scss"],

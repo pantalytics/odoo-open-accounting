@@ -14,3 +14,4 @@ account-budgeting 19.0 1b8dc8ca65eba9a3cc7d0edb2201a9a8cb0e8856
 account-payment 19.0 12a3d1dbb0ce40951516dd3984d0ee91e893c889
 account-closing 19.0 bfdc7b0496fc6d07a113fd8788f281d63e4efc8a
 intrastat-extrastat 19.0 caaf18f7b7460d1c49916056fa7a79e0444bf18b
+currency 19.0 ec7e09510afd3d504604b83e38c9b07be6ec7aea

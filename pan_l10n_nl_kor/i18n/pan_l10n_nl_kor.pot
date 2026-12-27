@@ -233,6 +233,12 @@ msgid ""
 msgstr ""
 
 #. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/res_company.py:0
+msgid "Sales without a tax, not in the turnover: %(moves)s (%(amount)s)."
+msgstr ""
+
+#. module: pan_l10n_nl_kor
 #: model:ir.actions.act_window,name:pan_l10n_nl_kor.kor_overview_action
 #: model:ir.model,name:pan_l10n_nl_kor.model_pan_kor_overview
 #: model:ir.ui.menu,name:pan_l10n_nl_kor.menu_kor_overview
@@ -244,6 +250,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_l10n_nl_kor/models/account_move.py:0
 msgid "Small businesses scheme (KOR): VAT is not deducted on a bill of %s."
+msgstr ""
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/account_move.py:0
+msgid ""
+"Small businesses scheme (KOR): a line without a tax. An exempt sale has an "
+"exempt tax."
 msgstr ""
 
 #. module: pan_l10n_nl_kor
@@ -381,6 +395,18 @@ msgid ""
 "With this invoice the turnover of %(year)s is %(amount)s, above %(limit)s: "
 "the small businesses scheme (KOR) ends and this invoice has VAT. Fill in "
 "%(day)s as KOR Last Day in the Settings."
+msgstr ""
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__untaxed
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_kor.kor_overview_view_form
+msgid "Without a Tax"
+msgstr ""
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/wizards/kor_overview.py:0
+msgid "Without a Tax %s"
 msgstr ""
 
 #. module: pan_l10n_nl_kor

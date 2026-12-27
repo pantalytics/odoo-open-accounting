@@ -7,6 +7,16 @@ from odoo import models
 class ResPartner(models.Model):
     _inherit = "res.partner"
 
+    def _mail_get_operation_for_mail_message_operation(self, message_operation):
+        """Who invoices sends statements, also without the right to change contacts"""
+        if (
+            message_operation == "create"
+            and self.env.context.get("pan_statement")
+            and self.env.user.has_group("account.group_account_invoice")
+        ):
+            return dict.fromkeys(self, "read")
+        return super()._mail_get_operation_for_mail_message_operation(message_operation)
+
     def _pan_open_wizard(self, xmlid):
         action = self.env["ir.actions.act_window"]._for_xml_id(xmlid)
         action["context"] = {

@@ -112,6 +112,35 @@ class TestPaymentRun(AccountTestInvoicingCommon):
             }
         )
 
+    def test_nothing_found_is_said(self):
+        """A bill without a method, and the wizard looks for one with this method"""
+        bill = self.book(self.vendors[0], 100)
+        bill.preferred_payment_method_line_id = False
+        order = self.env["account.payment.order"].create(
+            {
+                "payment_type": "outbound",
+                "payment_method_line_id": self.bank.outbound_payment_method_line_ids[
+                    :1
+                ].id,
+            }
+        )
+        wizard = (
+            self.env["account.payment.line.create"]
+            .with_context(active_model=order._name, active_id=order.id)
+            .create(
+                {"date_type": "due", "due_date": self.today, "target_move": "posted"}
+            )
+        )
+        wizard.payment_mode = "same"
+        with self.assertRaisesRegex(UserError, "Same or Empty"):
+            wizard.populate()
+        wizard.payment_mode = "same_or_null"
+        wizard.populate()
+        self.assertIn(bill, wizard.move_line_ids.move_id)
+        wizard.partner_ids = self.vendors[1]
+        with self.assertRaisesRegex(UserError, "Nothing found"):
+            wizard.populate()
+
     def test_the_account_on_the_bill(self):
         """A vendor with two accounts: each bill is paid to its own"""
         vendor = self.vendors[0]

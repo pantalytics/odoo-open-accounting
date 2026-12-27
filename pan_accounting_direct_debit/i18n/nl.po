@@ -146,6 +146,12 @@ msgid "Account Payment Lot"
 msgstr "Betaalpartij"
 
 #. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/payment_return.py:0
+msgid "Add the collections with their amounts first."
+msgstr "Voeg eerst de incasso's met hun bedragen toe."
+
+#. module: pan_accounting_direct_debit
 #: model_terms:ir.ui.view,arch_db:pan_accounting_direct_debit.view_move_form
 msgid "Add to Collection Order"
 msgstr "Toevoegen aan incasso-opdracht"

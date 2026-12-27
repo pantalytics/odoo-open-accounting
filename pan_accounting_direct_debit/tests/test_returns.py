@@ -185,6 +185,14 @@ class TestReturns(DirectDebitCommon):
         with self.assertRaisesRegex(UserError, "Undo that first"):
             returned.action_cancel()
 
+    def test_empty_return_is_refused(self):
+        returned = self.env["payment.return"].create(
+            {"journal_id": self.bank.id, "date": self.today}
+        )
+        with self.assertRaisesRegex(UserError, "Add the collections"):
+            returned.action_confirm()
+        self.assertEqual((returned.state, returned.move_id.id), ("draft", False))
+
     def test_never_returned_twice(self):
         order = self.collect(self.invoice(100))
         self.by_hand(order.payment_ids)

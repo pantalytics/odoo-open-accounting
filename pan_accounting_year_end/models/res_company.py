@@ -2,7 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
 import calendar
-from datetime import timedelta
+from datetime import date, timedelta
 
 from dateutil.relativedelta import relativedelta
 
@@ -12,7 +12,6 @@ from odoo import fields, models
 # it is filed). An app that is not there is passed over.
 RECORDS = {
     "pan.oss.return": ("OSS", "filed"),
-    "pan.intrastat.return": ("Intrastat", "filed"),
 }
 
 
@@ -20,6 +19,16 @@ def month_after(day):
     """The last day of the next month"""
     day = day + relativedelta(months=1)
     return day.replace(day=calendar.monthrange(day.year, day.month)[1])
+
+
+def intrastat_due(country, day):
+    """The 20th of the next month in Belgium (National Bank), elsewhere the tenth working day,
+    as the CBS asks (manual 2027, 2.5). Holidays are not known here: early, never too late."""
+    day = day + relativedelta(months=1, day=1)
+    if country == "BE":
+        return day.replace(day=20)
+    days = [day + relativedelta(days=n) for n in range(14)]
+    return [day for day in days if day.weekday() < 5][9]
 
 
 class ResCompany(models.Model):
@@ -58,6 +67,49 @@ class ResCompany(models.Model):
             if model in self.env:
                 rows += self._pan_recorded_returns(
                     model, name, filed, date_from, date_to
+                )
+        if "intrastat.product.declaration" in self.env:
+            rows += self._pan_intrastat_returns(date_from, date_to)
+        return rows
+
+    def _pan_intrastat_returns(self, date_from, date_to):
+        """The declarations that somebody made, per month and flow the last revision. That
+        a month has none says nothing: the statistics office tells who has to declare, and
+        the OCA settings say yes for every company until somebody changes them."""
+        names = {
+            "arrivals": self.env._("Intrastat Arrivals"),
+            "dispatches": self.env._("Intrastat Dispatches"),
+        }
+        last = {}
+        for record in (
+            self.env["intrastat.product.declaration"]
+            .sudo()
+            .search(
+                [
+                    ("company_id", "=", self.id),
+                    ("year_month", ">=", f"{date_from:%Y-%m}"),
+                    ("year_month", "<=", f"{date_to:%Y-%m}"),
+                ],
+                order="year_month, declaration_type, revision",
+            )
+        ):
+            last[record.year_month, record.declaration_type] = record
+        rows = []
+        for record in last.values():
+            start = date(int(record.year), int(record.month), 1)
+            end = start + relativedelta(day=31)
+            if date_from <= end <= date_to:
+                rows.append(
+                    {
+                        "name": names[record.declaration_type],
+                        "date_from": start,
+                        "date_to": end,
+                        "date_due": intrastat_due(
+                            self.account_fiscal_country_id.code, end
+                        ),
+                        "state": "done" if record.state == "done" else "open",
+                        "record": record,
+                    }
                 )
         return rows
 
@@ -113,10 +165,33 @@ class ResCompany(models.Model):
 
     # --- The Netherlands ---------------------------------------------------------------
 
+    def _pan_dutch_unit(self):
+        """This company and its branches without a VAT number of their own. None when it is
+        such a branch itself: it files with the company above it."""
+        if not hasattr(self, "_pan_btw_companies"):
+            # Without Dutch Bookkeeping nobody puts the branches on the return
+            own = [("company_id", "=", self.id)]
+            Statement = self.env["l10n.nl.vat.statement"].sudo()
+            if self.parent_id and not Statement.search_count(own, limit=1):
+                return self.browse()
+            return self
+        if self._pan_btw_company() != self:
+            return self.browse()
+        return self._pan_btw_companies()
+
+    def _pan_dutch_exempt(self, date_from, date_to):
+        """A scheme can say that there is no return to file: a hook of Dutch Bookkeeping"""
+        return hasattr(self, "_pan_no_vat_return") and self._pan_no_vat_return(
+            date_from, date_to
+        )
+
     def _pan_dutch_returns(self, date_from, date_to):
         """The VAT return and the ICP. Also a period without a return: a return is asked
         for every period, from the first entry with VAT on."""
         Statement = self.env["l10n.nl.vat.statement"].sudo()
+        companies = self._pan_dutch_unit()
+        if not companies:
+            return []
         # A member of a fiscal unity is on the return of another company
         all_of_them = Statement.search(
             [
@@ -130,15 +205,14 @@ class ResCompany(models.Model):
         )
         Item = self.env["account.move.line"].sudo()
         taxed = [
-            ("company_id", "=", self.id),
+            ("company_id", "in", companies.ids),
             ("parent_state", "=", "posted"),
             "|",
             ("tax_ids", "!=", False),
             ("tax_line_id", "!=", False),
         ]
         first = Item.search(taxed, order="date", limit=1).date
-        if not all_of_them and (not first or self.parent_id):
-            # A branch files with its parent company
+        if not all_of_them and not first:
             return []
         periods = [
             (statement.from_date, statement.to_date, statement)
@@ -159,7 +233,8 @@ class ResCompany(models.Model):
                 statement.from_date <= end and statement.to_date >= start
                 for statement in all_of_them
             )
-            if not covered and first and end >= first:
+            asked = first and end >= first and not self._pan_dutch_exempt(start, end)
+            if not covered and asked:
                 periods.append((start, end, Statement))
             start = end + timedelta(days=1)
         tags = (
@@ -174,7 +249,6 @@ class ResCompany(models.Model):
             row = {
                 "date_from": start,
                 "date_to": end,
-                "state": "done" if statement.state in ("posted", "final") else "open",
                 "record": statement,
                 "model": statement._name,
                 "context": {
@@ -187,7 +261,14 @@ class ResCompany(models.Model):
             due = month_after(end)
             if yearly:
                 due = end + relativedelta(months=3, day=31)
-            rows.append({**row, "name": self.env._("VAT Return"), "date_due": due})
+            rows.append(
+                {
+                    **row,
+                    "name": self.env._("VAT Return"),
+                    "date_due": due,
+                    "state": self._pan_dutch_state(statement, due),
+                }
+            )
             supplies = Item.search_count(
                 [
                     *taxed[:2],
@@ -198,10 +279,25 @@ class ResCompany(models.Model):
                 limit=1,
             )
             if supplies:
+                due = month_after(end)
                 rows.append(
-                    {**row, "name": self.env._("ICP"), "date_due": month_after(end)}
+                    {
+                        **row,
+                        "name": self.env._("ICP"),
+                        "date_due": due,
+                        "state": self._pan_dutch_state(statement, due),
+                    }
                 )
         return rows
+
+    def _pan_dutch_state(self, statement, due):
+        """Posting closes the figures, the last step says that they were sent. Who never
+        took that step has no list of returns of years ago."""
+        year_ago = fields.Date.context_today(self) - relativedelta(years=1)
+        filed = statement.state == "final" or (
+            statement.state == "posted" and due < year_ago
+        )
+        return "done" if filed else "open"
 
     # --- Other countries, from the VAT closing entry --------------------------------------
 

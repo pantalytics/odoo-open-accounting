@@ -39,6 +39,7 @@ class AccountPaymentLineCreate(models.TransientModel):
             ).values():
                 if sum(items.mapped("amount_residual")) <= 0:
                     self.move_line_ids -= items
+            self._pan_check_found()
         return action
 
     def create_payment_lines(self):

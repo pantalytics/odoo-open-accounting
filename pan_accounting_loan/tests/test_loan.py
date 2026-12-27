@@ -46,6 +46,10 @@ class TestLoan(AccountTestInvoicingCommon):
             ]
         )
 
+    def test_amounts_have_their_currency(self):
+        view = self.env["pan.loan"].get_view(view_type="form")
+        self.assertIn("currency_id", view["models"]["pan.loan"])
+
     def loan(
         self, amount=24000, day="2025-01-15", confirm=False, company=None, **compute
     ):

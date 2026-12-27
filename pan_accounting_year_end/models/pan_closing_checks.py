@@ -282,10 +282,19 @@ class PanClosing(models.Model):
         return self._pan_ledger(family, "liability_payable")
 
     def _pan_check_no_partner(self, family):
+        """On the accounts of a tax group it is the tax office, contact or not"""
+        groups = (
+            self.env["account.tax.group"]
+            .sudo()
+            .search([("company_id", "in", family.sudo().parent_ids.ids)])
+        )
+        taxes = groups.tax_payable_account_id | groups.tax_receivable_account_id
         items = [
             item
             for item in self._pan_items(family, "asset_receivable", "liability_payable")
-            if not item["partner_id"] and not self._pan_zero(item["open"])
+            if not item["partner_id"]
+            and item["account_id"] not in taxes.ids
+            and not self._pan_zero(item["open"])
         ]
         return self._pan_found_items(
             items,
@@ -391,6 +400,27 @@ class PanClosing(models.Model):
 
     # --- What is spread over time -------------------------------------------------------
 
+    def _pan_undone(self, moves):
+        """Of these entries, the ones that somebody reversed by hand up to the end of this
+        period. What made them does not know, and still counts them as posted."""
+        return moves.filtered(
+            lambda move: (
+                move.state == "posted"
+                and any(
+                    reversal.state == "posted" and reversal.date <= self.date_to
+                    for reversal in move.reversal_move_ids
+                )
+                and move._pan_is_reversed()
+            )
+        )
+
+    def _pan_with_undone(self, waiting, text, undone):
+        """The text for both, each only when it is there"""
+        texts = [text] if waiting else []
+        if undone:
+            texts.append(self.env._("Entries reversed by hand: %s", len(undone)))
+        return "; ".join(texts)
+
     def _pan_check_deferral(self, family):
         """An app that is not a dependency: installed or not"""
         if "pan.deferral.line" not in self.env:
@@ -403,24 +433,56 @@ class PanClosing(models.Model):
                 ("move_id.state", "=", "draft"),
             ]
         )
+        # An invoice that is taken back has no lines anymore. Of the entry that took the
+        # amount out of the profit and loss all lines are about, of the others their own.
+        Move = self.env["account.move"].sudo()
+        entries = self._pan_undone(
+            Move.search(
+                [
+                    ("pan_deferral_origin_id", "!=", False),
+                    ("pan_deferral_origin_id.pan_deferral_cutoff", "=", False),
+                    ("company_id", "in", family.ids),
+                    ("date", "<=", self.date_to),
+                    ("reversal_move_ids", "!=", False),
+                ]
+            )
+        )
+        undone = Line.search([("move_id", "in", entries.ids)])
+        first = entries - undone.move_id
+        undone |= Line.search(
+            [("origin_move_id", "in", first.pan_deferral_origin_id.ids)]
+        )
         # Grouped per month: what is about later months has to be in the entry of this one
         Cutoff = self.env["pan.deferral.cutoff"].sudo()
         for company in family:
             rows = Cutoff._pan_rows(company, self.date_to)
-            if rows and not self.env["account.move"].sudo().search_count(
+            cutoffs = Move.search(
                 [
                     ("pan_deferral_cutoff", "=", True),
                     ("company_id", "=", company.id),
                     ("date", "=", self.date_to),
                     ("state", "=", "posted"),
-                ],
-                limit=1,
+                ]
+            )
+            # The entry of the next day that brings it back is not one by hand
+            if rows and not cutoffs.filtered(
+                lambda move: (
+                    not any(
+                        other.state == "posted" and not other._pan_is_reversed()
+                        for other in move.reversal_move_ids
+                        - move.pan_deferral_entry_ids
+                    )
+                )
             ):
                 lines |= rows
         return self._pan_found(
-            lines.ids,
-            self.env._("Deferrals without a posted entry: %s", len(lines)),
-            sum(lines.mapped("amount")),
+            (lines | undone).ids,
+            self._pan_with_undone(
+                lines,
+                self.env._("Deferrals without a posted entry: %s", len(lines)),
+                entries,
+            ),
+            sum((lines | undone).mapped("amount")),
             model=lines._name,
             name=self.env._("Deferrals"),
         )
@@ -443,14 +505,29 @@ class PanClosing(models.Model):
             )
         )
         lines = lines.filtered(lambda line: not self._pan_zero(line.amount))
+        # Taken back on the asset, a line has no entry anymore
+        undone = lines.search(
+            [
+                ("company_id", "in", family.ids),
+                ("type", "=", "depreciate"),
+                ("line_date", "<=", self.date_to),
+                ("move_id.reversal_move_ids", "!=", False),
+            ]
+        )
+        entries = self._pan_undone(undone.move_id)
+        undone = undone.filtered(lambda line: line.move_id in entries)
         return self._pan_found(
-            lines.asset_id.ids,
-            self.env._(
-                "Lines not posted: %(lines)s, assets: %(assets)s",
-                lines=len(lines),
-                assets=len(lines.asset_id),
+            (lines | undone).asset_id.ids,
+            self._pan_with_undone(
+                lines,
+                self.env._(
+                    "Lines not posted: %(lines)s, assets: %(assets)s",
+                    lines=len(lines),
+                    assets=len(lines.asset_id),
+                ),
+                entries,
             ),
-            sum(lines.mapped("amount")),
+            sum((lines | undone).mapped("amount")),
             model="account.asset",
             name=self.env._("Assets"),
         )
@@ -676,6 +753,10 @@ class PanClosing(models.Model):
                     .search(statement._get_move_lines_domain())
                     .move_id
                 )
+                if hasattr(statement, "_pan_left_out"):
+                    # Of a branch that is not on it
+                    for items in statement._pan_left_out().values():
+                        moves |= items.move_id
         if not known:
             return None
         return self._pan_found(

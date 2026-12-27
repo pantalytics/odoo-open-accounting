@@ -353,6 +353,18 @@ class TestVatGroup(DutchBooksCommon):
             sorted((self.main | self.shop).ids),
         )
 
+    def test_a_period_once(self):
+        """Refused for who was in the group, not for who came or left on the way"""
+        self.group.member_ids = [
+            Command.create({"company_id": self.shop.id, "date_from": date(2026, 2, 15)})
+        ]
+        self.make_return().post()
+        with self.assertRaisesRegex(UserError, "is posted for this period"):
+            self.make_return(company=self.works).post()
+        own = self.make_return(company=self.shop)
+        own.post()
+        self.assertEqual(own.state, "posted")
+
     def test_late_entry_of_who_left(self):
         self.group.member_ids.date_to = date(2026, 3, 31)
         self.make_return().post()
@@ -514,6 +526,29 @@ class TestVatGroup(DutchBooksCommon):
         self.assertEqual(own.btw_total, after.amount_tax)
         own.post()
         self.assertEqual(balances(self.works, ["vat_tax_liabilities"]), -21)
+        for entry in statement.pan_closing_ids.move_ids:
+            with self.assertRaisesRegex(UserError, "Reset that"):
+                entry._reverse_moves([{"date": date(2026, 4, 1)}], cancel=True)
         statement.reset()
         self.env.flush_all()
         self.assertEqual(balances(self.main, ["vat_tax_liabilities"]), 0)
+
+    def test_branches_without_a_group(self):
+        """A return outside the group has its branches, as without this module"""
+        north = self.env["res.company"].create(
+            {"name": "North", "parent_id": self.shop.id}
+        )
+        self.env.user.company_ids |= north
+        self.cr.precommit.run()
+        self.sell(self.shop, self.customer_nl, 1000)
+        self.sell(north, self.customer_nl, 5000)
+        statement = self.make_return(company=self.shop)
+        self.assertEqual(self.box(statement, "1a"), (6000, 1260))
+        # In the group: all of it on that return
+        self.group.member_ids = [
+            Command.create({"company_id": self.shop.id, "date_from": date(2026, 1, 1)})
+        ]
+        self.assertEqual(self.box(self.make_return(), "1a"), (6000, 1260))
+        self.group.active = False
+        statement = self.make_return(company=self.shop)
+        self.assertEqual(statement.pan_branch_ids, north)

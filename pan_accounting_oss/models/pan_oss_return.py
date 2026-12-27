@@ -71,7 +71,10 @@ class PanOssReturn(models.Model):
     partner_id = fields.Many2one(
         "res.partner",
         string="Tax Office",
-        default=lambda self: self._default_from_last("partner_id"),
+        default=lambda self: (
+            self._default_from_last("partner_id")
+            or self._pan_tax_office(self._pan_registered(self.env.company))
+        ),
         check_company=True,
     )
     journal_id = fields.Many2one(
@@ -179,6 +182,13 @@ class PanOssReturn(models.Model):
     def _default_from_last(self, name):
         company = self._pan_registered(self.env.company)
         return self.search([("company_id", "=", company.id)], limit=1)[name]
+
+    @api.model
+    def _pan_tax_office(self, company):
+        """The one in the settings of the tax closing, when that app is there"""
+        if not hasattr(company, "_pan_tax_setting"):
+            return self.env["res.partner"]
+        return company._pan_tax_setting("pan_tax_office_id")
 
     @api.depends("date_from")
     def _compute_name(self):
@@ -878,6 +888,7 @@ class PanOssReturn(models.Model):
         self.ensure_one()
         company, currency = self.company_id, self.company_id.currency_id
         rate = self._pan_rate(currency.id, self.date_to) or 1.0
+        office = self.partner_id or self._pan_tax_office(company)
         items = []
 
         def add(account, balance, name, euros=None):
@@ -891,7 +902,7 @@ class PanOssReturn(models.Model):
                 "tax_ids": [Command.clear()],
             }
             if euros is not None:
-                values["partner_id"] = self.partner_id.id
+                values["partner_id"] = office.id
                 values["date_maturity"] = self.date_due
                 if currency != self.euro_id:
                     self.euro_id.sudo().active = True

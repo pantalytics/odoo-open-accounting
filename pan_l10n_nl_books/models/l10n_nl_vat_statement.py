@@ -7,6 +7,7 @@ deadline, and the checks to run before filing. Sources in ``filing.py``."""
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.tools import float_compare
 from odoo.tools.misc import format_date, formatLang
@@ -48,30 +49,38 @@ class VatStatement(models.Model):
 
     @api.model
     def default_get(self, fields_list):
-        """The last month, quarter or year that is over, as long as the return before it.
-        OCA proposes the fiscal year. Without a return yet it is the quarter, which is
-        what the Belastingdienst gives most entrepreneurs."""
+        """The month, quarter or year after the last return, as long as that one. OCA
+        proposes the fiscal year. Without a return yet it is the last quarter that is
+        over, which is what the Belastingdienst gives most entrepreneurs."""
         values = super().default_get(fields_list)
         if "from_date" not in fields_list or "to_date" not in fields_list:
             return values
-        if {"default_from_date", "default_to_date"} & set(self.env.context):
-            return values
+        company = self.env.company
+        if own := values.get("company_id"):
+            company = company.browse(own)
+        if not {"default_from_date", "default_to_date"} & set(self.env.context):
+            values["from_date"], values["to_date"] = self._pan_next_period(company)
+        if "name" in values and not self.env.context.get("default_name"):
+            values["name"] = self._statement_display_name(
+                company.name,
+                fields.Date.to_date(values["from_date"]),
+                fields.Date.to_date(values["to_date"]),
+            )
+        return values
+
+    def _pan_next_period(self, company):
         last = self.search(
-            [("company_id", "=", self.env.company.id)], order="to_date desc", limit=1
+            [("company_id", "=", company.id)], order="to_date desc", limit=1
         )
-        months = 3
         if last:
             days = (last.to_date - last.from_date).days
             months = 1 if days < 45 else 3 if days < 150 else 12
-        today = fields.Date.context_today(self)
-        start = today + relativedelta(months=-((today.month - 1) % months), day=1)
-        values["from_date"] = start - relativedelta(months=months)
-        values["to_date"] = start - relativedelta(days=1)
-        if "name" in values and not self.env.context.get("default_name"):
-            values["name"] = self._statement_display_name(
-                self.env.company.name, values["from_date"], values["to_date"]
-            )
-        return values
+            start = last.to_date + relativedelta(days=1)
+        else:
+            months = 3
+            today = fields.Date.context_today(self)
+            start = today + relativedelta(months=-((today.month - 1) % 3) - 3, day=1)
+        return start, start + relativedelta(months=months, day=1, days=-1)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -218,6 +227,7 @@ class VatStatement(models.Model):
         """What was open is kept, for the PDF and for who looks back. An entry with only
         a tax grid that was named here is on this return: the next one is silent."""
         self.ensure_one()
+        self._pan_check_period_once()
         by_hand = self._pan_tagged_by_hand() | self._pan_tagged_by_hand(earlier=True)
         self.pan_open_when_posted = self.pan_check_messages
         res = super().post()
@@ -226,7 +236,44 @@ class VatStatement(models.Model):
         )
         return res
 
+    def _pan_posted_for(self):
+        """Returns that were posted for a day of this one, of this company or of a unit
+        it is in"""
+        self.ensure_one()
+        return self.sudo().search(
+            Domain("id", "!=", self.id)
+            & Domain("state", "in", ("posted", "final"))
+            & Domain("from_date", "<=", self.to_date)
+            & Domain("to_date", ">=", self.from_date)
+            & (
+                Domain("company_id", "=", self.company_id.id)
+                | (
+                    Domain("multicompany_fiscal_unit", "=", True)
+                    & Domain("fiscal_unit_company_ids", "in", self.company_id.ids)
+                )
+            )
+        )
+
+    def _pan_check_period_once(self):
+        """A second return of a period would be empty, and close it twice. A correction
+        is on the return itself, back to draft, or on the next one."""
+        for other in self._pan_posted_for():
+            if other.state == "posted":
+                raise UserError(
+                    self.env._(
+                        "%s is posted for this period. Reset it to draft to correct it.",
+                        other.name,
+                    )
+                )
+            raise UserError(
+                self.env._(
+                    "%s is final for this period. Put corrections on the next return.",
+                    other.name,
+                )
+            )
+
     def pan_confirm_post(self):
+        self._pan_check_period_once()
         return self._pan_confirm("post")
 
     def pan_confirm_finalize(self):
@@ -279,6 +326,7 @@ class VatStatement(models.Model):
         if not self.line_ids:
             return [self.env._("Press Update to compute the return.")]
         messages += self._pan_check_complete()
+        messages += self._pan_check_branches()
         line_3b = self.line_ids.filtered(lambda ln: ln.code == "3b")[:1]
         # [ICP] "Het totaalbedrag van rubriek 3 van de opgaaf ... moet gelijk
         # zijn aan het totaal van vraag 3b van de btw-aangifte(n)".

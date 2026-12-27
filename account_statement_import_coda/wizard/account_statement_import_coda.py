@@ -11,8 +11,6 @@ from markupsafe import escape
 from odoo import api, models
 from odoo.exceptions import UserError
 
-from odoo.addons.base.models.res_bank import sanitize_account_number
-
 from .coda_parser import (
     AmountSign,
     CodaParser,
@@ -31,6 +29,20 @@ if CodaParserException is None:
     )
 
 
+def clean_number(value):
+    """Without spaces and punctuation; what is only that is no number"""
+    number = re.sub(r"[\W_]+", "", value or "").upper()
+    return "" if number == "NOTPROVIDED" else number
+
+
+def with_iban(number):
+    """The number, and its IBAN when it is a Belgian number with a right check number"""
+    if re.fullmatch("[0-9]{12}", number):
+        if (int(number[:10]) % 97 or 97) == int(number[10:]):
+            return {number, f"BE{98 - int(number + '111400') % 97:02}{number}"}
+    return {number}
+
+
 class AccountStatementImport(models.TransientModel):
     _inherit = "account.statement.import"
 
@@ -43,21 +55,102 @@ class AccountStatementImport(models.TransientModel):
             re.match(rb"(\xef\xbb\xbf)?\s*0{5}\d{9}05[ D] {7}", data_file) is not None
         )
 
+    def _get_coda_journals(self, acc_number):
+        """The bank journals with exactly this account number, of one company"""
+        Journal = self.env["account.journal"]
+        chosen = Journal.browse(self.env.context.get("journal_id") or [])
+        numbers = with_iban(clean_number(acc_number)) - {""}
+        journals = Journal.search(
+            [
+                *Journal._check_company_domain(chosen.company_id or self.env.company),
+                ("type", "=", "bank"),
+                ("bank_account_id", "!=", False),
+            ]
+        )
+        return journals.filtered(
+            lambda j: clean_number(j.sudo().bank_account_id.acc_number) in numbers
+        )
+
     def _get_acc_number(self, acc_number):
         # fix for Triodos Bank coda file
-        # Check if we match the exact acc_number or the end of an acc number
-        # in order to return the iban number when the coda
-        sanitized = sanitize_account_number(acc_number)
-        if not sanitized:
-            return acc_number
-        journal = self.env["account.journal"].search(
-            [("bank_account_id.sanitized_acc_number", "=like", "%" + sanitized)]
-        )
-        # if not found or ambiguious
-        if not journal or len(journal) > 1:
-            return acc_number
+        # A Belgian number without IBAN: return the number of the journal
+        accounts = self._get_coda_journals(acc_number).sudo().bank_account_id
+        return accounts.acc_number if len(accounts) == 1 else acc_number
 
-        return journal.bank_acc_number
+    def import_single_statement(self, single_statement_data, result):
+        is_coda = [vals.pop("coda", False) for vals in single_statement_data[2]]
+        if any(is_coda):
+            self = self.with_context(coda_statement=True)
+        return super(AccountStatementImport, self).import_single_statement(
+            single_statement_data, result
+        )
+
+    def _match_journal(self, account_number, currency):
+        """Odoo takes the first journal of which the number contains the one in the file.
+        A CODA statement never goes to a journal on a guess."""
+        if not self.env.context.get("coda_statement"):
+            return super()._match_journal(account_number, currency)
+        chosen = self.env["account.journal"].browse(
+            self.env.context.get("journal_id") or []
+        )
+        chosen = chosen.filtered("active")
+        number = clean_number(account_number)
+        if not number and not chosen:
+            raise UserError(
+                self.env._(
+                    "This file has no bank account number. Go to the dashboard and "
+                    "click Import Statement on the right bank journal."
+                )
+            )
+        found = self._get_coda_journals(account_number) if number else chosen
+        right = found.filtered(
+            lambda j: (j.currency_id or j.sudo().company_id.currency_id) == currency
+        )
+        if chosen in right:
+            return chosen
+        if len(right) == 1 and not chosen:
+            return right
+        if right:
+            raise UserError(
+                self.env._(
+                    "Account number %(number)s is that of: %(journals)s. Go to the "
+                    "dashboard and click Import Statement on the right bank journal.",
+                    number=account_number,
+                    journals=", ".join(right.mapped("display_name")),
+                )
+            )
+        if found:
+            raise UserError(
+                self.env._(
+                    "This statement is in %(currency)s, and that is not the currency of "
+                    "the journal: %(journals)s.",
+                    currency=currency.name,
+                    journals=", ".join(found.mapped("display_name")),
+                )
+            )
+        raise UserError(
+            self.env._(
+                "There is no bank journal with account number %(number)s in "
+                "%(company)s. Fill it in on the right bank journal, or make one.",
+                number=account_number,
+                company=(chosen.company_id or self.env.company).sudo().display_name,
+            )
+        )
+
+    def _refuse_mixed(self, found):
+        """Nobody knows of which account one statement without a number is, when the
+        others in the file have one"""
+        filled = [one for one in found if self._check_parsed_data(one[2])]
+        bare = [one for one in filled if not clean_number(one[1])]
+        if bare and len(bare) < len(filled):
+            raise UserError(
+                self.env._(
+                    "Nothing was imported: a statement in this file has no account "
+                    "number, and the others have one: %s. Download it separately, and "
+                    "import it from the right bank journal on the dashboard.",
+                    ", ".join(str(st.get("name")) for one in bare for st in one[2]),
+                )
+            )
 
     @api.model
     def _parse_file(self, data_file):
@@ -87,10 +180,12 @@ class AccountStatementImport(models.TransientModel):
                     e.msg if isinstance(e, CodaParserException) else e,
                 )
             ) from e
-        return [
+        found = [
             (currency, self._get_acc_number(acc_number), vals)
             for (currency, acc_number), vals in accounts.items()
         ]
+        self._refuse_mixed(found)
+        return found
 
     def get_st_vals(self, statement):
         """
@@ -118,6 +213,7 @@ class AccountStatementImport(models.TransientModel):
             "balance_end_real": balance_end_real,
             "date": statement_date,
             "transactions": transactions,
+            "coda": True,
         }
         # A bank without statements on paper leaves zeros
         name = next(

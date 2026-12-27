@@ -47,6 +47,7 @@ class AccountMove(models.Model):
         "company_id",
         "invoice_line_ids.tax_ids",
         "invoice_line_ids.balance",
+        "invoice_line_ids.account_id",
     )
     def _compute_pan_kor_message(self):
         concerns = self._pan_kor_concerns()
@@ -63,6 +64,11 @@ class AccountMove(models.Model):
         taxes = self.invoice_line_ids.tax_ids._origin
         if self.company_id._pan_kor_on(day):
             if not any(tax._pan_kor_is_vat() for tax in taxes):
+                if self.move_type in SALES and self._pan_kor_untaxed_lines():
+                    return self.env._(
+                        "Small businesses scheme (KOR): a line without a tax. An exempt "
+                        "sale has an exempt tax."
+                    )
                 return False
             if self.move_type in SALES:
                 return self.env._(
@@ -79,6 +85,21 @@ class AccountMove(models.Model):
                 format_date(self.env, day),
             )
         return False
+
+    def _pan_kor_untaxed_lines(self):
+        """Turnover that nobody would count. What is no turnover is on another account:
+        an amount passed on for somebody else on the balance sheet, an asset that was sold
+        on Other Income. A credit note is as its invoice was."""
+        if self.reversed_entry_id:
+            return self.browse().invoice_line_ids
+        return self.invoice_line_ids.filtered(
+            lambda line: (
+                line.display_type == "product"
+                and not line.tax_ids
+                and line.account_id.account_type == "income"
+                and not line.company_currency_id.is_zero(line.balance)
+            )
+        )
 
     def _pan_kor_over(self, others=()):
         """[AF] "Ook de omzetoverschrijdende handeling zelf valt niet meer onder de
@@ -124,10 +145,15 @@ class AccountMove(models.Model):
         company, day = self.company_id, self._pan_kor_day()
         schemes = company._pan_kor_position().tax_ids
         applies = company._pan_kor_on(day)
+        untaxed = self.browse().invoice_line_ids
+        if applies and self.move_type in SALES:
+            untaxed = self._pan_kor_untaxed_lines()
         for line in self.invoice_line_ids:
             # On a form that is not saved these are copies
             old = line.tax_ids._origin
-            if applies:
+            if line in untaxed:
+                taxes = line._get_computed_taxes() or company._pan_kor_ref(kor.SALE)
+            elif applies:
                 taxes = company._pan_kor_map(old, day)
             elif old & schemes:
                 taxes = line._get_computed_taxes() or old

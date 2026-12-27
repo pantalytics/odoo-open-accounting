@@ -23,13 +23,23 @@ class VatStatement(models.Model):
 
     # Who is on it ----------------------------------------------------------------------
 
-    def _pan_set_group(self):
+    def _pan_set_companies(self):
         """The members in these days. A return that was posted keeps what it had."""
         Group = self.env["pan.l10n.nl.vat.group"].sudo()
         for statement in self.filtered(lambda st: st.state == "draft"):
             group = Group.search([("company_id", "=", statement.company_id.id)])
-            if not group and not statement.pan_vat_group_id:
+            if not group:
+                if statement.pan_vat_group_id:
+                    statement.sudo().write(
+                        {
+                            "pan_vat_group_id": False,
+                            "multicompany_fiscal_unit": False,
+                            "fiscal_unit_company_ids": [Command.clear()],
+                        }
+                    )
+                super(VatStatement, statement)._pan_set_companies()
                 continue
+            statement.invalidate_recordset(["fiscal_unit_company_ids"])
             companies = statement._pan_group_companies(group)
             others = companies - statement.company_id
             statement.sudo().write(
@@ -37,8 +47,10 @@ class VatStatement(models.Model):
                     "pan_vat_group_id": group.id,
                     "multicompany_fiscal_unit": bool(others),
                     "fiscal_unit_company_ids": [Command.set(others.ids)],
+                    "pan_branch_ids": [Command.clear()],
                 }
             )
+            statement.invalidate_recordset(["fiscal_unit_company_ids"])
 
     def _pan_group_companies(self, group):
         """In the group in these days, or left before it with something that came late"""
@@ -63,21 +75,11 @@ class VatStatement(models.Model):
                     found |= left
         return found
 
-    @api.model_create_multi
-    def create(self, vals_list):
-        statements = super().create(vals_list)
-        statements._pan_set_group()
-        return statements
-
     def write(self, vals):
         res = super().write(vals)
         if {"from_date", "to_date"} & set(vals):
-            self._pan_set_group()
+            self._pan_set_companies()
         return res
-
-    def statement_update(self):
-        self._pan_set_group()
-        return super().statement_update()
 
     def _pan_company_domain(self):
         """A company that joined or left on the way is on the return of the group for its
@@ -97,6 +99,29 @@ class VatStatement(models.Model):
             after = self._pan_days(Domain("date", ">", end))
             domain &= (before | after) if end != date.max else before
         return domain
+
+    def _pan_posted_for(self):
+        """A company that joined or left on the way files the other days itself"""
+
+        def covers(statement):
+            first = max(statement.from_date, self.from_date)
+            last = min(statement.to_date, self.to_date)
+            return any(
+                self.company_id.id in companies.ids and start <= first and last <= end
+                for companies, start, end in statement.pan_vat_group_id._pan_periods()
+            )
+
+        return (
+            super()
+            ._pan_posted_for()
+            .filtered(
+                lambda st: (
+                    st.company_id == self.company_id
+                    or not st.pan_vat_group_id
+                    or covers(st)
+                )
+            )
+        )
 
     def _pan_drafts(self):
         """The same for what is not posted yet"""

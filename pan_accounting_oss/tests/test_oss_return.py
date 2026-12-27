@@ -131,6 +131,25 @@ class TestOssReturn(OssCommon):
         ret2 = self.ret(Q2)
         self.assertFalse(ret2.line_ids | ret2.correction_ids)
 
+    def test_the_tax_office(self):
+        """The debt has the contact of the tax closing, also on a return without one"""
+        if "pan_tax_office_id" not in self.company._fields:
+            self.skipTest("Needs pan_accounting_tax_closing")
+        office, other = self.env["res.partner"].create(
+            [{"name": "Belastingdienst"}, {"name": "Central Unit"}]
+        )
+        self.sell(date(2026, 1, 5), "DE", (self.goods, 100, self.oss("DE", 19)))
+        ret = self.ret(Q1)
+        self.assertFalse(ret.partner_id)
+        self.company.pan_tax_office_id = office
+        ret.action_file()
+        self.assertEqual(ret.payable_item_id.partner_id, office)
+        ret.action_draft()
+        ret.partner_id = other
+        ret.action_file()
+        self.assertEqual(ret.payable_item_id.partner_id, other)
+        self.assertEqual(self.ret(Q2).partner_id, other)
+
     def pay(self, ret, amount, day=date(2026, 4, 20)):
         """What the bank statement books when the line is matched"""
         payable = ret.payable_item_id.account_id

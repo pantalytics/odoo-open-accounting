@@ -64,6 +64,8 @@ class PanClosing(models.Model):
     )
     open_count = fields.Integer(string="To Review", compute="_compute_counts")
     anomaly_count = fields.Integer(string="Anomalies", compute="_compute_counts")
+    # Closing is one role up: who reviewed sees who is next
+    waits_for = fields.Char(string="Waiting for", compute="_compute_waits_for")
     closed_by_id = fields.Many2one(
         "res.users", string="Closed by", readonly=True, copy=False
     )
@@ -142,6 +144,10 @@ class PanClosing(models.Model):
             states = closing.check_ids.mapped("status")
             closing.open_count = states.count("todo")
             closing.anomaly_count = states.count("anomaly")
+
+    @api.depends("state")
+    def _compute_waits_for(self):
+        self.waits_for = self.env.ref("account.group_account_manager").sudo().name
 
     def _pan_family(self):
         """The company with its branches: the lock dates of a company go for them too."""

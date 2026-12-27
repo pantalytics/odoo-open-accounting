@@ -325,6 +325,115 @@ class TestKor(DutchBooksCommon):
         next_year = self.env["pan.kor.overview"].create({"year": 2027})
         self.assertEqual((next_year.turnover, next_year.last_turnover), (0, 1187))
 
+    def test_sale_without_a_tax(self):
+        """It would be counted by nobody, so the limit passes unseen"""
+        self.join()
+        move = self.make("out_invoice", self.customer_nl, self.lamp, 100, post=False)
+        self.assertFalse(move.pan_kor_message)
+        move.invoice_line_ids.tax_ids = False
+        self.assertIn("a line without a tax", move.pan_kor_message)
+        with self.assertRaisesRegex(UserError, "Update KOR Taxes"):
+            move.action_post()
+        move.action_pan_kor_taxes()
+        self.assertEqual(move.invoice_line_ids.tax_ids, self.ref("pan_kor_verkoop"))
+        move.action_post()
+        self.assertEqual(self.company._pan_kor_turnover(*self.year()), 100)
+        # A line without a product
+        plain = self.make(
+            "out_invoice",
+            self.customer_nl,
+            self.lamp,
+            1,
+            post=False,
+            invoice_line_ids=[
+                Command.create(
+                    {"name": "Work", "price_unit": 40, "tax_ids": [Command.clear()]}
+                )
+            ],
+        )
+        self.assertIn("a line without a tax", plain.pan_kor_message)
+        plain.action_pan_kor_taxes()
+        plain.action_post()
+        self.assertEqual(self.company._pan_kor_turnover(*self.year()), 140)
+
+    def year(self):
+        return JAN, date(2026, 12, 31)
+
+    def test_what_may_be_without_a_tax(self):
+        self.join()
+        before = self.make("out_invoice", self.customer_nl, self.lamp, 1, MARCH, False)
+        before.invoice_line_ids.tax_ids = False
+        before.action_post()
+        self.assertFalse(before.pan_kor_message)
+        note = before._reverse_moves([{"invoice_date": APRIL, "date": APRIL}])
+        note.action_post()
+        accounts = self.env["account.account"].create(
+            [
+                {"name": "Passed on", "code": "149901", "account_type": kind}
+                for kind in ("liability_current",)
+            ]
+            + [
+                {"name": "Van", "code": "019903", "account_type": "asset_fixed"},
+                {"name": "Profit", "code": "899903", "account_type": "income_other"},
+            ]
+        )
+        for account in accounts:
+            move = self.make("out_invoice", self.customer_nl, self.lamp, 10, post=False)
+            move.invoice_line_ids.write({"tax_ids": False, "account_id": account.id})
+            self.assertFalse(move.pan_kor_message, account.name)
+            move.action_post()
+        move = self.make("out_invoice", self.customer_nl, self.lamp, 10, post=False)
+        move.invoice_line_ids = [
+            Command.create({"display_type": "line_section", "name": "Section"}),
+            Command.create({"display_type": "line_note", "name": "Note"}),
+            Command.create({"name": "Free", "price_unit": 0, "tax_ids": []}),
+        ]
+        self.assertFalse(move.pan_kor_message)
+        move.action_post()
+        bill = self.make("in_invoice", self.vendor_nl, self.lamp, 10, post=False)
+        bill.invoice_line_ids.tax_ids = False
+        self.assertFalse(bill.pan_kor_message)
+        bill.action_post()
+
+    def test_overview_names_what_has_no_tax(self):
+        """From before the check, and from the bank or the till"""
+        self.join()
+        self.assertFalse(self.env["pan.kor.overview"].create({}).untaxed)
+        income = self.company_data["default_account_revenue"]
+        cash = self.company_data["default_journal_cash"].default_account_id
+        entry = self.env["account.move"].create(
+            {
+                "date": APRIL,
+                "line_ids": [
+                    Command.create({"account_id": income.id, "credit": 70}),
+                    Command.create({"account_id": cash.id, "debit": 70}),
+                ],
+            }
+        )
+        entry.action_post()
+        sale = self.make("out_invoice", self.customer_nl, self.lamp, 30)
+        self.env.flush_all()
+        self.env.cr.execute(
+            "DELETE FROM account_move_line_account_tax_rel WHERE "
+            "account_move_line_id = ANY(%s)",
+            [sale.invoice_line_ids.ids],
+        )
+        self.env.cr.execute(
+            "DELETE FROM account_account_tag_account_move_line_rel WHERE "
+            "account_move_line_id = ANY(%s)",
+            [sale.invoice_line_ids.ids],
+        )
+        self.env.invalidate_all()
+        overview = self.env["pan.kor.overview"].create({})
+        self.assertEqual((overview.turnover, overview.untaxed), (0, 100))
+        self.assertIn(sale.name, overview.messages)
+        self.assertIn(entry.name, overview.messages)
+        items = self.env["account.move.line"].search(
+            overview.action_view_untaxed()["domain"]
+        )
+        self.assertEqual(items.move_id, sale | entry)
+        self.assertFalse(self.env["pan.kor.overview"].create({"year": 2027}).untaxed)
+
     def activities(self):
         return self.env["mail.activity"].search([("summary", "like", "KOR:")])
 

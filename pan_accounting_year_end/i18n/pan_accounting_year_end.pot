@@ -683,6 +683,12 @@ msgstr ""
 
 #. module: pan_accounting_year_end
 #. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Entries reversed by hand: %s"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#. odoo-python
 #: code:addons/pan_accounting_year_end/report/tables_assets.py:0
 msgid "Entries without an asset"
 msgstr ""
@@ -835,6 +841,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_accounting_year_end/report/tables_balances.py:0
 msgid "Increase"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/res_company.py:0
+msgid "Intrastat Arrivals"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/res_company.py:0
+msgid "Intrastat Dispatches"
 msgstr ""
 
 #. module: pan_accounting_year_end
@@ -1224,6 +1242,12 @@ msgstr ""
 #. module: pan_accounting_year_end
 #. odoo-python
 #: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "On the return of %s"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
 msgid "On the return, not revenue: %s"
 msgstr ""
 
@@ -1387,6 +1411,8 @@ msgstr ""
 
 #. module: pan_accounting_year_end
 #: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_kanban
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_list
 msgid "Refresh"
 msgstr ""
 
@@ -1489,6 +1515,12 @@ msgstr ""
 
 #. module: pan_accounting_year_end
 #. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Revaluation"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#. odoo-python
 #: code:addons/pan_accounting_year_end/report/tables_vat.py:0
 msgid "Revenue in the books"
 msgstr ""
@@ -1540,6 +1572,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__sequence
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__sequence
 msgid "Sequence"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+msgid "Show Checks"
 msgstr ""
 
 #. module: pan_accounting_year_end
@@ -1845,6 +1882,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
 #: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_year_report_form
 msgid "View"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__waits_for
+msgid "Waiting for"
 msgstr ""
 
 #. module: pan_accounting_year_end

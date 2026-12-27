@@ -3,7 +3,7 @@
 {
     "name": "Accounting: Pause and Re-evaluate Assets",
     "summary": "Pauses the depreciation of an asset, and changes its life or its value while it runs",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Accounting/Accounting",
     "author": "Pantalytics",
     "website": "https://github.com/pantalytics/odoo-open-accounting",

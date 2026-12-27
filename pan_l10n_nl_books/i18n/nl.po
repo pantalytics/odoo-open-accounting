@@ -11,6 +11,22 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 
 #. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "%s is final for this period. Put corrections on the next return."
+msgstr ""
+"%s is al definitief voor deze periode. Neem correcties op in de volgende "
+"aangifte."
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "%s is posted for this period. Reset it to draft to correct it."
+msgstr ""
+"%s is al geboekt voor deze periode. Zet die aangifte terug naar concept om "
+"haar te corrigeren."
+
+#. module: pan_l10n_nl_books
 #: model:ir.model.fields,field_description:pan_l10n_nl_books.field_res_company__pan_article_23 model:ir.model.fields,field_description:pan_l10n_nl_books.field_res_config_settings__pan_article_23
 msgid "Article 23 Permit"
 msgstr "Vergunning artikel 23"
@@ -376,3 +392,33 @@ msgid ""
 msgstr ""
 "Deze aangifte is ook van %s. Vraag iemand die toegang heeft tot alle "
 "bedrijven op de aangifte."
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/vat_branches.py:0
+msgid ""
+"%(branch)s has no VAT number of its own, and has VAT of this period that is "
+"on no return: %(moves)s."
+msgstr ""
+"%(branch)s heeft geen eigen btw-nummer en heeft btw in deze periode die op "
+"geen aangifte staat: %(moves)s."
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/vat_branches.py:0
+msgid ""
+"%(branch)s has no VAT number of its own, so it is on the return of "
+"%(company)s."
+msgstr ""
+"%(branch)s heeft geen eigen btw-nummer en hoort dus op de aangifte van "
+"%(company)s."
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_l10n_nl_vat_statement__pan_branch_ids
+msgid "Branches without a VAT Number"
+msgstr "Filialen zonder btw-nummer"
+
+#. module: pan_l10n_nl_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.view_l10n_nl_vat_statement_form
+msgid "Other Companies"
+msgstr "Andere bedrijven"

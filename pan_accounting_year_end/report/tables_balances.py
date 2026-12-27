@@ -92,8 +92,9 @@ class PanYearReport(models.TransientModel):
 
     def _pan_balances(self):
         """Per account: last year, opening, debit, credit and closing. The accounts of the
-        result start each year at zero. What they had before, and nobody allocated, is a
-        line of its own (account None)."""
+        result start each year at zero. What they had before, less what was allocated, is
+        a line of its own (account None): an entry that allocates a result is on the
+        accounts of the type Current Year Earnings, which are in that line too."""
         rows = self._pan_rows(
             """SELECT l.account_id, a.account_type,
                       split_part(a.account_type, '_', 1) AS kind,
@@ -109,9 +110,16 @@ class PanYearReport(models.TransientModel):
                   AND l.date <= %(end)s
              GROUP BY l.account_id, a.id"""
         )
-        balances, earlier = {}, {"last": 0.0, "opening": 0.0}
+        balances = {}
+        earlier = dict.fromkeys(("last", "opening", "debit", "credit"), 0.0)
         for row in rows:
             opening = row["older"] + row["last"]
+            if row["account_type"] == "equity_unaffected":
+                earlier["last"] += opening
+                earlier["opening"] += opening
+                earlier["debit"] += row["debit"]
+                earlier["credit"] += row["credit"]
+                continue
             if row["kind"] in RESULT:
                 earlier["last"] += row["older"]
                 earlier["opening"] += opening
@@ -128,11 +136,8 @@ class PanYearReport(models.TransientModel):
             }
         balances[None] = {
             "type": "equity",
-            "last": earlier["last"],
-            "opening": earlier["opening"],
-            "debit": 0.0,
-            "credit": 0.0,
-            "closing": earlier["opening"],
+            **earlier,
+            "closing": earlier["opening"] + earlier["debit"] - earlier["credit"],
         }
         return balances
 
@@ -214,26 +219,23 @@ class PanYearReport(models.TransientModel):
             for key, line in balances.items()
             if key and line["type"].startswith("equity")
         }
+        lines = [
+            (name, equity[account.id]) for account, name in self._pan_accounts(equity)
+        ]
+        lines.append((_("Result of earlier years, not allocated"), balances[None]))
         rows = [
             (
                 "line",
                 [
                     name,
-                    -equity[account.id]["opening"],
-                    equity[account.id]["credit"],
-                    -equity[account.id]["debit"],
-                    -equity[account.id]["closing"],
+                    -line["opening"],
+                    line["credit"],
+                    -line["debit"],
+                    -line["closing"],
                 ],
             )
-            for account, name in self._pan_accounts(equity)
+            for name, line in lines
         ]
-        earlier = -balances[None]["opening"]
-        rows.append(
-            (
-                "line",
-                [_("Result of earlier years, not allocated"), earlier, 0, 0, earlier],
-            )
-        )
         result = -sum(
             line["closing"]
             for line in balances.values()
@@ -271,17 +273,22 @@ class PanYearReport(models.TransientModel):
                 "rows": rows,
             }
         ]
-        if self.show_items and equity:
-            names = {account.id: name for account, name in self._pan_accounts(equity)}
+        if self.show_items:
             items = self._pan_rows(
                 """SELECT l.date, m.name AS entry, l.account_id, l.name, l.balance
                      FROM account_move_line l JOIN account_move m ON m.id = l.move_id
+                     JOIN account_account a ON a.id = l.account_id
                     WHERE l.parent_state = 'posted' AND l.company_id IN %(companies)s
-                      AND l.account_id IN %(accounts)s AND l.balance != 0
+                      AND a.account_type LIKE 'equity%%' AND l.balance != 0
                       AND l.date BETWEEN %(start)s AND %(end)s
-                 ORDER BY l.date, m.name, l.id""",
-                accounts=tuple(equity),
+                 ORDER BY l.date, m.name, l.id"""
             )
+            names = {
+                account.id: name
+                for account, name in self._pan_accounts(
+                    item["account_id"] for item in items
+                )
+            }
             blocks.append(
                 {
                     "title": _("Entries"),

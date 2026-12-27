@@ -126,6 +126,22 @@
                     icon="fa-stop-circle-o text-success"
                 />
             </xpath>
+            <!-- The branches without a VAT number of their own come by themselves -->
+            <xpath expr="//field[@name='multicompany_fiscal_unit']" position="attributes">
+                <attribute
+                    name="invisible"
+                >pan_branch_ids or not display_multicompany_fiscal_unit</attribute>
+            </xpath>
+            <xpath expr="//field[@name='fiscal_unit_company_ids']" position="attributes">
+                <attribute name="string">Other Companies</attribute>
+            </xpath>
+            <xpath expr="//field[@name='fiscal_unit_company_ids']" position="after">
+                <field
+                    name="pan_branch_ids"
+                    invisible="1"
+                    groups="base.group_multi_company"
+                />
+            </xpath>
             <xpath expr="//field[@name='btw_total']" position="after">
                 <field name="pan_filing_total" />
             </xpath>

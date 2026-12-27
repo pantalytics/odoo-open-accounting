@@ -5,7 +5,7 @@ from collections import defaultdict
 
 from markupsafe import Markup
 
-from odoo import models
+from odoo import fields, models
 from odoo.exceptions import UserError
 
 
@@ -166,6 +166,13 @@ class AccountMove(models.Model):
             default_values, cancel
         )
 
+    def _reverse_moves(self, default_values_list=None, cancel=False):
+        reversals = super()._reverse_moves(default_values_list, cancel)
+        for move, reversal in zip(self, reversals, strict=True):
+            if any(move.line_ids.mapped("pan_no_cash")):
+                reversal.line_ids.pan_no_cash = True
+        return reversals
+
     def _pan_reversals(self):
         """The posted entries that reverse these, that reverse those, and so on"""
         found, level = self.browse(), self
@@ -228,3 +235,17 @@ class AccountMove(models.Model):
         (posted - fixed)._unlink_or_reverse()
         if fixed:
             fixed._reverse_moves([{"date": move.date} for move in fixed], cancel=True)
+
+
+class AccountMoveLine(models.Model):
+    _inherit = "account.move.line"
+
+    # Of an entry that only changes what something is worth. The cash flow statement
+    # leaves such an entry out: all of its items, or it does not add up.
+    pan_no_cash = fields.Boolean("Change in Value Only", readonly=True, copy=False)
+
+    def _pan_set_no_cash(self):
+        """Not when it was paid after all: then it is as any other entry"""
+        for items in self.move_id.mapped("line_ids").grouped("move_id").values():
+            if "asset_cash" not in items.account_id.mapped("account_type"):
+                items.pan_no_cash = True

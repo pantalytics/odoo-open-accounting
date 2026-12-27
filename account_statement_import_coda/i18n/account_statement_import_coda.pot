@@ -16,6 +16,14 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid ""
+"Account number %(number)s is that of: %(journals)s. Go to the dashboard and "
+"click Import Statement on the right bank journal."
+msgstr ""
+
+#. module: account_statement_import_coda
 #: model_terms:ir.ui.view,arch_db:account_statement_import_coda.account_statement_import_form
 msgid "Coded statement of account (.coda or .CD2)"
 msgstr ""
@@ -70,6 +78,15 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
 msgid ""
+"Nothing was imported: a statement in this file has no account number, and "
+"the others have one: %s. Download it separately, and import it from the "
+"right bank journal on the dashboard."
+msgstr ""
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid ""
 "The following problem occurred during import. The file might not be valid.\n"
 "\n"
 " %s"
@@ -78,5 +95,29 @@ msgstr ""
 #. module: account_statement_import_coda
 #. odoo-python
 #: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid ""
+"There is no bank journal with account number %(number)s in %(company)s. Fill"
+" it in on the right bank journal, or make one."
+msgstr ""
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid ""
+"This file has no bank account number. Go to the dashboard and click Import "
+"Statement on the right bank journal."
+msgstr ""
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
 msgid "This file is damaged or incomplete. Download it again from your bank."
+msgstr ""
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid ""
+"This statement is in %(currency)s, and that is not the currency of the "
+"journal: %(journals)s."
 msgstr ""

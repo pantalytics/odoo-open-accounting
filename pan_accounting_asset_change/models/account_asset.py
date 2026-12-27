@@ -505,6 +505,7 @@ class AccountAsset(models.Model):
                 }
             )
         )
+        entry.line_ids._pan_set_no_cash()
         entry.action_post()
         change.move_id = entry
         return entry

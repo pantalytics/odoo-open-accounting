@@ -243,6 +243,12 @@ msgstr ""
 "onroerende zaken, betalingen, financiële diensten en verzekeringen mee."
 
 #. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/res_company.py:0
+msgid "Sales without a tax, not in the turnover: %(moves)s (%(amount)s)."
+msgstr "Verkopen zonder btw-code, niet in de omzet: %(moves)s (%(amount)s)."
+
+#. module: pan_l10n_nl_kor
 #: model:ir.actions.act_window,name:pan_l10n_nl_kor.kor_overview_action
 #: model:ir.model,name:pan_l10n_nl_kor.model_pan_kor_overview
 #: model:ir.ui.menu,name:pan_l10n_nl_kor.menu_kor_overview
@@ -257,6 +263,16 @@ msgid "Small businesses scheme (KOR): VAT is not deducted on a bill of %s."
 msgstr ""
 "Kleineondernemersregeling (KOR): btw is niet aftrekbaar op een inkoopfactuur"
 " van %s."
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/account_move.py:0
+msgid ""
+"Small businesses scheme (KOR): a line without a tax. An exempt sale has an "
+"exempt tax."
+msgstr ""
+"Kleineondernemersregeling (KOR): een regel zonder btw-code. Een vrijgestelde"
+" verkoop heeft de btw-code voor vrijgesteld."
 
 #. module: pan_l10n_nl_kor
 #. odoo-python
@@ -413,6 +429,18 @@ msgstr ""
 "Met deze factuur is de omzet van %(year)s %(amount)s, boven %(limit)s: de "
 "kleineondernemersregeling (KOR) stopt en deze factuur heeft btw. Vul %(day)s"
 " in als Laatste dag KOR bij de Instellingen."
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__untaxed
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_kor.kor_overview_view_form
+msgid "Without a Tax"
+msgstr "Zonder btw-code"
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/wizards/kor_overview.py:0
+msgid "Without a Tax %s"
+msgstr "Zonder btw-code %s"
 
 #. module: pan_l10n_nl_kor
 #: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__year
