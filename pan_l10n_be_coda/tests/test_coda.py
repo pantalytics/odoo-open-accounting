@@ -192,6 +192,36 @@ class TestCoda(CodaCommon):
         self.assertEqual(self.booked(self.first), [10.0])
         self.assertEqual(self.booked(self.second), [20.0])
 
+    def test_no_account(self):
+        """Never on a journal that nobody chose"""
+        nobody = coda("", moves=[move(10, "one")], structure="0")
+        camt = """<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02"><BkToCstmrStmt>
+<GrpHdr><MsgId>1</MsgId><CreDtTm>2026-01-02T00:00:00</CreDtTm></GrpHdr>
+<Stmt><Id>S1</Id><CreDtTm>2026-01-02T00:00:00</CreDtTm><Acct><Ccy>EUR</Ccy></Acct>
+<Bal><Tp><CdOrPrtry><Cd>OPBD</Cd></CdOrPrtry></Tp><Amt Ccy="EUR">0.00</Amt>
+<CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>2026-01-01</Dt></Dt></Bal>
+<Bal><Tp><CdOrPrtry><Cd>CLBD</Cd></CdOrPrtry></Tp><Amt Ccy="EUR">10.00</Amt>
+<CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>2026-01-02</Dt></Dt></Bal>
+<Ntry><Amt Ccy="EUR">10.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts>
+<BookgDt><Dt>2026-01-02</Dt></BookgDt><ValDt><Dt>2026-01-02</Dt></ValDt>
+<NtryDtls><TxDtls><RmtInf><Ustrd>one</Ustrd></RmtInf></TxDtls></NtryDtls></Ntry>
+</Stmt></BkToCstmrStmt></Document>"""
+        for data, name in (nobody, "a.coda"), (camt, "a.xml"):
+            with self.subTest(name=name):
+                self.assertIn("account number", self.refused(data, name))
+                lines, _told = self.load(data, name, journal_id=self.second.id)
+                self.assertEqual(lines.journal_id, self.second)
+        # And one of them in a zip with another account stays on the chosen journal
+        third = self.first.copy({"name": "Third bank"})
+        self.set_account(third, "BE43000000000101")
+        data = self.zip(
+            a_xml=camt.replace("S1", "S2").replace("10.00", "12.00"),
+            b_cod=coda("BE43000000000101", moves=[move(20, "two")]),
+        )
+        lines, _told = self.load(data, "all.zip", journal_id=third.id)
+        self.assertEqual(lines.journal_id, third)
+
     def test_one_account_and_two_currencies(self):
         usd = self.env.ref("base.USD")
         usd.active = True

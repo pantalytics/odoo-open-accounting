@@ -127,7 +127,9 @@ class PartnerVATList(models.TransientModel):
         self.ensure_one()
         commands = [Command.clear()]
         missing = self.env["res.partner"]
-        countries = {*self.env["res.country"].search([]).mapped("code"), "EL", "XI"}
+        # Those of which the number itself can be checked
+        countries = {*self.env.ref("base.europe").country_ids.mapped("code")}
+        countries |= {"EL", "XI", "GB", "CH", "NO"}
         for client in self._get_listing_clients(self.company_id, int(self.year)):
             # Credit notes on last year's invoices can leave a negative amount,
             # which Intervat takes with its sign.

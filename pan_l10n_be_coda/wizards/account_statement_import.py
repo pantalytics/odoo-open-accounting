@@ -61,7 +61,9 @@ class AccountStatementImport(models.TransientModel):
         """A bank puts all accounts of a company in one CODA file, also those that are
         not in these books"""
         currency, account, statements = single_statement_data
-        if any("pan_batches" in vals for vals in statements):
+        # CAMT and the others stay as they are, and so does a file without an account
+        is_coda = [vals.pop("pan_coda", False) for vals in statements]
+        if any(is_coda) and sanitize_account_number(account):
             if not self._pan_coda_journal(account, currency):
                 result.setdefault("pan_unknown_accounts", []).append(
                     single_statement_data
@@ -107,7 +109,8 @@ class AccountStatementImport(models.TransientModel):
         found = found if isinstance(found, list) else [found]
         return (
             len(found) > 1
-            and all("pan_batches" in vals for one in found for vals in one[2])
+            and all(vals.get("pan_coda") for one in found for vals in one[2])
+            and all(sanitize_account_number(one[1]) for one in found)
             and any(self._pan_coda_journal(one[1], one[0]) == chosen for one in found)
         )
 
@@ -145,6 +148,7 @@ class AccountStatementImport(models.TransientModel):
                     end=formatLang(self.env, end),
                 )
             )
+        vals["pan_coda"] = True
         vals["pan_batches"] = [
             self.env._(
                 "%(date)s %(amount)s (%(count)s payments)",
