@@ -7,6 +7,7 @@ import base64
 import shutil
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 from lxml import etree
 
@@ -109,6 +110,18 @@ class TestIntervat(BelgianBooksCommon):
         vat_return.action_check_xml()
         self.assertEqual(vat_return.xml_check, "invalid")
         self.assertIn("Semester", vat_return.xml_errors)
+
+    def test_schema_that_is_no_schema(self):
+        """A web page saved with the name of a schema does not stop closing"""
+        vat_return = self._make()
+        with tempfile.TemporaryDirectory() as directory:
+            for text in "", "<html><p>Not found<br></html>":
+                (Path(directory) / "NewTVA-in.xsd").write_text(text)
+                with patch.object(intervat, "SCHEMAS", Path(directory)):
+                    vat_return._close()
+                self.assertEqual(vat_return.xml_check, "not_checked")
+                self.assertIn("NewTVA-in.xsd", vat_return.xml_errors)
+                vat_return.action_draft()
 
     def test_schema_that_needs_a_missing_one(self):
         """Half of the schemas is no check, and none is fetched"""

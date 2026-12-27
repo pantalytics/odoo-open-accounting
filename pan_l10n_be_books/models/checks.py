@@ -123,6 +123,7 @@ class VatReturn(models.Model):
         messages += self._check_rules()
         messages += self._check_file()
         messages += self._check_closing_date()
+        messages += self._check_branches()
         return messages
 
     def _other_returns(self):
@@ -275,11 +276,8 @@ class VatReturn(models.Model):
             )
             .account_id
         )
-        closing = (
-            self.search([("company_id", "=", self.company_id.id)])
-            .sudo()
-            .closing_move_id
-        )
+        returns = self.search([("company_id", "=", self.company_id.id)]).sudo()
+        closing = returns.closing_move_id | returns.taken_back_ids
         items = (
             self.env["account.move.line"]
             .sudo()
@@ -362,6 +360,30 @@ class VatReturn(models.Model):
             self.env._(
                 "The books are locked until %s, so the closing entry is dated after that.",
                 format_date(self.env, locks[-1][0]),
+            )
+        ]
+
+    def _check_branches(self):
+        """The lock date holds for branches too, also for one that files itself"""
+        own = self.company_id.sudo().search(
+            [("id", "child_of", self.company_id.id), ("id", "!=", self.company_id.id)]
+        )
+        own = own.filtered(lambda c: c._pan_files_be_vat())
+        closed = self.sudo().search(
+            [
+                ("company_id", "in", own.ids),
+                ("state", "!=", "draft"),
+                ("date_to", ">=", self.date_to),
+            ]
+        )
+        still_open = own - closed.company_id
+        if not still_open:
+            return []
+        return [
+            self.env._(
+                "This also locks the period of %s, with a return of its own that is not "
+                "closed.",
+                self._names(still_open),
             )
         ]
 

@@ -90,6 +90,23 @@ class TestClosing(BelgianBooksCommon):
         self.assertEqual(self._vat_accounts(), 0)
         self.assertEqual(self._amounts(vat_return), before)
 
+    def test_back_to_draft_in_a_hashed_journal(self):
+        """The entry stays, its reversal takes it back"""
+        self._quarter()
+        vat_return = self._make()
+        vat_return._closing_journal().restrict_mode_hash_table = True
+        vat = self._vat_accounts()
+        vat_return._close()
+        entry = vat_return.closing_move_id
+        self.assertTrue(entry.inalterable_hash)
+        vat_return.action_draft()
+        self.assertEqual(entry.state, "posted")
+        self.assertEqual(self._vat_accounts(), vat)
+        self.assertEqual(self._to_pay(), (0, 0))
+        self.assertFalse(vat_return.warnings)
+        vat_return._close()
+        self.assertEqual(self._vat_accounts(), 0)
+
     def test_only_the_last_one_goes_back(self):
         self._quarter()
         first, second = self._make(), self._make("2q")

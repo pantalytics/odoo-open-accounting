@@ -889,6 +889,11 @@ msgid "Reversal of %s"
 msgstr "Terugboeking van %s"
 
 #. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__taken_back_ids
+msgid "Reversed Closing Entries"
+msgstr "Teruggedraaide afsluitboekingen"
+
+#. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr ""
@@ -1013,6 +1018,16 @@ msgstr "Er ontbreekt een aangifte tussen %(last)s en %(this)s."
 
 #. module: pan_l10n_be_books
 #. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
+"This also locks the period of %s, with a return of its own that is not "
+"closed."
+msgstr ""
+"Dit vergrendelt ook de periode van %s, met een eigen aangifte die nog niet "
+"is afgesloten."
+
+#. module: pan_l10n_be_books
+#. odoo-python
 #: code:addons/pan_l10n_be_books/models/account_move.py:0
 msgid ""
 "This is the closing entry of VAT return %s. Set that return to draft "
@@ -1065,6 +1080,7 @@ msgstr "Bijwerken"
 
 #. module: pan_l10n_be_books
 #. odoo-python
+#: code:addons/pan_l10n_be_books/models/account_move.py:0
 #: code:addons/pan_l10n_be_books/models/vat_return.py:0
 msgid "Use the buttons of the return."
 msgstr "Gebruik de knoppen van de aangifte."

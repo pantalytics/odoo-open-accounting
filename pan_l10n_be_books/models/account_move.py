@@ -1,7 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 
@@ -19,8 +19,20 @@ class AccountMove(models.Model):
         ondelete="restrict",
     )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            self._check_be_vat_return(vals)
+        return super().create(vals_list)
+
+    def _check_be_vat_return(self, vals):
+        """Closing a return puts its entries on it, nobody else does"""
+        if "pan_be_vat_return_id" in vals and not self.env.su:
+            raise UserError(self.env._("Use the buttons of the return."))
+
     def write(self, vals):
         """The closing entry of a return goes back with the return"""
+        self._check_be_vat_return(vals)
         if vals.get("state") in ("draft", "cancel"):
             vat_return = (
                 self.env["pan.l10n.be.vat.return"]

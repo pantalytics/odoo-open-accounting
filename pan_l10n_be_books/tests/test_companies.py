@@ -2,7 +2,9 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 """Several companies, branches, and a Dutch company in the same database."""
 
-from datetime import date
+from datetime import date, datetime
+
+from freezegun import freeze_time
 
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
@@ -106,6 +108,29 @@ class TestCompanies(BelgianBooksCommon):
         self.assertEqual(self._amounts(vat_return)["03"], 3)
         vat_return._close()
         self.assertEqual(vat_return.closing_move_id.company_id, own)
+
+    @freeze_time("2026-04-10")
+    def test_branch_corrects_while_the_company_is_locked(self):
+        self.patch(self.env.cr, "now", lambda: datetime(2026, 4, 10))
+        self.company.child_ids = [(0, 0, {"name": "Own number", "vat": "BE0403170701"})]
+        own = self.company.child_ids
+        self.env.user.company_ids |= own
+        self.cr.precommit.run()
+        theirs, ours = self._make(company=own), self._make()
+        self.assertIn("Own number", ours.warnings)
+        theirs._close()
+        theirs.action_file()
+        ours.invalidate_recordset()
+        self.assertNotIn("Own number", ours.warnings)
+        ours._close()
+        correction = self.Return.browse(theirs.action_correct()["res_id"])
+        sale = self._book("out_invoice", [(100, SALE[21])], company=own)
+        self.assertEqual(sale.date, FEBRUARY)
+        correction.action_update()
+        self.assertEqual(self._amounts(correction)["03"], 100)
+        correction._close()
+        late = self._book("out_invoice", [(100, SALE[21])], company=own)
+        self.assertGreater(late.date, date(2026, 3, 31))
 
     def test_periodicity_of_each_company(self):
         other = self.setup_other_company(name="Monthly BV")["company"]

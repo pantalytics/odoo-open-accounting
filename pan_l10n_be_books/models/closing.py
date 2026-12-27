@@ -27,6 +27,14 @@ class VatReturn(models.Model):
     current_item_ids = fields.Many2many(
         "account.move.line", readonly=True, copy=False, string="VAT Current Account"
     )
+    # Closing entries in a hashed journal, with their reversals
+    taken_back_ids = fields.Many2many(
+        "account.move",
+        "pan_l10n_be_vat_return_taken_back_rel",
+        readonly=True,
+        copy=False,
+        string="Reversed Closing Entries",
+    )
     lock_date_before = fields.Date(readonly=True, copy=False)
 
     # Which items -------------------------------------------------------------
@@ -270,7 +278,7 @@ class VatReturn(models.Model):
         if not move:
             return
         if move.inalterable_hash:
-            move._reverse_moves(
+            self.taken_back_ids |= move | move._reverse_moves(
                 [{"date": move.date, "ref": self.env._("Reversal of %s", move.name)}],
                 cancel=True,
             )
@@ -358,17 +366,24 @@ class VatReturn(models.Model):
     def _let_correct(self):
         """Whoever corrects this return may change entries of its period meanwhile"""
         self._let_nobody_correct()
+        # The lock date of a company holds for its branches too
+        locked = self.company_id.sudo().parent_ids.filtered(
+            lambda c: c.tax_lock_date and c.tax_lock_date >= self.date_from
+        )
         self.env["account.lock_exception"].sudo().create(
-            {
-                "company_id": self.company_id.id,
-                "user_id": self.env.uid,
-                "tax_lock_date": fields.Date.subtract(self.date_from, days=1),
-                "end_datetime": fields.Datetime.to_datetime(
-                    fields.Date.add(self.deadline, days=1)
-                ),
-                "reason": self.env._("Correction of VAT return %s", self.name),
-                "pan_be_vat_return_id": self.id,
-            }
+            [
+                {
+                    "company_id": company.id,
+                    "user_id": self.env.uid,
+                    "tax_lock_date": fields.Date.subtract(self.date_from, days=1),
+                    "end_datetime": fields.Datetime.to_datetime(
+                        fields.Date.add(self.deadline, days=1)
+                    ),
+                    "reason": self.env._("Correction of VAT return %s", self.name),
+                    "pan_be_vat_return_id": self.id,
+                }
+                for company in locked
+            ]
         )
 
     def _let_nobody_correct(self):

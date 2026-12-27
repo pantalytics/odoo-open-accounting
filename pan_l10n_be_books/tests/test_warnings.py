@@ -115,6 +115,25 @@ class TestWarnings(BelgianBooksCommon):
         second._close()
         self.assertEqual(late.pan_be_vat_return_id, second)
 
+    def test_entered_late_in_a_period_before_the_first_return(self):
+        """What was there before was reported elsewhere, what came later was not"""
+        before = self._book("out_invoice", [(100, SALE[21])], "2025-11-03")
+        first = self._make()
+        first._close()
+        self.company.tax_lock_date = False
+        late = self._book("out_invoice", [(50, SALE[21])], "2025-11-04")
+        first.sudo().closed_on = "2026-04-02"
+        for invoice, day in ((before, "2026-01-05"), (late, "2026-04-20")):
+            invoice.flush_recordset()
+            self.env.cr.execute(
+                "UPDATE account_move SET create_date = %s WHERE id = %s",
+                [day, invoice.id],
+            )
+        self.env.invalidate_all()
+        warnings = self._make("2q").warnings
+        self.assertIn(late.name, warnings)
+        self.assertNotIn(before.name, warnings)
+
     def test_changed_after_closing(self):
         invoice = self._book("out_invoice", [(100, SALE[21])])
         first = self._make()

@@ -8,7 +8,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import new_test_user, tagged
 from odoo.tools import mute_logger
 
-from .common import BelgianBooksCommon
+from .common import SALE, BelgianBooksCommon
 
 
 @tagged("post_install", "-at_install")
@@ -55,6 +55,7 @@ class TestAccess(BelgianBooksCommon):
         vat_return = self._make()
         stranger = self._user("manager", other)
         self.assertFalse(self.Return.with_user(stranger).search([]))
+        self.assertFalse(vat_return.line_ids.with_user(stranger).search([]))
         with self.assertRaises(AccessError):
             vat_return.with_user(stranger).action_update()
         with self.assertRaises(AccessError):
@@ -73,8 +74,24 @@ class TestAccess(BelgianBooksCommon):
             vat_return.write({"state": "filed"})
         with self.assertRaises(UserError):
             vat_return.create({"year": 2027, "period": "1q", "state": "filed"})
+        for change in (
+            {"closing_move_id": False},
+            {"deadline": "2030-01-01"},
+            {"date_to": "2026-02-28"},
+            {"name": "2026/Q9"},
+        ):
+            with self.assertRaises(UserError):
+                vat_return.write(change)
+
+    def test_nobody_puts_an_entry_on_a_return(self):
+        vat_return = self._make()
+        invoice = self._book("out_invoice", [(1000, SALE[21])])
+        mine = invoice.with_user(self._user("invoice"))
+        for value in vat_return.id, False:
+            with self.assertRaises(UserError):
+                mine.write({"pan_be_vat_return_id": value})
         with self.assertRaises(UserError):
-            vat_return.write({"closing_move_id": False})
+            mine.create({"pan_be_vat_return_id": vat_return.id})
 
     def test_two_people_make_the_same_return(self):
         """The constraint did not see the other one yet; the database does"""

@@ -405,6 +405,10 @@ class VatReturn(models.Model):
 
     # What the buttons keep: not for an import or a form that sends it along
     _OURS = {
+        "name",
+        "date_from",
+        "date_to",
+        "deadline",
         "state",
         "replaces_id",
         "replaced_by_ids",
@@ -412,6 +416,7 @@ class VatReturn(models.Model):
         "closing_move_id",
         "lock_date_before",
         "current_item_ids",
+        "taken_back_ids",
         "open_when_closed",
         "xml_file",
         "xml_name",

@@ -894,6 +894,11 @@ msgid "Reversal of %s"
 msgstr "Extourne de %s"
 
 #. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__taken_back_ids
+msgid "Reversed Closing Entries"
+msgstr "Écritures de clôture extournées"
+
+#. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr ""
@@ -1017,6 +1022,16 @@ msgstr "Il manque une déclaration entre %(last)s et %(this)s."
 
 #. module: pan_l10n_be_books
 #. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
+"This also locks the period of %s, with a return of its own that is not "
+"closed."
+msgstr ""
+"Ceci verrouille aussi la période de %s, dont la propre déclaration n'est pas"
+" encore clôturée."
+
+#. module: pan_l10n_be_books
+#. odoo-python
 #: code:addons/pan_l10n_be_books/models/account_move.py:0
 msgid ""
 "This is the closing entry of VAT return %s. Set that return to draft "
@@ -1069,6 +1084,7 @@ msgstr "Mettre à jour"
 
 #. module: pan_l10n_be_books
 #. odoo-python
+#: code:addons/pan_l10n_be_books/models/account_move.py:0
 #: code:addons/pan_l10n_be_books/models/vat_return.py:0
 msgid "Use the buttons of the return."
 msgstr "Utilisez les boutons de la déclaration."

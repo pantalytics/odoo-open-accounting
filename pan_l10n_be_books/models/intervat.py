@@ -201,7 +201,12 @@ class VatReturn(models.Model):
         )
 
     def _check_xml(self):
-        errors = schema_errors(base64.b64decode(self.xml_file))
+        try:
+            errors = schema_errors(base64.b64decode(self.xml_file))
+        except (etree.XMLSyntaxError, etree.XMLSchemaParseError) as error:
+            # A file in the folder that is no schema: that says nothing about the return
+            self.write({"xml_check": "not_checked", "xml_errors": str(error)})
+            return
         self.xml_check = (
             "not_checked" if errors is None else "invalid" if errors else "valid"
         )
