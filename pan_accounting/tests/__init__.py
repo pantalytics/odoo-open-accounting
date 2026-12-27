@@ -18,6 +18,7 @@ from . import (
     test_prepare,
     test_random_bank,
     test_random_books,
+    test_reminder_mail,
     test_reports,
     test_upgrade,
 )

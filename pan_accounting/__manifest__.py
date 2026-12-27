@@ -3,7 +3,7 @@
 {
     "name": "Accounting",
     "summary": "Bank reconciliation, statement import, financial reports, assets, follow-up, payment orders and budgets for Odoo Community",
-    "version": "19.0.1.6.0",
+    "version": "19.0.1.7.0",
     "category": "Accounting/Accounting",
     "author": "Pantalytics",
     "website": "https://github.com/pantalytics/odoo-open-accounting",
@@ -42,6 +42,7 @@
         "views/menus.xml",
         "views/account_move_views.xml",
         "views/labels.xml",
+        "views/credit_control_views.xml",
         "views/account_statement_import_views.xml",
     ],
     "assets": {

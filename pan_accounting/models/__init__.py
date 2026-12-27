@@ -18,6 +18,7 @@ from . import (
     mis_report,
     mis_report_instance_period,
     registered_payment,
+    reminder_mail,
     report_wizards,
     res_company,
 )
