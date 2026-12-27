@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <template
+        id="report_invoice_document"
+        inherit_id="account.report_invoice_document"
+    >
+        <xpath expr="//p[@name='payment_communication']/.." position="before">
+            <t t-set="pan_collections" t-value="o._pan_collection_texts()" />
+            <div t-if="pan_collections" class="mb-3" name="pan_collections">
+                <p t-foreach="pan_collections" t-as="text" t-out="text" />
+            </div>
+        </xpath>
+        <!-- Who pays by itself as well pays twice -->
+        <xpath expr="//p[@name='payment_communication']" position="attributes">
+            <attribute name="t-if">not pan_collections</attribute>
+        </xpath>
+        <xpath expr="//t[@t-set='show_qr']" position="attributes">
+            <attribute
+                name="t-value"
+            >o.display_qr_code and o.amount_residual and not pan_collections</attribute>
+        </xpath>
+    </template>
+</odoo>

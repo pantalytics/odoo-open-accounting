@@ -1,0 +1,15 @@
+from . import (
+    account_bank_statement_line,
+    account_banking_mandate,
+    account_journal,
+    account_move,
+    account_payment,
+    account_payment_line,
+    account_payment_method_line,
+    account_payment_order,
+    account_statement_import_camt_parser,
+    arrange,
+    payment_return,
+    res_company,
+    res_partner,
+)
