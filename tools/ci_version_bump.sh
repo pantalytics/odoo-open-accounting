@@ -12,7 +12,8 @@ for module in pan_accounting_prepare pan_accounting pan_l10n_nl_books pan_l10n_n
   pan_accounting_direct_debit pan_accounting_currency_revaluation pan_accounting_consolidation \
   pan_accounting_oss pan_l10n_nl_kor pan_accounting_three_way_match \
   pan_accounting_tax_closing pan_l10n_nl_tax_closing pan_l10n_nl_vat_group \
-  pan_accounting_year_end pan_accounting_partner_statement pan_accounting_asset_change; do
+  pan_accounting_year_end pan_accounting_partner_statement pan_accounting_asset_change \
+  pan_accounting_budget_analytic pan_accounting_budget_purchase pan_accounting_budget_financial; do
   git diff --quiet "$base" -- "$module" && { echo "$module unchanged."; continue; }
   new="$(ver < "$module/__manifest__.py")"
   old="$(git show "$base:$module/__manifest__.py" 2>/dev/null | ver 2>/dev/null || echo none)"
