@@ -355,8 +355,8 @@ class TestVatGroup(DutchBooksCommon):
                 )
             ]
 
-        abroad = self._create_company(
-            name="Abroad", country_id=self.env.ref("base.us").id
+        abroad = self.env["res.company"].create(
+            {"name": "Abroad", "country_id": self.env.ref("base.us").id}
         )
         for company in (self.works, self.main, abroad):
             with self.assertRaises(ValidationError), self.cr.savepoint():
