@@ -19,7 +19,7 @@
         </record>
         <record id="menu_pan_year_report" model="ir.ui.menu" forcecreate="0">
             <field name="name">Year-End Reports</field>
-            <field name="parent_id" eval="ref('pan_accounting.menu_ledgers', raise_if_not_found=False) or ref('account.menu_finance_reports')" />
+            <field name="parent_id" ref="account.account_reports_legal_statements_menu" />
             <field name="action" ref="pan_year_report_action" />
             <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
             <field name="sequence">90</field>
