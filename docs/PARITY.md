@@ -54,6 +54,7 @@ that exists for 19.0 and works with this app, but is not installed by it.
 | General ledger, trial balance, journals, open items, aged balances | there | `account_financial_report` |
 | VAT report | there | `account_financial_report`, amounts per tax |
 | Tax return with grids, periods | partly | Netherlands: `pan_l10n_nl_books`. Belgium: `pan_l10n_be_books`. Other countries: amounts per tax and a closing entry, no form |
+| Return per company in a database with several countries | there | Dutch, Belgian and other companies next to each other, each with its own return, closing entry and lock date |
 | Closing entry, tax lock date, debt to the tax office | there | Netherlands: `pan_l10n_nl_tax_closing`. Belgium: with the return. Other countries: `pan_accounting_tax_closing` |
 | Filing a return from Odoo | missing | The Dutch return is typed over, the Belgian one is a file for Intervat. Digipoort needs a certificate |
 | OSS return: per country, corrections, payment | there | `pan_accounting_oss`. Union scheme only, a list to type over |
@@ -74,7 +75,7 @@ that exists for 19.0 and works with this app, but is not installed by it.
 | Consolidation | there | With one currency the reports add up. With more: `pan_accounting_consolidation`, with eliminations and the translation difference. No ownership percentage |
 | Annual accounts for the chamber of commerce, Silverfin | not doing | Belgium, and a service of another vendor |
 | Year-end file for the accountant | there | `pan_accounting_year_end`: PDF and Excel |
-| Automatic returns checklist | there | `pan_accounting_year_end`: Tax Returns Due, and a checklist per closing |
+| Automatic returns checklist | there | `pan_accounting_year_end`: Tax Returns Due, and a checklist per closing. The Belgian VAT return and listings are on it; a listing is marked as filed by hand |
 
 ## Closing and control
 
@@ -97,8 +98,9 @@ that exists for 19.0 and works with this app, but is not installed by it.
 
 ## Decisions
 
-1. **Small modules, none of them installed by `pan_accounting`.** A company without a
-   loan sees no menu for loans. An upgrade of `pan_accounting` changes nothing for who has it.
+1. **Small modules, and few that come by themselves.** A new install of `pan_accounting` brings Loans, Automatic
+   Transfers, Fiscal Categories and the statements along; the others are installed apart. An upgrade of
+   `pan_accounting` installs none of them.
 2. **OCA where it is good for 19.0.** Used: start and end dates on the line, online bank
    statements with Ponto and GoCardless. There is no loan, spread, cutoff, transfer or fiscal
    category for 19.0.
@@ -145,7 +147,8 @@ that exists for 19.0 and works with this app, but is not installed by it.
 14. **A return is corrected in the return.** The entry that closes a VAT return, an OSS return or a
    currency revaluation goes back with its own record, not by itself.
 15. **One closing per country.** A company with the Dutch or the Belgian return closes with that
-   return. `pan_accounting_tax_closing` is for the other countries.
+   return. `pan_accounting_tax_closing` is for the other countries, also for a foreign VAT
+   number of such a company.
 16. **OSS: a correction is the difference** between what the books say now about a quarter and what
    was reported about it. The rates come from the European Commission's database and need a look
    when a country changes its rate.
@@ -164,9 +167,25 @@ that exists for 19.0 and works with this app, but is not installed by it.
 
 | Module | What was wrong |
 |---|---|
+| `mis_builder` | A branch got an empty report. A column over a fiscal year's end left out part of the earlier results. The items behind a figure did not add up to it. "Last fiscal year" stepped by calendar years. A filter also went to budget columns, which do not have the field |
+| `account_fiscal_year` | Read-only and invoicing users got an error on the reports, and a branch did not see its parent's fiscal years |
+| `account_financial_report` | The trial balance of a branch had no opening balances, and its open items were empty. The VAT report left out taxes without a tag. The ledgers asked for both dates |
+| `account_budget_oca` | A budget on an analytic account outside the first plan stayed at zero, and drafts showed in the details |
+| `account_statement_import_sheet_file` | Amounts were read wrong by the separators (1234.56 became 123456, "(12,00)" plus 12). The newest transaction first gave the wrong balances. A UTF-8 file with one € in it was read as Windows-1252. The column names were read as a transaction. Debit and Credit had their names the wrong way round |
+| `account_statement_import_camt` | With two bank accounts in one file, everything went to the last one. A batch without amounts was booked once per payment, for the whole amount each. Of half a file it booked the half |
+| `account_statement_import_file` | Another download or another language booked the same transactions again. A part of an account number was enough to find a journal, and a dash matched the first one, in any company |
+| `account_payment_batch_oca` | Add to Payment Order took a bill that was in payment, in draft or cancelled, was not on a bill without a payment method, and put our own bank account on a vendor's credit note. A line kept the amount of the day it was added. A second click on an old screen made the file again |
+| `account_credit_control` | It ignored No Follow-Up, customers with manual reminders and payments not matched yet. A reminder asked for the amount of the day it was made, and also went out for an invoice in draft. One whose email failed counted as sent |
+| `account_lock_date_update` | Update wrote every lock date, so Community made the exceptions anew |
+| `account_asset_management` | Depreciation of a locked period moved to the first open day without a word. A bill posted from the list made no asset, and a credit note left the draft one. With pro rata the first month from the 1st was another amount. Removing an asset left its salvage value on the asset account, and could be done twice. Delete/Reverse Move failed on a draft and with the audit trail. An asset of a branch with the journal of its parent could not post. An early removal counts the days an asset was on hold. The Excel report has the value before a change |
+| `account_reconcile_oca` | A customer who pays too much: Reconcile stayed grey. Dropping a foreign invoice left its exchange difference behind. A text like "1" paid the invoice with that digit in its number. An invoice paid twice in one file stopped the import. Rules for amounts between two values, and for a percentage, booked the wrong amount. A call to Reconcile with nothing to match is refused now; `pan_book_on_account(account_id, label)` books a line on an account |
+| `account_payment_base_oca` | Not installable once a used payment method had lost its journal |
+| `account_payment_sepa_direct_debit` | No first collection (FRST), and no notice to the bank of another IBAN. The day of the last collection was that of the file. Cancelling an uploaded order left the mandate expired or collected |
+| `account_payment_mandate` | The first valid mandate was taken, also one that had ended. An invoice could not be saved as long as the customer had not signed |
+| `account_payment_return` | The fee was taken off the bank twice. Matching looked in all companies, and booked a line for another amount than the collection |
+| `mis_builder_budget` | A month that was cut by the start of a period counted twice in a balance, a balance started at nothing, and every employee could read the budgets |
 | `account_statement_import_qif` | 75,46 became 7,546, always the month first, no import on a journal without its own currency. `pan_accounting` reads QIF itself |
 | `account_netting` | Foreign invoices were netted at the rates of the invoices, so the wrong amount stayed open |
-| `account_asset_management` | An early removal counts the days an asset was on hold. The Excel report has the value before a change |
 | `partner_statement` | A contact person gets an empty statement, branches are left out, and the words are in the language of the user instead of the customer |
 | `intrastat_product` | Counts every credit note as a new delivery, crashes on an invalid VAT number, a customer in Great Britain or a missing transport mode, and cuts supplementary units to whole numbers |
 | `l10n_nl_tax_statement` | A return of several companies depends on the companies that the user has selected |

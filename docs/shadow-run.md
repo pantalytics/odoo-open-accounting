@@ -25,7 +25,7 @@ them, and **Reset to draft** unlinks them again.
 
 ## Each period
 
-1. Open Invoicing > Reporting > Netherlands > VAT returns and ICP, press New,
+1. Open Reporting > Taxes & Fiscal > VAT returns and ICP, press New,
    check the dates (the last period that is over), press **Update**.
 2. Open the tab **Compare with Odoo** and press **Compare with Odoo**. You get
    one row per amount of the return (turnover and VAT for each rubriek, 1a to

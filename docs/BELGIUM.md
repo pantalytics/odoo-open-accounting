@@ -35,6 +35,10 @@ What `pan_l10n_be_books` does, why, and what nobody has proven yet. Sources were
   kept on the return. Returns close in order of period: a later one takes over what an earlier
   one left below zero. The closing entry goes back with the return only. VAT for the One Stop
   Shop (`l10n_eu_oss`) stays on its account: that is another return.
+- **One closing.** `pan_accounting_tax_closing` does not run next to this return: a Belgian company has no Tax
+  Closings, and the server refuses one. For a period that was closed there before this app came:
+  reset that closing, delete it, and close the period with the return. The tax lock date stays.
+- **Two people at once**: the second one who closes or corrects a period waits, and sees what the first did.
 - **Back to draft** works on the last closed return that is not filed. The closing entry is
   cancelled, or reversed when its journal is hashed, and the lock date goes back. A return
   marked as filed by mistake, or refused by Intervat, goes back with Not Filed as long as it has
@@ -58,7 +62,7 @@ What `pan_l10n_be_books` does, why, and what nobody has proven yet. Sources were
   were filed on time is for the person to know. What is not refunded goes to the provision
   account at the FPS (4118), never to the next return: that entry is not made here.
 - **Companies**: a branch without a VAT number of its own, or with that of its company, is on
-  the return of the company. One with its own number files itself. The lock date of its
+  the return of the company. One with its own number files itself; a "/" as VAT number is none. The lock date of its
   company holds for it too, as Odoo has it: close such a branch first, the company says so. A company with another
   fiscal country than Belgium files no return here, so a Dutch and a Belgian company in one
   database each keep their own.
@@ -71,13 +75,27 @@ What `pan_l10n_be_books` does, why, and what nobody has proven yet. Sources were
 - **Intra-Community listing**: from the button on the return, for the same period. The return
   compares its total with grids 44 and 46 less 48, and names customers without a valid VAT
   number of another EU country. Those stop the file, not the return.
-- **Annual client listing**: Reporting > Belgium. Belgian customers above 250 euros a year.
+- **Annual client listing**: Reporting > Taxes & Fiscal. Belgian customers above 250 euros a year.
   Exactly 250 is not listed; sources do not agree on that.
 - Its XML is checked with the schemas that OCA ships, but these import two files that OCA does
   not have: `IntervatInputCommon_v0_9.xsd` and `IntervatIsoTypes_v0_9.xsd`. A person puts them in
   `l10n_be_vat_reports/reports`; until then the files are made without that check.
 - A credit note on an earlier period counts in the period of the credit note. The schema has
   a `CorrectingPeriod` for it, which is not used yet.
+
+## Returns that are due, and the end of the year
+
+With `pan_accounting_year_end`:
+
+- Tax Returns Due and the closing checklist have the VAT return of every month or quarter, the
+  intra-Community listing of a period with such supplies, and the annual client listing before 31 March when a
+  Belgian customer is above the minimum.
+- The return is done when it is marked as filed, not when it is closed. Nothing records that a listing was
+  filed at Intervat: press **Mark as Filed** on its line.
+- The deadline of the intra-Community listing is that of the return. The dates of both listings come from
+  secondary sources.
+- The sheet that puts the turnover next to the VAT returns is for Dutch companies only. A Belgian company
+  gets revenue per account and turnover per tax.
 
 ## Checks
 
@@ -87,10 +105,20 @@ half of 81 to 85 and Accountable 21%: we warn at 21%. The checks of grid 00, and
 and 57 without an amount, are warnings that Accountable describes. All of them are for the
 person to judge, none stops the closing.
 
-**Bank files:** an account or currency in a CODA file that no bank journal has is skipped by
-name when another one of the file is known. A file with several accounts can be imported from
-the card of any of them. The general import messages come from `pan_accounting`,
-which has no French translation yet and shows bare amounts and dates in some of them.
+## Bank files
+
+A CODA file goes the way of every bank file:
+
+- The journal is the one with the whole account number, in the currency of the statement and in the current
+  company. A Belgian number without IBAN is found when its check number is right.
+- An account that is in the file and not in the books of this company is skipped by name, also when it is in
+  those of another company that is ticked: import the file again there. When nothing is left, the file is
+  refused with the reason.
+- Two journals with the same number: start from the card of the right one. One statement without a number between
+  others that have one: the file is refused, and the statement is named.
+- A file with several accounts can be imported from the card of any of them.
+- The general import messages come from `pan_accounting`, which has no French translation yet and
+  shows bare amounts and dates in some of them.
 
 ## Scenarios
 
@@ -130,8 +158,8 @@ Ids as in [SCENARIOS.md](SCENARIOS.md); all are unit tests of `pan_l10n_be_books
 
 ## A part for both countries
 
-Nothing is shared yet, and `pan_l10n_nl_books` is as it was. The two modules do the same in
-these places, and a third country would too. Then they belong in a module of their own,
+Little is shared yet: the list of returns that are due, and the rule that one return closes a
+company ([COUNTRY-RETURNS.md](COUNTRY-RETURNS.md)). The two modules do the same in these places, and a third country would too. Then they belong in a module of their own,
 `pan_account_vat_return`, with the grids, the rules and the file left to the country:
 
 | Part | Netherlands | Belgium |
@@ -140,7 +168,8 @@ these places, and a third country would too. Then they belong in a module of the
 | "Entries changed. Press Update." and changed after closing | `up_to_date.py` | `vat_return.py`, `checks.py` |
 | Asking before closing what is open | `wizards/vat_confirm.py` | `wizards/vat_confirm.py` |
 | Tying entries to a return, lock date | OCA's `l10n_nl_tax_statement` | `vat_return.py`, `closing.py` |
-| Closing entry, correction | not there | `closing.py` |
+| Closing entry | `pan_l10n_nl_tax_closing`, on `pan_accounting_tax_closing` | `closing.py` |
+| Return that corrects a filed one | not there | `closing.py` |
 
 The Dutch module ties entries with a normal write, and Odoo then marks each as changed by
 hand (`is_manually_modified`). Belgium does it in one statement, which leaves them alone.

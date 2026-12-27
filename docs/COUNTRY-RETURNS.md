@@ -1,6 +1,28 @@
 # A VAT return for another country: what can be used again
 
-Read from the code on 27 December 2026. Nothing was built for this.
+Read from the code on 27 December 2026. The return itself is not built. What a new one can use
+already is under "What is there".
+
+## What is there
+
+- **The closing entry.** `pan_accounting_tax_closing` closes a VAT period for any country: VAT accounts to one
+  amount, tax lock date, debt to the tax office. It has amounts per account, no form with grids.
+- **It stays away from a company that has a return of its country.** `res.company._pan_country_returns()` says
+  which: `{country code: (model of the return, its menu)}`. Belgium is in it, `pan_l10n_nl_tax_closing` adds the
+  Netherlands, and a new return adds its own line there. It counts per company, when the app of the return is
+  installed and the chart has tax grids of that country. A company with another chart, or with a foreign VAT
+  number, keeps the tax closing for what the return does not do.
+- **A return can use that entry.** `env["pan.tax.closing"]._pan_close(companies, date_from, date_to, amount=None,
+  date_due=None)`: the first company files and pays, `amount` is what was filed (None: as booked), and the same
+  call again books what changed. A return that knows its own items links to `pan.tax.closing` and overrides
+  `_pan_by_return()` and `_pan_domain()`; `pan_l10n_nl_tax_closing` is the example. The Belgian return makes its
+  own entry.
+- **The list of returns that are due.** `res.company._pan_returns(date_from, date_to)` of
+  `pan_accounting_year_end` gives the rows of Tax Returns Due and of the closing checklist. A return adds its
+  rows there, with its deadline and whether it is filed. What has no record here, such as the Belgian listings,
+  gets a `mark`: then the user presses Mark as Filed, kept in `pan.return.filed`.
+
+## What to do for the return
 
 The Dutch return sits on OCA's `l10n_nl_tax_statement`, whose model is Dutch: rubrieken in
 code, columns `omzet` and `btw`. Released users have returns in it, so it stays. Another country
