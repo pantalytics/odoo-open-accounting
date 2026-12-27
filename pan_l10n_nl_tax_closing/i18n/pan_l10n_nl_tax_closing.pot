@@ -1,0 +1,90 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_l10n_nl_tax_closing
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 06:33+0000\n"
+"PO-Revision-Date: 2026-12-27 06:33+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_l10n_nl_vat_statement__pan_closing_due
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_tax_closing.view_l10n_nl_vat_statement_form
+msgid "Amount Due"
+msgstr ""
+
+#. module: pan_l10n_nl_tax_closing
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_tax_closing.view_l10n_nl_vat_statement_form
+msgid "Closing Entry"
+msgstr ""
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model,name:pan_l10n_nl_tax_closing.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_l10n_nl_vat_statement__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_pan_tax_closing__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_res_company__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_l10n_nl_vat_statement__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_pan_tax_closing__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_res_company__id
+msgid "ID"
+msgstr ""
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model.fields,help:pan_l10n_nl_tax_closing.field_l10n_nl_vat_statement__pan_closing_due
+msgid "Negative is to reclaim."
+msgstr ""
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model,name:pan_l10n_nl_tax_closing.model_l10n_nl_vat_statement
+msgid "Netherlands Vat Statement"
+msgstr ""
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_l10n_nl_vat_statement__pan_closing_ids
+msgid "Pan Closing"
+msgstr ""
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_l10n_nl_vat_statement__pan_closing_posted
+msgid "Pan Closing Posted"
+msgstr ""
+
+#. module: pan_l10n_nl_tax_closing
+#. odoo-python
+#: code:addons/pan_l10n_nl_tax_closing/models/l10n_nl_vat_statement.py:0
+msgid "Post the return first."
+msgstr ""
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model,name:pan_l10n_nl_tax_closing.model_pan_tax_closing
+msgid "Tax Closing"
+msgstr ""
+
+#. module: pan_l10n_nl_tax_closing
+#. odoo-python
+#: code:addons/pan_l10n_nl_tax_closing/models/l10n_nl_vat_statement.py:0
+msgid ""
+"The VAT accounts say %(booked)s for the entries on this return, the return "
+"says %(total)s. As long as they differ there is no closing entry."
+msgstr ""
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_pan_tax_closing__pan_nl_statement_id
+msgid "VAT Return"
+msgstr ""

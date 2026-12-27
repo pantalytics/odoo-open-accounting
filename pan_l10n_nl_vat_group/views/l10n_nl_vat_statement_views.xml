@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="view_l10n_nl_vat_statement_form" model="ir.ui.view">
+        <field name="name">l10n.nl.vat.statement.form.vat.group</field>
+        <field name="model">l10n.nl.vat.statement</field>
+        <field name="inherit_id" ref="pan_l10n_nl_books.view_l10n_nl_vat_statement_form" />
+        <field name="arch" type="xml">
+            <field name="multicompany_fiscal_unit" position="attributes">
+                <attribute name="invisible">pan_vat_group_id or not display_multicompany_fiscal_unit</attribute>
+            </field>
+            <field name="fiscal_unit_company_ids" position="attributes">
+                <attribute name="readonly">pan_vat_group_id or state in ['posted','final']</attribute>
+            </field>
+            <field name="multicompany_fiscal_unit" position="before">
+                <field name="pan_vat_group_id" invisible="not pan_vat_group_id" />
+                <field name="pan_vat_group_number" invisible="not pan_vat_group_number" />
+            </field>
+        </field>
+    </record>
+</odoo>

@@ -116,7 +116,7 @@ class VatStatement(models.Model):
     )
     def _compute_pan_check_messages(self):
         for statement in self:
-            messages = statement._pan_checks()
+            messages = statement._pan_checks_for_all()
             text = "\n".join(f"- {m}" for m in messages)
             if statement.state != "draft" and statement.pan_open_when_posted:
                 text = statement.pan_open_when_posted
@@ -126,11 +126,11 @@ class VatStatement(models.Model):
     # ICP ---------------------------------------------------------------------
 
     def _pan_icp_values(self):
-        """Group the statement's 3b journal items per customer."""
+        """Group the statement's 3b journal items per customer, and per company of a
+        fiscal unit: that has one return, but each company its own ICP declaration."""
         self.ensure_one()
         per_partner = {}
-        move_lines = self._get_all_statement_move_lines().sudo()
-        for line in move_lines.filtered(lambda ml: ml.company_id == self.company_id):
+        for line in self._get_all_statement_move_lines().sudo():
             kinds = {filing.icp_kind(tag.name) for tag in line.tax_tag_ids} - {None}
             if not kinds:
                 continue
@@ -142,10 +142,12 @@ class VatStatement(models.Model):
                 amount = line.company_currency_id._convert(
                     amount, self.currency_id, self.company_id, line.date
                 )
+            company = self._pan_vat_number_company(line.company_id)
             vals = per_partner.setdefault(
-                partner.id,
+                (company, partner.id),
                 {
                     "statement_id": self.id,
+                    "company_id": company.id,
                     "partner_id": partner.id or False,
                     "country_code": partner.country_id.code or False,
                     "vat": filing.vat_number(partner),
@@ -289,6 +291,13 @@ class VatStatement(models.Model):
                     r3b=formatLang(self.env, line_3b.omzet),
                 )
             )
+        for company in self.pan_icp_line_ids.company_id.sudo():
+            if not company.vat:
+                messages.append(
+                    self.env._(
+                        "%s has no VAT number for its ICP declaration.", company.name
+                    )
+                )
         europe = self.env.ref("base.europe").country_ids.mapped("code")
         for icp in self.pan_icp_line_ids:
             name = icp.partner_id.display_name or self.env._("(no customer)")
@@ -464,7 +473,7 @@ class VatStatement(models.Model):
             )
         return items.search(
             period
-            & Domain("company_id", "in", self._get_company_ids_full_list())
+            & self._pan_company_domain()
             & Domain("parent_state", "=", "posted")
             & Domain("l10n_nl_vat_statement_id", "in", [False, *self.ids])
             & Domain("tax_ids", "=", False)

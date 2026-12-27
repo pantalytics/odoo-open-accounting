@@ -26,3 +26,8 @@ class PanTaxClosing(models.Model):
         if self.pan_nl_statement_id:
             return Domain("id", "in", self.pan_nl_statement_id._pan_vat_items().ids)
         return super()._pan_domain()
+
+    def _pan_last_day(self, company):
+        if self.pan_nl_statement_id:
+            return self.pan_nl_statement_id._pan_last_day(company)
+        return super()._pan_last_day(company)

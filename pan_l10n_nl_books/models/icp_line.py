@@ -10,10 +10,19 @@ class PanL10nNlIcpLine(models.Model):
 
     _name = "pan.l10n.nl.icp.line"
     _description = "ICP declaration line"
-    _order = "country_code, vat, id"
+    _order = "company_id, country_code, vat, id"
 
     statement_id = fields.Many2one(
         "l10n.nl.vat.statement", required=True, ondelete="cascade", index=True
+    )
+    company_id = fields.Many2one(
+        "res.company",
+        readonly=True,
+        help="In a fiscal unit each company files its own ICP declaration, with its own "
+        "VAT number.",
+    )
+    company_vat = fields.Char(
+        string="Company VAT number", related="company_id.vat", related_sudo=True
     )
     partner_id = fields.Many2one("res.partner", string="Customer", readonly=True)
     country_code = fields.Char(readonly=True)

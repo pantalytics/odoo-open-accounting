@@ -1,0 +1,539 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_tax_closing
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 06:33+0000\n"
+"PO-Revision-Date: 2026-12-27 06:33+0000\n"
+"Last-Translator: \n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
+msgid "%(company)s: %(first)s - %(last)s"
+msgstr "%(company)s: %(first)s - %(last)s"
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/account_move.py:0
+msgid "%(entry)s belongs to %(closing)s. Reset that to draft."
+msgstr "%(entry)s hoort bij %(closing)s. Zet die terug naar concept."
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
+msgid "%s has another currency."
+msgstr "%s heeft een andere valuta."
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
+msgid "%s is matched with this closing. Undo that first."
+msgstr "%s is afgeletterd met deze afsluiting. Maak dat eerst ongedaan."
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
+msgid "%s is posted for other companies."
+msgstr "%s is geboekt voor andere bedrijven."
+
+#. module: pan_accounting_tax_closing
+#: model_terms:ir.ui.view,arch_db:pan_accounting_tax_closing.view_move_form
+msgid "<span class=\"o_stat_text\">Tax Closing</span>"
+msgstr "<span class=\"o_stat_text\">Btw-afsluiting</span>"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing_line__account_id
+msgid "Account"
+msgstr "Rekening"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_res_company__pan_tax_group_account_id
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_res_config_settings__pan_tax_group_account_id
+msgid "Account between VAT Group Members"
+msgstr "Rekening tussen leden van de fiscale eenheid"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__line_ids
+#: model_terms:ir.ui.view,arch_db:pan_accounting_tax_closing.view_pan_tax_closing_form
+msgid "Accounts"
+msgstr "Rekeningen"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__amount_due
+msgid "Amount Due"
+msgstr "Openstaand bedrag"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_attachment_count
+msgid "Attachment Count"
+msgstr "Aantal bijlagen"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing_line__balance
+msgid "Balance"
+msgstr "Saldo"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__by_return
+msgid "By Return"
+msgstr "Via aangifte"
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
+msgid "Choose the Tax Rounding Account under Settings > Accounting."
+msgstr ""
+"Kies de rekening voor afrondingsverschillen onder Instellingen > "
+"Boekhouding."
+
+#. module: pan_accounting_tax_closing
+#: model_terms:ir.actions.act_window,help:pan_accounting_tax_closing.action_pan_tax_closing
+msgid "Close a tax period"
+msgstr "Sluit een btw-periode af"
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
+msgid "Close the period from %s first."
+msgstr "Sluit eerst de periode vanaf %s af."
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing_line__closing_id
+msgid "Closing"
+msgstr "Afsluiting"
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
+msgid "Closing Entries"
+msgstr "Afsluitboekingen"
+
+#. module: pan_accounting_tax_closing
+#: model_terms:ir.ui.view,arch_db:pan_accounting_tax_closing.res_config_settings_view_form
+msgid "Closing Entry"
+msgstr "Afsluitboeking"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model,name:pan_accounting_tax_closing.model_res_company
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__company_ids
+msgid "Companies"
+msgstr "Bedrijven"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__company_id
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing_line__company_id
+msgid "Company"
+msgstr "Bedrijf"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model,name:pan_accounting_tax_closing.model_res_config_settings
+msgid "Config Settings"
+msgstr "Configuratie-instellingen"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__country_id
+msgid "Country"
+msgstr "Land"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing_line__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__create_date
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing_line__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__currency_id
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing_line__currency_id
+msgid "Currency"
+msgstr "Valuta"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__display_name
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_res_company__display_name
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields.selection,name:pan_accounting_tax_closing.selection__pan_tax_closing__state__draft
+msgid "Draft"
+msgstr "Concept"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__date_due
+msgid "Due Date"
+msgstr "Vervaldatum"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__move_ids
+#: model_terms:ir.ui.view,arch_db:pan_accounting_tax_closing.view_pan_tax_closing_form
+msgid "Entries"
+msgstr "Boekingen"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__amount_filed
+msgid "Filed Amount"
+msgstr "Aangegeven bedrag"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__is_rounded
+msgid "Filed in Whole Units"
+msgstr "Aangegeven in hele bedragen"
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
+msgid "Fill in the Tax Payable Account and the Tax Receivable Account."
+msgstr ""
+"Vul de rekening voor te betalen btw en de rekening voor te vorderen btw in."
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__date_from
+msgid "From"
+msgstr "Van"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_account_move__id
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__id
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing_line__id
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_res_company__id
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_res_config_settings__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,help:pan_accounting_tax_closing.field_pan_tax_closing__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,help:pan_accounting_tax_closing.field_pan_tax_closing__message_has_error
+#: model:ir.model.fields,help:pan_accounting_tax_closing.field_pan_tax_closing__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__journal_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_tax_closing.res_config_settings_view_form
+msgid "Journal"
+msgstr "Dagboek"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model,name:pan_accounting_tax_closing.model_account_move
+msgid "Journal Entry"
+msgstr "Boeking"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing_line__kind
+msgid "Kind"
+msgstr "Soort"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing_line__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__write_date
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing_line__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields.selection,name:pan_accounting_tax_closing.selection__pan_tax_closing_line__kind__member
+msgid "Member of the VAT Group"
+msgstr "Lid van de fiscale eenheid"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__move_count
+msgid "Move Count"
+msgstr "Aantal boekingen"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,help:pan_accounting_tax_closing.field_pan_tax_closing__amount_total
+msgid "Negative is to reclaim."
+msgstr "Negatief is terug te vragen."
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,help:pan_accounting_tax_closing.field_pan_tax_closing__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,help:pan_accounting_tax_closing.field_pan_tax_closing__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields.selection,name:pan_accounting_tax_closing.selection__pan_tax_closing_line__kind__advance
+msgid "Paid in Advance"
+msgstr "Vooruitbetaald"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing_line__partner_id
+msgid "Partner"
+msgstr "Relatie"
+
+#. module: pan_accounting_tax_closing
+#: model_terms:ir.ui.view,arch_db:pan_accounting_tax_closing.view_pan_tax_closing_form
+msgid "Period"
+msgstr "Periode"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,help:pan_accounting_tax_closing.field_pan_tax_closing__amount_booked
+#: model:ir.model.fields,help:pan_accounting_tax_closing.field_pan_tax_closing__amount_filed
+msgid "Positive is to pay, negative is to reclaim."
+msgstr "Positief is te betalen, negatief is terug te vragen."
+
+#. module: pan_accounting_tax_closing
+#: model_terms:ir.ui.view,arch_db:pan_accounting_tax_closing.view_pan_tax_closing_form
+msgid "Post"
+msgstr "Boeken"
+
+#. module: pan_accounting_tax_closing
+#: model_terms:ir.ui.view,arch_db:pan_accounting_tax_closing.view_pan_tax_closing_form
+msgid "Post Changes"
+msgstr "Wijzigingen boeken"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields.selection,name:pan_accounting_tax_closing.selection__pan_tax_closing__state__posted
+msgid "Posted"
+msgstr "Geboekt"
+
+#. module: pan_accounting_tax_closing
+#: model_terms:ir.ui.view,arch_db:pan_accounting_tax_closing.res_config_settings_view_form
+msgid "Receivable or payable account"
+msgstr "Debiteuren- of crediteurenrekening"
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
+msgid "Reset %s to draft first."
+msgstr "Zet eerst %s terug naar concept."
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
+msgid "Reset the closing to draft to change it."
+msgstr "Zet de afsluiting terug naar concept om deze te wijzigen."
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
+msgid "Reset the closing to draft to delete it."
+msgstr "Zet de afsluiting terug naar concept om deze te verwijderen."
+
+#. module: pan_accounting_tax_closing
+#: model_terms:ir.ui.view,arch_db:pan_accounting_tax_closing.view_pan_tax_closing_form
+msgid "Reset to Draft"
+msgstr "Terugzetten naar concept"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields.selection,name:pan_accounting_tax_closing.selection__pan_tax_closing_line__kind__rounding
+msgid "Rounding"
+msgstr "Afronding"
+
+#. module: pan_accounting_tax_closing
+#: model_terms:ir.ui.view,arch_db:pan_accounting_tax_closing.res_config_settings_view_form
+msgid "Rounding Account"
+msgstr "Rekening afrondingsverschillen"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__state
+msgid "State"
+msgstr "Status"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model,name:pan_accounting_tax_closing.model_pan_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_account_bank_statement_line__pan_tax_closing_id
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_account_move__pan_tax_closing_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_tax_closing.res_config_settings_view_form
+msgid "Tax Closing"
+msgstr "Btw-afsluiting"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_res_company__pan_tax_closing_journal_id
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_res_config_settings__pan_tax_closing_journal_id
+msgid "Tax Closing Journal"
+msgstr "Dagboek btw-afsluiting"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model,name:pan_accounting_tax_closing.model_pan_tax_closing_line
+msgid "Tax Closing Line"
+msgstr "Regel btw-afsluiting"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.actions.act_window,name:pan_accounting_tax_closing.action_pan_tax_closing
+#: model:ir.ui.menu,name:pan_accounting_tax_closing.menu_pan_tax_closing
+msgid "Tax Closings"
+msgstr "Btw-afsluitingen"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing_line__tax_group_id
+msgid "Tax Group"
+msgstr "Btw-groep"
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
+msgid "Tax Groups"
+msgstr "Btw-groepen"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__partner_id
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_res_company__pan_tax_office_id
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_res_config_settings__pan_tax_office_id
+msgid "Tax Office"
+msgstr "Belastingdienst"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_res_company__pan_tax_rounding_account_id
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_res_config_settings__pan_tax_rounding_account_id
+msgid "Tax Rounding Account"
+msgstr "Rekening afrondingsverschillen btw"
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
+msgid ""
+"The books say %(booked)s and the return %(filed)s. That is more than "
+"rounding."
+msgstr ""
+"Volgens de boekhouding is het %(booked)s en volgens de aangifte %(filed)s. "
+"Dat is meer dan een afrondingsverschil."
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.constraint,message:pan_accounting_tax_closing.constraint_pan_tax_closing_dates
+msgid "The last day is before the first day."
+msgstr "De laatste dag ligt voor de eerste dag."
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
+msgid "There is a closing already: %s."
+msgstr "Er is al een afsluiting: %s."
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
+msgid ""
+"This return is also of %s. Ask somebody who has access to all companies on "
+"it."
+msgstr ""
+"Deze aangifte is ook van %s. Vraag iemand die toegang heeft tot alle "
+"bedrijven op de aangifte."
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__date_to
+msgid "To"
+msgstr "Tot en met"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__amount_total
+msgid "To Pay"
+msgstr "Te betalen"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields.selection,name:pan_accounting_tax_closing.selection__pan_tax_closing_line__kind__due
+msgid "To Pay or Reclaim"
+msgstr "Te betalen of terug te vragen"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields.selection,name:pan_accounting_tax_closing.selection__pan_tax_closing_line__kind__vat
+msgid "VAT"
+msgstr "Btw"
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
+msgid "VAT %(first)s - %(last)s"
+msgstr "Btw %(first)s - %(last)s"
+
+#. module: pan_accounting_tax_closing
+#: model_terms:ir.ui.view,arch_db:pan_accounting_tax_closing.res_config_settings_view_form
+msgid "VAT Group Account"
+msgstr "Rekening fiscale eenheid"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__amount_booked
+msgid "VAT in the Books"
+msgstr "Btw in de boekhouding"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,help:pan_accounting_tax_closing.field_pan_tax_closing__website_message_ids
+msgid "Website communication history"
+msgstr ""

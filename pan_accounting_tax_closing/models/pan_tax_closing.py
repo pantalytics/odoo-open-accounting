@@ -345,9 +345,24 @@ class PanTaxClosing(models.Model):
     # --- What to move ----------------------------------------------------------------
 
     def _pan_companies(self):
-        """All of them: without sudo Odoo leaves out what is not selected"""
-        closing = self.sudo()
-        return (closing.company_id | closing.company_ids)._origin.sudo(False)
+        """All of them. The field leaves out, without a word, what the user did not select
+        or may not see."""
+        self.ensure_one()
+        companies = self.company_id | self.company_ids
+        if self.id:
+            self.flush_recordset(["company_ids"])
+            rel = self._fields["company_ids"]
+            rows = self.env.execute_query(
+                SQL(
+                    "SELECT %s FROM %s WHERE %s = %s",
+                    SQL.identifier(rel.column2),
+                    SQL.identifier(rel.relation),
+                    SQL.identifier(rel.column1),
+                    self.id,
+                )
+            )
+            companies |= companies.browse(row[0] for row in rows)
+        return companies._origin
 
     def _pan_all_companies(self):
         """Search what belongs to all companies of the return, also when they are not
@@ -709,8 +724,14 @@ class PanTaxClosing(models.Model):
     def _pan_lock(self):
         """Not back: a day that was locked stays locked"""
         for company in set(self._pan_heads().values()):
-            if not company.tax_lock_date or company.tax_lock_date < self.date_to:
-                company.sudo().tax_lock_date = self.date_to
+            last = self._pan_last_day(company)
+            if not company.tax_lock_date or company.tax_lock_date < last:
+                company.sudo().tax_lock_date = last
+
+    def _pan_last_day(self, company):
+        """Until when the return speaks for this company: one that left a VAT group files
+        the rest of the period itself"""
+        return self.date_to
 
     def action_draft(self):
         """Takes the entries back. The lock date stays: to change an entry of the period,

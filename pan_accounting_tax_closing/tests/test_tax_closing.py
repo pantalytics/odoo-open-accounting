@@ -523,8 +523,14 @@ class TestTaxClosing(AccountTestInvoicingCommon):
         )
         closing = Closing._pan_close(both, *Q1)
         closing.action_draft()
+        self.env.flush_all()
+        self.env.invalidate_all()
         with self.assertRaisesRegex(UserError, "Member"):
             closing.with_user(user).action_post()
+        self.env.invalidate_all()
+        # The screen of who selected one company
+        self.assertEqual(closing.with_user(user).company_ids, self.company)
+        self.env.invalidate_all()
         closing.action_post()
         self.assertEqual(closing.amount_total, 225.05)
 
@@ -564,3 +570,46 @@ class TestTaxClosing(AccountTestInvoicingCommon):
             company_ids=[Command.set(other.ids)],
         )
         self.assertFalse(self.Closing.with_user(stranger).search([]))
+
+
+@tagged("post_install", "-at_install")
+@freeze_time("2026-07-10")
+class TestBelgium(AccountTestInvoicingCommon):
+    """Another chart: 4512 to pay and 4112 to reclaim, without a setting"""
+
+    @classmethod
+    @AccountTestInvoicingCommon.setup_country("be")
+    def setUpClass(cls):
+        super().setUpClass()
+
+    def test_to_pay_and_to_reclaim(self):
+        company = self.company_data["company"]
+        if not (company.chart_template or "").startswith("be"):
+            self.skipTest("l10n_be is not installed")
+        for kind, amount, period, code, owed in (
+            ("out_invoice", 1000, QUARTERS[2], "4512", 210),
+            ("in_invoice", 400, QUARTERS[3], "4112", -84),
+        ):
+            use = "sale" if kind == "out_invoice" else "purchase"
+            move = self.env["account.move"].create(
+                {
+                    "move_type": kind,
+                    "partner_id": self.partner_a.id,
+                    "invoice_date": period[0],
+                    "date": period[0],
+                    "invoice_line_ids": [
+                        Command.create(
+                            {
+                                "name": "x",
+                                "price_unit": amount,
+                                "tax_ids": self.company_data[f"default_tax_{use}"].ids,
+                            }
+                        )
+                    ],
+                }
+            )
+            move.action_post()
+            closing = self.env["pan.tax.closing"]._pan_close(company, *period)
+            self.assertEqual(closing.amount_total, owed)
+            due = closing.move_ids.line_ids.filtered("date_maturity")
+            self.assertTrue(due.account_id.code.startswith(code), due.account_id.code)

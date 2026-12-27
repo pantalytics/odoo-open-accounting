@@ -127,6 +127,7 @@ class VatStatement(models.Model):
     def pan_create_closing(self):
         """Also for a return that was posted before this module came"""
         self.ensure_one()
+        self = self._pan_for_all()  # noqa: PLW0642
         if self.state == "draft":
             raise UserError(self.env._("Post the return first."))
         if message := self._pan_closing_message():
@@ -163,7 +164,8 @@ class VatStatement(models.Model):
 
     def post(self):
         res = super().post()
-        if self.line_ids and not self.parent_id and not self._pan_closing_message():
+        every = self._pan_for_all()
+        if self.line_ids and not self.parent_id and not every._pan_closing_message():
             self.pan_create_closing()
         return res
 
