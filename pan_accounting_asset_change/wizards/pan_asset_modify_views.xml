@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="pan_asset_modify_view_form" model="ir.ui.view">
+        <field name="name">pan.asset.modify.form</field>
+        <field name="model">pan.asset.modify</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="company_id" invisible="1" />
+                <field name="currency_id" invisible="1" />
+                <field name="on_hold" invisible="1" />
+                <group>
+                    <group>
+                        <field name="asset_id" />
+                        <field name="change_type" widget="radio" options="{'horizontal': true}" invisible="on_hold" />
+                        <label for="date" string="Resume From" invisible="not on_hold" />
+                        <label for="date" string="From" invisible="on_hold" />
+                        <field name="date" nolabel="1" />
+                        <field name="date_resume" invisible="on_hold or change_type != 'pause'" />
+                    </group>
+                    <group invisible="on_hold or change_type != 'reevaluate'">
+                        <field name="date_end" />
+                        <field name="months" />
+                        <field name="book_value" />
+                        <field name="value" />
+                        <field name="salvage_value" />
+                        <field name="decrease" invisible="not decrease" />
+                        <field name="increase" invisible="not increase" />
+                        <field name="account_id" invisible="not decrease and not increase" required="change_type == 'reevaluate' and not on_hold and (decrease or increase)" />
+                    </group>
+                </group>
+                <group>
+                    <field name="note" default_focus="1" />
+                </group>
+                <footer>
+                    <button name="action_modify" type="object" string="Resume" class="btn-primary" invisible="not on_hold" data-hotkey="q" />
+                    <button name="action_modify" type="object" string="Pause" class="btn-primary" invisible="on_hold or change_type != 'pause'" data-hotkey="q" />
+                    <button name="action_modify" type="object" string="Re-evaluate" class="btn-primary" invisible="on_hold or change_type != 'reevaluate'" data-hotkey="q" />
+                    <button string="Discard" special="cancel" class="btn-secondary" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

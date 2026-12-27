@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="account_asset_view_form" model="ir.ui.view">
+        <field name="name">account.asset.form.change</field>
+        <field name="model">account.asset</field>
+        <field name="inherit_id" ref="account_asset_management.account_asset_view_form" />
+        <field name="arch" type="xml">
+            <button name="set_to_draft" position="before">
+                <button name="action_pan_modify" type="object" string="Modify" invisible="state != 'open'" groups="account.group_account_user" />
+            </button>
+            <button name="set_to_draft" position="attributes">
+                <attribute name="invisible">state not in ['open', 'close'] or pan_modified</attribute>
+            </button>
+            <widget name="web_ribbon" position="before">
+                <widget name="web_ribbon" title="On Hold" bg_color="text-bg-warning" invisible="not pan_on_hold or state != 'open' or not active" />
+                <field name="pan_on_hold" invisible="1" />
+                <field name="pan_modified" invisible="1" />
+            </widget>
+            <div name="button_box" position="inside">
+                <button name="action_pan_increases" type="object" class="oe_stat_button" icon="fa-line-chart" invisible="not pan_increase_count">
+                    <field name="pan_increase_count" widget="statinfo" string="Value Increases" />
+                </button>
+            </div>
+            <field name="date_remove" position="after">
+                <field name="pan_increase_of_id" invisible="not pan_increase_of_id" />
+            </field>
+            <xpath expr="//field[@name='account_move_line_ids']/.." position="after">
+                <page name="pan_changes" string="Changes" invisible="not pan_change_ids">
+                    <field name="pan_change_ids" readonly="1" mode="list,kanban">
+                        <list decoration-muted="state == 'undone'">
+                            <field name="currency_id" column_invisible="1" />
+                            <field name="date" />
+                            <field name="change_type" />
+                            <field name="date_resume" optional="show" />
+                            <field name="value_before" optional="hide" />
+                            <field name="value_after" string="Book Value" optional="show" />
+                            <field name="salvage_after" string="Salvage Value" optional="hide" />
+                            <field name="end_before" optional="hide" />
+                            <field name="end_after" string="Ending Date" optional="show" />
+                            <field name="note" optional="hide" />
+                            <field name="move_id" optional="hide" />
+                            <field name="create_uid" string="User" widget="many2one_avatar_user" optional="hide" />
+                            <field name="state" widget="badge" decoration-success="state == 'done'" decoration-muted="state == 'undone'" />
+                            <field name="can_undo" column_invisible="1" />
+                            <button name="action_undo" type="object" string="Undo" icon="fa-undo" invisible="not can_undo or parent.state not in ('open', 'close')" groups="account.group_account_user" confirm="The change is taken back, with its journal entry." />
+                        </list>
+                        <kanban>
+                            <field name="currency_id" />
+                            <field name="can_undo" />
+                            <templates>
+                                <t t-name="card">
+                                    <div class="d-flex justify-content-between">
+                                        <field name="change_type" class="fw-bold" />
+                                        <field name="state" widget="badge" decoration-success="state == 'done'" decoration-muted="state == 'undone'" />
+                                    </div>
+                                    <div>
+                                        <field name="date" />
+                                        <span invisible="not date_resume"> → <field name="date_resume" /></span>
+                                    </div>
+                                    <field name="note" class="text-muted" />
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <field name="value_after" widget="monetary" />
+                                        <button name="action_undo" type="object" class="btn btn-secondary btn-sm" invisible="not can_undo or parent.state not in ('open', 'close')" groups="account.group_account_user" confirm="The change is taken back, with its journal entry." >Undo</button>
+                                    </div>
+                                </t>
+                            </templates>
+                        </kanban>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="account_asset_view_search" model="ir.ui.view">
+        <field name="name">account.asset.search.change</field>
+        <field name="model">account.asset</field>
+        <field name="inherit_id" ref="account_asset_management.account_asset_view_search" />
+        <field name="arch" type="xml">
+            <xpath expr="//filter[last()]" position="after">
+                <filter name="pan_on_hold" string="On Hold" domain="[('pan_on_hold', '=', True), ('state', '=', 'open')]" />
+            </xpath>
+        </field>
+    </record>
+</odoo>
