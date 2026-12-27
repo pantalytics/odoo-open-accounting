@@ -1,0 +1,28 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+
+from odoo import fields, models
+from odoo.fields import Domain
+
+
+class PanTaxClosing(models.Model):
+    _inherit = "pan.tax.closing"
+
+    pan_nl_statement_id = fields.Many2one(
+        "l10n.nl.vat.statement",
+        string="VAT Return",
+        readonly=True,
+        copy=False,
+        index="btree_not_null",
+        ondelete="cascade",
+    )
+
+    def _pan_by_return(self):
+        return super()._pan_by_return() or bool(self.sudo().pan_nl_statement_id)
+
+    def _pan_domain(self):
+        """The return knows its entries: by invoice date, and with what was added from
+        before the period"""
+        if self.pan_nl_statement_id:
+            return Domain("id", "in", self.pan_nl_statement_id._pan_vat_items().ids)
+        return super()._pan_domain()

@@ -224,6 +224,7 @@ class TestDutchBooks(DutchBooksCommon):
         self.assertEqual(told.l10n_nl_vat_statement_id, first)
         turnover = first.line_ids.filtered(lambda ln: ln.code == "1a").omzet
         self.assertEqual(turnover, 100.0)
+        self.company.tax_lock_date = False  # set by pan_l10n_nl_tax_closing, when there
         late = self._by_hand(date(2026, 3, 2), **grid)
 
         def following(quarter):
@@ -258,6 +259,7 @@ class TestDutchBooks(DutchBooksCommon):
         self.assertIsNone(fine.pan_confirm_post())
         self.assertEqual(fine.state, "posted")
         fine.reset()
+        self.company.tax_lock_date = False  # set by pan_l10n_nl_tax_closing, when there
         entry = self._by_hand(date(2026, 3, 1), **{"1a (BTW)": -300.0})
         fine.statement_update()
         fine.invalidate_recordset()
