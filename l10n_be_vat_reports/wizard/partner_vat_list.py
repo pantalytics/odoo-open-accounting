@@ -23,6 +23,7 @@ class PartnerVATList(models.TransientModel):
     _name = "partner.vat.list"
     _description = "Annual Client Listing"
     _inherit = ["vat.declaration.mixin"]
+    _rec_name = "year"
 
     year = fields.Char(
         required=True,

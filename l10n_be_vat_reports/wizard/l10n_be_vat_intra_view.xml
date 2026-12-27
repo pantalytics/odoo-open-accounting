@@ -118,19 +118,27 @@
                                     <field name="amount" />
                                     <field name="issue" optional="show" />
                                 </list>
-                                <kanban>
+                                <kanban create="0" can_open="0">
                                     <field name="currency_id" />
                                     <templates>
                                         <t t-name="card">
                                             <div class="d-flex fw-bold">
                                                 <field name="partner_name" />
-                                                <field name="amount" class="ms-auto" />
+                                                <field name="amount" class="ms-auto ps-2 text-nowrap" />
                                             </div>
                                             <div class="d-flex">
                                                 <field name="vat" />
-                                                <field name="code" class="ms-auto" />
+                                                <field name="code" class="ms-auto ps-2 text-nowrap" />
                                             </div>
-                                            <field name="issue" class="text-danger" />
+                                            <div class="d-flex">
+                                                <field name="issue" class="text-danger" />
+                                                <a
+                                                    type="delete"
+                                                    class="fa fa-trash ms-auto p-2"
+                                                    title="Remove"
+                                                    aria-label="Remove"
+                                                />
+                                            </div>
                                         </t>
                                     </templates>
                                 </kanban>

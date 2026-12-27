@@ -110,6 +110,12 @@ class PartnerVATIntra(models.TransientModel):
             vat_intra.date_start = start
             vat_intra.date_end = start + relativedelta(months=months, days=-1)
 
+    @api.depends("period", "year")
+    def _compute_display_name(self):
+        periods = dict(self._fields["period"]._description_selection(self.env))
+        for vat_intra in self:
+            vat_intra.display_name = f"{periods.get(vat_intra.period)} {vat_intra.year}"
+
     def _inverse_period_code(self):
         for vat_intra in self:
             code = vat_intra.period_code or ""
