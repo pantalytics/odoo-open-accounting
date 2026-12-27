@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <!-- Views of our own: OCA's stay for who opens its menus after we are gone. -->
+    <record id="financial_budget_view_form" model="ir.ui.view">
+        <field name="model">mis.budget.by.account</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="Open" class="btn-primary" invisible="state != 'draft'" groups="account.group_account_user" />
+                    <button name="action_draft" type="object" string="Reset to Draft" invisible="state == 'draft'" groups="account.group_account_user" />
+                    <button name="action_pan_copy_actuals" type="object" string="Copy Actuals" invisible="state != 'draft'" groups="account.group_account_user" />
+                    <button name="action_pan_import" type="object" string="Import" invisible="state != 'draft'" groups="account.group_account_user" />
+                    <button name="action_pan_export" type="object" string="Export" />
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state == 'cancelled'" groups="account.group_account_user" />
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed" />
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_pan_months" type="object" class="oe_stat_button" icon="fa-calendar">
+                            <span class="o_stat_text">Per Month</span>
+                        </button>
+                        <button name="action_pan_compare" type="object" class="oe_stat_button" icon="fa-bar-chart" invisible="state == 'cancelled'">
+                            <span class="o_stat_text">Budget Report</span>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active" />
+                    <div class="oe_title">
+                        <label for="name" />
+                        <h1><field name="name" placeholder="e.g. Budget 2027" readonly="state != 'draft'" /></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="active" invisible="1" />
+                            <field name="pan_currency_id" invisible="1" />
+                            <field name="date_from" string="Period" widget="daterange" options="{'end_date_field': 'date_to'}" readonly="state != 'draft'" />
+                            <field name="date_to" invisible="1" />
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'" options="{'no_create': True}" />
+                        </group>
+                        <group>
+                            <field name="pan_profit" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Budget Lines" name="lines">
+                            <field name="pan_line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="1" />
+                                    <field name="currency_id" column_invisible="1" />
+                                    <field name="account_id" options="{'no_create': True}" />
+                                    <field name="amount" />
+                                </list>
+                                <form>
+                                    <group>
+                                        <field name="company_id" invisible="1" />
+                                        <field name="currency_id" invisible="1" />
+                                        <field name="account_id" options="{'no_create': True}" />
+                                        <field name="amount" />
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+    <record id="financial_budget_view_list" model="ir.ui.view">
+        <field name="model">mis.budget.by.account</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'draft'" decoration-muted="state == 'cancelled'">
+                <field name="pan_currency_id" column_invisible="1" />
+                <field name="name" />
+                <field name="date_from" />
+                <field name="date_to" />
+                <field name="company_id" groups="base.group_multi_company" optional="show" />
+                <field name="pan_profit" />
+                <field name="state" />
+            </list>
+        </field>
+    </record>
+    <record id="financial_budget_view_search" model="ir.ui.view">
+        <field name="model">mis.budget.by.account</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]" />
+                <filter name="open" string="Open" domain="[('state', '=', 'confirmed')]" />
+                <separator />
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]" />
+            </search>
+        </field>
+    </record>
+    <record id="financial_budget_action" model="ir.actions.act_window">
+        <field name="name">Financial Budgets</field>
+        <field name="res_model">mis.budget.by.account</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="financial_budget_view_list" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a budget</p>
+        </field>
+    </record>
+
+    <record id="financial_budget_month_view_list" model="ir.ui.view">
+        <field name="model">pan.financial.budget.line</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="budget_id" column_invisible="1" />
+                <field name="company_id" column_invisible="1" />
+                <field name="currency_id" column_invisible="1" />
+                <field name="account_id" options="{'no_create': True}" width="220px" />
+                <field name="amount" />
+                <field name="month_1" column_invisible="1" />
+                <field name="month_2" column_invisible="1" />
+                <field name="month_3" column_invisible="1" />
+                <field name="month_4" column_invisible="1" />
+                <field name="month_5" column_invisible="1" />
+                <field name="month_6" column_invisible="1" />
+                <field name="month_7" column_invisible="1" />
+                <field name="month_8" column_invisible="1" />
+                <field name="month_9" column_invisible="1" />
+                <field name="month_10" column_invisible="1" />
+                <field name="month_11" column_invisible="1" />
+                <field name="month_12" column_invisible="1" />
+                <field name="month_13" column_invisible="1" />
+                <field name="month_14" column_invisible="1" />
+                <field name="month_15" column_invisible="1" />
+                <field name="month_16" column_invisible="1" />
+                <field name="month_17" column_invisible="1" />
+                <field name="month_18" column_invisible="1" />
+                <field name="month_19" column_invisible="1" />
+                <field name="month_20" column_invisible="1" />
+                <field name="month_21" column_invisible="1" />
+                <field name="month_22" column_invisible="1" />
+                <field name="month_23" column_invisible="1" />
+                <field name="month_24" column_invisible="1" />
+            </list>
+        </field>
+    </record>
+    <record id="financial_budget_month_view_search" model="ir.ui.view">
+        <field name="model">pan.financial.budget.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="account_id" />
+                <filter name="income" string="Revenue" domain="[('account_id.internal_group', '=', 'income')]" />
+                <filter name="expense" string="Expenses" domain="[('account_id.internal_group', '=', 'expense')]" />
+            </search>
+        </field>
+    </record>
+    <record id="financial_budget_month_action" model="ir.actions.act_window">
+        <field name="name">Per Month</field>
+        <field name="res_model">pan.financial.budget.line</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="financial_budget_item_view_list" model="ir.ui.view">
+        <field name="model">mis.budget.by.account.item</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="company_currency_id" column_invisible="1" />
+                <field name="budget_id" string="Budget" />
+                <field name="account_id" />
+                <field name="date_from" string="Start Date" />
+                <field name="date_to" string="End Date" />
+                <field name="pan_amount" />
+            </list>
+        </field>
+    </record>
+</odoo>
