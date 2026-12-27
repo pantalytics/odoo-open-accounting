@@ -9,6 +9,7 @@ from . import (
     test_bookkeeper_month,
     test_budget,
     test_camt,
+    test_changed_bill,
     test_depreciation,
     test_fiscal_years,
     test_menu_icon,
