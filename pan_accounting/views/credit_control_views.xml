@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="credit_control_run_form_failed" model="ir.ui.view">
+        <field name="name">credit.control.run.form.failed</field>
+        <field name="model">credit.control.run</field>
+        <field name="inherit_id" ref="account_credit_control.credit_control_run_form" />
+        <field name="arch" type="xml">
+            <button name="run_channel_action" position="after">
+                <button
+                    name="action_send_again"
+                    type="object"
+                    string="Send Failed Again"
+                    invisible="not failed_count"
+                    groups="account_credit_control.group_account_credit_control_user"
+                />
+            </button>
+            <button name="open_credit_communications" position="after">
+                <button
+                    name="open_failed_lines"
+                    type="object"
+                    class="oe_stat_button text-danger"
+                    icon="fa-exclamation-triangle"
+                    invisible="not failed_count"
+                >
+                    <field name="failed_count" string="Failed" widget="statinfo" />
+                </button>
+            </button>
+        </field>
+    </record>
+    <record id="credit_control_line_tree_failed" model="ir.ui.view">
+        <field name="name">credit.control.line.list.failed</field>
+        <field name="model">credit.control.line</field>
+        <field name="inherit_id" ref="account_credit_control.credit_control_line_tree" />
+        <field name="arch" type="xml">
+            <field name="state" position="after">
+                <field name="send_failure" optional="show" />
+                <field name="send_failure_detail" optional="hide" />
+            </field>
+        </field>
+    </record>
+    <record id="credit_control_line_form_failed" model="ir.ui.view">
+        <field name="name">credit.control.line.form.failed</field>
+        <field name="model">credit.control.line</field>
+        <field name="inherit_id" ref="account_credit_control.credit_control_line_form" />
+        <field name="arch" type="xml">
+            <field name="communication_id" position="after">
+                <field name="send_failure" invisible="not send_failure" />
+                <field name="send_failure_detail" invisible="not send_failure_detail" />
+            </field>
+        </field>
+    </record>
+    <record id="credit_control_communication_tree_failed" model="ir.ui.view">
+        <field name="name">credit.control.communication.list.failed</field>
+        <field name="model">credit.control.communication</field>
+        <field
+            name="inherit_id"
+            ref="account_credit_control.credit_control_communication_tree_view"
+        />
+        <field name="arch" type="xml">
+            <field name="partner_id" position="before">
+                <header>
+                    <button
+                        name="action_send_again"
+                        type="object"
+                        string="Send Failed Again"
+                        groups="account_credit_control.group_account_credit_control_user"
+                    />
+                </header>
+            </field>
+            <field name="report_date" position="after">
+                <field
+                    name="send_state"
+                    widget="badge"
+                    decoration-success="send_state == 'sent'"
+                    decoration-info="send_state == 'queued'"
+                    decoration-danger="send_state == 'failed'"
+                />
+                <field name="send_failure" />
+                <field name="send_failure_detail" optional="hide" />
+            </field>
+        </field>
+    </record>
+    <record id="credit_control_communication_form_failed" model="ir.ui.view">
+        <field name="name">credit.control.communication.form.failed</field>
+        <field name="model">credit.control.communication</field>
+        <field
+            name="inherit_id"
+            ref="account_credit_control.credit_control_communication_form_view"
+        />
+        <field name="arch" type="xml">
+            <sheet position="before">
+                <header>
+                    <button
+                        name="action_send_again"
+                        type="object"
+                        string="Send Failed Again"
+                        class="oe_highlight"
+                        invisible="send_state != 'failed'"
+                        groups="account_credit_control.group_account_credit_control_user"
+                    />
+                    <field
+                        name="send_state"
+                        widget="statusbar"
+                        statusbar_visible="queued,sent"
+                    />
+                </header>
+            </sheet>
+            <field name="report_date" position="after">
+                <field name="send_failure" invisible="not send_failure" />
+                <field name="send_failure_detail" invisible="not send_failure_detail" />
+            </field>
+        </field>
+    </record>
+    <record id="credit_control_communication_search_failed" model="ir.ui.view">
+        <field name="name">credit.control.communication.search.failed</field>
+        <field name="model">credit.control.communication</field>
+        <field
+            name="inherit_id"
+            ref="account_credit_control.credit_control_communication_search_view"
+        />
+        <field name="arch" type="xml">
+            <group name="group_by" position="before">
+                <filter
+                    name="failed"
+                    string="Failed"
+                    domain="[('credit_control_line_ids.state', 'in', ('error', 'email_error'))]"
+                />
+                <filter
+                    name="queued"
+                    string="Queued"
+                    domain="[('credit_control_line_ids.state', '=', 'queued')]"
+                />
+            </group>
+        </field>
+    </record>
+</odoo>
