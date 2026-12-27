@@ -1,5 +1,6 @@
 from . import (
     account_asset_remove,
+    account_lock_exception,
     account_statement_import,
     account_statement_import_sheet_parser,
 )

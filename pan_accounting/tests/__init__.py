@@ -12,6 +12,7 @@ from . import (
     test_changed_bill,
     test_depreciation,
     test_fiscal_years,
+    test_lock_exception,
     test_menu_icon,
     test_odd_files,
     test_paid_once,

@@ -44,6 +44,7 @@
         "views/labels.xml",
         "views/credit_control_views.xml",
         "views/account_payment_order_views.xml",
+        "views/account_lock_exception_views.xml",
         "views/account_statement_import_views.xml",
     ],
     "assets": {
