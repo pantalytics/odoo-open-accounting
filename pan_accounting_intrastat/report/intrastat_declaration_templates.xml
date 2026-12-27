@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="action_report_declaration" model="ir.actions.report">
+        <field name="name">Intrastat Declaration</field>
+        <field name="model">intrastat.product.declaration</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pan_accounting_intrastat.report_declaration</field>
+        <field name="print_report_name">object._get_xlsx_report_filename()</field>
+        <field name="binding_model_id" ref="intrastat_product.model_intrastat_product_declaration" />
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
+    </record>
+    <template id="report_declaration">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="company" t-value="o.company_id" />
+                    <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': o.currency_id}" />
+                    <t t-set="lines" t-value="o.computation_line_ids if o.state == 'draft' else o.declaration_line_ids" />
+                    <div class="page">
+                        <h2>Intrastat <span t-field="o.declaration_type" /> <span t-field="o.year_month" /></h2>
+                        <table class="table table-sm table-borderless w-50">
+                            <tr><td>VAT number</td><td><span t-field="o.company_id.vat" /></td></tr>
+                            <tr><td>Status</td><td><span t-field="o.state" /></td></tr>
+                            <tr t-if="o.revision > 1"><td>Correction</td><td><span t-out="o.revision - 1" /></td></tr>
+                        </table>
+                        <p t-if="not lines">No goods in this month.</p>
+                        <table t-else="" class="table table-sm" style="font-size: 80%">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Country</th>
+                                    <th>Origin</th>
+                                    <th>Nature</th>
+                                    <th>Transport</th>
+                                    <th>Incoterm</th>
+                                    <th>VAT number</th>
+                                    <th class="text-end">Weight (kg)</th>
+                                    <th class="text-end">Suppl. units</th>
+                                    <th class="text-end">Value</th>
+                                </tr>
+                            </thead>
+                            <tr t-foreach="lines" t-as="line">
+                                <td><span t-field="line.hs_code_id.local_code" /></td>
+                                <td><span t-field="line.src_dest_country_code" /></td>
+                                <td><span t-field="line.product_origin_country_code" /></td>
+                                <td><span t-field="line.transaction_code" /></td>
+                                <td><span t-field="line.transport_id.code" /></td>
+                                <td><span t-field="line.incoterm_id.code" /></td>
+                                <td><span t-field="line.vat" /></td>
+                                <td class="text-end"><span t-field="line.weight" /></td>
+                                <td class="text-end"><t t-if="line.intrastat_unit_id"><span t-field="line.suppl_unit_qty" /> <span t-field="line.intrastat_unit_id.name" /></t></td>
+                                <td class="text-end"><span t-field="line.amount_company_currency" t-options="money" /></td>
+                            </tr>
+                            <tr class="fw-bold">
+                                <td colspan="7">Total</td>
+                                <td class="text-end"><span t-out="sum(lines.mapped('weight'))" t-options="{'widget': 'float', 'precision': 2}" /></td>
+                                <td />
+                                <td class="text-end"><span t-out="sum(lines.mapped('amount_company_currency'))" t-options="money" /></td>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
