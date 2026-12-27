@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_activity_readonly,Activity statement: read-only,partner_statement.model_activity_statement_wizard,account.group_account_readonly,1,1,1,0
+access_outstanding_readonly,Outstanding statement: read-only,partner_statement.model_outstanding_statement_wizard,account.group_account_readonly,1,1,1,0
+access_detailed_readonly,Detailed statement: read-only,partner_statement.model_detailed_activity_statement_wizard,account.group_account_readonly,1,1,1,0
