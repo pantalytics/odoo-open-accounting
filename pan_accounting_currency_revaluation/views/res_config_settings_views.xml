@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.revaluation</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='account']" position="inside">
+                <block title="Unrealized Currency Gains/Losses" name="pan_revaluation" groups="base.group_multi_currency">
+                    <setting string="Revaluation Entries" company_dependent="1">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="pan_revaluation_journal_id" string="Journal" class="col-lg-4 o_light_label" />
+                                <field name="pan_revaluation_journal_id" placeholder="Exchange difference journal" />
+                            </div>
+                            <div class="row">
+                                <label for="pan_revaluation_income_account_id" string="Gains" class="col-lg-4 o_light_label" />
+                                <field name="pan_revaluation_income_account_id" placeholder="Exchange gain account" />
+                            </div>
+                            <div class="row">
+                                <label for="pan_revaluation_expense_account_id" string="Losses" class="col-lg-4 o_light_label" />
+                                <field name="pan_revaluation_expense_account_id" placeholder="Exchange loss account" />
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

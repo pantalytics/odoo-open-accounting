@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="paperformat" model="report.paperformat">
+        <field name="name">Unrealized Currency Gains/Losses</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">20</field>
+        <field name="margin_bottom">15</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_spacing">10</field>
+    </record>
+    <record id="action_report_pdf" model="ir.actions.report">
+        <field name="name">Unrealized Currency Gains/Losses</field>
+        <field name="model">pan.revaluation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pan_accounting_currency_revaluation.report_revaluation</field>
+        <field name="print_report_name">object.display_name</field>
+        <field name="paperformat_id" ref="paperformat" />
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
+    </record>
+    <record id="action_report_xlsx" model="ir.actions.report">
+        <field name="name">Unrealized Currency Gains/Losses (XLSX)</field>
+        <field name="model">pan.revaluation</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">pan_accounting_currency_revaluation.xlsx</field>
+        <field name="report_file">unrealized_currency_results</field>
+        <field name="print_report_name">object.display_name</field>
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
+    </record>
+
+    <template id="report_revaluation">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="report">
+                <t t-call="web.internal_layout">
+                    <t t-set="own" t-value="report.company_currency_id" />
+                    <t t-set="branches" t-value="len(report.line_ids.company_id) &gt; 1" />
+                    <div class="page">
+                        <h3>Unrealized Currency Gains/Losses</h3>
+                        <p>
+                            <span t-field="report.company_id.display_name" />,
+                            <span t-field="report.date" />
+                        </p>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Currency</th>
+                                    <th class="text-end">Rate</th>
+                                    <th>Per</th>
+                                    <th>Rate Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="report.rate_ids" t-as="rate">
+                                    <td t-out="rate.currency_id.name" />
+                                    <td class="text-end" t-out="'%.6f' % rate.rate" />
+                                    <td t-out="own.name" />
+                                    <td><span t-field="rate.date" /></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th t-if="branches">Company</th>
+                                    <th>Account</th>
+                                    <th class="text-end">Balance in Currency</th>
+                                    <th class="text-end">Booked Value</th>
+                                    <th class="text-end">Value at Closing Rate</th>
+                                    <th class="text-end">Difference</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="report.line_ids" t-as="line">
+                                    <td t-if="branches" t-out="line.company_id.name" />
+                                    <td>
+                                        <span t-out="line.account_id.display_name" />
+                                        <em t-if="line.excluded">(excluded)</em>
+                                    </td>
+                                    <td class="text-end"><span t-field="line.amount_currency" /></td>
+                                    <td class="text-end"><span t-field="line.booked" /></td>
+                                    <td class="text-end"><span t-field="line.value" /></td>
+                                    <td class="text-end"><span t-field="line.difference" /></td>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <td t-att-colspan="branches and 5 or 4">Unrealized Result</td>
+                                    <td class="text-end"><span t-field="report.difference" /></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
