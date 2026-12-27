@@ -10,7 +10,7 @@ for module in pan_accounting_prepare pan_accounting pan_l10n_nl_books pan_l10n_n
   pan_accounting_deferral pan_accounting_loan pan_accounting_bank_sync \
   pan_accounting_transfer pan_accounting_fiscal_category pan_accounting_statements \
   pan_accounting_direct_debit pan_accounting_currency_revaluation pan_accounting_consolidation \
-  pan_accounting_oss pan_l10n_nl_kor; do
+  pan_accounting_oss pan_l10n_nl_kor pan_accounting_three_way_match; do
   git diff --quiet "$base" -- "$module" && { echo "$module unchanged."; continue; }
   new="$(ver < "$module/__manifest__.py")"
   old="$(git show "$base:$module/__manifest__.py" 2>/dev/null | ver 2>/dev/null || echo none)"

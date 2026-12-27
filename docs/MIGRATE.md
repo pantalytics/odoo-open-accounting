@@ -68,6 +68,13 @@ A mandate that was taken over with `pan_collected` goes to the bank as RCUR in i
 - `account.tax.pan_oss_country_id` fills itself from the fiscal position. For a tax without one, write it. A tax is an OSS tax when its repartition lines have the tag `l10n_eu_oss.tag_oss`.
 - Enterprise, from its public documentation: the OSS return is a tax report with closing entries, so a backup holds the entries, and at most the state of the return, not our lines. Not proven on a backup. Without old returns: start with the first quarter that was not filed.
 
+## `pan_accounting_three_way_match`
+
+- `account.move.pan_should_be_paid`: `yes`, `no`, `exception` or empty; calculated, do not fill it.
+- `account.move.pan_should_be_paid_manual`: same values, empty is Automatic. `pan_should_be_paid_user_id`, `pan_should_be_paid_date`: who and when. Written as a normal user these two are filled by the server; as superuser fill them yourself.
+- `res.company.pan_three_way_match` (switch), `pan_match_tolerance_percent`, `pan_match_tolerance_amount`.
+- An Enterprise backup may hold the setting and Should Be Paid with Yes, No or Exception per bill, by hand or not. I know them from the public documentation only, not their technical names. Take over the setting; take over an answer only if it is known to be set by hand, on open bills.
+
 ## `pan_l10n_nl_kor`
 
 - `res.company.pan_kor_start`, `pan_kor_end` (dates, on the main company). Write them after the entries are in: nothing posted changes.
