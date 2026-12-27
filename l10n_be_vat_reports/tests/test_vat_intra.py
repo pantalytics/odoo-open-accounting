@@ -4,9 +4,12 @@
 
 import time
 
+from odoo.tests import tagged
+
 from .common import TestVatReportsCommon
 
 
+@tagged("post_install", "-at_install")
 class TestVatIntra(TestVatReportsCommon):
     # the listing is for customers in the other member states
     partner_vat = "NL123456782B90"

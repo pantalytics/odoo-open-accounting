@@ -49,6 +49,7 @@ class VatReturn(models.Model):
     deadline = fields.Date(compute="_compute_dates", store=True)
     state = fields.Selection(
         [("draft", "Draft"), ("closed", "Closed"), ("filed", "Filed")],
+        string="Status",
         default="draft",
         required=True,
         readonly=True,
@@ -66,6 +67,7 @@ class VatReturn(models.Model):
         string="Amount Due by the State", compute="_compute_balance"
     )
     has_listing = fields.Boolean(compute="_compute_balance")
+    can_correct = fields.Boolean(compute="_compute_can_correct")
     include_earlier = fields.Boolean(
         string="Include Earlier Entries",
         help="Entries from before this period that are on no return.",
@@ -108,7 +110,9 @@ class VatReturn(models.Model):
     @api.model
     def _default_company(self):
         companies = self.env.company | self.env.companies
-        return companies.filtered(lambda c: c._pan_files_be_vat())[:1]
+        return companies.filtered(lambda c: c._pan_files_be_vat())[:1] or (
+            self.env.company
+        )
 
     @api.model
     def _default_period(self):
@@ -152,6 +156,12 @@ class VatReturn(models.Model):
             record.name = f"{record.year}/{kind}" + (
                 f" ({corrections})" if corrections else ""
             )
+
+    @api.constrains("filed_on")
+    def _check_filed_on(self):
+        for record in self:
+            if record.filed_on and record.filed_on > fields.Date.context_today(record):
+                raise ValidationError(self.env._("Filed On cannot be in the future."))
 
     @api.constrains("year", "period", "company_id")
     def _check_period(self):
@@ -229,10 +239,20 @@ class VatReturn(models.Model):
         )
         if not first:
             return Domain.FALSE
-        return Domain("date", "<", self.date_from) & (
+        domain = Domain("date", "<", self.date_from) & (
             Domain("date", ">=", first.date_from)
             | Domain("move_id.create_date", ">", first.closed_on)
         )
+        # What is on another return that is still open is not missed
+        for other in self.search(
+            [
+                ("company_id", "=", self.company_id.id),
+                ("state", "=", "draft"),
+                ("date_to", "<", self.date_from),
+            ]
+        ):
+            domain &= ~other._days_domain()
+        return domain
 
     def _tags(self, names=None):
         """{tax grid: grid of the return} of Belgium, whatever other country has a grid

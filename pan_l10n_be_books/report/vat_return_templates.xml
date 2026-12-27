@@ -32,9 +32,12 @@
                         </tr>
                     </tbody>
                 </table>
-                <div t-if="o.blocking or o.warnings or o.open_when_closed">
-                    <strong>To check</strong>
+                <div t-if="o.blocking">
+                    <strong>To solve</strong>
                     <div t-field="o.blocking" />
+                </div>
+                <div t-if="o.warnings or o.open_when_closed">
+                    <strong>To check</strong>
                     <div t-field="o.warnings" />
                     <div t-field="o.open_when_closed" />
                 </div>

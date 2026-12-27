@@ -136,6 +136,24 @@ class TestWarnings(BelgianBooksCommon):
         self.assertFalse(second.blocking)
         self.assertIn("no return between", self._make("4q").warnings)
 
+    def test_entries_of_an_open_return_are_not_missed(self):
+        self._make("4q", year=2025)._close()
+        self._book("out_invoice", [(100, SALE[21])])
+        self._make()
+        second = self._make("2q", include_earlier=True)
+        self.assertFalse(self._amounts(second))
+        second.include_earlier = False
+        self.assertNotIn("Include Earlier", second.warnings)
+
+    def test_changed_while_open(self):
+        """One message that says what to do, not one about a difference"""
+        vat_return = self._make()
+        self._book("out_invoice", [(100, SALE[21])])
+        vat_return.invalidate_recordset()
+        self.assertEqual(vat_return.blocking, "Entries changed. Press Update.")
+        vat_return.action_update()
+        self.assertFalse(vat_return.blocking)
+
     def test_earlier_return_after_a_later_one(self):
         """What it carries over would be lost"""
         self._make("2q")._close()

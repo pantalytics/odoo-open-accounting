@@ -58,6 +58,7 @@ msgid "<strong>To check</strong>"
 msgstr ""
 
 #. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.report_vat_return_document
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
 msgid "<strong>To solve</strong>"
 msgstr ""
@@ -151,6 +152,11 @@ msgstr ""
 #. module: pan_l10n_be_books
 #: model:ir.model,name:pan_l10n_be_books.model_pan_l10n_be_vat_return_line
 msgid "Belgian VAT Return Line"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__can_correct
+msgid "Can Correct"
 msgstr ""
 
 #. module: pan_l10n_be_books
@@ -375,6 +381,7 @@ msgstr ""
 
 #. module: pan_l10n_be_books
 #. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
 #: code:addons/pan_l10n_be_books/models/closing.py:0
 msgid "Entries changed. Press Update."
 msgstr ""
@@ -412,6 +419,12 @@ msgstr ""
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__filed_on
 msgid "Filed On"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/vat_return.py:0
+msgid "Filed On cannot be in the future."
 msgstr ""
 
 #. module: pan_l10n_be_books
@@ -627,6 +640,11 @@ msgstr ""
 #. module: pan_l10n_be_books
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
 msgid "Mark as Filed"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "Mark this return as filed at Intervat?"
 msgstr ""
 
 #. module: pan_l10n_be_books
@@ -897,7 +915,7 @@ msgstr ""
 #. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__state
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__state
-msgid "State"
+msgid "Status"
 msgstr ""
 
 #. module: pan_l10n_be_books

@@ -80,6 +80,27 @@ half of 81 to 85 and Accountable 21%: we warn at 21%. The checks of grid 00, and
 and 57 without an amount, are warnings that Accountable describes. All of them are for the
 person to judge, none stops the closing.
 
+## Scenarios
+
+Ids as in [SCENARIOS.md](SCENARIOS.md); all are unit tests of `pan_l10n_be_books` unless noted.
+
+| Id | Who | What | Expected | Covered |
+|---|---|---|---|---|
+| BE1 | bookkeeper | every rate, reverse charge, EU, import, non-deductible VAT, credit notes, currency, rounding, VAT on payment | equal to a calculation without Odoo | TestAmounts |
+| BE2 | bookkeeper | credit notes larger than the bills | zero, the rest on the next return | TestAmounts; from quarter to month and over a new year by hand, 27-12-2026 |
+| BE3 | bookkeeper | closes a return | VAT accounts empty, 4512 or 4112 as the return says, period locked | TestClosing |
+| BE4 | bookkeeper | resets, cancels or deletes the closing entry by itself | refused | TestClosing |
+| BE5 | bookkeeper | somebody books while a return is on the screen | asked to update first | TestClosing |
+| BE6 | bookkeeper | corrects a filed return, once or twice, before the deadline | a whole new return, entry of the difference only | TestCorrection |
+| BE7 | bookkeeper | moves an invoice to the next quarter in a correction | off this return, on the next | TestCorrection |
+| BE8 | bookkeeper | gives up a correction, or it is past the deadline | period locked again | TestCorrection |
+| BE9 | bookkeeper | a late bill, a draft, an entry on one side only, a missing return | named | TestWarnings |
+| BE10 | bookkeeper | listing of the same period | adds up to grids 44 and 46 less 48 | TestWarnings, tests of `l10n_be_vat_reports` |
+| BE11 | administrator | two Belgian companies, branches, a Dutch company with its own return | each its own | TestCompanies |
+| BE12 | invoicing, auditor, other company | opens or changes a return | no access, or reading only | TestAccess |
+| BE13 | bookkeeper | file for Intervat, corrections and refund included | fits a stand-in of the schema | TestIntervat |
+| BE14 | administrator | uninstalls with closed returns | no error, entries stay | by hand, 27-12-2026 |
+
 ## Left out on purpose
 
 - Grid 91, the December advance: abolished in 2021 according to RSM. OCA still offers it.

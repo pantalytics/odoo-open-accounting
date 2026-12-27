@@ -5,7 +5,7 @@ into the VAT current account (4112, 4512) and lock the period. And back again.""
 
 from collections import defaultdict
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Command, Domain
 from odoo.tools.misc import format_date
@@ -237,7 +237,7 @@ class VatReturn(models.Model):
         if company.tax_lock_date == record.date_to:
             company.tax_lock_date = record.lock_date_before
         record._unlink_entries()
-        record.write({"state": "draft", "closed_on": False})
+        record.write({"state": "draft", "closed_on": False, "filed_on": False})
         record.open_when_closed = False
         record._remove_xml()
         if record.replaces_id:
@@ -335,6 +335,15 @@ class VatReturn(models.Model):
         )
         self._let_correct()
         return correction.sudo(False)._open()
+
+    @api.depends("state", "deadline", "replaced_by_ids")
+    def _compute_can_correct(self):
+        for record in self:
+            record.can_correct = (
+                record.state == "filed"
+                and not record.replaced_by_ids
+                and not record._past_deadline()
+            )
 
     def _past_deadline(self):
         return self.deadline < fields.Date.context_today(self)

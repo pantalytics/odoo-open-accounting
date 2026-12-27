@@ -14,9 +14,33 @@ class TestVatReportsCommon(BaseCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        company = cls.env.ref("base.demo_company_be")
+        company = cls.env.ref("base.demo_company_be", raise_if_not_found=False)
+        company = company or cls._create_company_without_demo()
+        cls.product = cls.env.ref(
+            "product.product_product_3", raise_if_not_found=False
+        ) or cls.env["product.product"].create({"name": "Computer SC234"})
         cls.env.user.company_id = company
         cls.env.user.company_ids = [Command.set(company.ids)]
+
+    @classmethod
+    def _create_company_without_demo(cls):
+        company = cls.env["res.company"].create(
+            {
+                "name": "BE Company",
+                "country_id": cls.env.ref("base.be").id,
+                "currency_id": cls.env.ref("base.EUR").id,
+                "street": "Koningsstraat 1",
+                "zip": "1000",
+                "city": "Brussel",
+                "phone": "+32 2 555 12 12",
+                "email": "info@company.example.be",
+            }
+        )
+        cls.env.user.company_ids |= company
+        cls.env["account.chart.template"].try_loading(
+            "be_comp", company=company, install_demo=False
+        )
+        return company
 
     def _create_test_data(self, invoice_tax):
         company = self.env.company
@@ -52,7 +76,7 @@ class TestVatReportsCommon(BaseCommon):
                             "name": "Computer SC234",
                             "price_unit": 450.0,
                             "quantity": 1.0,
-                            "product_id": self.env.ref("product.product_product_3").id,
+                            "product_id": self.product.id,
                             "product_uom_id": self.env.ref("uom.product_uom_unit").id,
                             "tax_ids": [(6, 0, [invoice_tax.id])],
                             "account_id": account_line.id,

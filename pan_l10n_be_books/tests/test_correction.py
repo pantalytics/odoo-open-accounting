@@ -6,7 +6,7 @@ from datetime import date, datetime
 
 from freezegun import freeze_time
 
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 
 from .common import FEBRUARY, SALE, BelgianBooksCommon
@@ -205,6 +205,12 @@ class TestCorrection(BelgianBooksCommon):
         again._close()
         self.assertFalse(again.closing_move_id, "There is no difference to book")
 
+    def test_filed_on(self):
+        self.assertEqual(self.filed.filed_on, date(2026, 4, 10))
+        self.assertTrue(self.filed.can_correct)
+        with self.assertRaises(ValidationError):
+            self.filed.filed_on = date(2027, 1, 1)
+
     def test_one_at_a_time(self):
         first = self._correct()
         self.assertEqual(self._correct(), first)
@@ -213,6 +219,7 @@ class TestCorrection(BelgianBooksCommon):
 
     def test_after_the_deadline(self):
         correction = self._correct()
+        self.assertFalse(self.filed.can_correct, "It is being corrected")
         with freeze_time("2026-04-26"):
             correction.invalidate_recordset()
             self.assertIn("until its deadline", correction.blocking)

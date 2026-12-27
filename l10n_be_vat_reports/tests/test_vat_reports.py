@@ -2,10 +2,12 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
 from odoo import fields
+from odoo.tests import tagged
 
 from .common import TestVatReportsCommon
 
 
+@tagged("post_install", "-at_install")
 class TestVatListing(TestVatReportsCommon):
     def _get_tax(self):
         return self.env.ref(f"account.{self.env.company.id}_attn_VAT-OUT-21-S")

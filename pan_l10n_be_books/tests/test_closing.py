@@ -257,6 +257,7 @@ class TestClosing(BelgianBooksCommon):
         vat_return.action_file()
         vat_return.action_not_filed()
         self.assertEqual((vat_return.state, vat_return.filed_on), ("closed", False))
+        self.assertFalse(vat_return.can_correct)
         vat_return.action_file()
         vat_return.intervat_reference = "0123-456"
         with self.assertRaisesRegex(UserError, "0123-456"):

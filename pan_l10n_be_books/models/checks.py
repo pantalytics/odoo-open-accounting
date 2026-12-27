@@ -35,6 +35,9 @@ class VatReturn(models.Model):
 
     def _blocking(self):
         self.ensure_one()
+        if self._is_stale():
+            # Whatever else there is to say is about other amounts
+            return [self.env._("Entries changed. Press Update.")]
         messages, company = [], self.company_id
         if not intervat_rules.belgian_number(company.vat):
             messages.append(
