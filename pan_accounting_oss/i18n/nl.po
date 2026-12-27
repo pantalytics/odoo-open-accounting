@@ -1,0 +1,1128 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_oss
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 05:48+0000\n"
+"PO-Revision-Date: 2026-12-27 05:48+0000\n"
+"Last-Translator: \n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return_checks.py:0
+msgid ""
+"%(country)s, %(rate)s%%: less than zero. Fill in the OSS Supply Date on the "
+"credit notes of an earlier quarter: %(moves)s."
+msgstr ""
+"%(country)s, %(rate)s%%: minder dan nul. Vul de OSS-leveringsdatum in op de "
+"creditfacturen van een eerder kwartaal: %(moves)s."
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/account_move.py:0
+msgid "%(move)s is on %(return)s, which is filed. Make a credit note."
+msgstr ""
+"%(move)s staat op %(return)s, en die is ingediend. Maak een creditfactuur."
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/account_move.py:0
+msgid "%(move)s is the entry of %(return)s. Set that back to draft."
+msgstr "%(move)s is de boeking van %(return)s. Zet die terug naar concept."
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return_checks.py:0
+msgid ""
+"%(quarter)s is more than three years ago, so not on this return. Contact the"
+" tax office of %(country)s about %(moves)s."
+msgstr ""
+"%(quarter)s is meer dan drie jaar geleden en staat dus niet op deze melding."
+" Neem voor %(moves)s contact op met de belastingdienst van %(country)s."
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return.py:0
+msgid "%(return)s can be filed after %(day)s."
+msgstr "%(return)s kan na %(day)s worden ingediend."
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return_checks.py:0
+msgid "%(tax)s: %(country)s has %(rates)s. Check %(moves)s."
+msgstr "%(tax)s: %(country)s heeft %(rates)s. Controleer %(moves)s."
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return_checks.py:0
+msgid "%s has no VAT number."
+msgstr "%s heeft geen btw-nummer."
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return.py:0
+msgid "%s is filed already."
+msgstr "%s is al ingediend."
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return.py:0
+#: code:addons/pan_accounting_oss/models/pan_oss_return_line.py:0
+msgid "%s is filed and does not change any more."
+msgstr "%s is ingediend en verandert niet meer."
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return.py:0
+msgid "%s is filed. Set it back to draft first."
+msgstr "%s is ingediend. Zet de melding eerst terug naar concept."
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "(draft)"
+msgstr "(concept)"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "3 Corrections"
+msgstr "3 Correcties"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "4 Per country"
+msgstr "4 Per land"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__message_needaction
+msgid "Action Needed"
+msgstr "Actie nodig"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__activity_ids
+msgid "Activities"
+msgstr "Activiteiten"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Activiteit uitzondering decoratie"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__activity_state
+msgid "Activity State"
+msgstr "Activiteitsfase"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Activiteitstype icoon"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__message_attachment_count
+msgid "Attachment Count"
+msgstr "Aantal bijlagen"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/report/pan_oss_return_xlsx.py:0
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_country__balance
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "Balance"
+msgstr "Saldo"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__booked
+msgid "Booked"
+msgstr "Geboekt"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/report/pan_oss_return_xlsx.py:0
+msgid "Box"
+msgstr "Vak"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/report/pan_oss_return_xlsx.py:0
+msgid "Code"
+msgstr "Code"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__company_id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_country__company_id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__company_id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_part__company_id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_rate__company_id
+msgid "Company"
+msgstr "Bedrijf"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__correction_ids
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_country__correction_vat
+#: model:ir.model.fields.selection,name:pan_accounting_oss.selection__pan_oss_return_line__part__correction
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "Corrections"
+msgstr "Correcties"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__country_ids
+msgid "Countries"
+msgstr "Landen"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/report/pan_oss_return_xlsx.py:0
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_country__country_id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__country_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "Country"
+msgstr "Land"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.actions.act_window,help:pan_accounting_oss.pan_oss_return_action
+msgid "Create a return"
+msgstr "Maak een melding"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_country__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_rate__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__create_date
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_country__create_date
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__create_date
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_rate__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/report/pan_oss_return_xlsx.py:0
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_rate__currency_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "Currency"
+msgstr "Valuta"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__date_from
+msgid "Date From"
+msgstr "Datum van"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__date_to
+msgid "Date To"
+msgstr "Datum tot en met"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "Day"
+msgstr "Dag"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_product_product__pan_digital_service
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_product_template__pan_digital_service
+msgid "Digital Service"
+msgstr "Digitale dienst"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/report/pan_oss_return_xlsx.py:0
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__dispatch_country_id
+msgid "Dispatched From"
+msgstr "Verzonden vanuit"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_account_tax__display_name
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__display_name
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_country__display_name
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_part__display_name
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_rate__display_name
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_product_template__display_name
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_report_pan_accounting_oss_report_pan_oss_return_xlsx__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__threshold_last_year
+msgid "Distance Sales Last Year"
+msgstr "Afstandsverkopen vorig jaar"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__threshold_year
+msgid "Distance Sales This Year"
+msgstr "Afstandsverkopen dit jaar"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,help:pan_accounting_oss.field_pan_oss_return__threshold_year
+msgid ""
+"Distance sales and digital services to consumers in other EU countries up to"
+" the end of the quarter, without VAT. Above 10,000 euros, in this year or in"
+" the year before, they have the VAT of the country of the customer."
+msgstr ""
+"Afstandsverkopen en digitale diensten aan consumenten in andere EU-landen "
+"tot het einde van het kwartaal, zonder btw. Boven 10.000 euro, in dit jaar "
+"of het jaar ervoor, geldt de btw van het land van de klant."
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields.selection,name:pan_accounting_oss.selection__pan_oss_return__state__draft
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_search
+msgid "Draft"
+msgstr "Concept"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return_checks.py:0
+msgid "Draft invoices, not on this return: %s."
+msgstr "Conceptfacturen, niet op deze melding: %s."
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/report/pan_oss_return_xlsx.py:0
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__date_due
+msgid "Due Date"
+msgstr "Uiterste datum"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "Due date"
+msgstr "Uiterste datum"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return.py:0
+msgid "Entries changed. Press Update."
+msgstr "Boekingen zijn gewijzigd. Druk op Bijwerken."
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__move_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_form
+msgid "Entry"
+msgstr "Boeking"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__euro_id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_country__euro_id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__euro_id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_part__euro_id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_rate__euro_id
+msgid "Euro"
+msgstr "Euro"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return.py:0
+msgid "Exchange Difference"
+msgstr "Koersverschil"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__rate_ids
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_form
+msgid "Exchange Rates"
+msgstr "Wisselkoersen"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "Exchange rates of the European Central Bank"
+msgstr "Wisselkoersen van de Europese Centrale Bank"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return.py:0
+msgid "File %s first."
+msgstr "Dien eerst %s in."
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields.selection,name:pan_accounting_oss.selection__pan_oss_return__state__filed
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_search
+msgid "Filed"
+msgstr "Ingediend"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return_checks.py:0
+msgid "Fill in the OSS Country on these taxes: %s."
+msgstr "Vul het OSS-land in op deze btw-tarieven: %s."
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return.py:0
+msgid ""
+"Fill in the Tax Payable and the Tax Receivable Account on the tax groups of "
+"the OSS taxes."
+msgstr ""
+"Vul op de belastinggroepen van de OSS-tarieven de rekening voor te betalen "
+"en voor te ontvangen belasting in."
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return.py:0
+msgid "Fill in the accounts for exchange differences in the Settings."
+msgstr "Vul bij de instellingen de rekeningen voor koersverschillen in."
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__quarter
+msgid "First Day of the Quarter"
+msgstr "Eerste dag van het kwartaal"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__message_follower_ids
+msgid "Followers"
+msgstr "Volgers"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Volgers (Partners)"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,help:pan_accounting_oss.field_pan_oss_return__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Font awesome icoon bijv. fa-tasks"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "From"
+msgstr "Vanuit"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_form
+msgid "Get Exchange Rates"
+msgstr "Wisselkoersen ophalen"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return_checks.py:0
+msgid "Get the exchange rate of %(currency)s on %(day)s."
+msgstr "Haal de wisselkoers van %(currency)s op %(day)s op."
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields.selection,name:pan_accounting_oss.selection__pan_oss_return_line__supply__goods
+msgid "Goods"
+msgstr "Goederen"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return.py:0
+msgid "Goods dispatched from %s"
+msgstr "Goederen verzonden vanuit %s"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return.py:0
+msgid "Goods dispatched from another member state"
+msgstr "Goederen verzonden vanuit een andere lidstaat"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return_checks.py:0
+msgid ""
+"Goods from %(origin)s to %(country)s do not belong on this return: "
+"%(moves)s."
+msgstr ""
+"Goederen vanuit %(origin)s naar %(country)s horen niet op deze melding: "
+"%(moves)s."
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__has_message
+msgid "Has Message"
+msgstr "Heeft bericht"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__has_rates_to_get
+msgid "Has Rates To Get"
+msgstr "Heeft koersen op te halen"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__home_country_id
+msgid "Home Country"
+msgstr "Vestigingsland"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_account_move__id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_account_move_line__id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_account_tax__id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_country__id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_part__id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_rate__id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_product_template__id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_report_pan_accounting_oss_report_pan_oss_return_xlsx__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__activity_exception_icon
+msgid "Icon"
+msgstr "Icoon"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,help:pan_accounting_oss.field_pan_oss_return__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icoon om uitzondering op activiteit aan te geven."
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,help:pan_accounting_oss.field_pan_oss_return__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Indien aangevinkt vragen nieuwe berichten je aandacht."
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,help:pan_accounting_oss.field_pan_oss_return__message_has_error
+#: model:ir.model.fields,help:pan_accounting_oss.field_pan_oss_return__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Indien aangevinkt hebben sommige berichten een leveringsfout."
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_form
+msgid "Invoices"
+msgstr "Facturen"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__message_is_follower
+msgid "Is Follower"
+msgstr "Is een volger"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__journal_id
+msgid "Journal"
+msgstr "Dagboek"
+
+#. module: pan_accounting_oss
+#: model:ir.model,name:pan_accounting_oss.model_account_move
+msgid "Journal Entry"
+msgstr "Boeking"
+
+#. module: pan_accounting_oss
+#: model:ir.model,name:pan_accounting_oss.model_account_move_line
+msgid "Journal Item"
+msgstr "Boekingsregel"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_rate__day
+msgid "Last Day of the Quarter"
+msgstr "Laatste dag van het kwartaal"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_country__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_rate__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__write_date
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_country__write_date
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__write_date
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_rate__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_form
+msgid "Mark as Filed"
+msgstr "Markeren als ingediend"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__message_has_error
+msgid "Message Delivery error"
+msgstr "Bericht afleverfout"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__message_ids
+msgid "Messages"
+msgstr "Berichten"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__move_ids
+msgid "Move"
+msgstr "Boeking"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Mijn activiteit deadline"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__name
+msgid "Name"
+msgstr "Naam"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Volgende activiteit deadline"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__activity_summary
+msgid "Next Activity Summary"
+msgstr "Volgende activiteit overzicht"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__activity_type_id
+msgid "Next Activity Type"
+msgstr "Volgende activiteit type"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields.selection,name:pan_accounting_oss.selection__pan_oss_return__payment_state__not_paid
+msgid "Not Paid"
+msgstr "Niet betaald"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Aantal acties"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__message_has_error_counter
+msgid "Number of errors"
+msgstr "Aantal fouten"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,help:pan_accounting_oss.field_pan_oss_return__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Aantal berichten die actie vereisen"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,help:pan_accounting_oss.field_pan_oss_return__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Aantal berichten met leveringsfout"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_account_tax__pan_oss_country_id
+msgid "OSS Country"
+msgstr "OSS-land"
+
+#. module: pan_accounting_oss
+#: model:ir.model,name:pan_accounting_oss.model_pan_oss_return_rate
+msgid "OSS Exchange Rate"
+msgstr "OSS-wisselkoers"
+
+#. module: pan_accounting_oss
+#: model:ir.actions.report,name:pan_accounting_oss.action_report_pan_oss_return
+#: model:ir.model,name:pan_accounting_oss.model_pan_oss_return
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_account_bank_statement_line__pan_oss_return_id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_account_move__pan_oss_return_id
+msgid "OSS Return"
+msgstr "OSS-melding"
+
+#. module: pan_accounting_oss
+#: model:ir.actions.report,name:pan_accounting_oss.action_report_pan_oss_return_xlsx
+#: model:ir.model,name:pan_accounting_oss.model_report_pan_accounting_oss_report_pan_oss_return_xlsx
+msgid "OSS Return (XLSX)"
+msgstr "OSS-melding (XLSX)"
+
+#. module: pan_accounting_oss
+#: model:ir.model,name:pan_accounting_oss.model_pan_oss_return_line
+msgid "OSS Return Line"
+msgstr "OSS-meldingsregel"
+
+#. module: pan_accounting_oss
+#: model:ir.model,name:pan_accounting_oss.model_pan_oss_return_country
+msgid "OSS Return per Country"
+msgstr "OSS-melding per land"
+
+#. module: pan_accounting_oss
+#: model:ir.actions.act_window,name:pan_accounting_oss.pan_oss_return_action
+#: model:ir.ui.menu,name:pan_accounting_oss.menu_pan_oss_return
+msgid "OSS Returns"
+msgstr "OSS-meldingen"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_account_bank_statement_line__pan_oss_date
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_account_move__pan_oss_date
+msgid "OSS Supply Date"
+msgstr "OSS-leveringsdatum"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return_checks.py:0
+msgid "OSS VAT for a customer with a VAT number: %s."
+msgstr "OSS-btw voor een klant met een btw-nummer: %s."
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.product_template_form_view
+msgid "One Stop Shop"
+msgstr "Eenloketsysteem (OSS)"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_form
+msgid "Open the invoices"
+msgstr "Facturen openen"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields.selection,name:pan_accounting_oss.selection__pan_oss_return__payment_state__paid
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_form
+msgid "Paid"
+msgstr "Betaald"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__amount_refund
+msgid "Paid Back by the Countries"
+msgstr "Terug te krijgen van de landen"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_account_bank_statement_line__pan_has_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_account_move__pan_has_oss
+msgid "Pan Has Oss"
+msgstr "Heeft OSS-btw"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_account_tax__pan_is_oss
+msgid "Pan Is Oss"
+msgstr "Is OSS-btw"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/report/pan_oss_return_xlsx.py:0
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__part
+msgid "Part"
+msgstr "Deel"
+
+#. module: pan_accounting_oss
+#: model:ir.model,name:pan_accounting_oss.model_pan_oss_return_part
+msgid "Part of an OSS Return"
+msgstr "Deel van een OSS-melding"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields.selection,name:pan_accounting_oss.selection__pan_oss_return__payment_state__partial
+msgid "Partially Paid"
+msgstr "Deels betaald"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__payable_item_id
+msgid "Payable Item"
+msgstr "Te betalen post"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/report/pan_oss_return_xlsx.py:0
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__reference
+msgid "Payment Reference"
+msgstr "Betalingskenmerk"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__payment_state
+msgid "Payment Status"
+msgstr "Betaalstatus"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "Payment reference"
+msgstr "Betalingskenmerk"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_form
+msgid "Per Country"
+msgstr "Per land"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "Period"
+msgstr "Periode"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__problems
+msgid "Problems"
+msgstr "Problemen"
+
+#. module: pan_accounting_oss
+#: model:ir.model,name:pan_accounting_oss.model_product_template
+msgid "Product"
+msgstr "Product"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_rate__published
+msgid "Published On"
+msgstr "Gepubliceerd op"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields.selection,name:pan_accounting_oss.selection__pan_oss_return__quarter__1
+msgid "Q1"
+msgstr "Q1"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields.selection,name:pan_accounting_oss.selection__pan_oss_return__quarter__2
+msgid "Q2"
+msgstr "Q2"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields.selection,name:pan_accounting_oss.selection__pan_oss_return__quarter__3
+msgid "Q3"
+msgstr "Q3"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields.selection,name:pan_accounting_oss.selection__pan_oss_return__quarter__4
+msgid "Q4"
+msgstr "Q4"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/report/pan_oss_return_xlsx.py:0
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__quarter
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__quarter_name
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "Quarter"
+msgstr "Kwartaal"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/report/pan_oss_return_xlsx.py:0
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "Rate"
+msgstr "Tarief"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__rate_type
+msgid "Rate Type"
+msgstr "Soort tarief"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields.selection,name:pan_accounting_oss.selection__pan_oss_return_line__rate_type__reduced
+msgid "Reduced"
+msgstr "Verlaagd"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_form
+msgid "Reset to Draft"
+msgstr "Terugzetten naar concept"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__activity_user_id
+msgid "Responsible User"
+msgstr "Verantwoordelijke gebruiker"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_country__return_id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__return_id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_part__return_id
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_rate__return_id
+msgid "Return"
+msgstr "Melding"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "SMS fout bij versturen"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return_checks.py:0
+msgid ""
+"Sales to consumers in other EU countries are %(year)s this year and %(last)s"
+" last year, above %(limit)s. These have no OSS VAT: %(moves)s (%(amount)s)."
+msgstr ""
+"De verkopen aan consumenten in andere EU-landen zijn %(year)s dit jaar en "
+"%(last)s vorig jaar, boven %(limit)s. Deze hebben geen OSS-btw: %(moves)s "
+"(%(amount)s)."
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return.py:0
+#: model:ir.model.fields.selection,name:pan_accounting_oss.selection__pan_oss_return_line__supply__services
+msgid "Services"
+msgstr "Diensten"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return.py:0
+msgid "Set %s back to draft first."
+msgstr "Zet %s eerst terug naar concept."
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__source
+msgid "Source"
+msgstr "Bron"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields.selection,name:pan_accounting_oss.selection__pan_oss_return_line__rate_type__standard
+msgid "Standard"
+msgstr "Algemeen"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__state
+msgid "Status"
+msgstr "Status"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,help:pan_accounting_oss.field_pan_oss_return__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Status gebaseerd op activiteiten\n"
+"Te laat: Datum is al gepasseerd\n"
+"Vandaag: Datum van activiteit is vandaag\n"
+"Gepland: Toekomstige activiteiten."
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__line_ids
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_country__supply_vat
+#: model:ir.model.fields.selection,name:pan_accounting_oss.selection__pan_oss_return_line__part__supply
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "Supplies"
+msgstr "Leveringen en diensten"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__supply
+msgid "Supply"
+msgstr "Soort"
+
+#. module: pan_accounting_oss
+#: model:ir.model,name:pan_accounting_oss.model_account_tax
+msgid "Tax"
+msgstr "Btw-tarief"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__partner_id
+msgid "Tax Office"
+msgstr "Belastingdienst"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/report/pan_oss_return_xlsx.py:0
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__base
+msgid "Taxable Amount"
+msgstr "Grondslag"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "Taxable amount"
+msgstr "Grondslag"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,help:pan_accounting_oss.field_product_product__pan_digital_service
+#: model:ir.model.fields,help:pan_accounting_oss.field_product_template__pan_digital_service
+msgid ""
+"Telecommunication, broadcasting and electronic services, such as downloads, "
+"streaming and online software. Sold to consumers in other EU countries they "
+"count for the threshold of 10,000 euros of the One Stop Shop."
+msgstr ""
+"Telecommunicatie-, omroep- en elektronische diensten, zoals downloads, "
+"streaming en online software. Verkocht aan consumenten in andere EU-landen "
+"tellen ze mee voor de drempel van 10.000 euro van het eenloketsysteem."
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return.py:0
+msgid ""
+"The European Central Bank did not give a rate. Try again, or fill in the "
+"rate of %(currency)s on %(day)s yourself."
+msgstr ""
+"De Europese Centrale Bank gaf geen koers. Probeer het opnieuw, of vul de "
+"koers van %(currency)s op %(day)s zelf in."
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return.py:0
+msgid "The European Central Bank has no rate for %(currency)s on %(day)s."
+msgstr ""
+"De Europese Centrale Bank heeft geen koers voor %(currency)s op %(day)s."
+
+#. module: pan_accounting_oss
+#: model:ir.model.constraint,message:pan_accounting_oss.constraint_pan_oss_return_year_exists
+msgid "The One Stop Shop started in 2021."
+msgstr "Het eenloketsysteem begon in 2021."
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,help:pan_accounting_oss.field_pan_oss_return__home_country_id
+msgid "The country to use the tax reports from for this company"
+msgstr "Het land waarvan dit bedrijf de belastingaangiften gebruikt"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_form
+msgid "The entry of this return is taken back."
+msgstr "De boeking van deze melding wordt teruggedraaid."
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,help:pan_accounting_oss.field_account_tax__pan_oss_country_id
+msgid "The member state that gets this VAT on the One Stop Shop return."
+msgstr "De lidstaat die deze btw krijgt op de OSS-melding."
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,help:pan_accounting_oss.field_account_bank_statement_line__pan_oss_date
+#: model:ir.model.fields,help:pan_accounting_oss.field_account_move__pan_oss_date
+msgid ""
+"The quarter of the One Stop Shop return, when that is not the one of the "
+"invoice date. On a credit note: the date of the supply it corrects. It is "
+"known already when the credit note was made from the invoice."
+msgstr ""
+"Bepaalt het kwartaal van de OSS-melding, als dat niet het kwartaal van de "
+"factuurdatum is. Op een creditfactuur: de datum van de levering die wordt "
+"gecorrigeerd. Die is al bekend als de creditfactuur vanuit de factuur is "
+"gemaakt."
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_form
+msgid "The return does not change after this. Did the tax office get it?"
+msgstr ""
+"De melding verandert hierna niet meer. Heeft de Belastingdienst de melding "
+"ontvangen?"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return_checks.py:0
+msgid ""
+"There are no OSS taxes. Switch on EU Intra-community Distance Selling in the"
+" Settings."
+msgstr ""
+"Er zijn geen OSS-tarieven. Zet bij de instellingen intracommunautaire "
+"afstandsverkopen in de EU aan."
+
+#. module: pan_accounting_oss
+#: model:ir.model.constraint,message:pan_accounting_oss.constraint_pan_oss_return_once
+msgid "There is a return for this quarter already."
+msgstr "Er is al een melding voor dit kwartaal."
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return_checks.py:0
+msgid "There is no return for %s. One without sales is filed too."
+msgstr ""
+"Er is geen melding voor %s. Ook een melding zonder verkopen moet worden "
+"ingediend."
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return_checks.py:0
+msgid "These taxes have a rate that the country does not have: %s."
+msgstr "Deze btw-tarieven bestaan niet in het land zelf: %s."
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/report/pan_oss_return_xlsx.py:0
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__amount_due
+msgid "To Pay"
+msgstr "Te betalen"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "To check"
+msgstr "Te controleren"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "To pay"
+msgstr "Te betalen"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "To solve first"
+msgstr "Eerst op te lossen"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_list
+msgid "Total"
+msgstr "Totaal"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,help:pan_accounting_oss.field_pan_oss_return__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type van de geregistreerde uitzonderingsactiviteit."
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_rate__rate
+msgid "Units for One Euro"
+msgstr "Eenheden voor één euro"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "Units for one euro"
+msgstr "Eenheden voor één euro"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/models/pan_oss_return.py:0
+msgid "Unreconcile the payment of %s first."
+msgstr "Maak eerst de afletting van de betaling van %s ongedaan."
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_form
+msgid "Update"
+msgstr "Bijwerken"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__date_update
+msgid "Updated On"
+msgstr "Bijgewerkt op"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/report/pan_oss_return_xlsx.py:0
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__vat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "VAT"
+msgstr "Btw"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/report/pan_oss_return_xlsx.py:0
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__rate
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "VAT %"
+msgstr "Btw %"
+
+#. module: pan_accounting_oss
+#. odoo-python
+#: code:addons/pan_accounting_oss/report/pan_oss_return_xlsx.py:0
+msgid "VAT Number"
+msgstr "Btw-nummer"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return_line__dispatch_vat
+msgid "VAT Number There"
+msgstr "Btw-nummer daar"
+
+#. module: pan_accounting_oss
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.report_pan_oss_return
+msgid "VAT number"
+msgstr "Btw-nummer"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__warnings
+msgid "Warnings"
+msgstr "Waarschuwingen"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__website_message_ids
+msgid "Website Messages"
+msgstr "Websiteberichten"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,help:pan_accounting_oss.field_pan_oss_return__website_message_ids
+msgid "Website communication history"
+msgstr "Website communicatiegeschiedenis"
+
+#. module: pan_accounting_oss
+#: model:ir.model.fields,field_description:pan_accounting_oss.field_pan_oss_return__year
+#: model_terms:ir.ui.view,arch_db:pan_accounting_oss.pan_oss_return_view_search
+msgid "Year"
+msgstr "Jaar"
+
+#. module: pan_accounting_oss
+#: model:ir.actions.report,print_report_name:pan_accounting_oss.action_report_pan_oss_return
+#: model:ir.actions.report,print_report_name:pan_accounting_oss.action_report_pan_oss_return_xlsx
+msgid "object.name"
+msgstr "object.name"

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo noupdate="1">
+    <record id="menu_kor_overview" model="ir.ui.menu" forcecreate="0">
+        <field name="name">Small Businesses Scheme (KOR)</field>
+        <field name="parent_id" ref="pan_l10n_nl_books.menu_dutch_bookkeeping" />
+        <field name="action" ref="kor_overview_action" />
+        <field name="sequence">15</field>
+    </record>
+</odoo>
