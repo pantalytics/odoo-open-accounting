@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Stand-in for tests, not Intervat's schema: see README.md -->
+<xs:schema
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns="http://www.minfin.fgov.be/VATConsignment"
+    xmlns:common="http://www.minfin.fgov.be/InputCommon"
+    targetNamespace="http://www.minfin.fgov.be/VATConsignment"
+    elementFormDefault="qualified"
+>
+    <xs:import
+        namespace="http://www.minfin.fgov.be/InputCommon"
+        schemaLocation="somewhere/else/common_stand_in.xsd"
+    />
+    <xs:element name="VATConsignment">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="VATDeclaration" type="Declaration" maxOccurs="unbounded" />
+            </xs:sequence>
+            <xs:attribute name="VATDeclarationsNbr" type="xs:positiveInteger" use="required" />
+        </xs:complexType>
+    </xs:element>
+    <xs:complexType name="Declaration">
+        <xs:sequence>
+            <xs:element name="ReplacedVATDeclaration" type="common:Text" minOccurs="0" />
+            <xs:element name="Declarant" type="common:Declarant" />
+            <xs:element name="Period">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:choice>
+                            <xs:element name="Month" type="common:Month" />
+                            <xs:element name="Quarter" type="common:Quarter" />
+                        </xs:choice>
+                        <xs:element name="Year" type="xs:gYear" />
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+            <xs:element name="Data">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="Amount" type="Amount" maxOccurs="unbounded" />
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+            <xs:element name="ClientListingNihil" type="common:YesNo" />
+            <xs:element name="Ask">
+                <xs:complexType>
+                    <xs:attribute name="Restitution" type="common:YesNo" use="required" />
+                    <xs:attribute name="Payment" type="common:YesNo" use="required" />
+                </xs:complexType>
+            </xs:element>
+        </xs:sequence>
+        <xs:attribute name="SequenceNumber" type="xs:positiveInteger" use="required" />
+        <xs:attribute name="DeclarantReference" type="common:Text" />
+    </xs:complexType>
+    <xs:complexType name="Amount">
+        <xs:simpleContent>
+            <xs:extension base="common:Positive">
+                <xs:attribute name="GridNumber" type="Grid" use="required" />
+            </xs:extension>
+        </xs:simpleContent>
+    </xs:complexType>
+    <xs:simpleType name="Grid">
+        <xs:restriction base="xs:integer">
+            <xs:enumeration value="0" />
+            <xs:enumeration value="1" />
+            <xs:enumeration value="2" />
+            <xs:enumeration value="3" />
+            <xs:enumeration value="44" />
+            <xs:enumeration value="45" />
+            <xs:enumeration value="46" />
+            <xs:enumeration value="47" />
+            <xs:enumeration value="48" />
+            <xs:enumeration value="49" />
+            <xs:enumeration value="54" />
+            <xs:enumeration value="55" />
+            <xs:enumeration value="56" />
+            <xs:enumeration value="57" />
+            <xs:enumeration value="59" />
+            <xs:enumeration value="61" />
+            <xs:enumeration value="62" />
+            <xs:enumeration value="63" />
+            <xs:enumeration value="64" />
+            <xs:enumeration value="71" />
+            <xs:enumeration value="72" />
+            <xs:enumeration value="81" />
+            <xs:enumeration value="82" />
+            <xs:enumeration value="83" />
+            <xs:enumeration value="84" />
+            <xs:enumeration value="85" />
+            <xs:enumeration value="86" />
+            <xs:enumeration value="87" />
+            <xs:enumeration value="88" />
+        </xs:restriction>
+    </xs:simpleType>
+</xs:schema>

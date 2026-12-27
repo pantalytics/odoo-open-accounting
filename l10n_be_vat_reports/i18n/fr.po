@@ -1,0 +1,699 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_be_vat_reports
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 05:41+0000\n"
+"PO-Revision-Date: 2026-12-27 05:41+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/vat_declaration_mixin.py:0
+msgid "%s has no Belgian VAT number."
+msgstr "%s n'a pas de numéro de TVA belge."
+
+#. module: l10n_be_vat_reports
+#: model:ir.actions.report,print_report_name:l10n_be_vat_reports.l10n_be_vat_listing_consignment_xml_report
+msgid ""
+"'BE VAT Client Listing Consignment BE%s %s' % (object.declarant_vat, "
+"object.year)"
+msgstr ""
+"'BE VAT Client Listing Consignment BE%s %s' % (object.declarant_vat, "
+"object.year)"
+
+#. module: l10n_be_vat_reports
+#: model:ir.actions.report,print_report_name:l10n_be_vat_reports.l10n_be_vat_intra_consignment_xml_report
+msgid ""
+"'BE VAT Intra Consignment BE%s %s' % (object.declarant_vat, "
+"object._get_file_period())"
+msgstr ""
+"'BE VAT Intra Consignment BE%s %s' % (object.declarant_vat, "
+"object._get_file_period())"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__31
+msgid "1st Quarter"
+msgstr "1er trimestre"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__32
+msgid "2nd Quarter"
+msgstr "2e trimestre"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__33
+msgid "3rd Quarter"
+msgstr "3e trimestre"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__34
+msgid "4th Quarter"
+msgstr "4e trimestre"
+
+#. module: l10n_be_vat_reports
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.report_l10nvatintraprint
+msgid "<strong>Company Name: </strong>"
+msgstr "<strong>Nom de la société : </strong>"
+
+#. module: l10n_be_vat_reports
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.report_l10nvatintraprint
+msgid "<strong>Partners without VAT: </strong>"
+msgstr "<strong>Clients sans numéro de TVA : </strong>"
+
+#. module: l10n_be_vat_reports
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.report_l10nvatintraprint
+msgid "<strong>Period: </strong>"
+msgstr "<strong>Période : </strong>"
+
+#. module: l10n_be_vat_reports
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.report_l10nvatintraprint
+msgid "<strong>Total: </strong>"
+msgstr "<strong>Total : </strong>"
+
+#. module: l10n_be_vat_reports
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.report_l10nvatintraprint
+msgid "<strong>Vat Number: </strong>"
+msgstr "<strong>Numéro de TVA : </strong>"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_intra_client__amount
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.report_l10nvatintraprint
+msgid "Amount"
+msgstr "Montant"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/partner_vat_list.py:0
+#: model:ir.actions.act_window,name:l10n_be_vat_reports.partner_vat_list_action_parameters
+#: model:ir.actions.report,name:l10n_be_vat_reports.action_report_l10nvatpartnerlisting
+#: model:ir.model,name:l10n_be_vat_reports.model_partner_vat_list
+#: model:ir.ui.menu,name:l10n_be_vat_reports.partner_vat_list_menu
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.partner_vat_list_view_form_clients
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.partner_vat_list_view_form_parameters
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.report_l10nvatpartnerlisting
+msgid "Annual Client Listing"
+msgstr "Liste annuelle des clients assujettis"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/partner_vat_list.py:0
+msgid "Annual Client Listing %s"
+msgstr "Liste annuelle des clients assujettis %s"
+
+#. module: l10n_be_vat_reports
+#: model:ir.actions.report,name:l10n_be_vat_reports.l10n_be_vat_listing_consignment_xml_report
+msgid "Annual Client Listing - XML"
+msgstr "Liste annuelle des clients assujettis - XML"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model,name:l10n_be_vat_reports.model_partner_vat_list_client
+msgid "Annual Client Listing Customer"
+msgstr "Client de la liste annuelle des clients assujettis"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__04
+msgid "April"
+msgstr "Avril"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__08
+msgid "August"
+msgstr "Août"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list_client__turnover
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.report_l10nvatpartnerlisting
+msgid "Base Amount"
+msgstr "Base d'imposition"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/l10n_be_vat_intra.py:0
+msgid "Belgian VAT number"
+msgstr "Numéro de TVA belge"
+
+#. module: l10n_be_vat_reports
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.partner_vat_list_view_form_parameters
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.view_vat_intra_wizard
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list_client__name
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_intra_client__partner_name
+msgid "Client Name"
+msgstr "Nom du client"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__client_ids
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list__partner_ids
+msgid "Clients"
+msgstr "Clients"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_intra_client__code
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.report_l10nvatintraprint
+msgid "Code"
+msgstr "Code"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__comments
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list__comments
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_declaration_mixin__comments
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.partner_vat_list_view_form_clients
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.view_vat_intra
+msgid "Comments"
+msgstr "Commentaires"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list__missing_vat_partner_ids
+msgid "Companies without VAT Number"
+msgstr "Sociétés sans numéro de TVA"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__company_id
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list__company_id
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_declaration_mixin__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/vat_declaration_mixin.py:0
+msgid ""
+"Correct these customers and press Refresh, or remove them from the list:\n"
+"%s"
+msgstr ""
+"Corrigez ces clients et cliquez sur Actualiser, ou retirez-les de la liste :\n"
+"%s"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_intra_client__country
+msgid "Country"
+msgstr "Pays"
+
+#. module: l10n_be_vat_reports
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.partner_vat_list_view_form_clients
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.view_vat_intra
+msgid "Create XML"
+msgstr "Créer le XML"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__create_uid
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list__create_uid
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list_client__create_uid
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_intra_client__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__create_date
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list__create_date
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list_client__create_date
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_intra_client__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__currency_id
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list__currency_id
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list_client__currency_id
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_declaration_mixin__currency_id
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_intra_client__currency_id
+msgid "Currency"
+msgstr "Devise"
+
+#. module: l10n_be_vat_reports
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.partner_vat_list_view_form_clients
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.view_vat_intra
+msgid "Customer"
+msgstr "Client"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/vat_declaration_mixin.py:0
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list_client__partner_ids
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_intra_client__partner_ids
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.partner_vat_list_view_form_clients
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.view_vat_intra
+msgid "Customers"
+msgstr "Clients"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,help:l10n_be_vat_reports.field_partner_vat_list__limit_amount
+msgid ""
+"Customers are listed when their turnover of the year, excluding VAT, is "
+"higher than this amount."
+msgstr ""
+"Les clients figurent sur la liste lorsque leur chiffre d'affaires de "
+"l'année, hors TVA, dépasse ce montant."
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__12
+msgid "December"
+msgstr "Décembre"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__declarant_phone
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list__declarant_phone
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_declaration_mixin__declarant_phone
+msgid "Declarant Phone"
+msgstr "Téléphone du déclarant"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__declarant_reference
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list__declarant_reference
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_declaration_mixin__declarant_reference
+msgid "Declarant Reference"
+msgstr "Référence du déclarant"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__declarant_vat
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list__declarant_vat
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_declaration_mixin__declarant_vat
+msgid "Declarant Tax ID"
+msgstr "Numéro de TVA du déclarant"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__declarant_partner_id
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list__declarant_partner_id
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_declaration_mixin__declarant_partner_id
+msgid "Declarant partner"
+msgstr "Contact du déclarant"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__difference
+msgid "Difference"
+msgstr "Différence"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__display_name
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list__display_name
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list_client__display_name
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_declaration_mixin__display_name
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_intra_client__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__date_end
+msgid "End date"
+msgstr "Date de fin"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__02
+msgid "February"
+msgstr "Février"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/vat_declaration_mixin.py:0
+msgid "Fill in on the address of %(company)s: %(fields)s."
+msgstr "Complétez l'adresse de %(company)s : %(fields)s."
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__00
+msgid "Full Year"
+msgstr "Année complète"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__id
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list__id
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list_client__id
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_declaration_mixin__id
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_intra_client__id
+msgid "ID"
+msgstr "ID"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/vat_declaration_mixin.py:0
+msgid ""
+"Intervat would refuse this file:\n"
+"%s"
+msgstr ""
+"Intervat refuserait ce fichier :\n"
+"%s"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_intra_client__intra_id
+msgid "Intra"
+msgstr "Relevé"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/l10n_be_vat_intra.py:0
+#: model:ir.actions.act_window,name:l10n_be_vat_reports.action_vat_intra
+#: model:ir.actions.report,name:l10n_be_vat_reports.action_report_l10nvatintraprint
+#: model:ir.model,name:l10n_be_vat_reports.model_partner_vat_intra
+#: model:ir.ui.menu,name:l10n_be_vat_reports.l10_be_vat_intra
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.report_l10nvatintraprint
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.view_vat_intra
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.view_vat_intra_wizard
+msgid "Intra-Community Listing"
+msgstr "Relevé des opérations intracommunautaires"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/l10n_be_vat_intra.py:0
+msgid "Intra-Community Listing %(period)s %(year)s"
+msgstr "Relevé des opérations intracommunautaires %(period)s %(year)s"
+
+#. module: l10n_be_vat_reports
+#: model:ir.actions.report,name:l10n_be_vat_reports.l10n_be_vat_intra_consignment_xml_report
+msgid "Intra-Community Listing - XML"
+msgstr "Relevé des opérations intracommunautaires - XML"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model,name:l10n_be_vat_reports.model_vat_intra_client
+msgid "Intra-Community Listing Customer"
+msgstr "Client du relevé intracommunautaire"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__01
+msgid "January"
+msgstr "Janvier"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__07
+msgid "July"
+msgstr "Juillet"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__06
+msgid "June"
+msgstr "Juin"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__write_uid
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list__write_uid
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list_client__write_uid
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_intra_client__write_uid
+msgid "Last Updated by"
+msgstr "Mis à jour par"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__write_date
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list__write_date
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list_client__write_date
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_intra_client__write_date
+msgid "Last Updated on"
+msgstr "Mis à jour le"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list_client__list_id
+msgid "List"
+msgstr "Liste"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__03
+msgid "March"
+msgstr "Mars"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__05
+msgid "May"
+msgstr "Mai"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__month
+msgid "Month"
+msgstr "Mois"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/l10n_be_vat_intra.py:0
+msgid "No VAT number"
+msgstr "Pas de numéro de TVA"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/l10n_be_vat_intra.py:0
+msgid "No customer"
+msgstr "Pas de client"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/partner_vat_list.py:0
+msgid "No data found for the selected year."
+msgstr "Aucune donnée trouvée pour l'année choisie."
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/l10n_be_vat_intra.py:0
+#: code:addons/l10n_be_vat_reports/wizard/partner_vat_list.py:0
+msgid "No record to print."
+msgstr "Aucun client à imprimer."
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/l10n_be_vat_intra.py:0
+msgid "Northern Ireland is in the EU for goods only"
+msgstr "L'Irlande du Nord ne fait partie de l'UE que pour les biens"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/l10n_be_vat_intra.py:0
+msgid "Not a VAT number of an EU member state"
+msgstr "Pas un numéro de TVA d'un État membre de l'UE"
+
+#. module: l10n_be_vat_reports
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.partner_vat_list_view_form_clients
+msgid "Not in the list, because they have no VAT number:"
+msgstr "Absents de la liste, faute de numéro de TVA :"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__11
+msgid "November"
+msgstr "Novembre"
+
+#. module: l10n_be_vat_reports
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.report_l10nvatpartnerlisting
+msgid "Nr"
+msgstr "N°"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__10
+msgid "October"
+msgstr "Octobre"
+
+#. module: l10n_be_vat_reports
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.report_l10nvatpartnerlisting
+msgid "Partner"
+msgstr "Client"
+
+#. module: l10n_be_vat_reports
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.report_l10nvatintraprint
+msgid "Partner Name"
+msgstr "Nom du client"
+
+#. module: l10n_be_vat_reports
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.report_l10nvatintraprint
+msgid "Partner VAT"
+msgstr "Numéro de TVA du client"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__partner_wo_vat
+msgid "Partner without VAT"
+msgstr "Clients sans numéro de TVA"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__period
+msgid "Period"
+msgstr "Période"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__period_code
+msgid "Period Code"
+msgstr "Code de période"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/l10n_be_vat_intra.py:0
+msgid "Period code is not valid."
+msgstr "Le code de période n'est pas valide."
+
+#. module: l10n_be_vat_reports
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.partner_vat_list_view_form_clients
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.view_vat_intra
+msgid "Print"
+msgstr "Imprimer"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__quarter
+msgid "Quarter"
+msgstr "Trimestre"
+
+#. module: l10n_be_vat_reports
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.partner_vat_list_view_form_clients
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.view_vat_intra
+msgid "Refresh"
+msgstr "Actualiser"
+
+#. module: l10n_be_vat_reports
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.partner_vat_list_view_form_clients
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.view_vat_intra
+msgid "Remove"
+msgstr "Retirer"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields.selection,name:l10n_be_vat_reports.selection__partner_vat_intra__period__09
+msgid "September"
+msgstr "Septembre"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list_client__seq
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_intra_client__seq
+msgid "Sequence"
+msgstr "Numéro de séquence"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__date_start
+msgid "Start date"
+msgstr "Date de début"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/l10n_be_vat_intra.py:0
+#: code:addons/l10n_be_vat_reports/wizard/partner_vat_list.py:0
+msgid "The VAT number is not valid"
+msgstr "Le numéro de TVA n'est pas valide"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/vat_declaration_mixin.py:0
+msgid "The books of %s are not in euro."
+msgstr "La comptabilité de %s n'est pas en euros."
+
+#. module: l10n_be_vat_reports
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.view_vat_intra
+msgid "The list and the VAT return differ by"
+msgstr "Écart entre la liste et la déclaration de TVA :"
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/l10n_be_vat_intra.py:0
+msgid "The listing is made for a month, a quarter or a year."
+msgstr "Le relevé se fait pour un mois, un trimestre ou une année."
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/l10n_be_vat_intra.py:0
+#: code:addons/l10n_be_vat_reports/wizard/partner_vat_list.py:0
+msgid "The year is not valid."
+msgstr "L'année n'est pas valide."
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list_client__issue
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_intra_client__issue
+msgid "To Correct"
+msgstr "À corriger"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__amount_total
+msgid "Total"
+msgstr "Total"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list__total_turnover
+msgid "Total Turnover"
+msgstr "Chiffre d'affaires total"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list__total_vat
+msgid "Total VAT"
+msgstr "Total de la TVA"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list__limit_amount
+msgid "Turnover Above"
+msgstr "Chiffre d'affaires supérieur à"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list_client__vat
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_intra_client__vat
+msgid "VAT"
+msgstr "TVA"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list_client__vat_amount
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.report_l10nvatpartnerlisting
+msgid "VAT Amount"
+msgstr "Montant de la TVA"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model,name:l10n_be_vat_reports.model_vat_declaration_mixin
+msgid "VAT Declaration Mixin"
+msgstr "Mixin de déclaration TVA"
+
+#. module: l10n_be_vat_reports
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.partner_vat_list_view_form_clients
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.report_l10nvatpartnerlisting
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.view_vat_intra
+msgid "VAT Number"
+msgstr "Numéro de TVA"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__vat_return_amount
+msgid "VAT Return (44 + 46 - 48)"
+msgstr "Déclaration de TVA (44 + 46 - 48)"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_vat_intra_client__vatnum
+msgid "VAT number"
+msgstr "Numéro de TVA"
+
+#. module: l10n_be_vat_reports
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.partner_vat_list_view_form_parameters
+#: model_terms:ir.ui.view,arch_db:l10n_be_vat_reports.view_vat_intra_wizard
+msgid "View Customers"
+msgstr "Voir les clients"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_intra__year
+#: model:ir.model.fields,field_description:l10n_be_vat_reports.field_partner_vat_list__year
+msgid "Year"
+msgstr "Année"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,help:l10n_be_vat_reports.field_partner_vat_intra__client_ids
+#: model:ir.model.fields,help:l10n_be_vat_reports.field_partner_vat_list__partner_ids
+msgid ""
+"You can remove clients/partners which you do not want to show in xml file"
+msgstr ""
+"Vous pouvez retirer les clients qui ne doivent pas figurer dans le fichier "
+"XML."
+
+#. module: l10n_be_vat_reports
+#. odoo-python
+#: code:addons/l10n_be_vat_reports/wizard/vat_declaration_mixin.py:0
+msgid ""
+"You need access to %(companies)s: they share the VAT number of %(company)s."
+msgstr ""
+"Vous devez avoir accès à %(companies)s, qui partage le numéro de TVA de "
+"%(company)s."
+
+#. module: l10n_be_vat_reports
+#: model:ir.actions.report,print_report_name:l10n_be_vat_reports.action_report_l10nvatintraprint
+#: model:ir.actions.report,print_report_name:l10n_be_vat_reports.action_report_l10nvatpartnerlisting
+msgid "object.display_name"
+msgstr "object.display_name"
+
+#. module: l10n_be_vat_reports
+#: model:ir.model.fields,help:l10n_be_vat_reports.field_partner_vat_intra__period_code
+msgid ""
+"ppyyyy, where pp is a month ('01' to '12'), a quarter ('31' to '34') or a "
+"full year ('00')."
+msgstr ""
+"ppaaaa, où pp est un mois ('01' à '12'), un trimestre ('31' à '34') ou une "
+"année complète ('00')."

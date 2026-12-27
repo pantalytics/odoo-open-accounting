@@ -1,11 +1,18 @@
 # Open Accounting
 
-Two apps for Odoo 19 Community, one on top of the other:
+Apps for Odoo 19 Community, one on top of the other:
 
 - **Accounting** (`pan_accounting`): what a bookkeeper needs besides
   Community's invoices and journal entries, for any country.
 - **Dutch Bookkeeping** (`pan_l10n_nl_books`): VAT return, ICP declaration and
   XAF audit file for a Dutch company. It installs with or without the first.
+- **Belgian Bookkeeping** (`pan_l10n_be_books`): VAT return with its closing entry and
+  Intervat file, and the intra-Community and annual client listings for a Belgian company.
+  It installs with or without the others. See [docs/BELGIUM.md](docs/BELGIUM.md), also for
+  what is not proven yet.
+- **CODA** (`account_statement_import_coda` from the OCA, with `pan_l10n_be_coda` for the
+  import screen of `pan_accounting`): bank files of Belgian banks. Needs the Python library
+  in `requirements.txt`; the other apps do without.
 
 # Accounting (`pan_accounting`)
 
@@ -394,7 +401,8 @@ the register open: the invoice stays in draft with its to-do.
 ## Licence
 
 `pan_accounting` and `pan_l10n_nl_books` are LGPL-3. They depend on AGPL-3 OCA modules, and
-`l10n_nl_xaf_auditfile_export/` here is AGPL-3 (OCA's). A database running
+`l10n_nl_xaf_auditfile_export/`, `l10n_be_vat_reports/` and `account_statement_import_coda/`
+here are AGPL-3 (OCA's). The last one uses `pycoda`, GPL-3 or later. A database running
 them together runs AGPL code; whether the store may offer the bundle as is
 is a question for whoever decides licensing. Odoo Enterprise's code was not
 used.

@@ -8,6 +8,7 @@
 # same in CI and on a laptop. With ODOO_SRC set (a checkout of odoo/odoo) it
 # runs that Odoo instead, against the Postgres in DB_HOST/DB_USER/DB_PASSWORD
 # (defaults localhost/odoo/odoo); ODOO_PYTHON picks its interpreter.
+# ODOO_IMAGE is another image, and ODOO_PYTHON another Python: both need requirements.txt.
 # OCA_DIR reuses existing clones (one folder per repository) instead of
 # fetching them.
 set -euo pipefail
@@ -29,6 +30,8 @@ tags+=",/pan_accounting_three_way_match"
 tags+=",/pan_accounting_tax_closing,/pan_l10n_nl_tax_closing,/pan_l10n_nl_vat_group"
 tags+=",/pan_accounting_year_end,/pan_accounting_partner_statement,/pan_accounting_asset_change"
 tags+=",/pan_accounting_budget_analytic,/pan_accounting_budget_purchase,/pan_accounting_budget_financial"
+modules+=",l10n_be_vat_reports,pan_l10n_be_books,account_statement_import_coda"
+tags+=",/l10n_be_vat_reports,/pan_l10n_be_books,/account_statement_import_coda,/pan_l10n_be_coda"
 work="$(mktemp -d)"
 log="$work/odoo.log"
 db="nlbooks_ci_$$"
@@ -65,6 +68,17 @@ if [[ -n "${ODOO_SRC:-}" ]]; then
     --db_host="${DB_HOST:-localhost}" --db_user="${DB_USER:-odoo}" --db_password="${DB_PASSWORD:-odoo}" \
     --http-port="${HTTP_PORT:-18569}" --addons-path="$addons" "${args[@]}") 2>&1 | tee "$log"
 else
+  image="${ODOO_IMAGE:-}"
+  if [[ -z "$image" ]]; then
+    image="odoo-open-accounting-ci:$series"
+    docker build -q -t "$image" -f - "$here" >/dev/null <<DOCKERFILE
+FROM odoo:$series
+USER root
+COPY requirements.txt /tmp/requirements.txt
+RUN pip3 install --break-system-packages --no-cache-dir -r /tmp/requirements.txt
+USER odoo
+DOCKERFILE
+  fi
   docker network create "$net" >/dev/null
   docker run -d --name "$net-db" --network "$net" \
     -e POSTGRES_USER=odoo -e POSTGRES_PASSWORD=odoo -e POSTGRES_DB=postgres "${PG_IMAGE:-postgres:16}" >/dev/null
@@ -77,7 +91,7 @@ else
     container_paths+=",/mnt/oca/$name"
   done
   docker run --rm --network "$net" "${mounts[@]}" \
-    -e HOST="$net-db" -e USER=odoo -e PASSWORD=odoo "${ODOO_IMAGE:-odoo:$series}" \
+    -e HOST="$net-db" -e USER=odoo -e PASSWORD=odoo "$image" \
     odoo -d "$db" --addons-path="$container_paths,/mnt/repo" "${args[@]}" 2>&1 | tee "$log"
 fi
 

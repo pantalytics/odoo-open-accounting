@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="view_vat_return_form" model="ir.ui.view">
+        <field name="name">pan.l10n.be.vat.return.form</field>
+        <field name="model">pan.l10n.be.vat.return</field>
+        <field name="arch" type="xml">
+            <form duplicate="0">
+                <header>
+                    <button
+                        name="action_close"
+                        groups="account.group_account_user,account.group_account_manager"
+                        string="Close Return"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'draft' or not id or blocking"
+                        data-hotkey="q"
+                    />
+                    <button
+                        name="action_update"
+                        groups="account.group_account_user,account.group_account_manager"
+                        string="Update"
+                        type="object"
+                        invisible="state != 'draft' or not id"
+                        data-hotkey="u"
+                    />
+                    <button
+                        name="action_file"
+                        groups="account.group_account_user,account.group_account_manager"
+                        string="Mark as Filed"
+                        type="object"
+                        class="btn-primary"
+                        confirm="Mark this return as filed at Intervat?"
+                        invisible="state != 'closed'"
+                        data-hotkey="k"
+                    />
+                    <button
+                        name="action_draft"
+                        groups="account.group_account_user,account.group_account_manager"
+                        string="Reset to Draft"
+                        type="object"
+                        invisible="state != 'closed'"
+                    />
+                    <button
+                        name="action_not_filed"
+                        groups="account.group_account_user,account.group_account_manager"
+                        string="Not Filed"
+                        type="object"
+                        confirm="Clear the filing date of this return?"
+                        invisible="state != 'filed' or replaced_by_ids or intervat_reference"
+                    />
+                    <button
+                        name="action_correct"
+                        groups="account.group_account_user,account.group_account_manager"
+                        string="Correct"
+                        type="object"
+                        invisible="not can_correct"
+                    />
+                    <field
+                        name="state"
+                        widget="statusbar"
+                        statusbar_visible="draft,closed,filed"
+                    />
+                </header>
+                <div
+                    class="alert alert-danger mb-0"
+                    role="alert"
+                    invisible="not blocking"
+                >
+                    <strong>To solve</strong>
+                    <field name="blocking" nolabel="1" />
+                </div>
+                <div
+                    class="alert alert-warning mb-0"
+                    role="alert"
+                    invisible="not warnings"
+                >
+                    <strong>To check</strong>
+                    <field name="warnings" nolabel="1" />
+                </div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button
+                            name="action_open_listing"
+                            string="Intra-Community Listing"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-globe"
+                            invisible="not has_listing"
+                            groups="account.group_account_user,account.group_account_manager"
+                        />
+                        <button
+                            name="action_open_closing_move"
+                            string="Closing Entry"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-book"
+                            invisible="not closing_move_id"
+                        />
+                        <button
+                            name="action_open_replacement"
+                            string="Corrected by"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-files-o"
+                            invisible="not replaced_by_ids"
+                        />
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1" /></h1>
+                    </div>
+                    <field name="currency_id" invisible="1" />
+                    <group>
+                        <group>
+                            <field
+                                name="company_id"
+                                groups="base.group_multi_company"
+                                options="{'no_create': True}"
+                                readonly="id"
+                            />
+                            <field
+                                name="year"
+                                options="{'enable_formatting': false}"
+                                readonly="state != 'draft' or replaces_id"
+                            />
+                            <field
+                                name="period"
+                                readonly="state != 'draft' or replaces_id"
+                            />
+                            <field
+                                name="include_earlier"
+                                readonly="state != 'draft'"
+                                invisible="state != 'draft' and not include_earlier"
+                            />
+                            <field name="replaces_id" invisible="not replaces_id" />
+                        </group>
+                        <group>
+                            <field
+                                name="amount_to_pay"
+                                class="fw-bold"
+                                invisible="amount_to_receive"
+                            />
+                            <field
+                                name="amount_to_receive"
+                                class="fw-bold"
+                                invisible="not amount_to_receive"
+                            />
+                            <field name="deadline" />
+                            <field
+                                name="filed_on"
+                                invisible="state == 'draft'"
+                            />
+                            <field
+                                name="intervat_reference"
+                                invisible="state == 'draft'"
+                            />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Return" name="return">
+                            <field name="line_ids" readonly="1">
+                                <list
+                                    create="0"
+                                    delete="0"
+                                    no_open="1"
+                                    limit="100"
+                                    decoration-bf="not grid"
+                                    decoration-danger="amount &lt; 0"
+                                >
+                                    <field name="has_entries" column_invisible="1" />
+                                    <field name="currency_id" column_invisible="1" />
+                                    <field name="grid" width="60px" />
+                                    <field name="name" class="text-wrap" />
+                                    <field
+                                        name="amount_books"
+                                        optional="hide"
+                                        invisible="not has_entries"
+                                    />
+                                    <field
+                                        name="amount_before"
+                                        optional="hide"
+                                        invisible="not has_entries"
+                                    />
+                                    <field
+                                        name="amount_carried"
+                                        optional="hide"
+                                        invisible="not has_entries"
+                                    />
+                                    <field
+                                        name="amount"
+                                        width="110px"
+                                        invisible="not grid"
+                                    />
+                                    <button
+                                        name="action_open_entries"
+                                        type="object"
+                                        icon="fa-search"
+                                        title="Journal Items"
+                                        width="40px"
+                                        invisible="not has_entries"
+                                    />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Intervat" name="intervat">
+                            <group>
+                                <group>
+                                    <field
+                                        name="client_listing_nihil"
+                                        readonly="state != 'draft'"
+                                    />
+                                    <field
+                                        name="ask_restitution"
+                                        readonly="state != 'draft'"
+                                        invisible="amount_to_receive &lt; 50"
+                                    />
+                                    <field
+                                        name="ask_payment"
+                                        readonly="state != 'draft'"
+                                    />
+                                </group>
+                                <group invisible="not xml_file">
+                                    <field name="xml_name" invisible="1" />
+                                    <field name="xml_file" filename="xml_name" />
+                                    <field
+                                        name="xml_check"
+                                        widget="badge"
+                                        decoration-success="xml_check == 'valid'"
+                                        decoration-warning="xml_check == 'not_checked'"
+                                        decoration-danger="xml_check == 'invalid'"
+                                    />
+                                    <field
+                                        name="xml_errors"
+                                        invisible="not xml_errors"
+                                    />
+                                    <button
+                                        name="action_check_xml"
+                                        groups="account.group_account_user,account.group_account_manager"
+                                        string="Check Again"
+                                        type="object"
+                                        class="btn-link"
+                                        colspan="2"
+                                        invisible="xml_check == 'valid'"
+                                    />
+                                </group>
+                            </group>
+                        </page>
+                        <page
+                            string="Open Points"
+                            name="open_points"
+                            invisible="not open_when_closed"
+                        >
+                            <field name="open_when_closed" />
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <record id="view_vat_return_list" model="ir.ui.view">
+        <field name="name">pan.l10n.be.vat.return.list</field>
+        <field name="model">pan.l10n.be.vat.return</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="currency_id" column_invisible="1" />
+                <field name="name" />
+                <field
+                    name="company_id"
+                    groups="base.group_multi_company"
+                    optional="show"
+                />
+                <field name="date_from" optional="hide" />
+                <field name="date_to" optional="hide" />
+                <field name="amount_to_pay" string="To Pay" />
+                <field name="amount_to_receive" string="To Receive" />
+                <field name="deadline" optional="show" />
+                <field name="filed_on" optional="hide" />
+                <field
+                    name="state"
+                    widget="badge"
+                    decoration-info="state == 'draft'"
+                    decoration-warning="state == 'closed'"
+                    decoration-success="state == 'filed'"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_vat_return_search" model="ir.ui.view">
+        <field name="name">pan.l10n.be.vat.return.search</field>
+        <field name="model">pan.l10n.be.vat.return</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <filter
+                    name="not_filed"
+                    string="Not Filed"
+                    domain="[('state', '!=', 'filed')]"
+                />
+                <group>
+                    <filter
+                        name="group_company"
+                        string="Company"
+                        context="{'group_by': 'company_id'}"
+                        groups="base.group_multi_company"
+                    />
+                    <filter
+                        name="group_year"
+                        string="Year"
+                        context="{'group_by': 'date_from:year'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_vat_return" model="ir.actions.act_window">
+        <field name="name">VAT Returns</field>
+        <field name="res_model">pan.l10n.be.vat.return</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a VAT return</p>
+        </field>
+    </record>
+</odoo>

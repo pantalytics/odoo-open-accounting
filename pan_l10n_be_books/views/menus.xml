@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <!-- Community's own menu for Belgium, where the listings are too. Community shows it to
+         bookkeepers and auditors; an administrator files as well. -->
+    <record id="l10n_be.account_reports_be_statements_menu" model="ir.ui.menu">
+        <field
+            name="group_ids"
+            eval="[Command.link(ref('account.group_account_manager'))]"
+        />
+    </record>
+    <data noupdate="1">
+    <!-- forcecreate="0": a menu that somebody deleted stays away, and never stops an upgrade -->
+    <record id="menu_vat_return" model="ir.ui.menu" forcecreate="0">
+        <field name="name">VAT Returns</field>
+        <field name="parent_id" ref="l10n_be.account_reports_be_statements_menu" />
+        <field name="action" ref="action_vat_return" />
+        <field name="sequence">1</field>
+    </record>
+    </data>
+</odoo>
