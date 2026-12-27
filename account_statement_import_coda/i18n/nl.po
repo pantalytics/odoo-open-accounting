@@ -1,0 +1,89 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_statement_import_coda
+#
+# Translators:
+# Peter Hageman <hageman.p@gmail.com>, 2017
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: account_statement_import_coda
+#: model_terms:ir.ui.view,arch_db:account_statement_import_coda.account_statement_import_form
+msgid "Coded statement of account (.coda or .CD2)"
+msgstr "Gecodeerd rekeninguittreksel, CODA (.coda of .CD2)"
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid "Communication"
+msgstr "Mededeling"
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid "Counter Party"
+msgstr "Tegenpartij"
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid "Counter Party Account"
+msgstr "Rekening van de tegenpartij"
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid "Counter Party Address"
+msgstr "Adres van de tegenpartij"
+
+#. module: account_statement_import_coda
+#: model:ir.model.fields,field_description:account_statement_import_coda.field_account_journal__display_name
+#: model:ir.model.fields,field_description:account_statement_import_coda.field_account_statement_import__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: account_statement_import_coda
+#: model:ir.model.fields,field_description:account_statement_import_coda.field_account_journal__id
+#: model:ir.model.fields,field_description:account_statement_import_coda.field_account_statement_import__id
+msgid "ID"
+msgstr "ID"
+
+#. module: account_statement_import_coda
+#: model:ir.model,name:account_statement_import_coda.model_account_statement_import
+msgid "Import Bank Statement Files"
+msgstr "Bankafschriften importeren"
+
+#. module: account_statement_import_coda
+#: model:ir.model,name:account_statement_import_coda.model_account_journal
+msgid "Journal"
+msgstr "Dagboek"
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid ""
+"The following problem occurred during import. The file might not be "
+"valid.\n"
+"\n"
+" %s"
+msgstr ""
+"Dit ging mis bij het importeren. Misschien is het bestand niet geldig.\n"
+"\n"
+" %s"
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid "This file is damaged or incomplete. Download it again from your bank."
+msgstr ""
+"Dit bestand is beschadigd of niet compleet. Download het opnieuw bij je "
+"bank."
