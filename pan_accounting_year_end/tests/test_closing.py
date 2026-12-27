@@ -3,9 +3,11 @@
 
 from datetime import date
 
+from lxml import etree
+
 from odoo import Command
 from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.tests import Form, new_test_user, tagged
 from odoo.tools import mute_logger
 
 from ..models.res_company import intrastat_due
@@ -17,6 +19,33 @@ class TestClosing(YearEndCommon):
     def found(self, closing, code):
         check = self.check(closing, code)
         return check.status, check.item_count, round(check.amount, 2)
+
+    def test_a_new_checklist_shows_its_checks(self):
+        """One button on what is not saved yet, and who closes it after the review"""
+        form = Form(self.env["pan.closing"])
+        form.day = "2025-12-31"
+        closing = form.save()
+        closing.action_refresh()
+        self.assertTrue(closing.check_ids)
+        arch = etree.fromstring(closing.get_view(view_type="form")["arch"])
+        [button] = arch.xpath(
+            "//header/button[@name='action_refresh'][@invisible='id']"
+        )
+        self.assertEqual(button.get("string"), "Show Checks")
+        self.assertFalse(arch.xpath("//field[@name='waits_for']"))
+        keeper = new_test_user(
+            self.env,
+            "closing_keeper",
+            "base.group_user,account.group_account_user",
+            company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)],
+        )
+        closing = closing.with_user(keeper)
+        closing.action_review()
+        arch = etree.fromstring(closing.get_view(view_type="form")["arch"])
+        self.assertFalse(arch.xpath("//header/button[@name='action_close']"))
+        self.assertTrue(arch.xpath("//field[@name='waits_for']"))
+        self.assertEqual(closing.waits_for, "Administrator")
 
     def test_intrastat_due(self):
         # Counted on a calendar: February 2027 starts on a Monday, May 2027 on a Saturday

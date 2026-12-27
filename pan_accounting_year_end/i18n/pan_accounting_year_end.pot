@@ -1387,6 +1387,8 @@ msgstr ""
 
 #. module: pan_accounting_year_end
 #: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_kanban
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_list
 msgid "Refresh"
 msgstr ""
 
@@ -1540,6 +1542,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__sequence
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__sequence
 msgid "Sequence"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+msgid "Show Checks"
 msgstr ""
 
 #. module: pan_accounting_year_end
@@ -1845,6 +1852,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
 #: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_year_report_form
 msgid "View"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__waits_for
+msgid "Waiting for"
 msgstr ""
 
 #. module: pan_accounting_year_end

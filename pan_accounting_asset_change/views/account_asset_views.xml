@@ -29,7 +29,7 @@
             <xpath expr="//field[@name='account_move_line_ids']/.." position="after">
                 <page name="pan_changes" string="Changes" invisible="not pan_change_ids">
                     <field name="pan_change_ids" readonly="1" mode="list,kanban">
-                        <list decoration-muted="state == 'undone'">
+                        <list no_open="1" decoration-muted="state == 'undone'">
                             <field name="currency_id" column_invisible="1" />
                             <field name="date" />
                             <field name="change_type" />
@@ -46,7 +46,7 @@
                             <field name="can_undo" column_invisible="1" />
                             <button name="action_undo" type="object" string="Undo" icon="fa-undo" invisible="not can_undo or parent.state not in ('open', 'close')" groups="account.group_account_user" confirm="The change is taken back, with its journal entry." />
                         </list>
-                        <kanban>
+                        <kanban can_open="0">
                             <field name="currency_id" />
                             <field name="can_undo" />
                             <templates>

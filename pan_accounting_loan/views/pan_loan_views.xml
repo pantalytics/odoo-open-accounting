@@ -33,6 +33,7 @@
                     <group>
                         <group>
                             <field name="partner_id" />
+                            <field name="currency_id" invisible="1" />
                             <field name="amount" readonly="state != 'draft'" />
                             <field name="date" readonly="state != 'draft'" />
                             <field name="entries_from" readonly="state != 'draft'" placeholder="Start Date" />

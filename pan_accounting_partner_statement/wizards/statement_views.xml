@@ -44,9 +44,10 @@
             </xpath>
             <xpath expr="//footer" position="replace">
                 <footer>
-                    <button name="action_send" string="Send" type="object" class="btn-primary" invisible="partner_count != 1 or account_type != 'asset_receivable'" />
-                    <button name="action_send" string="Send" type="object" class="btn-primary" invisible="partner_count == 1 or account_type != 'asset_receivable'" confirm="Send each of these contacts a statement by email?" />
-                    <button name="button_export_html" string="View" type="object" />
+                    <button name="action_send" string="Send" type="object" class="btn-primary" invisible="partner_count != 1 or account_type != 'asset_receivable'" groups="account.group_account_invoice" />
+                    <button name="action_ask_send" string="Send" type="object" class="btn-primary" invisible="partner_count == 1 or account_type != 'asset_receivable'" groups="account.group_account_invoice" />
+                    <button name="button_export_html" string="View" type="object" groups="account.group_account_invoice" />
+                    <button name="button_export_html" string="View" type="object" class="btn-primary" groups="!account.group_account_invoice" />
                     <button name="button_export_pdf" string="Print PDF" type="object" />
                     <button name="button_export_xlsx" string="Export XLSX" type="object" />
                     <button string="Discard" special="cancel" />
@@ -72,9 +73,10 @@
             </xpath>
             <xpath expr="//footer" position="replace">
                 <footer>
-                    <button name="action_send" string="Send" type="object" class="btn-primary" invisible="partner_count != 1 or account_type != 'asset_receivable'" />
-                    <button name="action_send" string="Send" type="object" class="btn-primary" invisible="partner_count == 1 or account_type != 'asset_receivable'" confirm="Send each of these contacts a statement by email?" />
-                    <button name="button_export_html" string="View" type="object" />
+                    <button name="action_send" string="Send" type="object" class="btn-primary" invisible="partner_count != 1 or account_type != 'asset_receivable'" groups="account.group_account_invoice" />
+                    <button name="action_ask_send" string="Send" type="object" class="btn-primary" invisible="partner_count == 1 or account_type != 'asset_receivable'" groups="account.group_account_invoice" />
+                    <button name="button_export_html" string="View" type="object" groups="account.group_account_invoice" />
+                    <button name="button_export_html" string="View" type="object" class="btn-primary" groups="!account.group_account_invoice" />
                     <button name="button_export_pdf" string="Print PDF" type="object" />
                     <button name="button_export_xlsx" string="Export XLSX" type="object" />
                     <button string="Discard" special="cancel" />
@@ -100,9 +102,10 @@
             </xpath>
             <xpath expr="//footer" position="replace">
                 <footer>
-                    <button name="action_send" string="Send" type="object" class="btn-primary" invisible="partner_count != 1 or account_type != 'asset_receivable'" />
-                    <button name="action_send" string="Send" type="object" class="btn-primary" invisible="partner_count == 1 or account_type != 'asset_receivable'" confirm="Send each of these contacts a statement by email?" />
-                    <button name="button_export_html" string="View" type="object" />
+                    <button name="action_send" string="Send" type="object" class="btn-primary" invisible="partner_count != 1 or account_type != 'asset_receivable'" groups="account.group_account_invoice" />
+                    <button name="action_ask_send" string="Send" type="object" class="btn-primary" invisible="partner_count == 1 or account_type != 'asset_receivable'" groups="account.group_account_invoice" />
+                    <button name="button_export_html" string="View" type="object" groups="account.group_account_invoice" />
+                    <button name="button_export_html" string="View" type="object" class="btn-primary" groups="!account.group_account_invoice" />
                     <button name="button_export_pdf" string="Print PDF" type="object" />
                     <button name="button_export_xlsx" string="Export XLSX" type="object" />
                     <button string="Discard" special="cancel" />

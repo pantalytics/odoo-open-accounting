@@ -254,6 +254,12 @@ msgid "Approve every item of this run for sending?"
 msgstr ""
 
 #. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/credit_control_run.py:0
+msgid "Approve the reminders first."
+msgstr ""
+
+#. module: pan_accounting
 #: model:ir.model,name:pan_accounting.model_account_asset
 msgid "Asset"
 msgstr ""
@@ -973,6 +979,20 @@ msgid "Not Sent"
 msgstr ""
 
 #. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_payment_line_create.py:0
+msgid ""
+"Nothing found with payment method %s. Same or Empty also finds what has no "
+"payment method."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_payment_line_create.py:0
+msgid "Nothing found."
+msgstr ""
+
+#. module: pan_accounting
 #: model:ir.model.fields.selection,name:pan_accounting.selection__pan_lock_exception__scope__user
 msgid "One User"
 msgstr ""
@@ -1290,10 +1310,22 @@ msgstr ""
 
 #. module: pan_accounting
 #. odoo-python
+#: code:addons/pan_accounting/models/credit_control_run.py:0
+msgid "There is nothing to send."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
 #: code:addons/pan_accounting/models/account_move.py:0
 msgid ""
 "These are paid, blocked or have a payment that is not matched with the bank "
 "yet: %s."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/credit_control_run.py:0
+msgid "These are paid. There is nothing to send."
 msgstr ""
 
 #. module: pan_accounting

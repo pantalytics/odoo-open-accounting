@@ -256,6 +256,12 @@ msgid "Approve every item of this run for sending?"
 msgstr "Alle posten van deze ronde goedkeuren om te versturen?"
 
 #. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/credit_control_run.py:0
+msgid "Approve the reminders first."
+msgstr "Keur eerst de herinneringen goed."
+
+#. module: pan_accounting
 #: model:ir.model,name:pan_accounting.model_account_asset
 msgid "Asset"
 msgstr "Activum"
@@ -975,6 +981,22 @@ msgid "Not Sent"
 msgstr "Niet verstuurd"
 
 #. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_payment_line_create.py:0
+msgid ""
+"Nothing found with payment method %s. Same or Empty also finds what has no "
+"payment method."
+msgstr ""
+"Niets gevonden met betaalwijze %s. Met Zelfde of leeg vind je ook posten "
+"zonder betaalwijze."
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_payment_line_create.py:0
+msgid "Nothing found."
+msgstr "Niets gevonden."
+
+#. module: pan_accounting
 #: model:ir.model.fields.selection,name:pan_accounting.selection__pan_lock_exception__scope__user
 msgid "One User"
 msgstr "Eén gebruiker"
@@ -1292,11 +1314,23 @@ msgstr "Er is geen mislukte herinnering om opnieuw te versturen."
 
 #. module: pan_accounting
 #. odoo-python
+#: code:addons/pan_accounting/models/credit_control_run.py:0
+msgid "There is nothing to send."
+msgstr "Er is niets te versturen."
+
+#. module: pan_accounting
+#. odoo-python
 #: code:addons/pan_accounting/models/account_move.py:0
 msgid ""
 "These are paid, blocked or have a payment that is not matched with the bank "
 "yet: %s."
 msgstr "Deze zijn betaald, geblokkeerd of hebben een betaling die nog niet met de bank is afgeletterd: %s."
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/credit_control_run.py:0
+msgid "These are paid. There is nothing to send."
+msgstr "Deze zijn betaald. Er is niets te versturen."
 
 #. module: pan_accounting
 #. odoo-python

@@ -3,7 +3,7 @@
 
 from unittest.mock import patch
 
-from lxml import html
+from lxml import etree, html
 
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
@@ -264,6 +264,69 @@ class TestStatement(AccountTestInvoicingCommon):
         with self.assertRaises(UserError):
             wizard.action_send()
 
+    def test_who_may_send(self):
+        """Who invoices, also without the right to change contacts"""
+        self.fake_pdf()
+        for name, group in (
+            ("send_invoicing", "account.group_account_invoice"),
+            ("send_keeper", "account.group_account_user"),
+        ):
+            user = self.make_user(name, group)
+            user.group_ids += self.env.ref("base.group_user")
+            user.email = f"{name}@example.com"
+            self.assertFalse(self.customer.with_user(user).has_access("write"))
+            wizard = self.wizard(self.customer + self.silent)
+            before = self.customer.message_ids
+            ask = wizard.with_user(user).action_ask_send()
+            ask = self.env[ask["res_model"]].with_user(user).browse(ask["res_id"])
+            self.assertEqual(ask.customer_count, 1)
+            self.assertEqual(ask.without_email, "No Mail")
+            with mute_logger("odoo.addons.mail.models.mail_mail"):
+                ask.action_send()
+            message = self.customer.message_ids - before
+            self.assertEqual(message.author_id, user.partner_id)
+            self.assertEqual(message.attachment_ids.res_model, "res.partner")
+            self.assertEqual(message.attachment_ids.res_id, self.customer.id)
+            # One contact: through the window of the email
+            before = self.customer.message_ids
+            action = self.wizard().with_user(user).action_send()
+            composer = (
+                self.env["mail.compose.message"]
+                .with_user(user)
+                .with_context(**action["context"])
+                .create({})
+            )
+            with mute_logger("odoo.addons.mail.models.mail_mail"):
+                composer.action_send_mail()
+            message = self.customer.message_ids - before
+            self.assertEqual(message.attachment_ids.res_id, self.customer.id)
+            # Only for a statement
+            with (
+                self.assertRaises(AccessError),
+                mute_logger("odoo.addons.base.models.ir_rule"),
+            ):
+                self.nothing.with_user(user).message_post(body="Hello")
+        reader = self.make_user("send_reader", "account.group_account_readonly")
+        for step in ("action_send", "action_ask_send"):
+            with self.assertRaises(AccessError):
+                getattr(self.wizard().with_user(reader), step)()
+
+    def test_the_buttons_of_each_role(self):
+        for model in ("outstanding", "activity", "detailed.activity"):
+            for group, send, view in (
+                ("account.group_account_invoice", 2, "btn-secondary"),
+                ("account.group_account_readonly", 0, "btn-primary"),
+            ):
+                login = f"b_{model}_{group[-8:]}"
+                arch = etree.fromstring(
+                    self.env[f"{model}.statement.wizard"]
+                    .with_user(self.make_user(login, group))
+                    .get_view(view_type="form")["arch"]
+                )
+                self.assertEqual(len(arch.xpath("//button[@string='Send']")), send)
+                [button] = arch.xpath("//button[@name='button_export_html']")
+                self.assertEqual(button.get("class", "btn-secondary"), view)
+
     def test_nothing_to_send(self):
         self.fake_pdf()
         with self.assertRaises(UserError):
@@ -335,6 +398,24 @@ class TestStatement(AccountTestInvoicingCommon):
             row for row in values["general_ledger"] if row["id"] == self.receivable.id
         ]
         [partner] = [r for r in account["list_grouped"] if r["id"] == self.customer.id]
+        # Its own name, and the general ledger keeps that of OCA
+        Xlsx = self.env["report.a_f_r.report_general_ledger_xlsx"]
+        for grouped, title in (
+            ("partners", "Partner Ledger"),
+            ("none", "General Ledger"),
+        ):
+            wizard.grouped_by = grouped
+            shown = wizard.button_export_html()
+            self.assertEqual(shown["name"], title)
+            content = self.env["ir.actions.report"]._render_qweb_html(
+                "account_financial_report.general_ledger",
+                wizard.ids,
+                dict(shown["params"]["data"]),
+            )[0]
+            [heading] = html.fromstring(content).xpath("//h4")
+            self.assertEqual(heading.text_content().split(" -")[0].strip(), title)
+            name = Xlsx._get_report_name(wizard, data=shown["params"]["data"])
+            self.assertTrue(name.startswith(title))
         self.assertEqual(partner["init_bal"]["balance"], 100)
         self.assertEqual(partner["fin_bal"]["balance"], 135)
 

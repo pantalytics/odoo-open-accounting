@@ -8,6 +8,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from freezegun import freeze_time
+from lxml import etree
 
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
@@ -685,6 +686,15 @@ class TestAssetChange(AssetCommon):
         first.action_modify()
         with self.refused("in the meantime"):
             second.action_modify()
+
+    def test_a_change_has_no_form(self):
+        """A click on a row opened a form that Odoo makes itself"""
+        arch = etree.fromstring(
+            self.env["account.asset"].get_view(view_type="form")["arch"]
+        )
+        [field] = arch.xpath("//field[@name='pan_change_ids']")
+        self.assertEqual(field.find("list").get("no_open"), "1")
+        self.assertEqual(field.find("kanban").get("can_open"), "0")
 
     @freeze_time("2025-06-15")
     def test_the_window(self):

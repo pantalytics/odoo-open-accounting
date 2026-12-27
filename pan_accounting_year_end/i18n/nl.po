@@ -1388,6 +1388,8 @@ msgstr "Debiteuren per relatie gelijk aan de rekeningen"
 
 #. module: pan_accounting_year_end
 #: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_kanban
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_list
 msgid "Refresh"
 msgstr "Vernieuwen"
 
@@ -1542,6 +1544,11 @@ msgstr "Gezien"
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__sequence
 msgid "Sequence"
 msgstr "Volgorde"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+msgid "Show Checks"
+msgstr "Controles tonen"
 
 #. module: pan_accounting_year_end
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__show_items
@@ -1851,6 +1858,11 @@ msgstr "Btw-aangifte"
 #: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_year_report_form
 msgid "View"
 msgstr "Bekijken"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__waits_for
+msgid "Waiting for"
+msgstr "Wacht op"
 
 #. module: pan_accounting_year_end
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__website_message_ids
