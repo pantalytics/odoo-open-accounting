@@ -532,8 +532,8 @@ msgstr "Eenmalig"
 
 #. module: pan_accounting_direct_debit
 #: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_line__pan_open_amount
-msgid "Open When Added"
-msgstr "Open bij toevoegen"
+msgid "To Collect When Added"
+msgstr "Te innen bij toevoegen"
 
 #. module: pan_accounting_direct_debit
 #. odoo-python

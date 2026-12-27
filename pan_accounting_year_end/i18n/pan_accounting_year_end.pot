@@ -338,6 +338,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_accounting_year_end/models/pan_closing.py:0
 #: model:ir.model,name:pan_accounting_year_end.model_pan_closing_close
+#: model:ir.model,name:pan_accounting_year_end.model_pan_closing_dialog
 msgid "Close Period"
 msgstr ""
 
@@ -370,6 +371,7 @@ msgstr ""
 #: code:addons/pan_accounting_year_end/report/tables_open.py:0
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__closing_id
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_close__closing_id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_dialog__closing_id
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_reopen__closing_id
 msgid "Closing"
 msgstr ""
@@ -598,6 +600,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__display_name
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__display_name
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_close__display_name
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_dialog__display_name
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_reopen__display_name
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__display_name
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__display_name
@@ -810,6 +813,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__id
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__id
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_close__id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_dialog__id
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_reopen__id
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__id
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__id

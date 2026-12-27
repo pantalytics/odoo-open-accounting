@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 import requests
 from freezegun import freeze_time
+from psycopg2.errors import SerializationFailure
 
 from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
@@ -248,6 +249,42 @@ class TestPonto(SyncCase):
     def tearDown(self):
         self.bank.__init__()
         super().tearDown()
+
+    def test_somebody_has_the_bank_open(self):
+        """The other banks go on, nobody hears of an error, and this one comes later"""
+        provider, _action = self.connect()
+        journal = self.journal.copy({"name": "Second", "code": "BN2"})
+        journal.set_bank_account(OTHER)
+        self.bank.accounts[OTHER] = "acc-2"
+        second, _action = self.connect(journal)
+        providers = provider + second
+        providers.next_run = "2026-12-10 11:00:00"
+        self.bank.add("2026-12-09", 7.0, "New")
+        with (
+            patch(f"{SYNC}.take_free", lambda records: records - provider),
+            self.enter_registry_test_mode(),
+        ):
+            self.cron.method_direct_trigger()
+        self.env.invalidate_all()
+        self.assertNotIn("New", self.texts())
+        self.assertIn("New", self.lines(journal).mapped("payment_ref"))
+        self.assertFalse(providers.activity_ids)
+        with (
+            patch.object(
+                type(provider),
+                "_pan_since",
+                side_effect=SerializationFailure("changed"),
+            ),
+            patch(f"{SYNC}.try_again") as again,
+            self.enter_registry_test_mode(),
+        ):
+            self.cron.method_direct_trigger()
+        self.assertTrue(again.called)
+        with self.enter_registry_test_mode():
+            self.cron.method_direct_trigger()
+        self.env.invalidate_all()
+        self.assertIn("New", self.texts())
+        self.assertFalse(providers.activity_ids)
 
     def test_connect_and_first_transactions(self):
         provider, action = self.connect()

@@ -760,14 +760,13 @@ class PanTaxClosing(models.Model):
                 journal = self._pan_journal(company)
             lock = company._get_user_fiscal_lock_date(journal)
             date = max(self.date_to, lock + timedelta(days=1))
-            moves |= moves.with_company(company).create(
+            move = moves.with_company(company).create(
                 {
                     "move_type": "entry",
                     "company_id": company.id,
                     "journal_id": journal.id,
                     "date": date,
                     "ref": self._pan_ref(),
-                    "pan_tax_closing_id": self.id,
                     "line_ids": [
                         Command.create(
                             {
@@ -786,6 +785,8 @@ class PanTaxClosing(models.Model):
                     ],
                 }
             )
+            move.sudo().pan_tax_closing_id = self
+            moves |= move
         moves._post(soft=False)
         self.line_ids.sudo().unlink()
         self.env["pan.tax.closing.line"].sudo().create(
@@ -853,7 +854,9 @@ class PanTaxClosing(models.Model):
                         ", ".join(matched.move_id.mapped("name")),
                     )
                 )
-            closing.move_ids.with_context(pan_tax_closing_reset=True)._pan_take_back()
+            closing.move_ids.with_context(pan_tax_closing_reset=True)._pan_take_back(
+                closing._pan_companies() | closing.line_ids.company_id
+            )
             closing.line_ids.sudo().unlink()
             closing.sudo().state = "draft"
         return True

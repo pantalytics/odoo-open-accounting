@@ -11,7 +11,12 @@ from odoo import Command, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import SQL, format_date
 
-from odoo.addons.pan_accounting.locking import wait_for
+from odoo.addons.pan_accounting.locking import (
+    CONFLICT,
+    take_free,
+    try_again,
+    wait_for,
+)
 
 _logger = logging.getLogger(__name__)
 
@@ -274,7 +279,8 @@ class PanTransfer(models.Model):
 
     def action_draft(self):
         self.check_access("write")
-        self.sudo().move_ids._pan_take_back()
+        for transfer in self.sudo():
+            transfer.move_ids._pan_take_back(transfer.company_id)
         self.sudo().state = "draft"
 
     def action_view_moves(self):
@@ -300,7 +306,13 @@ class PanTransfer(models.Model):
         for number, transfer in enumerate(transfers, start=1):
             try:
                 with self.env.cr.savepoint():
-                    transfer._pan_run()
+                    if free := take_free(transfer):
+                        free._pan_run()
+                    else:
+                        try_again(self.env)
+            except CONFLICT:  # somebody books in the same journal
+                self.env.invalidate_all()
+                try_again(self.env)
             except Exception:
                 _logger.exception("Automatic transfer %s failed", transfer.id)
                 self.env.invalidate_all()

@@ -21,6 +21,7 @@ class AccountMove(models.Model):
         copy=False,
         index="btree_not_null",
         ondelete="set null",
+        check_company=True,
     )
     pan_deferral_entry_ids = fields.One2many(
         "account.move", "pan_deferral_origin_id", string="Deferred Entries", copy=False
@@ -91,7 +92,7 @@ class AccountMove(models.Model):
             if others.filtered(
                 lambda move: move.state == "posted" and not move._pan_is_reversed()
             ):
-                cutoff.pan_deferral_entry_ids._pan_take_back()
+                cutoff.pan_deferral_entry_ids._pan_take_back(cutoff.company_id)
             else:
                 cutoff._pan_bring_back()
 
@@ -197,7 +198,8 @@ class AccountMove(models.Model):
         moves.env["pan.deferral.line"].search(
             [("origin_move_id", "in", moves.ids)]
         ).unlink()
-        moves.pan_deferral_entry_ids._pan_take_back()
+        for move in moves:
+            move.pan_deferral_entry_ids._pan_take_back(move.company_id)
 
     def _pan_deferred_costs(self):
         """{invoice line: balance}: its amount, with the tax on it that cannot be deducted,

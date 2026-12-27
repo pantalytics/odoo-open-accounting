@@ -1,7 +1,9 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
-from odoo import fields, models
+from odoo import api, fields, models
+
+from odoo.addons.pan_accounting.models.flow_fields import checked_values, refuse
 
 
 class AccountAssetLine(models.Model):
@@ -12,8 +14,25 @@ class AccountAssetLine(models.Model):
     pan_date_from = fields.Date("Period Start", readonly=True)
     pan_date_to = fields.Date("Period End", readonly=True)
     pan_change_id = fields.Many2one(
-        "pan.asset.change", "Value Decrease", readonly=True, index="btree_not_null"
+        "pan.asset.change",
+        "Value Decrease",
+        readonly=True,
+        copy=False,
+        index="btree_not_null",
     )
+
+    def _pan_flow_fields(self):
+        """See pan.flow.fields"""
+        return {"pan_change_id"}
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        return super().create(checked_values(self, vals_list))
+
+    def write(self, vals):
+        if not self.env.su and self._pan_flow_fields() & set(vals):
+            refuse(self.env)
+        return super().write(vals)
 
     def _pan_is_posted(self):
         """As OCA sees it: what was posted before Odoo counts too"""

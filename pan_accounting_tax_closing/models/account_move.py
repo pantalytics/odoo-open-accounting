@@ -1,8 +1,10 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
+
+from odoo.addons.pan_accounting.models.flow_fields import refuse
 
 
 class AccountMove(models.Model):
@@ -19,6 +21,13 @@ class AccountMove(models.Model):
 
     def _pan_flow_fields(self):
         return super()._pan_flow_fields() | {"pan_tax_closing_id"}
+
+    @api.constrains("pan_tax_closing_id")
+    def _check_pan_tax_closing_company(self):
+        """check_company does not know that a closing can be of several companies"""
+        for move in self.sudo().filtered("pan_tax_closing_id"):
+            if move.company_id not in move.pan_tax_closing_id._pan_companies():
+                refuse(self.env)
 
     def _pan_check_tax_closing(self):
         """The closing and the return would say that the VAT is moved while it is not"""

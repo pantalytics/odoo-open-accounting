@@ -9,7 +9,7 @@ class AccountPaymentLine(models.Model):
     _inherit = "account.payment.line"
 
     pan_open_amount = fields.Monetary(
-        string="Open When Added",
+        string="To Collect When Added",
         currency_field="currency_id",
         readonly=True,
         copy=False,

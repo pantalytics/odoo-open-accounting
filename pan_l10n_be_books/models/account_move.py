@@ -21,15 +21,23 @@ class AccountMove(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        for vals in [*vals_list, self._defaults_in_context()]:
+        name = "pan_be_vat_return_id"
+        given = self._defaults_given().get(name)
+        for vals in [*vals_list, {name: given} if given else {}]:
             self._check_be_vat_return(vals)
+        if given:  # a default of the user is not for the entry of a button
+            vals_list = [{name: False, **vals} for vals in vals_list]
         return super().create(vals_list)
 
-    def _defaults_in_context(self):
+    def _defaults_given(self):
+        """From the context, and from what a user keeps as an own default"""
         return {
-            key.removeprefix("default_"): value
-            for key, value in self.env.context.items()
-            if key.startswith("default_")
+            **self.env["ir.default"]._get_model_defaults(self._name),
+            **{
+                key.removeprefix("default_"): value
+                for key, value in self.env.context.items()
+                if key.startswith("default_")
+            },
         }
 
     def _check_be_vat_return(self, vals):

@@ -52,7 +52,7 @@ class PanLoanRepay(models.TransientModel):
                 )
             )
         booked.sudo().with_context(pan_loan_undo=True).move_id = False
-        moves.with_context(pan_loan_undo=True)._pan_take_back()
+        moves.with_context(pan_loan_undo=True)._pan_take_back(self.loan_id.company_id)
 
     def action_repay(self):
         self.ensure_one()

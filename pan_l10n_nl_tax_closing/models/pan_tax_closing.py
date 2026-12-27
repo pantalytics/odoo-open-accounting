@@ -15,6 +15,7 @@ class PanTaxClosing(models.Model):
         copy=False,
         index="btree_not_null",
         ondelete="cascade",
+        check_company=True,
     )
 
     def _pan_flow_fields(self):

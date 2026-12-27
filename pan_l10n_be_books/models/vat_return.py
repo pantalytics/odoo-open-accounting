@@ -448,7 +448,7 @@ class VatReturn(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        defaults = {
+        defaults = self.env["ir.default"]._get_model_defaults(self._name) | {
             key.removeprefix("default_"): value
             for key, value in self.env.context.items()
             if key.startswith("default_")

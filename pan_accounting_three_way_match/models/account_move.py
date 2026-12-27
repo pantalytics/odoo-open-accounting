@@ -14,6 +14,8 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError
 from odoo.tools.misc import formatLang
 
+from odoo.addons.pan_accounting.models.flow_fields import defaults_given
+
 ANSWERS = [("yes", "Yes"), ("no", "No"), ("exception", "Exception")]
 NOTHING_LEFT = ("paid", "in_payment", "reversed")
 BY_HAND = "pan_should_be_paid_manual"
@@ -85,10 +87,10 @@ class AccountMove(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         if not self.env.su:
+            by_default = defaults_given(self).get(BY_HAND)
             for vals in vals_list:
-                for name in SIGNED_BY:
-                    vals.pop(name, None)
-                if vals.get(BY_HAND):
+                vals.update(dict.fromkeys(SIGNED_BY, False))
+                if vals.get(BY_HAND, by_default):
                     self._pan_check_by_hand()
                     vals.update(self._pan_signature())
         return super().create(vals_list)

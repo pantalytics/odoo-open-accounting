@@ -442,6 +442,14 @@ class TestShouldBePaid(MatchCommon):
         self.env.flush_all()
         self.assertAnswer(bill, "yes")
 
+    def test_who_said_it_is_not_a_default(self):
+        other = self.env.ref("base.user_admin")
+        self.env = self.env(context={"default_pan_should_be_paid_user_id": other.id})
+        self.assertFalse(self.bill(("Rent", 1, 1000)).pan_should_be_paid_user_id)
+        self.env = self.env(context={"default_pan_should_be_paid_manual": "yes"})
+        bill = self.bill(("Rent", 1, 1000))
+        self.assertEqual(bill.pan_should_be_paid_user_id, self.env.user)
+
     def test_by_hand_without_an_order(self):
         bill = self.bill(("Rent", 1, 1000))
         bill.pan_should_be_paid_manual = "no"

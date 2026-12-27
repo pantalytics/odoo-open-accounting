@@ -671,6 +671,15 @@ class TestKor(DutchBooksCommon):
         self.assertEqual(
             self.env["pan.kor.overview"].with_user(reader).create({}).turnover, 17000
         )
+        # The rights of this module alone: the group must not come from another one
+        boss = user("kor_boss", "group_account_manager")
+        rules = self.env["ir.model.access"].search(
+            [("model_id.model", "=", "pan.kor.overview")]
+        )
+        self.assertIn(self.env.ref("account.group_account_manager"), rules.group_id)
+        self.assertEqual(
+            self.env["pan.kor.overview"].with_user(boss).create({}).turnover, 17000
+        )
         with self.assertRaises(AccessError):
             self.env["pan.kor.overview"].with_user(seller).create({})
         with self.assertRaises(AccessError):

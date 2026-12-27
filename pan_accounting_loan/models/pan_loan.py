@@ -373,10 +373,11 @@ class PanLoan(models.Model):
 
     def _pan_undo(self):
         self.check_access("write")
-        moves = self.sudo().move_ids
+        moves = {loan: loan.move_ids for loan in self.sudo()}
         self.sudo().with_context(pan_loan_undo=True).line_ids.move_id = False
         self.sudo().plan = False
-        moves.with_context(pan_loan_undo=True)._pan_take_back()
+        for loan, entries in moves.items():
+            entries.with_context(pan_loan_undo=True)._pan_take_back(loan.company_id)
 
     def _pan_sync(self):
         """Make the entries say what the schedule says. What is posted stays; a draft that
@@ -439,7 +440,7 @@ class PanLoan(models.Model):
         others = drafts - same
         replaced = lines.filtered(lambda line: line.move_id in others)
         replaced.with_context(pan_loan_undo=True).move_id = False
-        others.with_context(pan_loan_undo=True)._pan_take_back()
+        others.with_context(pan_loan_undo=True)._pan_take_back(self.company_id)
         moves = (
             self.env["account.move"]
             .with_company(self.company_id)

@@ -11,7 +11,7 @@ from odoo.tools import html2plaintext
 
 from odoo.addons.account_asset_management.models.account_asset import DummyFy
 
-from ..locking import wait_for
+from ..locking import CONFLICT, take_free, try_again, wait_for
 
 
 class AccountAsset(models.Model):
@@ -130,15 +130,30 @@ class AccountAssetLine(models.Model):
 
     def _pan_to_post(self):
         """Two at once, or a screen that is old: the second one waits here, starts again
-        when the first one is done, and then finds the entry of it."""
-        wait_for(self)
+        when the first one is done, and then finds the entry of it. The night run does not
+        wait: it would start all over, tomorrow. It comes back for what somebody has."""
+        if self.env.context.get("cron_id"):
+            free = take_free(self)
+            if free != self:
+                try_again(self.env)
+            self = free
+        else:
+            wait_for(self)
         return self.filtered(lambda line: not line.move_id)
 
     def create_move(self):
         self = self.exists()._pan_to_post()
         if self.env.context.get("pan_skip_locked"):
             self = self.filtered(lambda line: not line._pan_locked())
-        return super().create_move()
+        if not self.env.context.get("cron_id"):
+            return super().create_move()
+        try:
+            with self.env.cr.savepoint():
+                return super().create_move()
+        except CONFLICT:  # not the line, but its asset or the numbers of the journal
+            self.env.invalidate_all()
+            try_again(self.env)
+            return []
 
     def unlink_move(self):
         """Take an entry back. A draft is deleted, OCA set it to draft first and failed.

@@ -33,16 +33,18 @@ class AccountMove(models.Model):
             if not move.reversal_move_ids.filtered(
                 lambda back: back.pan_revaluation and back.state == "posted"
             ):
-                move.with_context(pan_revaluation_reverse=True)._reverse_moves(
+                move.line_ids.remove_move_reconcile()
+                back = move.with_context(pan_revaluation_reverse=True)._reverse_moves(
                     [
                         {
                             "date": move.date + timedelta(days=1),
                             "ref": self.env._("Reversal of %s", move.name),
-                            "pan_revaluation": True,
                         }
-                    ],
-                    cancel=True,
+                    ]
                 )
+                # Before it is posted: that matches the items one by one
+                back.sudo().pan_revaluation = True
+                back.with_context(move_reverse_cancel=True)._post(soft=False)
         return posted
 
     def _reverse_moves(self, default_values_list=None, cancel=False):

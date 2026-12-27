@@ -145,6 +145,7 @@ class PanOssReturn(models.Model):
         copy=False,
         index="btree_not_null",
         ondelete="restrict",
+        check_company=True,
     )
     payable_item_id = fields.Many2one(
         "account.move.line", readonly=True, copy=False, index="btree_not_null"
@@ -853,7 +854,7 @@ class PanOssReturn(models.Model):
             ret.sudo().write(
                 {"state": "draft", "move_id": False, "payable_item_id": False}
             )
-            move.with_context(pan_oss_undo=True)._pan_take_back()
+            move.with_context(pan_oss_undo=True)._pan_take_back(ret.company_id)
 
     def _pan_oss_accounts(self):
         """(payable, receivable) of the OSS tax groups"""

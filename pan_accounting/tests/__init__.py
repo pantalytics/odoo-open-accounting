@@ -14,6 +14,7 @@ from . import (
     test_changed_bill,
     test_depreciation,
     test_fiscal_years,
+    test_flow_fields,
     test_lock_exception,
     test_locking,
     test_menu_icon,

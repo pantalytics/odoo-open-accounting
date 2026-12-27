@@ -604,6 +604,26 @@ class TestTaxClosing(AccountTestInvoicingCommon):
         )
         self.assertFalse(self.Closing.with_user(stranger).search([]))
 
+    def test_link_of_another_company(self):
+        """And what has a link from before is not taken back"""
+        self.book("out_invoice", Q1[0], 1000)
+        closing = self.close()
+        self.assertEqual(closing.move_ids.create_uid, self.env.user)
+        other = self.setup_other_company(name="Other")
+        invoice = self.book("out_invoice", Q1[0], 70, company=other)
+        with self.assertRaises(UserError):
+            invoice.sudo().pan_tax_closing_id = closing
+        mine = self.book("out_invoice", Q2[0], 70)
+        self.env.cr.execute(
+            "UPDATE account_move SET pan_tax_closing_id = %s WHERE id IN %s",
+            [closing.id, (invoice + mine)._ids],
+        )
+        self.env.invalidate_all()
+        closing.action_draft()
+        for move in invoice, mine:
+            self.assertEqual(move.state, "posted")
+            self.assertFalse(move.reversal_move_ids)
+
     def test_period_that_is_not_over(self):
         """The tax lock date never goes into the future"""
         user = new_test_user(self.env, "early", "account.group_account_user")

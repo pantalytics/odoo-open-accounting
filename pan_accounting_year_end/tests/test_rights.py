@@ -2,7 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
 from odoo import Command
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
 from .common import YearEndCommon
@@ -67,9 +67,33 @@ class TestRights(YearEndCommon):
         for user in self.users.values():
             with self.assertRaises(AccessError):
                 closing.with_user(user).read(["state"])
+        boss = self.users["administrator"]
+        for wizard in ("pan.closing.close", "pan.closing.reopen"):
+            with self.assertRaises(AccessError):
+                self.env[wizard].with_user(boss).create(
+                    {"closing_id": closing.id, "reason": "x"}
+                    if wizard.endswith("reopen")
+                    else {"closing_id": closing.id}
+                )
         report = self.env["pan.year.report"].with_user(self.users["reader"])
         with self.assertRaises(AccessError):
             report.create({"report": "equity", "company_ids": [Command.set(other.ids)]})
+
+    def test_own_default(self):
+        """What the buttons write does not come from a default either"""
+        keeper = self.users["bookkeeper"]
+        Closing = self.env["pan.closing"].with_user(keeper)
+        for call in (
+            lambda: Closing.with_context(default_state="closed").create({}),
+            lambda: (
+                self.closing()
+                .with_user(keeper)
+                .check_ids.with_context(default_code="x")
+                .create({"name": "x"})
+            ),
+        ):
+            with self.assertRaises(UserError):
+                call()
 
     def test_reports(self):
         for name, allowed in (("invoicing", False), ("reader", True)):

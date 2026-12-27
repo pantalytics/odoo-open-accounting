@@ -158,10 +158,10 @@ class PanDeferralCutoff(models.TransientModel):
                 "company_id": company.id,
                 "date": day,
                 "ref": self.env._("Deferrals at %s", fields.Date.to_string(day)),
-                "pan_deferral_cutoff": True,
                 "line_ids": lines,
             }
         )
+        entry.sudo().pan_deferral_cutoff = True
         entry._post(soft=False)
         done._pan_to_do().unlink()
         return entry, done

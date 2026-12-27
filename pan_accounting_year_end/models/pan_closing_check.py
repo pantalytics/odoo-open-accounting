@@ -8,6 +8,8 @@ from odoo.exceptions import UserError
 from odoo.tools import SQL
 from odoo.tools.misc import formatLang
 
+from odoo.addons.pan_accounting.models.flow_fields import defaults_given
+
 DECISION = ("decision", "decided_by_id", "decided_on", "seen")
 KEPT = ("kept_status", "kept_result", "kept_count", "kept_amount")
 # What somebody may do with a check in the list
@@ -107,6 +109,8 @@ class PanClosingCheck(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         if not self.env.su:
+            if set(defaults_given(self)) & {*DECISION, *KEPT, "code", "template_id"}:
+                raise UserError(self.env._("Use the buttons of the check."))
             for vals in vals_list:
                 if set(vals) - {*BY_HAND, "closing_id"}:
                     raise UserError(self.env._("Use the buttons of the check."))
