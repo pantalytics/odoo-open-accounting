@@ -24,4 +24,15 @@
             <field name="sequence">60</field>
         </record>
     </data>
+    <!-- An advert for Enterprise, beside what is here already -->
+    <record id="res_config_settings_no_advert" model="ir.ui.view">
+        <field name="name">res.config.settings.form.no.adverts</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='intrastat_statistics']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
 </odoo>

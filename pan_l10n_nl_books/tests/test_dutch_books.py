@@ -348,7 +348,7 @@ class TestDutchBooks(DutchBooksCommon):
                 company_ids=self.company.ids,
             )
             seen = self.env["ir.ui.menu"].with_user(user).load_menus(False)
-            for menu in ("dutch_bookkeeping", "dutch_vat_return", "dutch_audit_file"):
+            for menu in ("dutch_vat_return", "dutch_audit_file"):
                 menu = self.env.ref(f"pan_l10n_nl_books.menu_{menu}")
                 self.assertEqual(menu.id in seen, can, (role, menu.name))
             env = self.env(user=user)

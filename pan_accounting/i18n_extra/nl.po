@@ -289,6 +289,22 @@ msgstr "Rekeningnummer deels verborgen"
 msgid "Account at 0"
 msgstr "Rekeningen met saldo 0"
 
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_aged_partner_balance_report_wizard__account_code_from
+#: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard__account_code_from
+#: model:ir.model.fields,field_description:account_financial_report.field_open_items_report_wizard__account_code_from
+#: model:ir.model.fields,field_description:account_financial_report.field_trial_balance_report_wizard__account_code_from
+msgid "Account Code From"
+msgstr "Rekeningcode van"
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_aged_partner_balance_report_wizard__account_code_to
+#: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard__account_code_to
+#: model:ir.model.fields,field_description:account_financial_report.field_open_items_report_wizard__account_code_to
+#: model:ir.model.fields,field_description:account_financial_report.field_trial_balance_report_wizard__account_code_to
+msgid "Account Code To"
+msgstr "Rekeningcode tot en met"
+
 #. module: account_payment_batch_oca
 #: model:ir.model,name:account_payment_batch_oca.model_account_payment_lot
 msgid "Account Payment Lot"
@@ -457,6 +473,12 @@ msgid "Analytic Distribution"
 msgstr "Analytische verdeling"
 
 #. module: mis_builder
+#: model:ir.model.fields,field_description:mis_builder.field_mis_report_instance__analytic_domain
+#: model:ir.model.fields,field_description:mis_builder.field_mis_report_instance_period__analytic_domain
+msgid "Analytic Domain"
+msgstr "Analytisch filter"
+
+#. module: mis_builder
 #. odoo-javascript
 #: code:addons/mis_builder/static/src/components/mis_report_widget.esm.js:0
 #: code:addons/mis_builder/static/src/components/mis_report_widget.xml:0
@@ -535,6 +557,11 @@ msgid "Asset '%s' Removal Journal Entry"
 msgstr "Boeking verwijdering activum '%s'"
 
 #. module: account_asset_management
+#: model:ir.model.fields,field_description:account_asset_management.field_account_asset_profile__account_asset_id
+msgid "Asset Account"
+msgstr "Activarekening"
+
+#. module: account_asset_management
 #: model:ir.ui.menu,name:account_asset_management.menu_action_account_asset_report
 msgid "Asset Analysis"
 msgstr "Activa-analyse"
@@ -554,6 +581,11 @@ msgstr "Activagroep"
 #: model:ir.ui.menu,name:account_asset_management.account_asset_group_menu
 msgid "Asset Groups"
 msgstr "Activagroepen"
+
+#. module: account_asset_management
+#: model:ir.model.fields,field_description:account_asset_management.field_account_asset__name
+msgid "Asset Name"
+msgstr "Naam"
 
 #. module: account_asset_management
 #: model:ir.model.fields,field_description:account_asset_management.field_account_account__asset_profile_id
@@ -582,9 +614,22 @@ msgid "Asset Removal"
 msgstr "Activum verwijderen"
 
 #. module: account_asset_management
+#. odoo-python
+#: code:addons/account_asset_management/report/account_asset_report_xls.py:0
+#: model:ir.model.fields,field_description:account_asset_management.field_account_asset__date_remove
+#: model:ir.model.fields,field_description:account_asset_management.field_account_asset_remove__date_remove
+msgid "Asset Removal Date"
+msgstr "Datum verwijdering"
+
+#. module: account_asset_management
 #: model:ir.ui.menu,name:account_asset_management.wiz_account_asset_report_menu
 msgid "Asset Report"
 msgstr "Activarapport"
+
+#. module: account_asset_management
+#: model:ir.model.fields,field_description:account_asset_management.field_account_asset_remove__account_sale_id
+msgid "Asset Sale Account"
+msgstr "Rekening verkoop activa"
 
 #. module: account_asset_management
 #. odoo-python
@@ -781,6 +826,11 @@ msgstr "Met vriendelijke groet"
 msgid "Bonus Payment."
 msgstr "Bonusbetaling"
 
+#. module: account_statement_import_online_gocardless
+#: model:ir.model.fields.selection,name:account_statement_import_online_gocardless.selection__online_bank_statement_provider__gocardless_date_type__bookingdate
+msgid "Booking Date"
+msgstr "Boekdatum"
+
 #. module: account_payment_sepa_base
 #: model:ir.model.fields.selection,name:account_payment_sepa_base.selection__account_payment_order__charge_bearer__cred
 msgid "Borne by Creditor"
@@ -880,6 +930,12 @@ msgid ""
 msgstr ""
 "Klik op Alle boekingsregels toevoegen om de regels te kiezen die aan het "
 "bovenstaande voldoen, of op Regel toevoegen om ze zelf te kiezen."
+
+#. module: account_asset_management
+#: model:ir.model.fields.selection,name:account_asset_management.selection__account_asset__state__close
+#: model_terms:ir.ui.view,arch_db:account_asset_management.account_asset_view_search
+msgid "Close"
+msgstr "Afgesloten"
 
 #. module: account_statement_import_online
 #: model_terms:ir.ui.view,arch_db:account_statement_import_online.online_bank_statement_pull_debug_form
@@ -1105,13 +1161,17 @@ msgstr "Transacties maken"
 msgid "Create Transactions from Journal Items"
 msgstr "Transacties maken van boekingsregels"
 
-#. module: account_payment_sepa_base
+#. modules: account_payment_sepa_base,
+#. account_statement_import_online_gocardless
 #: model:ir.model.fields,field_description:account_payment_sepa_base.field_account_pain_regulatory_reporting__create_uid
+#: model:ir.model.fields,field_description:account_statement_import_online_gocardless.field_online_bank_statement_provider_existing__create_uid
 msgid "Created by"
 msgstr "Aangemaakt door"
 
-#. module: account_payment_sepa_base
+#. modules: account_payment_sepa_base,
+#. account_statement_import_online_gocardless
 #: model:ir.model.fields,field_description:account_payment_sepa_base.field_account_pain_regulatory_reporting__create_date
+#: model:ir.model.fields,field_description:account_statement_import_online_gocardless.field_online_bank_statement_provider_existing__create_date
 msgid "Created on"
 msgstr "Aangemaakt op"
 
@@ -1302,6 +1362,11 @@ msgstr "Datum tot"
 msgid "Date to"
 msgstr "Datum tot"
 
+#. module: account_statement_import_online_gocardless
+#: model:ir.model.fields,field_description:account_statement_import_online_gocardless.field_online_bank_statement_provider__gocardless_date_type
+msgid "Date type for GoCardless Import"
+msgstr "Datum van de transacties"
+
 #. module: mis_builder
 #: model_terms:ir.ui.view,arch_db:mis_builder.mis_report_instance_period_view_form
 msgid "Dates"
@@ -1463,7 +1528,8 @@ msgstr "Bankrekening van de klant op de factuur"
 #. modules: account_payment_base_oca, account_payment_method_base,
 #. account_payment_sepa_base, account_payment_sepa_credit_transfer,
 #. account_statement_base, account_statement_import_base,
-#. account_statement_import_file_reconcile_oca
+#. account_statement_import_file_reconcile_oca,
+#. account_statement_import_online_gocardless
 #: model:ir.model.fields,field_description:account_payment_base_oca.field_account_invoice_report__display_name
 #: model:ir.model.fields,field_description:account_payment_base_oca.field_account_move__display_name
 #: model:ir.model.fields,field_description:account_payment_base_oca.field_account_payment_method__display_name
@@ -1494,6 +1560,8 @@ msgstr "Bankrekening van de klant op de factuur"
 #: model:ir.model.fields,field_description:account_statement_import_base.field_account_bank_statement_line__display_name
 #: model:ir.model.fields,field_description:account_statement_import_base.field_account_journal__display_name
 #: model:ir.model.fields,field_description:account_statement_import_file_reconcile_oca.field_account_statement_import__display_name
+#: model:ir.model.fields,field_description:account_statement_import_online_gocardless.field_online_bank_statement_provider__display_name
+#: model:ir.model.fields,field_description:account_statement_import_online_gocardless.field_online_bank_statement_provider_existing__display_name
 msgid "Display Name"
 msgstr "Weergavenaam"
 
@@ -1566,6 +1634,11 @@ msgstr "E-mail"
 #: model_terms:ir.ui.view,arch_db:account_payment_batch_oca.account_payment_method_line_form
 msgid "Email Notification"
 msgstr "Melding per e-mail"
+
+#. module: account_credit_control
+#: model:ir.model.fields.selection,name:account_credit_control.selection__credit_control_line__state__email_error
+msgid "Emailing Error"
+msgstr "E-mail niet verstuurd"
 
 #. module: date_range
 #: model_terms:ir.ui.view,arch_db:date_range.view_date_range_search
@@ -1649,15 +1722,40 @@ msgstr ""
 "\n"
 "%(tb)s"
 
-#. module: account_payment_batch_oca
+#. modules: account_payment_batch_oca, account_statement_import_online_ponto
 #: model:ir.model.fields,field_description:account_payment_batch_oca.field_account_payment_lot__date
+#: model:ir.model.fields.selection,name:account_statement_import_online_ponto.selection__online_bank_statement_provider__ponto_date_field__execution_date
 msgid "Execution Date"
 msgstr "Uitvoeringsdatum"
+
+#. module: account_financial_report
+#. odoo-javascript
+#: code:addons/account_financial_report/static/src/components/AccountReportView/AccountReportHeader/accountReportHeader.xml:0
+#: model_terms:ir.ui.view,arch_db:account_financial_report.aged_partner_balance_wizard
+#: model_terms:ir.ui.view,arch_db:account_financial_report.general_ledger_wizard
+#: model_terms:ir.ui.view,arch_db:account_financial_report.journal_ledger_wizard
+#: model_terms:ir.ui.view,arch_db:account_financial_report.open_items_wizard
+#: model_terms:ir.ui.view,arch_db:account_financial_report.trial_balance_wizard
+#: model_terms:ir.ui.view,arch_db:account_financial_report.vat_report_wizard
+msgid "Export PDF"
+msgstr "Exporteren naar pdf"
 
 #. module: mis_builder
 #: model:ir.actions.server,name:mis_builder.mis_builder_print_xls_report
 msgid "Export XLS"
 msgstr "Exporteren naar XLS"
+
+#. module: account_financial_report
+#. odoo-javascript
+#: code:addons/account_financial_report/static/src/components/AccountReportView/AccountReportHeader/accountReportHeader.xml:0
+#: model_terms:ir.ui.view,arch_db:account_financial_report.aged_partner_balance_wizard
+#: model_terms:ir.ui.view,arch_db:account_financial_report.general_ledger_wizard
+#: model_terms:ir.ui.view,arch_db:account_financial_report.journal_ledger_wizard
+#: model_terms:ir.ui.view,arch_db:account_financial_report.open_items_wizard
+#: model_terms:ir.ui.view,arch_db:account_financial_report.trial_balance_wizard
+#: model_terms:ir.ui.view,arch_db:account_financial_report.vat_report_wizard
+msgid "Export XLSX"
+msgstr "Exporteren naar XLSX"
 
 #. module: account_budget_oca
 #: model_terms:ir.ui.view,arch_db:account_budget_oca.crossovered_budget_view_form
@@ -1897,6 +1995,11 @@ msgstr "Totaalsaldo"
 msgid "Global Lock Date"
 msgstr "Globale vergrendelingsdatum"
 
+#. module: account_statement_import_online_gocardless
+#: model:ir.model.fields,field_description:account_statement_import_online_gocardless.field_online_bank_statement_provider__gocardless_country_id
+msgid "Gocardless Country"
+msgstr "Land van de bank"
+
 #. module: account_asset_management
 #: model:ir.model.fields,field_description:account_asset_management.field_account_asset_report__gross_value
 msgid "Gross Amount"
@@ -1963,7 +2066,9 @@ msgstr "Icoon"
 #. modules: account_payment_base_oca, account_payment_method_base,
 #. account_payment_sepa_base, account_payment_sepa_credit_transfer,
 #. account_statement_base, account_statement_import_base,
-#. account_statement_import_file_reconcile_oca
+#. account_statement_import_file_reconcile_oca,
+#. account_statement_import_online_gocardless,
+#. account_statement_import_online_ponto
 #: model:ir.model.fields,field_description:account_payment_base_oca.field_account_invoice_report__id
 #: model:ir.model.fields,field_description:account_payment_base_oca.field_account_move__id
 #: model:ir.model.fields,field_description:account_payment_base_oca.field_account_payment_method__id
@@ -1994,6 +2099,10 @@ msgstr "Icoon"
 #: model:ir.model.fields,field_description:account_statement_import_base.field_account_bank_statement_line__id
 #: model:ir.model.fields,field_description:account_statement_import_base.field_account_journal__id
 #: model:ir.model.fields,field_description:account_statement_import_file_reconcile_oca.field_account_statement_import__id
+#: model:ir.model.fields,field_description:account_statement_import_online_gocardless.field_online_bank_statement_provider__id
+#: model:ir.model.fields,field_description:account_statement_import_online_gocardless.field_online_bank_statement_provider_existing__id
+#: model:ir.model.fields,field_description:account_statement_import_online_ponto.field_online_bank_statement_provider__id
+#: model:ir.model.fields,field_description:account_statement_import_online_ponto.field_ponto_interface__id
 msgid "ID"
 msgstr "ID"
 
@@ -2167,6 +2276,17 @@ msgstr "Typ hier je toelichting"
 msgid "Insurance Premium"
 msgstr "Verzekeringspremie"
 
+#. module: account_statement_import_online
+#: model:ir.model.fields,field_description:account_statement_import_online.field_online_bank_statement_provider__interval_type
+msgid "Interval Type"
+msgstr "Soort interval"
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_aged_partner_balance_report_wizard__age_partner_config_id
+#: model:ir.model.fields,field_description:account_financial_report.field_res_config_settings__age_partner_config_id
+msgid "Intervals configuration"
+msgstr "Indeling in perioden"
+
 #. module: account_statement_import_sheet_file
 #: model:ir.model.fields,field_description:account_statement_import_sheet_file.field_account_statement_import_sheet_mapping__amount_inverse_sign
 msgid "Inverse sign of amount"
@@ -2264,6 +2384,17 @@ msgstr "Filter op boekingsregels"
 msgid "Journals Filter"
 msgstr "Dagboeken"
 
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_financial_report_abstract_wizard__label_text_limit
+#: model:ir.model.fields,field_description:account_financial_report.field_aged_partner_balance_report_wizard__label_text_limit
+#: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard__label_text_limit
+#: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_report_wizard__label_text_limit
+#: model:ir.model.fields,field_description:account_financial_report.field_open_items_report_wizard__label_text_limit
+#: model:ir.model.fields,field_description:account_financial_report.field_trial_balance_report_wizard__label_text_limit
+#: model:ir.model.fields,field_description:account_financial_report.field_vat_report_wizard__label_text_limit
+msgid "Label Text Limit"
+msgstr "Omschrijving inkorten tot"
+
 #. module: account_statement_base
 #: model_terms:ir.ui.view,arch_db:account_statement_base.account_bank_statement_line_search
 msgid "Label, Ref or Notes"
@@ -2300,13 +2431,18 @@ msgstr "Laatst gemaakte rapporten"
 msgid "Last successful pull"
 msgstr "Laatst opgehaald"
 
-#. module: account_payment_sepa_base
+#. modules: account_payment_sepa_base,
+#. account_statement_import_online_gocardless
 #: model:ir.model.fields,field_description:account_payment_sepa_base.field_account_pain_regulatory_reporting__write_uid
+#: model:ir.model.fields,field_description:account_statement_import_online_gocardless.field_online_bank_statement_provider_existing__write_uid
 msgid "Last Updated by"
 msgstr "Laatst bijgewerkt door"
 
-#. modules: account_payment_sepa_base, account_statement_import_sheet_file
+#. modules: account_payment_sepa_base,
+#. account_statement_import_online_gocardless,
+#. account_statement_import_sheet_file
 #: model:ir.model.fields,field_description:account_payment_sepa_base.field_account_pain_regulatory_reporting__write_date
+#: model:ir.model.fields,field_description:account_statement_import_online_gocardless.field_online_bank_statement_provider_existing__write_date
 #: model:ir.model.fields,field_description:account_statement_import_sheet_file.field_account_statement_import_sheet_mapping__write_date
 #: model:ir.model.fields,field_description:account_statement_import_sheet_file.field_account_statement_import_sheet_parser__write_date
 msgid "Last Updated on"
@@ -2722,6 +2858,12 @@ msgstr "Boekingsdatum"
 #: model:ir.model.fields,field_description:account_credit_control.field_credit_control_line__move_line_id
 msgid "Move line"
 msgstr "Boekingsregel"
+
+#. module: mis_builder
+#: model:ir.model.fields,field_description:mis_builder.field_mis_report__move_lines_source
+#: model:ir.model.fields,field_description:mis_builder.field_mis_report_instance__source_aml_model_id
+msgid "Move Lines Source"
+msgstr "Bron van de boekingsregels"
 
 #. module: account_payment_return
 #. odoo-python
@@ -3156,6 +3298,11 @@ msgstr "Openstaande posten per relatie"
 msgid "Open Journal Entry"
 msgstr "Boeking openen"
 
+#. module: mis_builder
+#: model:ir.model.fields,field_description:mis_builder.field_mis_report_instance__wide_display_by_default
+msgid "Open report in wide mode by default"
+msgstr "Rapport standaard breed openen"
+
 #. module: account_statement_base
 #: model_terms:ir.ui.view,arch_db:account_statement_base.view_bank_statement_tree
 msgid "Open Statement Lines"
@@ -3480,9 +3627,14 @@ msgstr "Verkoper van de relatie"
 msgid "Partner to Notify"
 msgstr "Relatie die de melding krijgt"
 
-#. modules: account_credit_control, account_payment_batch_oca
+#. modules: account_credit_control, account_financial_report,
+#. account_payment_batch_oca
+#. odoo-javascript
+#: code:addons/account_financial_report/static/src/components/AccountReportView/AccountReportController/openItemsController.esm.js:0
 #: model:ir.model.fields,field_description:account_credit_control.field_res_partner_payment_action_type__partner_ids
 #: model:ir.model.fields,field_description:account_payment_batch_oca.field_account_payment_line_create__partner_ids
+#: model:ir.model.fields.selection,name:account_financial_report.selection__general_ledger_report_wizard__grouped_by__partners
+#: model:ir.model.fields.selection,name:account_financial_report.selection__open_items_report_wizard__grouped_by__partners
 msgid "Partners"
 msgstr "Relaties"
 
@@ -3968,6 +4120,11 @@ msgstr "Referentie"
 #: model:ir.model.fields,field_description:account_statement_import_sheet_file.field_account_statement_import_sheet_mapping__reference_column
 msgid "Reference Column"
 msgstr "Kolom referentie"
+
+#. module: account_payment_return
+#: model:ir.model.fields,field_description:account_payment_return.field_payment_return__move_id
+msgid "Reference to the created journal entry"
+msgstr "Boeking"
 
 #. module: account_payment_batch_oca
 #: model:ir.model.fields,field_description:account_payment_batch_oca.field_account_bank_statement_line__reference_type
@@ -4648,6 +4805,12 @@ msgstr "Technische betaalmethode"
 msgid "Technical Payment Methods"
 msgstr "Technische betaalmethodes"
 
+#. module: mis_builder
+#: model_terms:ir.ui.view,arch_db:mis_builder.mis_report_instance_view_form
+#: model_terms:ir.ui.view,arch_db:mis_builder.mis_report_instance_view_list
+msgid "Template"
+msgstr "Sjabloon"
+
 #. module: account_statement_import_sheet_file
 #: model:ir.model.fields,field_description:account_statement_import_sheet_file.field_account_statement_import_sheet_mapping__quotechar
 msgid "Text qualifier"
@@ -5056,6 +5219,13 @@ msgstr "Bevestigen"
 #: model:ir.model.fields.selection,name:account_payment_sepa_base.selection__account_payment_line__purpose__vatx
 msgid "Value Added Tax Payment"
 msgstr "Btw-betaling"
+
+#. modules: account_statement_import_online_gocardless,
+#. account_statement_import_online_ponto
+#: model:ir.model.fields.selection,name:account_statement_import_online_gocardless.selection__online_bank_statement_provider__gocardless_date_type__valuedate
+#: model:ir.model.fields.selection,name:account_statement_import_online_ponto.selection__online_bank_statement_provider__ponto_date_field__value_date
+msgid "Value Date"
+msgstr "Valutadatum"
 
 #. module: account_payment_base_oca
 #: model:ir.model.fields.selection,name:account_payment_base_oca.selection__account_payment_method_line__bank_account_link__variable

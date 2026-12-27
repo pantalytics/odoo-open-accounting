@@ -137,17 +137,28 @@ class TestMenus(AccountTestInvoicingCommon):
 
     def test_message_on_the_bill(self):
         """OCA's has its link as text"""
+        company = self.company_data["company"]
+        eur = self.env.ref("base.EUR")
+        eur.active = True
+        company.currency_id = eur
+        accounts = self.env["res.partner.bank"].create(
+            [
+                {
+                    "acc_number": number,
+                    "partner_id": partner.id,
+                    "allow_out_payment": True,
+                }
+                for number, partner in (
+                    ("NL91ABNA0417164300", company.partner_id),
+                    ("NL20INGB0001234567", self.partner_a),
+                )
+            ]
+        )
+        self.company_data["default_journal_bank"].bank_account_id = accounts[0]
         bill = self.init_invoice(
-            "in_invoice", products=self.product_a, post=True, partner=self.partner_a
+            "in_invoice", products=self.product_a, partner=self.partner_a, post=True
         )
-        account = self.env["res.partner.bank"].create(
-            {
-                "acc_number": "NL91ABNA0417164300",
-                "partner_id": self.partner_a.id,
-                "allow_out_payment": True,
-            }
-        )
-        bill.partner_bank_id = account
+        bill.partner_bank_id = accounts[1]
         bill.create_account_payment_line()
         order = bill.line_ids.payment_line_ids.order_id
         body = bill.message_ids[0].body

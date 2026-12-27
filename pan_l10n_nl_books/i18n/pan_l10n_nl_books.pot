@@ -406,3 +406,18 @@ msgstr ""
 #: model:ir.ui.menu,name:pan_l10n_nl_books.menu_dutch_audit_file
 msgid "XAF audit files"
 msgstr ""
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_l10n_nl_vat_statement__pan_compare_verdict
+msgid "Verdict"
+msgstr ""
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_l10n_nl_vat_statement__pan_compare_source
+msgid "Odoo's amounts from"
+msgstr ""
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_l10n_nl_vat_statement__pan_compare_date
+msgid "Compared on"
+msgstr ""

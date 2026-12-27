@@ -129,9 +129,10 @@ class IrModuleModule(models.Model):
                 continue
             terms = field.get_translation_dictionary(source, {lang: value})
             for term in list(words[xmlid]):
-                if term in terms and terms[term][lang] not in (
-                    term,
-                    known[xmlid][term].get(lang),
-                    words[xmlid][term].get(lang),
+                # a view keeps no spaces at the ends
+                if term in terms and terms[term][lang].strip() not in (
+                    term.strip(),
+                    (known[xmlid][term].get(lang) or "").strip(),
+                    words[xmlid][term].get(lang).strip(),
                 ):
                     del words[xmlid][term]
