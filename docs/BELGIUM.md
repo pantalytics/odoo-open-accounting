@@ -43,8 +43,13 @@ What `pan_l10n_be_books` does, why, and what nobody has proven yet. Sources were
   entry has the difference only, on 4512 and 4112 each, so that both have what the last version
   says. An entry that gets a later date is on the return of that date. After the deadline there is no corrective return (royal
   decree no. 1, article 17 § 4, since 2025): what changed goes on the next one.
+- **First return**: names the date from which there are older entries with a grid, if nothing
+  was locked before. Set the tax lock date to the end of the last period that was filed in
+  another program, and only what is after that counts.
 - **Late entries**: Odoo moves a late invoice to the first open period by itself. What was let
   through all the same is named on the next return, with Include Earlier Entries to add it.
+  Entries of a closed return that changed are named on the next return only: whoever closes
+  that one has seen it.
 - **Deadline**: the 20th after a month, or the next working day; the 25th after a quarter, and
   that day does not move (circular 2025/C/6). Two advisers say that it does: we follow the
   circular.

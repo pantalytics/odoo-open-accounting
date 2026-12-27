@@ -160,6 +160,16 @@ msgid "Can Correct"
 msgstr ""
 
 #. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__changes_seen
+msgid "Changes Seen"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__changes_seen_in_id
+msgid "Changes Seen In"
+msgstr ""
+
+#. module: pan_l10n_be_books
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
 msgid "Check Again"
 msgstr ""
@@ -730,6 +740,14 @@ msgstr ""
 
 #. module: pan_l10n_be_books
 #. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
+"On this return, but on the intra-Community listing of their own period: %s. "
+"File that listing again."
+msgstr ""
+
+#. module: pan_l10n_be_books
+#. odoo-python
 #: code:addons/pan_l10n_be_books/models/closing.py:0
 msgid "Only a closed return that is not filed goes back to draft."
 msgstr ""
@@ -932,7 +950,9 @@ msgstr ""
 #. module: pan_l10n_be_books
 #. odoo-python
 #: code:addons/pan_l10n_be_books/models/checks.py:0
-msgid "The amount cannot be negative: %s."
+msgid ""
+"The amount cannot be negative: %(amounts)s. Correct the entry, or put the "
+"deduction on a credit note: %(entries)s."
 msgstr ""
 
 #. module: pan_l10n_be_books
@@ -993,6 +1013,14 @@ msgstr ""
 msgid ""
 "This is the closing entry of VAT return %s. Set that return to draft "
 "instead."
+msgstr ""
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
+"This is the first return here, and there are entries from %s on. Make the "
+"returns of before first, unless they were filed elsewhere."
 msgstr ""
 
 #. module: pan_l10n_be_books

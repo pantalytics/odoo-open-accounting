@@ -271,6 +271,23 @@ class VatReturn(models.Model):
         )
         return {tag.id: grids.TAGS[tag.name] for tag in tags}
 
+    def _negative_moves(self, codes):
+        """The entries that bring these grids below zero"""
+        tags = {tag: g for tag, g in self._tags().items() if g.code in codes}
+        found = self.env["account.move"]
+        for move, tag, balance in (
+            self.env["account.move.line"]
+            .sudo()
+            ._read_group(
+                self._entries_domain() & Domain("tax_tag_ids", "in", list(tags)),
+                ["move_id", "tax_tag_ids"],
+                ["balance:sum"],
+            )
+        ):
+            if tag.id in tags and tags[tag.id].sign * balance < 0:
+                found |= move
+        return found.sudo(False)
+
     def _items(self, names=None):
         domain = self._entries_domain() & Domain(
             "tax_tag_ids", "in", list(self._tags(names))
@@ -417,6 +434,8 @@ class VatReturn(models.Model):
         "lock_date_before",
         "current_item_ids",
         "taken_back_ids",
+        "changes_seen",
+        "changes_seen_in_id",
         "open_when_closed",
         "xml_file",
         "xml_name",

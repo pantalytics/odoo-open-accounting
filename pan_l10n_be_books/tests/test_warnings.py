@@ -134,6 +134,55 @@ class TestWarnings(BelgianBooksCommon):
         self.assertIn(late.name, warnings)
         self.assertNotIn(before.name, warnings)
 
+    def test_first_return_with_older_entries(self):
+        self._book("out_invoice", [(100, SALE[21])])
+        second = self._make("2q")
+        self.assertIn("entries from 02/10/2026", second.warnings)
+        self.company.tax_lock_date = date(2026, 3, 31)
+        second.invalidate_recordset()
+        self.assertFalse(second.warnings, "Filed elsewhere")
+
+    def test_change_is_named_once(self):
+        """Not again on every later return: somebody would pay it twice"""
+        invoice = self._book("out_invoice", [(100, SALE[21])])
+        first, second = self._make(), self._make("2q")
+        first._close()
+        self.company.tax_lock_date = False
+        invoice.button_draft()
+        second.invalidate_recordset()
+        self.assertIn(first.name, second.warnings)
+        second._close()
+        third = self._make("3q")
+        self.assertNotIn("changed after closing", third.warnings)
+        first.invalidate_recordset()
+        self.assertIn("changed after closing", first.warnings)
+        second.action_draft()
+        self.assertIn(first.name, second.warnings)
+        second._close()
+        # And another change is named again
+        invoice.invoice_line_ids.price_unit = 300
+        self.company.tax_lock_date = False
+        invoice.action_post()
+        third.invalidate_recordset()
+        self.assertIn(first.name, third.warnings)
+
+    def test_negative_grid_names_the_entry(self):
+        """A deposit at 6% deducted on an invoice at 12%"""
+        invoice = self._book("out_invoice", [(1000, SALE[12]), (-300, SALE[6])])
+        blocking = self._make().blocking
+        self.assertIn(invoice.name, blocking)
+        self.assertIn("credit note", blocking)
+
+    def test_late_eu_sale_is_on_the_listing_of_its_period(self):
+        self._make()._close()
+        self.company.tax_lock_date = False
+        late = self._book(
+            "out_invoice", [(500, "VAT-OUT-00-EU-L")], partner=self.customer_de
+        )
+        second = self._make("2q", include_earlier=True)
+        self.assertRegex(second.warnings, f"listing of their own period: {late.name}")
+        self.assertNotIn("The intra-Community listing has", second.warnings)
+
     def test_changed_after_closing(self):
         invoice = self._book("out_invoice", [(100, SALE[21])])
         first = self._make()

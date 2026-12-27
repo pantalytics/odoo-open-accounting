@@ -164,6 +164,16 @@ msgid "Can Correct"
 msgstr ""
 
 #. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__changes_seen
+msgid "Changes Seen"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__changes_seen_in_id
+msgid "Changes Seen In"
+msgstr ""
+
+#. module: pan_l10n_be_books
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
 msgid "Check Again"
 msgstr "Vérifier à nouveau"
@@ -760,6 +770,16 @@ msgstr ""
 
 #. module: pan_l10n_be_books
 #. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
+"On this return, but on the intra-Community listing of their own period: %s. "
+"File that listing again."
+msgstr ""
+"Dans cette déclaration, mais dans le relevé intracommunautaire de leur "
+"propre période : %s. Déposez ce relevé à nouveau."
+
+#. module: pan_l10n_be_books
+#. odoo-python
 #: code:addons/pan_l10n_be_books/models/closing.py:0
 msgid "Only a closed return that is not filed goes back to draft."
 msgstr "Seule une déclaration clôturée et non déposée repasse en brouillon."
@@ -969,8 +989,12 @@ msgstr ""
 #. module: pan_l10n_be_books
 #. odoo-python
 #: code:addons/pan_l10n_be_books/models/checks.py:0
-msgid "The amount cannot be negative: %s."
-msgstr "Le montant ne peut pas être négatif : %s."
+msgid ""
+"The amount cannot be negative: %(amounts)s. Correct the entry, or put the "
+"deduction on a credit note: %(entries)s."
+msgstr ""
+"Le montant ne peut pas être négatif : %(amounts)s. Corrigez l'écriture, ou "
+"mettez la déduction sur une note de crédit : %(entries)s."
 
 #. module: pan_l10n_be_books
 #. odoo-python
@@ -1039,6 +1063,17 @@ msgid ""
 msgstr ""
 "Ceci est l'écriture de clôture de la déclaration TVA %s. Remettez cette "
 "déclaration en brouillon."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
+"This is the first return here, and there are entries from %s on. Make the "
+"returns of before first, unless they were filed elsewhere."
+msgstr ""
+"C'est la première déclaration ici, et il y a des écritures depuis le %s. "
+"Faites d'abord les déclarations antérieures, sauf si elles ont été déposées "
+"ailleurs."
 
 #. module: pan_l10n_be_books
 #: model:ir.model.constraint,message:pan_l10n_be_books.constraint_pan_l10n_be_vat_return_one_correction

@@ -26,7 +26,7 @@ class VatReturn(models.Model):
             if record.state == "draft" and record.date_from and record.id:
                 blocking = record._blocking()
                 warnings = record._warnings()
-            elif record.id and record in record._changed_after_closing():
+            elif record.id and record._changed_after_closing()[0]:
                 warnings = [self.env._("Entries of this return changed after closing.")]
             record.blocking = "\n".join(blocking)
             record.warnings = "\n".join(warnings)
@@ -64,10 +64,12 @@ class VatReturn(models.Model):
         if negative:
             messages.append(
                 self.env._(
-                    "The amount cannot be negative: %s.",
-                    ", ".join(
+                    "The amount cannot be negative: %(amounts)s. Correct the entry, or put "
+                    "the deduction on a credit note: %(entries)s.",
+                    amounts=", ".join(
                         f"{code} {self._money(amounts[code])}" for code in negative
                     ),
+                    entries=self._names(self._negative_moves(negative)),
                 )
             )
         difference = self._closing_difference()
@@ -190,7 +192,7 @@ class VatReturn(models.Model):
                     this=self.name,
                 )
             )
-        changed = others._changed_after_closing()
+        changed, _books = others._changed_after_closing(unseen=True)
         if changed:
             messages.append(
                 self.env._(
@@ -201,12 +203,13 @@ class VatReturn(models.Model):
             )
         return messages
 
-    def _changed_after_closing(self):
-        """The closed returns of which the entries give other amounts now. One query for
-        all of them."""
+    def _changed_after_closing(self, unseen=False):
+        """The closed returns of which the entries give other amounts now, and those
+        amounts {id: {grid: amount}}. One query for all of them. With unseen, less the
+        changes that somebody closed a later return with."""
         closed = self.filtered(lambda r: r.state != "draft" and not r.replaced_by_ids)
         if not closed:
-            return closed
+            return closed, {}
         # An entry stays with the version of a return that had it first
         last = {before.id: r.id for r in closed for before in r._chain()}
         tags, found = closed._tags(), {}
@@ -234,15 +237,24 @@ class VatReturn(models.Model):
             grid = tags[tag_id]
             key = last[return_id], grid.code
             found[key] = found.get(key, 0.0) + grid.sign * float(total)
-        return closed.filtered(
-            lambda r: any(
-                abs(found.get((r.id, line.grid), 0.0) - line.amount_books) > 0.004
-                for line in r.sudo().line_ids
-                if line.grid in grids.GRIDS
-            )
-        )
+        books, changed = {}, closed.browse()
+        for record in closed.sudo():
+            now = books[record.id] = {
+                code: grids.cents(found.get((record.id, code), 0.0))
+                for code in grids.GRIDS
+            }
+            known = {line.grid: line.amount_books for line in record.line_ids}
+            if unseen and record.changes_seen:
+                known = record.changes_seen
+            if any(abs(now[code] - known.get(code, 0.0)) > 0.004 for code in now):
+                changed |= record
+        return changed.sudo(False), books
 
     def _check_earlier_entries(self):
+        if not self._other_returns().filtered(
+            lambda r: r.state != "draft" and r.date_to < self.date_from
+        ):
+            return self._check_before_first()
         if self.include_earlier:
             return []
         Line = self.env["account.move.line"].sudo()
@@ -259,6 +271,34 @@ class VatReturn(models.Model):
                 "Entries from before this period that are on no return: %s. Tick "
                 "Include Earlier Entries to add them.",
                 self._names(items.move_id.sorted(lambda m: (m.date, m.id))),
+            )
+        ]
+
+    def _check_before_first(self):
+        """The books start with the first return here, or after the tax lock date"""
+        domain = Domain("date", "<", self.date_from)
+        if locked := self.company_id.sudo().tax_lock_date:
+            domain &= Domain("date", ">", locked)
+        for other in self._other_returns():
+            domain &= ~other._days_domain()
+        items = (
+            self.env["account.move.line"]
+            .sudo()
+            .search(
+                self._base_domain()
+                & domain
+                & Domain("move_id.pan_be_vat_return_id", "=", False)
+                & Domain("tax_tag_ids", "in", list(self._tags()))
+            )
+        )
+        if not items:
+            return []
+        first = min(items.mapped("date"))
+        return [
+            self.env._(
+                "This is the first return here, and there are entries from %s on. Make "
+                "the returns of before first, unless they were filed elsewhere.",
+                format_date(self.env, first),
             )
         ]
 
@@ -318,6 +358,17 @@ class VatReturn(models.Model):
                 )
             )
         listed, on_return = sum(c["amount"] for c in clients), self._intra_total()
+        intra = [t for t, g in grids.TAGS.items() if g.code in ("44", "46", "48")]
+        earlier = self._items(intra).filtered(lambda ln: ln.date < self.date_from)
+        if earlier:
+            on_return -= grids.cents(-sum(earlier.sudo().mapped("balance")))
+            messages.append(
+                self.env._(
+                    "On this return, but on the intra-Community listing of their own "
+                    "period: %s. File that listing again.",
+                    self._names(earlier.move_id),
+                )
+            )
         if not self.currency_id.is_zero(listed - on_return):
             messages.append(
                 self.env._(

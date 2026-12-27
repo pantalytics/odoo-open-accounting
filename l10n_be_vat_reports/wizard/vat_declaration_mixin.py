@@ -85,7 +85,7 @@ class VATDeclarationMixin(models.AbstractModel):
         Intervat files want them: ("NL", "123456782B90"), ("", "") if none.
 
         Greece is EL and never GR. A number without a member state takes the
-        partner's country.
+        partner's country, or is Belgian when there is none and it can be.
         """
         partner = partner.sudo().commercial_partner_id
         vat = re.sub(r"[^A-Z0-9+*]", "", (partner.vat or "").upper())
@@ -94,6 +94,8 @@ class VATDeclarationMixin(models.AbstractModel):
         country, number = vat[:2], vat[2:]
         if not country.isalpha():
             country, number = partner.country_id.code or "", vat
+            if not country and self._is_valid_vat("BE", vat.zfill(10)):
+                country = "BE"
         if country == "GR":
             country = "EL"
         if country == "BE" and len(number) == 9:

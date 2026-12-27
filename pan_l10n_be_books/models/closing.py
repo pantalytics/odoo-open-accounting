@@ -35,6 +35,12 @@ class VatReturn(models.Model):
         copy=False,
         string="Reversed Closing Entries",
     )
+    # Entries of this return changed after it was closed, and somebody closed that later
+    # return knowing it: the grids as they were then
+    changes_seen = fields.Json(readonly=True, copy=False)
+    changes_seen_in_id = fields.Many2one(
+        "pan.l10n.be.vat.return", readonly=True, copy=False, ondelete="set null"
+    )
     lock_date_before = fields.Date(readonly=True, copy=False)
 
     # Which items -------------------------------------------------------------
@@ -196,6 +202,7 @@ class VatReturn(models.Model):
                 len(vat_accounts) :
             ]
         record._link_entries()
+        record._changes_are_seen()
         record.replaces_id._let_nobody_correct()
         company = record.company_id
         record.lock_date_before = company.tax_lock_date
@@ -203,6 +210,19 @@ class VatReturn(models.Model):
             company.tax_lock_date = self.date_to
         record.write({"state": "closed", "closed_on": fields.Datetime.now()})
         record._make_xml()
+
+    def _changes_are_seen(self):
+        """The person was told, and books the difference on this return or not: the
+        next returns do not ask for it again"""
+        earlier = self._other_returns().filtered(lambda r: r.date_to < self.date_from)
+        changed, books = earlier._changed_after_closing(unseen=True)
+        for vat_return in changed:
+            vat_return.sudo().write(
+                {
+                    "changes_seen": books[vat_return.id],
+                    "changes_seen_in_id": self.id,
+                }
+            )
 
     def _closing_journal(self):
         journal = (
@@ -245,6 +265,9 @@ class VatReturn(models.Model):
         if company.tax_lock_date == record.date_to:
             company.tax_lock_date = record.lock_date_before
         record._unlink_entries()
+        self.sudo().search([("changes_seen_in_id", "=", self.id)]).write(
+            {"changes_seen": False, "changes_seen_in_id": False}
+        )
         record.write({"state": "draft", "closed_on": False, "filed_on": False})
         record.open_when_closed = False
         record._remove_xml()

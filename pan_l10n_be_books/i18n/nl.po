@@ -163,6 +163,16 @@ msgid "Can Correct"
 msgstr ""
 
 #. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__changes_seen
+msgid "Changes Seen"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__changes_seen_in_id
+msgid "Changes Seen In"
+msgstr ""
+
+#. module: pan_l10n_be_books
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
 msgid "Check Again"
 msgstr "Opnieuw controleren"
@@ -751,6 +761,16 @@ msgstr "Op een btw-rekening zonder btw-rooster, dus niet in de aangifte: %s."
 
 #. module: pan_l10n_be_books
 #. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
+"On this return, but on the intra-Community listing of their own period: %s. "
+"File that listing again."
+msgstr ""
+"Op deze aangifte, maar op de intracommunautaire opgave van hun eigen "
+"periode: %s. Dien die opgave opnieuw in."
+
+#. module: pan_l10n_be_books
+#. odoo-python
 #: code:addons/pan_l10n_be_books/models/closing.py:0
 msgid "Only a closed return that is not filed goes back to draft."
 msgstr ""
@@ -965,8 +985,12 @@ msgstr "De btw-rekeningen en de roosters verschillen %(amount)s: %(entries)s."
 #. module: pan_l10n_be_books
 #. odoo-python
 #: code:addons/pan_l10n_be_books/models/checks.py:0
-msgid "The amount cannot be negative: %s."
-msgstr "Het bedrag kan niet negatief zijn: %s."
+msgid ""
+"The amount cannot be negative: %(amounts)s. Correct the entry, or put the "
+"deduction on a credit note: %(entries)s."
+msgstr ""
+"Het bedrag kan niet negatief zijn: %(amounts)s. Verbeter de boeking, of zet "
+"de aftrek op een creditnota: %(entries)s."
 
 #. module: pan_l10n_be_books
 #. odoo-python
@@ -1035,6 +1059,16 @@ msgid ""
 msgstr ""
 "Dit is de afsluitboeking van btw-aangifte %s. Zet die aangifte terug naar "
 "concept."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
+"This is the first return here, and there are entries from %s on. Make the "
+"returns of before first, unless they were filed elsewhere."
+msgstr ""
+"Dit is de eerste aangifte hier, en er zijn boekingen vanaf %s. Maak eerst de"
+" eerdere aangiften, tenzij ze elders zijn ingediend."
 
 #. module: pan_l10n_be_books
 #: model:ir.model.constraint,message:pan_l10n_be_books.constraint_pan_l10n_be_vat_return_one_correction

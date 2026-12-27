@@ -132,14 +132,16 @@ class PartnerVATList(models.TransientModel):
                 missing |= partners.filtered(
                     lambda p: p.is_company and p.country_id.code in ("BE", False)
                 )
-            elif client["country"] == "BE":
-                is_valid = self._is_valid_vat("BE", client["vatnum"])
+            elif client["country"] in ("BE", ""):
+                is_valid = client["country"] and self._is_valid_vat(
+                    "BE", client["vatnum"]
+                )
                 commands.append(
                     Command.create(
                         {
                             "partner_ids": [Command.set(partners.ids)],
                             "name": partners[:1].name,
-                            "vat": "BE" + client["vatnum"],
+                            "vat": client["country"] + client["vatnum"],
                             "turnover": client["turnover"],
                             "vat_amount": client["vat_amount"],
                             "issue": not is_valid
