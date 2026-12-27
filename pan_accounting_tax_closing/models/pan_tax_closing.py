@@ -17,7 +17,8 @@ For the return of a country, this is all there is to call::
 
 The same call again books what changed. A return that knows its own journal items makes the
 record itself, with a link to the return, and overrides ``_pan_by_return`` and
-``_pan_domain``."""
+``_pan_domain``. The country of such a return is in ``_pan_country_returns`` of the company:
+there nobody makes a closing by hand."""
 
 from collections import defaultdict
 from datetime import timedelta
@@ -25,9 +26,12 @@ from datetime import timedelta
 from dateutil.relativedelta import relativedelta
 
 from odoo import Command, api, fields, models
-from odoo.exceptions import RedirectWarning, UserError
+from odoo.exceptions import RedirectWarning, UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import SQL, format_amount, format_date
+
+# In the context while a return makes its closing. An object: no client can send it.
+BY_COUNTRY = object()
 
 FIXED = {
     "company_id",
@@ -56,7 +60,7 @@ class PanTaxClosing(models.Model):
     company_id = fields.Many2one(
         "res.company",
         required=True,
-        default=lambda self: self.env.company,
+        default=lambda self: self._default_company(),
         index=True,
     )
     company_ids = fields.Many2many(
@@ -133,12 +137,22 @@ class PanTaxClosing(models.Model):
     )
     amount_due = fields.Monetary(string="Amount Due", compute="_compute_amounts")
     by_return = fields.Boolean(compute="_compute_by_return")
+    can_post = fields.Boolean(compute="_compute_by_return")
 
     _dates = models.Constraint(
         "CHECK(date_to >= date_from)", "The last day is before the first day."
     )
 
     # --- Defaults --------------------------------------------------------------------
+
+    @api.model
+    def _default_company(self):
+        """The first selected one that closes here"""
+        companies = self.env.company | self.env.companies
+        return (
+            companies.filtered(lambda company: company._pan_closing_countries())[:1]
+            or self.env.company
+        )
 
     @api.model
     def default_get(self, fields_list):
@@ -149,7 +163,8 @@ class PanTaxClosing(models.Model):
             "default_date_to",
         } & set(self.env.context):
             return values
-        last = self.search([("company_id", "=", self.env.company.id)], limit=1)
+        company = values.get("company_id") or self._default_company().id
+        last = self.search([("company_id", "=", company)], limit=1)
         if last:
             start = last.date_to + timedelta(days=1)
             before = relativedelta(start, last.date_from)
@@ -182,7 +197,11 @@ class PanTaxClosing(models.Model):
     @api.depends("company_id")
     def _compute_country_id(self):
         for closing in self:
-            closing.country_id = closing.company_id.account_fiscal_country_id
+            company = closing.company_id
+            country = company.account_fiscal_country_id
+            if company and closing._pan_refusal(company, country):
+                country = company._pan_closing_countries()[:1] or country
+            closing.country_id = country
 
     @api.depends("date_to")
     def _compute_date_due(self):
@@ -252,15 +271,67 @@ class PanTaxClosing(models.Model):
             closing.amount_due = -sum(due.mapped("amount_residual"))
             closing.move_count = len(moves)
 
+    @api.depends("company_id", "country_id")
     def _compute_by_return(self):
         for closing in self:
             closing.by_return = closing._pan_by_return()
+            closing.can_post = not closing.by_return and not closing._pan_refusal(
+                closing.company_id, closing.country_id
+            )
+
+    # --- Not next to the return of a country -----------------------------------------
+
+    @api.model
+    def _pan_refusal(self, company, country):
+        """Why this company does not close here for this country, or False"""
+        if (
+            self.env.context.get("pan_tax_closing") is BY_COUNTRY
+            or not company
+            or country != company.sudo().root_id.account_fiscal_country_id
+            or not company._pan_country_return()
+        ):
+            return False
+        return self.env._(
+            "%(company)s closes its VAT periods with its own return: %(name)s.",
+            company=company.sudo().name,
+            name=company._pan_country_return_name(),
+        )
+
+    @api.constrains("company_id", "country_id")
+    def _check_country_return(self):
+        for closing in self:
+            if closing._pan_by_return():
+                continue
+            if refusal := closing._pan_refusal(closing.company_id, closing.country_id):
+                raise ValidationError(refusal)
+
+    @api.model
+    def _pan_by_hand(self):
+        """The closings that no return made"""
+        return Domain.TRUE
+
+    @api.model
+    def _get_view_cache_key(self, view_id=None, view_type="form", **options):
+        key = super()._get_view_cache_key(view_id, view_type, **options)
+        return (*key, self._pan_can_create())
+
+    @api.model
+    def _get_view(self, view_id=None, view_type="form", **options):
+        arch, view = super()._get_view(view_id, view_type, **options)
+        if not self._pan_can_create():
+            arch.set("create", "0")
+        return arch, view
+
+    @api.model
+    def _pan_can_create(self):
+        return any(company._pan_closing_countries() for company in self.env.companies)
 
     # --- For the return of a country -------------------------------------------------
 
     @api.model
     def _pan_close(self, companies, date_from, date_to, amount=None, date_due=None):
         """See the top of this file"""
+        self = self.with_context(pan_tax_closing=BY_COUNTRY)  # noqa: PLW0642
         closing = self.search(
             [
                 ("company_id", "=", companies[0].id),
@@ -293,7 +364,9 @@ class PanTaxClosing(models.Model):
             values["date_due"] = date_due
         closing.write(values)
         closing.action_post()
-        return closing
+        context = dict(self.env.context)
+        del context["pan_tax_closing"]
+        return closing.with_context(context)
 
     def _pan_by_return(self):
         """Whether a return of a country decides what this closing moves"""
@@ -612,6 +685,7 @@ class PanTaxClosing(models.Model):
     def action_post(self):
         for closing in self:
             closing.check_access("write")
+            closing._check_country_return()
             closing = closing._pan_all_companies()
             closing._pan_serialize()
             closing._pan_check_companies()
@@ -723,7 +797,15 @@ class PanTaxClosing(models.Model):
         )
 
     def _pan_lock(self):
-        """Not back: a day that was locked stays locked"""
+        """Not back: a day that was locked stays locked. The closing for a foreign VAT
+        number leaves the date to the return of the company itself: it has only one."""
+        main = self.company_id
+        if (
+            not self._pan_by_return()
+            and self.country_id != main.sudo().root_id.account_fiscal_country_id
+            and main._pan_country_return()
+        ):
+            return
         for company in set(self._pan_heads().values()):
             last = self._pan_last_day(company)
             if not company.tax_lock_date or company.tax_lock_date < last:

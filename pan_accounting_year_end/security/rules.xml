@@ -17,6 +17,11 @@
         <field name="model_id" ref="model_pan_closing_template" />
         <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
     </record>
+    <record id="pan_return_filed_company_rule" model="ir.rule">
+        <field name="name">Filed return multi-company</field>
+        <field name="model_id" ref="model_pan_return_filed" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
     <record id="pan_return_due_company_rule" model="ir.rule">
         <field name="name">Tax return due multi-company</field>
         <field name="model_id" ref="model_pan_return_due" />

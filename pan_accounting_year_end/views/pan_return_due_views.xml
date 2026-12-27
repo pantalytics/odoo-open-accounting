@@ -12,6 +12,9 @@
                 <field name="date_from" />
                 <field name="date_to" />
                 <field name="state" widget="badge" decoration-danger="state == 'late'" decoration-warning="state == 'open'" decoration-success="state == 'done'" />
+                <field name="mark" column_invisible="1" />
+                <button name="action_filed" string="Mark as Filed" type="object" icon="fa-check" invisible="not mark or state in ('done', 'coming')" groups="account.group_account_user" />
+                <button name="action_filed" string="Not Filed" type="object" icon="fa-undo" invisible="not mark or state != 'done'" groups="account.group_account_user" />
             </list>
         </field>
     </record>
@@ -28,6 +31,11 @@
                         <div><field name="date_from" /> - <field name="date_to" /></div>
                         <div>Due Date: <field name="date_due" /></div>
                         <field name="company_id" groups="base.group_multi_company" />
+                        <field name="mark" invisible="1" />
+                        <div class="d-flex justify-content-end">
+                            <button name="action_filed" string="Mark as Filed" type="object" class="btn btn-sm btn-secondary" invisible="not mark or state in ('done', 'coming')" groups="account.group_account_user" />
+                            <button name="action_filed" string="Not Filed" type="object" class="btn btn-sm btn-secondary" invisible="not mark or state != 'done'" groups="account.group_account_user" />
+                        </div>
                     </t>
                 </templates>
             </kanban>

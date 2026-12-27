@@ -8,8 +8,8 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_post" string="Post" type="object" class="btn-primary" invisible="state != 'draft' or by_return" groups="account.group_account_user" data-hotkey="q" />
-                    <button name="action_post" string="Post Changes" type="object" invisible="state != 'posted' or by_return" groups="account.group_account_user" />
+                    <button name="action_post" string="Post" type="object" class="btn-primary" invisible="state != 'draft' or not can_post" groups="account.group_account_user" data-hotkey="q" />
+                    <button name="action_post" string="Post Changes" type="object" invisible="state != 'posted' or not can_post" groups="account.group_account_user" />
                     <button name="action_draft" string="Reset to Draft" type="object" invisible="state != 'posted' or by_return" groups="account.group_account_user" data-hotkey="x" />
                     <field name="state" widget="statusbar" />
                 </header>
@@ -20,6 +20,7 @@
                         </button>
                     </div>
                     <field name="by_return" invisible="1" />
+                    <field name="can_post" invisible="1" />
                     <field name="currency_id" invisible="1" />
                     <div class="oe_title">
                         <h1><field name="display_name" /></h1>

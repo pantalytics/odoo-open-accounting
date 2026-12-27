@@ -22,14 +22,20 @@ class PanYearReport(models.TransientModel):
             blocks += [self._pan_bridge(tagged), *self._pan_rubrieken(tagged)]
         return {
             "name": _("Turnover and VAT"),
-            "title": _("Turnover and VAT Returns"),
+            "title": _("Turnover and VAT Returns")
+            if self._pan_dutch()
+            else _("Turnover and VAT"),
             "blocks": blocks,
         }
 
     def _pan_dutch(self):
-        return "l10n.nl.vat.statement" in self.env and any(
-            company.account_fiscal_country_id.code == "NL"
-            for company in self.company_ids
+        """The companies with a Dutch return. The comparison is about them only: the sales
+        of the others are on no Dutch return."""
+        companies = self.company_ids
+        if "l10n.nl.vat.statement" not in self.env:
+            return companies.browse()
+        return companies.filtered(
+            lambda company: company.account_fiscal_country_id.code == "NL"
         )
 
     def _pan_revenue_per_account(self):
@@ -145,7 +151,7 @@ class PanYearReport(models.TransientModel):
             .sudo()
             .search(
                 [
-                    ("company_id", "in", self.company_ids.ids),
+                    ("company_id", "in", self._pan_dutch().ids),
                     ("state", "in", ("posted", "final")),
                     ("from_date", ">=", self.date_from),
                     ("to_date", "<=", self.date_to),
@@ -185,6 +191,7 @@ class PanYearReport(models.TransientModel):
                        OR l.l10n_nl_vat_statement_id IN %(statements)s)
              GROUP BY l.id, a.id
              ORDER BY l.date, l.id""",
+            companies=self._pan_dutch()._ids,
             tags=tuple(tags) or (0,),
             statements=self._pan_statements()._ids or (0,),
         )
@@ -200,7 +207,8 @@ class PanYearReport(models.TransientModel):
                  FROM account_move_line l JOIN account_account a ON a.id = l.account_id
                 WHERE l.parent_state = 'posted' AND l.company_id IN %(companies)s
                   AND l.date BETWEEN %(start)s AND %(end)s
-                  AND a.account_type IN ('income', 'income_other')"""
+                  AND a.account_type IN ('income', 'income_other')""",
+            companies=self._pan_dutch()._ids,
         )
         other, twice, sold = defaultdict(float), 0.0, []
         for row in tagged:
@@ -221,6 +229,7 @@ class PanYearReport(models.TransientModel):
                   AND l.date BETWEEN %(start)s AND %(end)s
                   AND a.account_type IN ('income', 'income_other') AND %(rest)s
              GROUP BY l.account_id HAVING SUM(l.balance) != 0""",
+            companies=self._pan_dutch()._ids,
             rest=SQL("l.id NOT IN %s", tuple(sold)) if sold else SQL("TRUE"),
         )
         without = {row["account_id"]: -row["amount"] for row in without}

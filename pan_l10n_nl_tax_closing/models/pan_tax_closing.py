@@ -1,7 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.fields import Domain
 
 
@@ -19,6 +19,10 @@ class PanTaxClosing(models.Model):
 
     def _pan_by_return(self):
         return super()._pan_by_return() or bool(self.sudo().pan_nl_statement_id)
+
+    @api.model
+    def _pan_by_hand(self):
+        return super()._pan_by_hand() & Domain("pan_nl_statement_id", "=", False)
 
     def _pan_domain(self):
         """The return knows its entries: by invoice date, and with what was added from

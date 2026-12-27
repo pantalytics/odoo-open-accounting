@@ -2,7 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
 import calendar
-from datetime import timedelta
+from datetime import date, timedelta
 
 from dateutil.relativedelta import relativedelta
 
@@ -10,6 +10,7 @@ from odoo import fields, models
 
 # Returns of other apps that keep a record with these fields: (words, the status that says
 # it is filed). An app that is not there is passed over.
+BELGIAN = "pan.l10n.be.vat.return"
 RECORDS = {
     "pan.oss.return": ("OSS", "filed"),
     "pan.intrastat.return": ("Intrastat", "filed"),
@@ -29,6 +30,7 @@ class ResCompany(models.Model):
         self.ensure_one()
         return bool(
             self._pan_dutch()
+            or self._pan_belgian()
             or "pan.tax.closing" in self.env
             and self.env["pan.tax.closing"]
             .sudo()
@@ -40,19 +42,29 @@ class ResCompany(models.Model):
             self.account_fiscal_country_id.code == "NL"
         )
 
+    def _pan_belgian(self):
+        """A branch without a VAT number of its own files with its company"""
+        return BELGIAN in self.env and self._pan_files_be_vat()
+
     def _pan_returns(self, date_from, date_to):
         """The tax returns of this company of which the period ends between two days. An app
         with a return of its own adds it here. With pan_coming in the context also the
         periods that are not over yet.
 
         :return: [dict] with name, date_from, date_to, date_due, state (open, done), and
-            the record, or the model and the context to make one with
+            the record, or the model and the context to make one with. With mark, a code:
+            no record says that it is filed, so the user does.
         """
         self.ensure_one()
         rows = []
         if self._pan_dutch():
             rows += self._pan_dutch_returns(date_from, date_to)
-        elif "pan.tax.closing" in self.env:
+            rows += self._pan_closing_returns(date_from, date_to, abroad=True)
+        elif BELGIAN in self.env and self.account_fiscal_country_id.code == "BE":
+            if self._pan_belgian():
+                rows += self._pan_belgian_returns(date_from, date_to)
+            rows += self._pan_closing_returns(date_from, date_to, abroad=True)
+        else:
             rows += self._pan_closing_returns(date_from, date_to)
         for model, (name, filed) in RECORDS.items():
             if model in self.env:
@@ -61,11 +73,13 @@ class ResCompany(models.Model):
                 )
         return rows
 
-    def _pan_recorded_returns(self, model, name, filed, date_from, date_to):
+    def _pan_recorded_returns(
+        self, model, name, filed, date_from, date_to, domain=(), context=None
+    ):
         """The records of these periods, and each period after the last one that is over:
         who files this return files the next one too."""
         Return = self.env[model].sudo()
-        mine = [("company_id", "=", self.id)]
+        mine = [("company_id", "=", self.id), *domain]
         records = Return.search(
             [*mine, ("date_to", ">=", date_from), ("date_to", "<=", date_to)],
             order="date_to",
@@ -97,6 +111,7 @@ class ResCompany(models.Model):
                         "date_due": month_after(end),
                         "state": "open",
                         "model": model,
+                        "context": context,
                     }
                 )
             start = end + timedelta(days=1)
@@ -145,6 +160,16 @@ class ResCompany(models.Model):
             for statement in all_of_them
             if date_from <= statement.to_date <= date_to
         ]
+        by_hand = self._pan_closed_by_hand(
+            [(statement.from_date, statement.to_date) for statement in all_of_them]
+        )
+        periods += [
+            (closing.date_from, closing.date_to, closing)
+            for closing in by_hand
+            if date_from <= closing.date_to <= date_to
+        ]
+        taken = [(st.from_date, st.to_date) for st in all_of_them]
+        taken += [(closing.date_from, closing.date_to) for closing in by_hand]
         months = 3
         if all_of_them:
             months = self._pan_months(
@@ -156,8 +181,7 @@ class ResCompany(models.Model):
         last_day = self._pan_until(date_to)
         while (end := start + relativedelta(months=months, days=-1)) <= last_day:
             covered = any(
-                statement.from_date <= end and statement.to_date >= start
-                for statement in all_of_them
+                first_day <= end and last >= start for first_day, last in taken
             )
             if not covered and first and end >= first:
                 periods.append((start, end, Statement))
@@ -169,14 +193,14 @@ class ResCompany(models.Model):
             .filtered(lambda tag: (tag.name or "").lstrip("+-").startswith("3b"))
         )
         rows = []
-        for start, end, statement in sorted(periods, key=lambda period: period[1]):
+        for start, end, record in sorted(periods, key=lambda period: period[1]):
             yearly = self._pan_months(start, end) == 12
             row = {
                 "date_from": start,
                 "date_to": end,
-                "state": "done" if statement.state in ("posted", "final") else "open",
-                "record": statement,
-                "model": statement._name,
+                "state": "done" if record.state in ("posted", "final") else "open",
+                "record": record,
+                "model": record._name,
                 "context": {
                     "default_from_date": fields.Date.to_string(start),
                     "default_to_date": fields.Date.to_string(end),
@@ -203,9 +227,233 @@ class ResCompany(models.Model):
                 )
         return rows
 
+    def _pan_closed_by_hand(self, taken):
+        """The periods that were closed with a tax closing before this company had the
+        return of its country, and that no return has: [(first day, last day)] in taken"""
+        if "pan.tax.closing" not in self.env:
+            return []
+        return (
+            self.env["pan.tax.closing"]
+            .sudo()
+            .search(
+                [
+                    ("company_id", "=", self.id),
+                    ("country_id", "=", self.account_fiscal_country_id.id),
+                    ("state", "=", "posted"),
+                ]
+            )
+            .filtered(
+                lambda closing: (
+                    not closing._pan_by_return()
+                    and not any(
+                        first <= closing.date_to and last >= closing.date_from
+                        for first, last in taken
+                    )
+                )
+            )
+        )
+
+    # --- Belgium -------------------------------------------------------------------------
+
+    def _pan_belgian_returns(self, date_from, date_to):
+        """The VAT return, the intra-Community listing of the same period, and the client
+        listing of a year. A return is asked for every period, also one without entries."""
+        Return = self.env[BELGIAN].sudo()
+        # A correction takes the place of what it corrects
+        returns = Return.search(
+            [("company_id", "=", self.id), ("replaced_by_ids", "=", False)]
+        )
+        known = [(ret.date_from, ret.date_to, ret) for ret in returns]
+        known += [
+            (closing.date_from, closing.date_to, closing)
+            for closing in self._pan_closed_by_hand([row[:2] for row in known])
+        ]
+        begin = self._pan_belgian_begin(known)
+        if not begin:
+            return []
+        rows = []
+        for start, end, record in self._pan_belgian_periods(
+            known, max(begin, date_from), self._pan_until(date_to)
+        ):
+            rows += self._pan_belgian_period(start, end, record)
+        last_day = self._pan_until(date_to)
+        for year in range(max(begin, date_from).year, last_day.year + 1):
+            if date(year, 12, 31) <= last_day and self._pan_client_listing(year):
+                rows.append(
+                    {
+                        "name": self.env._("Client Listing"),
+                        "date_from": date(year, 1, 1),
+                        "date_to": date(year, 12, 31),
+                        "date_due": date(year + 1, 3, 31),
+                        "model": "partner.vat.list",
+                        "context": {
+                            "default_company_id": self.id,
+                            "default_year": str(year),
+                        },
+                        **self._pan_marked("be_clients", date(year, 12, 31)),
+                    }
+                )
+        return [row for row in rows if date_from <= row["date_to"] <= date_to]
+
+    def _pan_belgian_begin(self, known):
+        """The first day that is asked for. What was locked before the first return was
+        filed elsewhere, as the return itself has it."""
+        if known:
+            return min(row[0] for row in known)
+        first = (
+            self.env["account.move.line"]
+            .sudo()
+            .search(
+                [
+                    ("company_id", "in", self._pan_be_vat_group().ids),
+                    ("parent_state", "=", "posted"),
+                    ("tax_tag_ids.country_id.code", "=", "BE"),
+                    ("date", ">", self.sudo().tax_lock_date or date.min),
+                ],
+                order="date",
+                limit=1,
+            )
+        )
+        return first.date
+
+    def _pan_belgian_periods(self, known, begin, until):
+        """[(first day, last day, return or nothing)], from the period that has begin"""
+        periods = [row for row in known if row[1] >= begin and row[0] <= until]
+        steps = [1] if self.pan_be_vat_periodicity == "month" else [3, 1]
+
+        def add(start, steps):
+            end = start + relativedelta(months=steps[0], days=-1)
+            if any(row[0] <= start and row[1] >= end for row in known):
+                return
+            if any(row[0] <= end and row[1] >= start for row in known):
+                # From month to quarter: the months that are left
+                for number in range(steps[0] if steps[1:] else 0):
+                    add(start + relativedelta(months=number), steps[1:])
+            elif end <= until and end >= begin:
+                periods.append((start, end, None))
+
+        start = begin.replace(day=1)
+        start -= relativedelta(months=(start.month - 1) % steps[0])
+        while start <= until:
+            add(start, steps)
+            start += relativedelta(months=steps[0])
+        return sorted(periods, key=lambda row: row[1])
+
+    def _pan_belgian_period(self, start, end, record):
+        Return = self.env[BELGIAN].sudo()
+        quarter = self._pan_months(start, end) == 3
+        number = (start.month + 2) // 3 if quarter else start.month
+        values = {
+            "company_id": self.id,
+            "year": start.year,
+            "period": f"{number}{'q' if quarter else 'm'}",
+        }
+        # Both have the deadline of the return: the 25th after a quarter, the 20th after a
+        # month or the next working day
+        row = {
+            "date_from": start,
+            "date_to": end,
+            "date_due": Return.new(values).deadline,
+        }
+        rows = [
+            {
+                **row,
+                "name": self.env._("VAT Return"),
+                "state": "done" if record and record.state != "draft" else "open",
+                "record": record,
+                "model": BELGIAN,
+                "context": {f"default_{key}": value for key, value in values.items()},
+            }
+        ]
+        if record and record._name == BELGIAN and record.state == "closed":
+            rows[0]["state"] = "open"
+        grids = ("44", "46L", "46T", "48s44", "48s46L", "48s46T")
+        supplies = (
+            self.env["account.move.line"]
+            .sudo()
+            .search_count(
+                [
+                    ("company_id", "in", self._pan_be_vat_group().ids),
+                    ("parent_state", "=", "posted"),
+                    ("tax_tag_ids", "in", list(Return._tags(grids))),
+                    ("date", ">=", start),
+                    ("date", "<=", end),
+                ],
+                limit=1,
+            )
+        )
+        if supplies:
+            rows.append(
+                {
+                    **row,
+                    "name": self.env._("Intra-Community Listing"),
+                    "model": "partner.vat.intra",
+                    "context": {
+                        "default_company_id": self.id,
+                        "default_year": start.year,
+                        "default_period": f"3{number}" if quarter else f"{number:02}",
+                    },
+                    **self._pan_marked("be_intra", end),
+                }
+            )
+        return rows
+
+    def _pan_client_listing(self, year):
+        """Whether there is a customer to list. Without one the last return of the year
+        says so."""
+        List = self.env["partner.vat.list"].sudo()
+        limit = List.default_get(["limit_amount"])["limit_amount"]
+        return any(
+            client["country"] == "BE" and abs(client["turnover"]) > limit
+            for client in List._get_listing_clients(self, year)
+        )
+
+    def _pan_marked(self, code, day):
+        """What Intervat has and no record here"""
+        filed = (
+            self.env["pan.return.filed"]
+            .sudo()
+            .search_count(
+                [
+                    ("company_id", "=", self.id),
+                    ("code", "=", code),
+                    ("date_to", "=", day),
+                ],
+                limit=1,
+            )
+        )
+        return {"state": "done" if filed else "open", "mark": code}
+
     # --- Other countries, from the VAT closing entry --------------------------------------
 
-    def _pan_closing_returns(self, date_from, date_to):
-        return self._pan_recorded_returns(
-            "pan.tax.closing", self.env._("VAT Return"), "posted", date_from, date_to
+    def _pan_closing_returns(self, date_from, date_to, abroad=False):
+        """Per country. With abroad only those of a foreign VAT number: at home the
+        company has a return."""
+        if "pan.tax.closing" not in self.env:
+            return []
+        own, rows = self.account_fiscal_country_id, []
+        countries = (
+            self.env["pan.tax.closing"]
+            .sudo()
+            .search([("company_id", "=", self.id)])
+            .country_id
         )
+        for country in countries.sorted("id"):
+            if abroad and country == own:
+                continue
+            name = self.env._("VAT Return")
+            if country != own:
+                name = f"{name} ({country.name})"
+            rows += self._pan_recorded_returns(
+                "pan.tax.closing",
+                name,
+                "posted",
+                date_from,
+                date_to,
+                domain=[("country_id", "=", country.id)],
+                context={
+                    "default_company_id": self.id,
+                    "default_country_id": country.id,
+                },
+            )
+        return rows

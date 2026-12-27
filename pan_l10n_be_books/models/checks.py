@@ -57,6 +57,13 @@ class VatReturn(models.Model):
             messages.append(
                 self.env._("Close or delete first: %s.", self._names(open_before))
             )
+        if by_hand := self._closed_by_hand():
+            messages.append(
+                self.env._(
+                    "The VAT is moved already by %s. Reset that to draft first.",
+                    self._names(by_hand),
+                )
+            )
         if self.replaces_id and self._past_deadline():
             messages.append(self._too_late())
         amounts = self._amounts()
@@ -82,6 +89,24 @@ class VatReturn(models.Model):
                 )
             )
         return messages
+
+    def _closed_by_hand(self):
+        """From before this module came: Tax Closings, another app of this repository"""
+        if "pan.tax.closing" not in self.env:
+            return False
+        return (
+            self.env["pan.tax.closing"]
+            .sudo()
+            .search(
+                [
+                    ("company_id", "in", self.company_id._pan_be_vat_group().ids),
+                    ("country_id.code", "=", "BE"),
+                    ("state", "=", "posted"),
+                    ("date_from", "<=", self.date_to),
+                    ("date_to", ">=", self.date_from),
+                ]
+            )
+        )
 
     def _one_sided_moves(self):
         """The entries of which the VAT and the grids are not the same amount"""
