@@ -68,6 +68,13 @@ A mandate that was taken over with `pan_collected` goes to the bank as RCUR in i
 - `account.tax.pan_oss_country_id` fills itself from the fiscal position. For a tax without one, write it. A tax is an OSS tax when its repartition lines have the tag `l10n_eu_oss.tag_oss`.
 - Enterprise, from its public documentation: the OSS return is a tax report with closing entries, so a backup holds the entries, and at most the state of the return, not our lines. Not proven on a backup. Without old returns: start with the first quarter that was not filed.
 
+## `pan_accounting_tax_closing`
+
+- `pan.tax.closing`: `company_id`, `company_ids`, `country_id`, `date_from`, `date_to`, `date_due`, `journal_id`, `partner_id`, `is_rounded`, `amount_filed`, `state` (`draft`, `posted`). Lines `pan.tax.closing.line`: `company_id`, `account_id`, `tax_group_id`, `partner_id`, `kind` (`vat`, `advance`, `rounding`, `member`, `due`), `balance` (for `vat` as it was on the account). `account.move.pan_tax_closing_id`.
+- A company that comes from Enterprise with closing entries: make nothing for the past. The first closing here starts after the last closed period, and older items are left out by themselves. Only what was entered late in Enterprise and not closed there has to be looked at.
+- Settings on `res.company`: `pan_tax_office_id`, `pan_tax_closing_journal_id`, `pan_tax_rounding_account_id`, `pan_tax_group_account_id`.
+- Enterprise, from its public documentation: closing entries, the tax lock date, and the accounts on the tax groups, which are Community fields. Not proven on a backup.
+
 ## `pan_accounting_three_way_match`
 
 - `account.move.pan_should_be_paid`: `yes`, `no`, `exception` or empty; calculated, do not fill it.
@@ -81,5 +88,14 @@ A mandate that was taken over with `pan_collected` goes to the bank as RCUR in i
 - `account.tax.pan_kor_turnover`: counts for the limit. Set by the install for the taxes of the chart. For taxes with other ids in the backup, tick it, and add them to Original Taxes of the KOR taxes.
 - External ids: `account.<company>_pan_kor` (fiscal position), `_pan_kor_verkoop`, `_pan_kor_ink_21/9`, `_pan_kor_verlegd_21/9`, `_pan_kor_eu_21/9`, `_pan_kor_buiten_eu_21/9`, `_pan_kor_douane`.
 - Enterprise: its public documentation has nothing about the KOR. Expect a fiscal position or a 0% tax that somebody made. Not proven on a backup.
+
+## `pan_l10n_nl_tax_closing`
+
+- `pan.tax.closing.pan_nl_statement_id`: the return. Do not make closings for returns of before.
+
+## `pan_l10n_nl_vat_group`
+
+- `pan.l10n.nl.vat.group`: `name`, `vat`, `company_id`; members `pan.l10n.nl.vat.group.member`: `company_id`, `date_from`, `date_to`. `l10n.nl.vat.statement.pan_vat_group_id`. `account.fiscal.position.pan_vat_group` marks the position that is made for each company.
+- Enterprise, public documentation: a tax unit has name, country, companies, main company and tax ID, no dates. Ask for the day each joined. A 0% fiscal position on the contacts of members, made by hand, goes first; take it off the contact to use ours. Not proven on a backup.
 
 Written by Rutger's AI agent (Pantalytics), not reviewed by a human.
