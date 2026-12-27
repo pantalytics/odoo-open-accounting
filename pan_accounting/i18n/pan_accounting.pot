@@ -923,6 +923,14 @@ msgid "Money out column"
 msgstr ""
 
 #. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import.py:0
+msgid ""
+"More than one bank journal has account number %(number)s: %(journals)s. Go "
+"to the dashboard and click Import Statement on the right one."
+msgstr ""
+
+#. module: pan_accounting
 #: model:mis.report.kpi,description:pan_accounting.mis_report_pl_net
 msgid "Net Profit"
 msgstr ""
@@ -970,6 +978,15 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting.field_credit_control_line__send_failure
 #: model:ir.model.fields.selection,name:pan_accounting.selection__credit_control_communication__send_state__open
 msgid "Not Sent"
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import.py:0
+msgid ""
+"Nothing was imported: a statement in this file has no account number, and "
+"the others have one: %s. Download it separately, and import it from the "
+"right bank journal on the dashboard."
 msgstr ""
 
 #. module: pan_accounting
@@ -1252,6 +1269,14 @@ msgstr ""
 
 #. module: pan_accounting
 #. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import.py:0
+msgid ""
+"The journal found for the file (%(found)s) is different from the selected "
+"journal (%(chosen)s)."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
 #: code:addons/pan_accounting/wizards/account_lock_exception.py:0
 msgid "The lock date during the exception has to be before %s."
 msgstr ""
@@ -1268,6 +1293,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_accounting/wizards/account_statement_import_sheet_parser.py:0
 msgid "There is no amount."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import.py:0
+msgid ""
+"There is no bank journal with account number %(number)s in %(company)s. Fill"
+" it in on the right bank journal, or make one."
 msgstr ""
 
 #. module: pan_accounting
@@ -1320,6 +1353,14 @@ msgstr ""
 
 #. module: pan_accounting
 #. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import.py:0
+msgid ""
+"This file has no bank account number. Go to the dashboard and click Import "
+"Statement on the right bank journal."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
 #: code:addons/pan_accounting/models/account_statement_import_camt_parser.py:0
 msgid "This file is damaged or incomplete. Download it again from your bank."
 msgstr ""
@@ -1364,6 +1405,14 @@ msgstr ""
 #. module: pan_accounting
 #: model:mis.report.instance.period,name:pan_accounting.mis_instance_pl_1
 msgid "This month"
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import.py:0
+msgid ""
+"This statement is in %(currency)s, and that is not the currency of the "
+"journal: %(journals)s."
 msgstr ""
 
 #. module: pan_accounting

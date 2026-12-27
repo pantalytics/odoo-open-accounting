@@ -10,7 +10,7 @@ from odoo.tools import float_compare
 from odoo.tools.misc import formatLang
 
 from odoo.addons.account_statement_import_coda.wizard.coda_parser import records
-from odoo.addons.base.models.res_bank import sanitize_account_number
+from odoo.addons.pan_accounting.wizards.account_number import clean_number
 
 
 class AccountStatementImport(models.TransientModel):
@@ -22,14 +22,14 @@ class AccountStatementImport(models.TransientModel):
             self.sheet_mapping_id = False
         if self._pan_has_more_accounts(file_data):
             # Each of them says itself which journal it is for
-            self = self.with_context(journal_id=False)
+            self = self.with_context(pan_more_accounts=True)
         res = super(AccountStatementImport, self).import_single_file(file_data, result)
         if unknown := result.pop("pan_unknown_accounts", None):
             if not result["statement_ids"] and not result.get("pan_ignored"):
-                # Nothing is left of the file: the message that Odoo has for it
-                super(AccountStatementImport, self).import_single_statement(
-                    unknown[0], result
-                )
+                # Nothing is left of the file: only say why, this never imports
+                for currency, account, statements in unknown:
+                    if self._check_parsed_data(statements):
+                        self._match_journal(account, self._match_currency(currency))
             result["notifications"].append(
                 self.env._(
                     "No bank journal with this account, so skipped: %s",
@@ -62,45 +62,18 @@ class AccountStatementImport(models.TransientModel):
         not in these books"""
         currency, account, statements = single_statement_data
         # CAMT and the others stay as they are, and so does a file without an account
-        is_coda = [vals.pop("pan_coda", False) for vals in statements]
-        if any(is_coda) and sanitize_account_number(account):
-            if not self._pan_coda_journal(account, currency):
+        is_coda = [vals.pop("coda", False) for vals in statements]
+        if any(is_coda) and currency and clean_number(account):
+            if not self._pan_journals(account, currency)[1]:
                 result.setdefault("pan_unknown_accounts", []).append(
                     single_statement_data
                 )
                 return False
-            self = self.with_context(pan_coda=True)
-        return super(AccountStatementImport, self).import_single_statement(
-            single_statement_data, result
-        )
-
-    def _pan_coda_journal(self, account, currency):
-        """The bank journal with this account in this currency: one account can have
-        more than one currency"""
-        journals = self.env["account.journal"].search(
-            [
-                ("type", "=", "bank"),
-                (
-                    "bank_account_id.sanitized_acc_number",
-                    "ilike",
-                    sanitize_account_number(account),
-                ),
-            ]
-        )
-        return journals.filtered(
-            lambda j: (j.currency_id or j.company_id.currency_id).name == currency
-        )[:1]
-
-    def _match_journal(self, account_number, currency):
-        if self.env.context.get("pan_coda"):
-            journal = self._pan_coda_journal(account_number, currency.name)
-            if journal.id == (self.env.context.get("journal_id") or journal.id):
-                return journal
-        return super()._match_journal(account_number, currency)
+        return super().import_single_statement(single_statement_data, result)
 
     def _pan_has_more_accounts(self, file_data):
         """A CODA file of the chosen journal and of other accounts too"""
-        chosen = self.env["account.journal"].browse(self.env.context.get("journal_id"))
+        chosen = self._pan_chosen_journal()
         if not chosen or not (
             self._check_coda(file_data) or zipfile.is_zipfile(BytesIO(file_data))
         ):
@@ -109,9 +82,9 @@ class AccountStatementImport(models.TransientModel):
         found = found if isinstance(found, list) else [found]
         return (
             len(found) > 1
-            and all(vals.get("pan_coda") for one in found for vals in one[2])
-            and all(sanitize_account_number(one[1]) for one in found)
-            and any(self._pan_coda_journal(one[1], one[0]) == chosen for one in found)
+            and all(vals.get("coda") for one in found for vals in one[2])
+            and all(clean_number(one[1]) for one in found)
+            and any(chosen in self._pan_journals(one[1], one[0])[1] for one in found)
         )
 
     def _pan_parse_zip(self, data_file):
@@ -148,7 +121,6 @@ class AccountStatementImport(models.TransientModel):
                     end=formatLang(self.env, end),
                 )
             )
-        vals["pan_coda"] = True
         vals["pan_batches"] = [
             self.env._(
                 "%(date)s %(amount)s (%(count)s payments)",
