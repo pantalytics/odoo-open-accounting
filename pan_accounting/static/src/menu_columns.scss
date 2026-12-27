@@ -1,0 +1,18 @@
+// With every module installed, Reporting and Configuration are longer than a laptop screen.
+@include media-breakpoint-up(lg) {
+    .o-dropdown--menu:has(> [data-menu-xmlid^="account."]):has(
+            > [data-menu-xmlid]:nth-child(n + 23)
+        ) {
+        columns: 2;
+        column-gap: 0;
+        max-height: calc(100vh - 60px) !important;
+
+        > * {
+            break-inside: avoid;
+        }
+
+        > .dropdown-header {
+            break-after: avoid;
+        }
+    }
+}

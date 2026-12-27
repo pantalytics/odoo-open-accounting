@@ -3,7 +3,7 @@
 
 from odoo import models
 
-# The OCA's menu, and ours for the same screen under Netherlands
+# The OCA's menu, and ours for the same screen
 TWICE = {
     "l10n_nl_tax_statement.menu_account_vat_statement_nl": "menu_dutch_vat_return",
     "l10n_nl_xaf_auditfile_export.menu_auditfiles": "menu_dutch_audit_file",

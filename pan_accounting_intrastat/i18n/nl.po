@@ -323,6 +323,7 @@ msgstr "Regels van de Intrastat-opgave"
 #. module: pan_accounting_intrastat
 #: model:ir.actions.act_window,name:pan_accounting_intrastat.pan_intrastat_year_action
 #: model:ir.model,name:pan_accounting_intrastat.model_pan_intrastat_year
+#: model:ir.ui.menu,name:pan_accounting_intrastat.menu_pan_intrastat_year
 msgid "Intrastat Running Total"
 msgstr "Intrastat lopend totaal"
 
@@ -591,11 +592,6 @@ msgstr "Reden voor Intrastat"
 #: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_check__blocking
 msgid "Required"
 msgstr "Verplicht"
-
-#. module: pan_accounting_intrastat
-#: model:ir.ui.menu,name:pan_accounting_intrastat.menu_pan_intrastat_year
-msgid "Running Total"
-msgstr "Lopend totaal"
 
 #. module: pan_accounting_intrastat
 #: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_check__sequence

@@ -396,3 +396,13 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.view_l10n_nl_vat_statement_form
 msgid "Other Companies"
 msgstr ""
+
+#. module: pan_l10n_nl_books
+#: model:ir.ui.menu,name:pan_l10n_nl_books.menu_dutch_vat_return
+msgid "VAT returns and ICP"
+msgstr ""
+
+#. module: pan_l10n_nl_books
+#: model:ir.ui.menu,name:pan_l10n_nl_books.menu_dutch_audit_file
+msgid "XAF audit files"
+msgstr ""

@@ -15,6 +15,7 @@ from . import (
     test_fiscal_years,
     test_lock_exception,
     test_menu_icon,
+    test_menus,
     test_odd_files,
     test_paid_once,
     test_payment_run,

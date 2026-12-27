@@ -113,5 +113,5 @@
         </field>
     </record>
 
-    <menuitem id="menu_pan_tax_closing" name="Tax Closings" parent="account.account_closing_menu" action="action_pan_tax_closing" groups="account.group_account_readonly" sequence="15" />
+    <menuitem id="menu_pan_tax_closing" name="Tax Closings" parent="account.account_reports_taxes_and_fiscal_menu" action="action_pan_tax_closing" groups="account.group_account_readonly" sequence="15" />
 </odoo>

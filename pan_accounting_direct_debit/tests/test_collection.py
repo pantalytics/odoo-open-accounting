@@ -574,10 +574,13 @@ class TestCollection(DirectDebitCommon):
             "account_payment_batch_oca.account_payment_order_inbound_menu"
         ).with_context(lang="nl_NL")
         self.assertEqual(orders.name, "Incasso-opdrachten")
+        returns = self.env.ref("account_payment_return.payment_return_menu")
+        returns = returns.with_context(lang="nl_NL")
+        name = returns.name
         company._pan_direct_debit_menus_back()
         self.assertFalse(ours.child_id)
         self.assertEqual(orders.with_context(lang="en_US").name, "Debit Orders")
-        self.assertNotEqual(orders.name, "Incasso-opdrachten")
+        self.assertNotEqual(returns.name, name)
 
     def test_the_invoice_tells_the_day_of_the_order(self):
         self.mandate()

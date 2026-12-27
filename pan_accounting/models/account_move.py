@@ -53,7 +53,26 @@ class AccountMove(models.Model):
                 move.preferred_payment_method_line_id = line
                 if account and move.partner_bank_id != account:
                     move.partner_bank_id = account
-        return super().create_account_payment_line()
+        before = self.line_ids.payment_line_ids
+        moves = self.with_context(pan_own_order_message=True)
+        action = super(AccountMove, moves).create_account_payment_line()
+        for move in self:
+            for order in (move.line_ids.payment_line_ids - before).order_id:
+                link = order._get_html_link()
+                move.message_post(
+                    body=self.env._("Added to payment order %s", link)
+                    if order.payment_type == "outbound"
+                    else self.env._("Added to collection order %s", link)
+                )
+        return action
+
+    def message_post(self, **kwargs):
+        """OCA's message on a payment order shows its HTML as text"""
+        if self.env.context.get(
+            "pan_own_order_message"
+        ) and "data-oe-model=account.payment.order" in str(kwargs.get("body")):
+            return self.env["mail.message"]
+        return super().message_post(**kwargs)
 
     def _get_payment_order_communication_direct(self):
         """A bill without a number of the vendor: ours, and its date. Of a payment or a

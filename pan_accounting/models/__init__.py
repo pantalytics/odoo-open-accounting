@@ -17,6 +17,7 @@ from . import (
     ir_ui_menu,
     mis_report,
     mis_report_instance_period,
+    oca_words,
     registered_payment,
     reminder_mail,
     report_wizards,

@@ -46,7 +46,8 @@
 
     <menuitem
         name="Annual Client Listing"
-        parent="l10n_be.account_reports_be_statements_menu"
+        parent="account.account_reports_taxes_and_fiscal_menu"
+        sequence="13"
         action="partner_vat_list_action_parameters"
         id="partner_vat_list_menu"
         groups="account.group_account_user,account.group_account_manager"

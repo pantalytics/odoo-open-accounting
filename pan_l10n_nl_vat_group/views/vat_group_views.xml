@@ -55,5 +55,5 @@
             <p class="o_view_nocontent_smiling_face">Create a VAT group</p>
         </field>
     </record>
-    <menuitem id="menu_vat_group" name="VAT Groups" parent="account.account_account_menu" action="action_vat_group" groups="account.group_account_manager" sequence="90" />
+    <menuitem id="menu_vat_group" name="VAT Groups" parent="account.account_reports_taxes_and_fiscal_menu" action="action_vat_group" groups="account.group_account_manager" sequence="45" />
 </odoo>

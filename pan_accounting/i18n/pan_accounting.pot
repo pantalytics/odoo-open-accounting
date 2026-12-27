@@ -1465,3 +1465,15 @@ msgstr ""
 #: code:addons/pan_accounting/models/account_payment_line.py:0
 msgid "no bank account"
 msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_move.py:0
+msgid "Added to payment order %s"
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_move.py:0
+msgid "Added to collection order %s"
+msgstr ""

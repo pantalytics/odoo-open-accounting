@@ -179,7 +179,7 @@ msgstr "Boeken"
 #. module: pan_l10n_nl_books
 #: model:ir.model.fields.selection,name:pan_l10n_nl_books.selection__pan_l10n_nl_vat_confirm__step__finalize model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.vat_confirm_view_form model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.view_l10n_nl_vat_statement_form
 msgid "Finalize"
-msgstr "Definitief maken"
+msgstr "Markeren als ingediend"
 
 #. module: pan_l10n_nl_books
 #: model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.vat_confirm_view_form
@@ -219,7 +219,7 @@ msgstr "Totaal"
 #. module: pan_l10n_nl_books
 #: model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.vat_confirm_view_form
 msgid "A final return cannot be changed or reset to draft."
-msgstr "Een definitieve aangifte kan niet meer worden gewijzigd of teruggezet naar concept."
+msgstr "Een ingediende aangifte kan niet meer worden gewijzigd of teruggezet naar concept."
 
 #. module: pan_l10n_nl_books
 #. odoo-python
@@ -406,3 +406,13 @@ msgstr "Filialen zonder btw-nummer"
 #: model_terms:ir.ui.view,arch_db:pan_l10n_nl_books.view_l10n_nl_vat_statement_form
 msgid "Other Companies"
 msgstr "Andere bedrijven"
+
+#. module: pan_l10n_nl_books
+#: model:ir.ui.menu,name:pan_l10n_nl_books.menu_dutch_vat_return
+msgid "VAT returns and ICP"
+msgstr "Btw-aangiften en ICP"
+
+#. module: pan_l10n_nl_books
+#: model:ir.ui.menu,name:pan_l10n_nl_books.menu_dutch_audit_file
+msgid "XAF audit files"
+msgstr "XAF-auditfiles"
