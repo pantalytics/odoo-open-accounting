@@ -38,14 +38,17 @@
                             />
                         </ns2:Client>
                     </t>
-                    <ns2:Comment t-out="partner_vat_list.comments" />
+                    <ns2:Comment
+                        t-if="partner_vat_list.comments"
+                        t-out="partner_vat_list.comments"
+                    />
                 </ns2:ClientListing>
             </t>
         </ns2:ClientListingConsignment>
     </template>
 
     <record model="ir.actions.report" id="l10n_be_vat_listing_consignment_xml_report">
-        <field name="name">BE VAT Listing Consignment - XML</field>
+        <field name="name">Annual Client Listing - XML</field>
         <field
             name="report_name"
         >l10n_be_vat_reports.l10n_be_vat_listing_consignment_xml_template</field>

@@ -1,6 +1,7 @@
 # Copyright 2004-2010 Tiny SPRL
 # Copyright 2018 ACSONE SA/NV
 # Copyright 2020 Coop IT Easy SC
+# Copyright 2026 Pantalytics B.V. (port to 19.0)
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 {
     "name": "Belgium VAT Reports",
@@ -9,8 +10,9 @@
     "Odoo SA, "
     "Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/l10n-belgium",
-    "category": "Reporting",
+    "category": "Accounting/Localizations/Reporting",
     "version": "19.0.1.0.0",
+    "summary": "Annual client listing and intra-Community listing for Intervat",
     "license": "AGPL-3",
     "depends": [
         "l10n_be",
@@ -19,6 +21,7 @@
     ],
     "data": [
         "security/ir.model.access.csv",
+        "security/ir_rule.xml",
         "reports/be_vat_client_listing_consignment.xml",
         "reports/be_vat_declarant.xml",
         "reports/be_vat_intra_consignment.xml",

@@ -40,14 +40,17 @@
                             <ns2:Amount t-out="'{:.2f}'.format(vat_client.amount)" />
                         </ns2:IntraClient>
                     </t>
-                    <ns2:Comment t-out="partner_vat_intra.comments" />
+                    <ns2:Comment
+                        t-if="partner_vat_intra.comments"
+                        t-out="partner_vat_intra.comments"
+                    />
                 </ns2:IntraListing>
             </t>
         </ns2:IntraConsignment>
     </template>
 
     <record model="ir.actions.report" id="l10n_be_vat_intra_consignment_xml_report">
-        <field name="name">BE VAT Intra Consignment - XML</field>
+        <field name="name">Intra-Community Listing - XML</field>
         <field
             name="report_name"
         >l10n_be_vat_reports.l10n_be_vat_intra_consignment_xml_template</field>

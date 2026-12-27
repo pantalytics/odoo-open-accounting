@@ -15,8 +15,8 @@
                             class="oe_structure"
                             id="oe_structure_l10nvatpartnerlisting"
                         />
-                        <h2>Annual Listing of VAT-Subjected</h2>
-                        <p><span t-out="res_company.name" /> (<span
+                        <h2>Annual Client Listing</h2>
+                        <p><span t-out="o.company_id.name" /> (<span
                             t-field="o.year"
                         />)</p>
 
@@ -36,10 +36,10 @@
                                     <td />
                                     <td />
                                     <td>
-                                        <span t-out="o.total_turnover" />
+                                        <span t-field="o.total_turnover" />
                                     </td>
                                     <td>
-                                        <span t-out="o.total_vat" />
+                                        <span t-field="o.total_vat" />
                                     </td>
                                 </tr>
                                 <tr t-foreach="o.partner_ids" t-as="l">

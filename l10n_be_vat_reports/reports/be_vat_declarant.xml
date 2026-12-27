@@ -6,7 +6,7 @@
 <odoo>
     <template id="l10n_be_vat_declarant_xml_template">
         <VATNumber t-out="vat_declaration.declarant_vat" />
-        <Name t-out="vat_declaration.declarant_partner_id.name" />
+        <Name t-out="vat_declaration.company_id.name" />
         <Street t-out="vat_declaration.declarant_partner_id.street" />
         <PostCode t-out="vat_declaration.declarant_partner_id.zip" />
         <City t-out="vat_declaration.declarant_partner_id.city" />

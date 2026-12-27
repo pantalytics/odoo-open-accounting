@@ -1,10 +1,16 @@
 # Copyright 2004-2010 Tiny SPRL
 # Copyright 2018 ACSONE SA/NV
 # Copyright 2020 Coop IT Easy SC
-import time
+# Copyright 2026 Pantalytics B.V. (port to 19.0)
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+import re
+from datetime import date
+
+from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Command, Domain
 
 TAX_TAGS_DICT = {
     "44": "S",
@@ -14,6 +20,9 @@ TAX_TAGS_DICT = {
     "48s46L": "L",
     "48s46T": "T",
 }
+# The United Kingdom left the VAT territory of the EU on this day; Northern
+# Ireland (XI) stayed in it for goods.
+BREXIT = date(2021, 1, 1)
 
 
 class PartnerVATIntra(models.TransientModel):
@@ -22,78 +31,48 @@ class PartnerVATIntra(models.TransientModel):
     """
 
     _name = "partner.vat.intra"
-    _description = "Partner VAT Intra"
+    _description = "Intra-Community Listing"
     _inherit = ["vat.declaration.mixin"]
 
-    @api.model
-    def _get_europe_country(self):
-        return self.env["res.country"].search(
-            [
-                (
-                    "code",
-                    "in",
-                    [
-                        "AT",
-                        "BG",
-                        "CY",
-                        "CZ",
-                        "DK",
-                        "EE",
-                        "FI",
-                        "FR",
-                        "DE",
-                        "GR",
-                        "HU",
-                        "IE",
-                        "IT",
-                        "LV",
-                        "LT",
-                        "LU",
-                        "MT",
-                        "NL",
-                        "PL",
-                        "PT",
-                        "RO",
-                        "SK",
-                        "SI",
-                        "ES",
-                        "SE",
-                        "GB",
-                    ],
-                )
-            ]
-        )
-
-    period_code = fields.Char(
+    period = fields.Selection(
+        [
+            ("01", "January"),
+            ("02", "February"),
+            ("03", "March"),
+            ("04", "April"),
+            ("05", "May"),
+            ("06", "June"),
+            ("07", "July"),
+            ("08", "August"),
+            ("09", "September"),
+            ("10", "October"),
+            ("11", "November"),
+            ("12", "December"),
+            ("31", "1st Quarter"),
+            ("32", "2nd Quarter"),
+            ("33", "3rd Quarter"),
+            ("34", "4th Quarter"),
+            ("00", "Full Year"),
+        ],
         required=True,
-        help="""This is where you have to set the period code for the """
-        """intracom declaration using the format: ppyyyy
-               PP can stand for a month: from '01' to '12'.
-               PP can stand for a trimester: '31','32','33','34'
-                   The first figure means that it is a trimester
-                   The second figure identify the trimester.
-               PP can stand for a complete fiscal year: '00'.
-               YYYY stands for the year (4 positions).""",
+        default=lambda self: f"{self._get_last_month().month:02}",
+    )
+    year = fields.Integer(
+        required=True, default=lambda self: self._get_last_month().year
+    )
+    period_code = fields.Char(
+        compute="_compute_period",
+        inverse="_inverse_period_code",
+        help="ppyyyy, where pp is a month ('01' to '12'), a quarter ('31' to "
+        "'34') or a full year ('00').",
     )
     month = fields.Integer(compute="_compute_period")
     quarter = fields.Integer(compute="_compute_period")
-    year = fields.Integer(compute="_compute_period")
-    date_start = fields.Date("Start date", required=True)
-    date_end = fields.Date("End date", required=True)
-    test_xml = fields.Boolean("Test XML file", help="Sets the XML output as test file")
-    country_ids = fields.Many2many(
-        "res.country",
-        "vat_country_rel",
-        "vat_id",
-        "country_id",
-        "European Countries",
-        default=_get_europe_country,
-    )
-    client_ids = fields.Many2many(
+    date_start = fields.Date("Start date", compute="_compute_period")
+    date_end = fields.Date("End date", compute="_compute_period")
+    client_ids = fields.One2many(
         comodel_name="vat.intra.client",
-        relation="vat_intra_client_rel",
-        column1="vat_intra_id",
-        column2="client_id",
+        inverse_name="intra_id",
         string="Clients",
         help="You can remove clients/partners which you do "
         "not want to show in xml file",
@@ -101,205 +80,226 @@ class PartnerVATIntra(models.TransientModel):
     partner_wo_vat = fields.Integer(
         string="Partner without VAT", compute="_compute_sums"
     )
-    amount_total = fields.Float(compute="_compute_sums")
+    amount_total = fields.Monetary(string="Total", compute="_compute_sums")
+    vat_return_amount = fields.Monetary(
+        string="VAT Return (44 + 46 - 48)", compute="_compute_vat_return_amount"
+    )
+    difference = fields.Monetary(compute="_compute_vat_return_amount")
 
-    @api.depends("period_code")
+    @api.model
+    def _get_last_month(self):
+        return fields.Date.context_today(self) - relativedelta(months=1)
+
+    @api.depends("period", "year")
     def _compute_period(self):
         for vat_intra in self:
-            month_quarter = vat_intra.period_code[:2]
-            if month_quarter.startswith("3"):
-                vat_intra.month = False
-                vat_intra.quarter = int(month_quarter[1])
-            elif month_quarter.startswith("0") and month_quarter.endswith("0"):
-                vat_intra.month = False
-                vat_intra.quarter = False
+            period, year = vat_intra.period or "00", vat_intra.year
+            is_quarter = period.startswith("3")
+            vat_intra.quarter = int(period[1]) if is_quarter else False
+            vat_intra.month = False if is_quarter else int(period)
+            vat_intra.period_code = f"{period}{year:04}"
+            if not 2000 <= year <= 2100:
+                vat_intra.date_start = vat_intra.date_end = False
+                continue
+            if vat_intra.quarter:
+                start, months = date(year, vat_intra.quarter * 3 - 2, 1), 3
+            elif vat_intra.month:
+                start, months = date(year, vat_intra.month, 1), 1
             else:
-                vat_intra.month = int(month_quarter)
-                vat_intra.quarter = False
-            vat_intra.year = vat_intra.period_code[2:]
+                start, months = date(year, 1, 1), 12
+            vat_intra.date_start = start
+            vat_intra.date_end = start + relativedelta(months=months, days=-1)
 
-    @api.depends("client_ids")
+    def _inverse_period_code(self):
+        for vat_intra in self:
+            code = vat_intra.period_code or ""
+            if not re.fullmatch(r"(0\d|1[0-2]|3[1-4])\d{4}", code):
+                raise UserError(self.env._("Period code is not valid."))
+            vat_intra.write({"period": code[:2], "year": int(code[2:])})
+
+    @api.constrains("year")
+    def _check_year(self):
+        if any(not 2000 <= rec.year <= 2100 for rec in self):
+            raise UserError(self.env._("The year is not valid."))
+
+    @api.depends("client_ids.amount", "client_ids.vatnum")
     def _compute_sums(self):
         for vat_intra in self:
             clients = vat_intra.client_ids
-            vat_intra.partner_wo_vat = len([c for c in clients if not c.vat])
-            vat_intra.amount_total = sum(c.amount for c in clients)
+            vat_intra.partner_wo_vat = len(clients.filtered(lambda c: not c.vatnum))
+            vat_intra.amount_total = sum(clients.mapped("amount"))
 
-    @api.constrains("period_code")
-    def _check_period_code(self):
-        for rec in self:
-            if len(rec.period_code) != 6:
-                raise UserError(self.env._("Period code is not valid."))
+    @api.depends("company_id", "date_start", "date_end", "amount_total")
+    def _compute_vat_return_amount(self):
+        for vat_intra in self:
+            vat_intra.vat_return_amount = (
+                self._get_vat_return_amounts(
+                    vat_intra.company_id, vat_intra.date_start, vat_intra.date_end
+                )["total"]
+                if vat_intra.date_start
+                else 0.0
+            )
+            vat_intra.difference = vat_intra.vat_return_amount - vat_intra.amount_total
 
-    @api.constrains("date_start", "date_end")
-    def _check_dates(self):
-        for rec in self:
-            if not rec.date_start <= rec.date_end:
-                raise UserError(self.env._("Start date cannot be after the end date."))
+    # Figures
+
+    @api.model
+    def _get_vat_return_amounts(self, company, date_from, date_to):
+        """Grids 44, 46 and 48 of the VAT return, and 44 + 46 - 48 in total.
+
+        :return: dict with the keys "44", "46", "48" and "total"
+        """
+        amounts = {"44": 0.0, "46": 0.0, "48": 0.0}
+        tags = self._get_be_tags(TAX_TAGS_DICT)
+        items, domain = self._get_tagged_items(company, date_from, date_to)
+        for tag, balance in items._read_group(
+            domain & Domain("tax_tag_ids", "in", tags.ids),
+            ["tax_tag_ids"],
+            ["balance:sum"],
+        ):
+            if tag in tags:
+                grid = tag.with_context(lang="en_US").name[:2]
+                amounts[grid] += balance if grid == "48" else -balance
+        amounts = {
+            grid: company.currency_id.round(amount) for grid, amount in amounts.items()
+        }
+        amounts["total"] = company.currency_id.round(
+            amounts["44"] + amounts["46"] - amounts["48"]
+        )
+        return amounts
+
+    @api.model
+    def _get_client_issue(self, code, country, number, date_from):
+        """Why Intervat would not take this customer, or False."""
+        if not number:
+            return self.env._("No VAT number")
+        if country == "BE":
+            return self.env._("Belgian VAT number")
+        if country == "XI" and date_from >= BREXIT:
+            if code == "S":
+                return self.env._("Northern Ireland is in the EU for goods only")
+        elif country == "GB" and date_from < BREXIT:
+            pass
+        else:
+            member_states = {
+                "EL" if state == "GR" else state
+                for state in self.env.ref("base.europe").country_ids.mapped("code")
+            }
+            if country not in member_states:
+                return self.env._("Not a VAT number of an EU member state")
+        if not self._is_valid_vat(country, number):
+            return self.env._("The VAT number is not valid")
+        return False
+
+    @api.model
+    def _get_intra_clients(self, company, date_from, date_to):
+        """The listing of a period, one dict for each VAT number and code.
+
+        :return: list of dicts with the keys
+
+            * partner_ids: ids of the customers (commercial partners)
+            * partner_name: name of the first of them
+            * country, vatnum, vat: "EL", "094259216", "EL094259216"
+            * code: L (goods), S (services) or T (triangular)
+            * amount: invoices less credit notes, in company currency
+            * issue: why Intervat would not take this customer, or False
+        """
+        tags = self._get_be_tags(TAX_TAGS_DICT)
+        items, domain = self._get_tagged_items(company, date_from, date_to)
+        partners, amounts = {}, {}
+        for partner, tag, balance in items._read_group(
+            domain & Domain("tax_tag_ids", "in", tags.ids),
+            ["partner_id", "tax_tag_ids"],
+            ["balance:sum"],
+        ):
+            if tag not in tags:
+                continue
+            partner = partner.sudo().commercial_partner_id
+            code = TAX_TAGS_DICT[tag.with_context(lang="en_US").name]
+            country, number = self._split_vat(partner)
+            # without a number, the customers stay apart
+            key = (country, number, code, 0 if number else partner.id)
+            partners[key] = partners.get(key, partner) | partner
+            amounts[key] = amounts.get(key, 0.0) - balance
+        clients = []
+        for key in sorted(amounts):
+            country, number, code, _partner_id = key
+            amount = company.currency_id.round(amounts[key])
+            if company.currency_id.is_zero(amount):
+                continue
+            customers = partners[key].sorted("id")
+            clients.append(
+                {
+                    "partner_ids": customers.ids,
+                    "partner_name": customers[:1].name or self.env._("No customer"),
+                    "country": country,
+                    "vatnum": number,
+                    "vat": country + number,
+                    "code": code,
+                    "amount": amount,
+                    "issue": self._get_client_issue(code, country, number, date_from),
+                }
+            )
+        return clients
+
+    @api.model
+    def _get_period_code(self, date_from, date_to):
+        """The period code of a month, a quarter or a year."""
+        for code in [f"{month:02}" for month in range(13)] + ["31", "32", "33", "34"]:
+            period = self.new({"period": code, "year": date_from.year})
+            if (period.date_start, period.date_end) == (date_from, date_to):
+                return period.period_code
+        raise UserError(
+            self.env._("The listing is made for a month, a quarter or a year.")
+        )
+
+    @api.model
+    def action_open_period(self, company, date_from, date_to):
+        """Make the listing of a company for a period and open it."""
+        return (
+            self.with_company(company)
+            .create(
+                {
+                    "company_id": company.id,
+                    "period_code": self._get_period_code(date_from, date_to),
+                }
+            )
+            .get_partners()
+        )
+
+    # Buttons
 
     def get_partners(self):
         self.ensure_one()
-        be_id = self.env.ref("base.be").id
-        tax_tags_ids = []
-        for tag in TAX_TAGS_DICT.keys():
-            tax_tags_ids += (
-                self.env["account.account.tag"]._get_tax_tags(tag, be_id).mapped("id")
+        self.client_ids = [Command.clear()] + [
+            Command.create(
+                {**client, "partner_ids": [Command.set(client["partner_ids"])]}
             )
-
-        # query explanation:
-        #
-        # first, select all account tags corresponding to the tag names (keys
-        # of tax_tags). the name column of account_account_tag cannot be
-        # used directly because each tag exists twice (with a + and - prefix),
-        # the tag_name column of account_tax_report_line must be used instead.
-        # note that each tag name must appear only once in
-        # account_tax_report_line, otherwise the totals will be incorrect.
-        # this is the case if only the standard l10n_be module is installed.
-        #
-        # then, sum the balance of all account move lines (of posted account
-        # moves, to ignore draft and cancelled ones) corresponding to these
-        # tags, grouping by partner and tag.
-        query = """
-select
-    rp.name as partner_name,
-    rp.vat,
-    aatamlr.account_account_tag_id as intra_code_id,
-    round(sum(-aml.balance), 2) as amount
-from account_move_line as aml
-inner join account_move as am on
-    aml.move_id = am.id and
-    am.state = 'posted'
-inner join account_account_tag_account_move_line_rel as aatamlr on
-    aatamlr.account_move_line_id = aml.id
-left join res_partner as rp on
-    aml.partner_id = rp.id
-where
-    aml.date between %s and %s and
-    aml.company_id = %s and
-    aatamlr.account_account_tag_id in %s
-group by 1, 2, 3
-        """
-        company_id = self.env.company.id
-        self.env.cr.execute(
-            query, (self.date_start, self.date_end, company_id, tuple(tax_tags_ids))
-        )
-
-        vat_intra_client_model = self.env["vat.intra.client"]
-        clients = vat_intra_client_model.browse()
-        for seq, row in enumerate(self.env.cr.dictfetchall(), start=1):
-            amount = row["amount"] or 0.0
-            tax_tag = self.env["account.account.tag"].browse(row["intra_code_id"]).name
-            tax_tag_no_sign = tax_tag.replace("+", "").replace("-", "")
-            code = TAX_TAGS_DICT.get(tax_tag_no_sign, "")
-            vat = row.get("vat") or ""
-            vat = vat.replace(" ", "").upper()
-
-            client_data = {
-                "seq": seq,
-                "partner_name": row["partner_name"],
-                "vat": vat,
-                "vatnum": vat[2:],
-                "country": vat[:2],
-                "intra_code": tax_tag,
-                "code": code,
-                "amount": amount,
-            }
-            client = vat_intra_client_model.create(client_data)
-            clients |= client
-
-        self.client_ids = clients
-
-        resource_id = self.env["ir.model.data"]._xmlid_to_res_id(
-            "l10n_be_vat_reports.view_vat_intra"
-        )
+            for client in self._get_intra_clients(
+                self.company_id, self.date_start, self.date_end
+            )
+        ]
         return {
-            "name": self.env._("VAT Intra Listing"),
+            "name": self.env._("Intra-Community Listing"),
             "res_id": self.id,
-            "view_type": "form",
             "view_mode": "form",
             "res_model": "partner.vat.intra",
-            "views": [(resource_id, "form")],
+            "views": [(self.env.ref("l10n_be_vat_reports.view_vat_intra").id, "form")],
             "type": "ir.actions.act_window",
             "target": "current",
         }
 
-    def get_company_address(self, company):
-        address = company.partner_id.address_get(["invoice"])
-
-        if address.get("invoice"):
-            ads = self.env["res.partner"].browse([address["invoice"]])
-            city = ads.city or ""
-            post_code = ads.zip or ""
-            country = ads.country_id.code if ads.country_id else ""
-
-            if ads.street and ads.street2:
-                street = f"{ads.street} {ads.street2}"
-            elif ads.street:
-                street = ads.street
-            else:
-                street = ""
-
-            address_data = {
-                "street": street,
-                "city": city,
-                "post_code": post_code,
-                "country": country,
-            }
-
-        else:
-            address_data = {
-                "street": "",
-                "city": "",
-                "post_code": "",
-                "country": "",
-            }
-
-        return address_data
-
-    def _get_data(self):
-        self.ensure_one()
-
-        # company data
-        company = self.env.company
-        company_vat = company.partner_id.vat
-        if not company_vat:
-            raise UserError(self.env._("No VAT number associated with your company."))
-        company_vat = company_vat.replace(" ", "").upper()
-        email = company.partner_id.email or ""
-        phone = company.partner_id.phone or ""
-        company_address = self.get_company_address(company)
-
-        # report data
-        seq_declarantnum = self.env["ir.sequence"].next_by_code("declarantnum")
-        dnum = company_vat[2:] + seq_declarantnum[-4:]
-
-        client_list = self.client_ids.to_dict()
-
-        data = {
-            "company_name": company.name,
-            "company_vat": company_vat,
-            "vatnum": company_vat[2:],
-            "mand_id": self.mand_id,
-            "sender_date": str(time.strftime("%Y-%m-%d")),
-            "email": email,
-            "phone": phone,
-            "period": self.period_code,
-            "clientlist": client_list,
-            "comments": self.comments,
-            "issued_by": company_vat[:2],
-            "dnum": dnum,
-            "clientnbr": str(len(self.client_ids)),
-            "amountsum": round(self.amount_total, 2),
-            "partner_wo_vat": self.partner_wo_vat,
-        }
-        data.update(company_address)
-        return data
-
     def create_xml(self):
         self.ensure_one()
-        return self.env.ref(
+        if not self.client_ids:
+            raise UserError(self.env._("No record to print."))
+        self._check_declarant()
+        self._check_client_issues(self.client_ids)
+        report = self.env.ref(
             "l10n_be_vat_reports.l10n_be_vat_intra_consignment_xml_report"
-        ).report_action(self, config=False)
+        )
+        self._check_xml(report, "be_vat_intra_consignment.xsd")
+        return report.report_action(self, config=False)
 
     def print_vat_intra(self):
         self.ensure_one()

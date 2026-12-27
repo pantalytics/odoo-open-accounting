@@ -1,5 +1,9 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_partner_vat_intra,access_partner_vat_intra,model_partner_vat_intra,base.group_user,1,1,1,0
-access_partner_vat_list,access_partner_vat_list,model_partner_vat_list,base.group_user,1,1,1,0
-access_partner_vat_list_client,access_partner_vat_list_client,model_partner_vat_list_client,base.group_user,1,1,1,0
-access_vat_intra_client,access_vat_intra_client,model_vat_intra_client,base.group_user,1,1,1,0
+access_partner_vat_intra_user,partner.vat.intra bookkeeper,model_partner_vat_intra,account.group_account_user,1,1,1,1
+access_partner_vat_intra_manager,partner.vat.intra administrator,model_partner_vat_intra,account.group_account_manager,1,1,1,1
+access_vat_intra_client_user,vat.intra.client bookkeeper,model_vat_intra_client,account.group_account_user,1,1,1,1
+access_vat_intra_client_manager,vat.intra.client administrator,model_vat_intra_client,account.group_account_manager,1,1,1,1
+access_partner_vat_list_user,partner.vat.list bookkeeper,model_partner_vat_list,account.group_account_user,1,1,1,1
+access_partner_vat_list_manager,partner.vat.list administrator,model_partner_vat_list,account.group_account_manager,1,1,1,1
+access_partner_vat_list_client_user,partner.vat.list.client bookkeeper,model_partner_vat_list_client,account.group_account_user,1,1,1,1
+access_partner_vat_list_client_manager,partner.vat.list.client administrator,model_partner_vat_list_client,account.group_account_manager,1,1,1,1
