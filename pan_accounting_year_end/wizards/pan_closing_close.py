@@ -4,11 +4,33 @@
 from odoo import api, fields, models
 
 
-class PanClosingClose(models.TransientModel):
-    _name = "pan.closing.close"
+class PanClosingDialog(models.AbstractModel):
+    """A dialog shows the name of its closing, also to who may not read it. So it is only
+    for who may: the name says how far the other company got."""
+
+    _name = "pan.closing.dialog"
     _description = "Close Period"
 
     closing_id = fields.Many2one("pan.closing", required=True, readonly=True)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        dialogs = super().create(vals_list)
+        dialogs.closing_id.check_access("read")
+        return dialogs
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "closing_id" in vals:
+            self.closing_id.check_access("read")
+        return res
+
+
+class PanClosingClose(models.TransientModel):
+    _name = "pan.closing.close"
+    _inherit = "pan.closing.dialog"
+    _description = "Close Period"
+
     date_to = fields.Date(related="closing_id.date_to")
     check_ids = fields.Many2many("pan.closing.check", compute="_compute_check_ids")
     lock = fields.Boolean(
@@ -70,9 +92,9 @@ class PanClosingClose(models.TransientModel):
 
 class PanClosingReopen(models.TransientModel):
     _name = "pan.closing.reopen"
+    _inherit = "pan.closing.dialog"
     _description = "Reopen Period"
 
-    closing_id = fields.Many2one("pan.closing", required=True, readonly=True)
     reason = fields.Char(required=True)
 
     def action_reopen(self):

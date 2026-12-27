@@ -529,6 +529,25 @@ class TestIntrastat(IntrastatCommon):
         )
         self.assertEqual((rows.state, rows.amount), ("above", 229.99))
 
+    def test_invoices_without_goods_cost_nothing(self):
+        """Twenty thousand of them took sixteen thousand queries"""
+        Move = self.env["account.move"]
+        year = (self.company, date(2026, 1, 1), date(2026, 12, 31))
+        self._invoice("out_invoice", self.german, [(self.lamp, 1, 60)])
+
+        def queries():
+            self.env.flush_all()
+            self.env.invalidate_all()
+            before = self.env.cr.sql_log_count
+            self.assertEqual(len(list(Move._pan_intrastat_collect(*year))), 1)
+            return self.env.cr.sql_log_count - before
+
+        before = queries()
+        for _number in range(8):
+            partner = self._partner("Another", "de", False)
+            self._invoice("out_invoice", partner, [(self.service, 1, 60)])
+        self.assertLessEqual(queries(), before)
+
     def test_pdf_and_spreadsheet(self):
         self._invoice("out_invoice", self.german, [(self.lamp, 4, 50)])
         declaration = self._done()

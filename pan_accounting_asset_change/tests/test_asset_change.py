@@ -532,7 +532,7 @@ class TestAssetChange(AssetCommon):
             asset, date(2025, 2, 1), value=9000.0, account_id=self.reserve
         )
         items = change.move_id.line_ids
-        items.pan_no_cash = False
+        items.sudo().pan_no_cash = False
         self.env.flush_all()
         path = "pan_accounting_asset_change/migrations/19.0.1.1.0/post-migrate.py"
         run_path(file_path(path))["migrate"](self.env.cr, "19.0.1.0.0")

@@ -17,6 +17,7 @@ FROZEN = {"date_from", "date_to", "budget_type", "company_id"}
 
 class CrossoveredBudget(models.Model):
     _inherit = "crossovered.budget"
+    _check_company_auto = True
     _order = "date_from desc, name, id desc"
 
     # Budgets that were made without a type have costs as negative amounts: that is Both.
@@ -38,6 +39,7 @@ class CrossoveredBudget(models.Model):
         copy=False,
         index="btree_not_null",
         ondelete="set null",
+        check_company=True,
     )
     pan_revision_ids = fields.One2many("crossovered.budget", "pan_revised_id")
     pan_revision = fields.Integer(string="Revision", readonly=True, copy=False)

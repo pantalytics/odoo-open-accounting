@@ -140,7 +140,7 @@ class PaymentReturn(models.Model):
             for line in self.line_ids
         }
         result = super().action_confirm()
-        ours.pan_return_id = self
+        ours.sudo().pan_return_id = self
         for line in self.line_ids:
             line._pan_tell(invoices[line])
         return result
@@ -177,7 +177,7 @@ class PaymentReturn(models.Model):
                         ", ".join(again.move_id.mapped("display_name")),
                     )
                 )
-            payments.pan_return_id = False
+            payments.sudo().pan_return_id = False
         return super().action_cancel()
 
     def unlink(self):

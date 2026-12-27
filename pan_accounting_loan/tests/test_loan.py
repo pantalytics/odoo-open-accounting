@@ -741,3 +741,12 @@ class TestLoan(AccountTestInvoicingCommon):
         self.assertEqual(loan.state, "draft")
         own.action_confirm()
         self.assertTrue(loan.move_ids)
+
+    def test_invoice_with_a_link_stays(self):
+        invoice = self.init_invoice("out_invoice", amounts=[100], post=True)
+        loan = self.loan(confirm=True)
+        invoice.sudo().pan_loan_id = loan
+        loan.action_cancel()
+        self.assertEqual(invoice.state, "posted")
+        self.assertFalse(invoice.reversal_move_ids)
+        self.assertEqual(self.balance(self.long, "2099-12-31"), 0)

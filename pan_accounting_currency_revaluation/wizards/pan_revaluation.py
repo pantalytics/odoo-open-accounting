@@ -396,10 +396,10 @@ class PanRevaluation(models.TransientModel):
                 "company_id": company.id,
                 "date": self.date,
                 "ref": label,
-                "pan_revaluation": True,
                 "line_ids": lines,
             }
         )
+        entry.sudo().pan_revaluation = True
         entry._post(soft=False)
         return entry
 

@@ -111,6 +111,18 @@ class TestAccess(BelgianBooksCommon):
             mine.create({"pan_be_vat_return_id": vat_return.id})
         with self.assertRaises(UserError):
             mine.with_context(default_pan_be_vat_return_id=vat_return.id).create({})
+        # A default that a user keeps
+        self.env["ir.default"].with_user(mine.env.user).create(
+            {
+                "field_id": self.env["ir.model.fields"]
+                ._get("account.move", "pan_be_vat_return_id")
+                .id,
+                "user_id": mine.env.uid,
+                "json_value": str(vat_return.id),
+            }
+        )
+        with self.assertRaises(UserError):
+            mine.create({})
 
     def test_two_people_make_the_same_return(self):
         """The constraint did not see the other one yet; the database does"""

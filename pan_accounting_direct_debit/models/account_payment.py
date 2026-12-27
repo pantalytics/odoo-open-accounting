@@ -4,6 +4,8 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
+from odoo.addons.pan_accounting.models.flow_fields import checked_values, refuse
+
 
 class AccountPayment(models.Model):
     _inherit = "account.payment"
@@ -15,8 +17,22 @@ class AccountPayment(models.Model):
         copy=False,
         index="btree_not_null",
         ondelete="set null",
+        check_company=True,
     )
     pan_can_return = fields.Boolean(compute="_compute_pan_can_return")
+
+    def _pan_flow_fields(self):
+        """See pan.flow.fields"""
+        return {"pan_return_id"}
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        return super().create(checked_values(self, vals_list))
+
+    def write(self, vals):
+        if not self.env.su and self._pan_flow_fields() & set(vals):
+            refuse(self.env)
+        return super().write(vals)
 
     @api.depends(
         "payment_method_id.code", "order_state", "pan_return_id", "move_id.state"

@@ -185,7 +185,13 @@ class AccountMove(models.Model):
     @api.model
     def _pan_intrastat_collect(self, companies, date_from, date_to):
         """(line, its Intrastat data) of all goods that belong to these months"""
-        moves = self.search(self._pan_intrastat_domain(companies, date_from, date_to))
+        # Only what has goods: the others would each be read for nothing. A product that
+        # the user may not see is still on the invoice.
+        goods = Domain("product_tmpl_id", "any!", [("intrastat_type", "=", "product")])
+        moves = self.search(
+            self._pan_intrastat_domain(companies, date_from, date_to)
+            & Domain("invoice_line_ids", "any!", Domain("product_id", "any!", goods))
+        )
         return [
             (line, data)
             for move in moves

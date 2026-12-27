@@ -912,3 +912,37 @@ class TestDeferral(AccountTestInvoicingCommon):
         entry = bill.pan_deferral_entry_ids[0].with_user(user)
         with self.assertRaisesRegex(UserError, "with the buttons only"):
             entry.pan_deferral_origin_id = False
+
+    def test_what_is_not_an_entry_of_the_bill_stays(self):
+        """An invoice, and an entry of another company, with a link from before"""
+        bill = self.book(lines=[self.YEAR])
+        invoice = self.init_invoice("out_invoice", amounts=[100], post=True)
+        invoice.sudo().pan_deferral_origin_id = bill
+        other = self.setup_other_company(name="Other")
+        entry = self.init_invoice(
+            "out_invoice", amounts=[7], post=True, company=other["company"]
+        )
+        with self.assertRaises(UserError):
+            entry.sudo().pan_deferral_origin_id = bill
+        self.env.cr.execute(
+            "UPDATE account_move SET pan_deferral_origin_id = %s, move_type = 'entry'"
+            " WHERE id = %s",
+            [bill.id, entry.id],
+        )
+        self.env.invalidate_all()
+        bill.button_draft()
+        for move in (invoice, entry):
+            self.assertEqual(move.state, "posted")
+            self.assertFalse(move.reversal_move_ids)
+        self.assertEqual(self.balance(self.prepaid, "2099-12-31"), 0)
+
+    def test_cutoff_is_of_the_user(self):
+        user = new_test_user(self.env, "deferral_mine", "account.group_account_user")
+        self.company.pan_deferral_generate = "manual"
+        self.book(lines=[self.YEAR])
+        Cutoff = self.env["pan.deferral.cutoff"].with_user(user)
+        action = Cutoff.create({"date": "2025-01-31"}).generate()
+        made = self.env["account.move"].search(action["domain"])
+        self.assertTrue(any(made.mapped("pan_deferral_cutoff")))
+        self.assertEqual(set(made.mapped("state")), {"posted"})
+        self.assertEqual(made.create_uid, user)

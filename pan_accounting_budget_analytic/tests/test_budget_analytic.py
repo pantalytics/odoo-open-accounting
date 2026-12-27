@@ -372,6 +372,9 @@ class TestBudgetAnalytic(BudgetCommon):
         second.action_budget_confirm()
         self.assertEqual((budget.state, second.state), ("revised", "confirm"))
         self.assertFalse(second.copy().pan_revised_id)
+        other = self.setup_other_company(name="Other")["company"]
+        with self.assertRaises(UserError):
+            second.copy({"company_id": other.id, "pan_revised_id": budget.id})
 
     def test_only_in_draft(self):
         budget = self.budget([({self.col_p: self.a.id}, 1000)])

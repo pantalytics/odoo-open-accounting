@@ -8,6 +8,9 @@ from markupsafe import Markup
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
+from ..locking import CONFLICT, try_again
+from .flow_fields import checked_values, refuse
+
 
 class AccountMove(models.Model):
     _inherit = "account.move"
@@ -23,9 +26,13 @@ class AccountMove(models.Model):
         """What says which record made this entry: see pan.flow.fields"""
         return set()
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        return super().create(checked_values(self, vals_list))
+
     def write(self, vals):
         if not self.env.su and self._pan_flow_fields() & set(vals):
-            raise UserError(self.env._("This changes with the buttons only."))
+            refuse(self.env)
         return super().write(vals)
 
     def create_account_payment_line(self):
@@ -141,6 +148,14 @@ class AccountMove(models.Model):
                 move._pan_with_asset_rights()._pan_make_assets()
         return posted
 
+    def _autopost_draft_entries(self, batch_size=100):
+        """Somebody works on one of these entries: the others would wait a day for it"""
+        try:
+            return super()._autopost_draft_entries(batch_size)
+        except CONFLICT:
+            self.env.cr.rollback()
+            try_again(self.env)
+
     def _pan_make_assets(self):
         self.ensure_one()
         lines = self.line_ids.filtered(
@@ -203,13 +218,24 @@ class AccountMove(models.Model):
         reversals = super()._reverse_moves(default_values_list, cancel)
         for move, reversal in zip(self, reversals, strict=True):
             if any(move.line_ids.mapped("pan_no_cash")):
-                reversal.line_ids.pan_no_cash = True
+                reversal.line_ids.sudo().pan_no_cash = True
         return reversals
+
+    def _pan_backs(self):
+        """What reverses these. Anybody can say of an own invoice that it reverses an
+        entry: then it does not."""
+        return self.reversal_move_ids.filtered(
+            lambda back: (
+                (back.move_type == "entry")
+                == (back.reversed_entry_id.move_type == "entry")
+                and back.company_id == back.reversed_entry_id.company_id
+            )
+        )
 
     def _pan_reversals(self):
         """The posted entries that reverse these, that reverse those, and so on"""
         found, level = self.browse(), self
-        while level := level.reversal_move_ids - found:
+        while level := level._pan_backs() - found:
             found |= level
         return found.filtered(lambda move: move.state == "posted")
 
@@ -234,19 +260,22 @@ class AccountMove(models.Model):
         # Its amounts say nothing: both sides are on one account
         return any(
             move.state == "posted" and not move._pan_is_reversed()
-            for move in self.reversal_move_ids
+            for move in self._pan_backs()
         )
 
-    def _pan_take_back(self):
+    def _pan_take_back(self, companies=None):
         """Take entries that the app made itself out of the books again. What may go is
         deleted, or cancelled when the audit trail wants to keep it. What must stay is
         reversed on its own day, or on the first open day after it.
         Core refuses to delete an entry in the middle of the numbers for all but the
         manager; these are not entries that somebody typed, so here that does not count.
+        An invoice is never one of them, nor is an entry of another company.
         """
         moves = self.exists().filtered(
             lambda move: (
                 move.state != "cancel"
+                and move.move_type == "entry"
+                and (companies is None or move.company_id in companies)
                 and (move.state != "posted" or not move._pan_is_reversed())
             )
         )
@@ -256,7 +285,7 @@ class AccountMove(models.Model):
         moves |= moves._pan_reversals()
         moves = moves.with_context(force_delete=True)
         # A reversal that never got posted took nothing back
-        drafts = (moves.reversal_move_ids | moves).filtered(
+        drafts = (moves._pan_backs() | moves).filtered(
             lambda move: move.state == "draft"
         )
         kept = drafts.filtered(lambda move: move._is_protected_by_audit_trail())
@@ -277,8 +306,21 @@ class AccountMoveLine(models.Model):
     # leaves such an entry out: all of its items, or it does not add up.
     pan_no_cash = fields.Boolean("Change in Value Only", readonly=True, copy=False)
 
+    def _pan_flow_fields(self):
+        """See pan.flow.fields"""
+        return {"pan_no_cash"}
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        return super().create(checked_values(self, vals_list))
+
+    def write(self, vals):
+        if not self.env.su and self._pan_flow_fields() & set(vals):
+            refuse(self.env)
+        return super().write(vals)
+
     def _pan_set_no_cash(self):
         """Not when it was paid after all: then it is as any other entry"""
         for items in self.move_id.mapped("line_ids").grouped("move_id").values():
             if "asset_cash" not in items.account_id.mapped("account_type"):
-                items.pan_no_cash = True
+                items.sudo().pan_no_cash = True

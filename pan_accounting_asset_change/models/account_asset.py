@@ -11,6 +11,7 @@ from odoo.exceptions import UserError
 from odoo.tools import format_date
 
 from odoo.addons.pan_accounting.locking import wait_for
+from odoo.addons.pan_accounting.models.flow_fields import checked_values, refuse
 
 from ..plan import Clock, Row, book, done, exact, fresh, move, split
 
@@ -50,6 +51,25 @@ class AccountAsset(models.Model):
     def _compute_pan_modified(self):
         for asset in self:
             asset.pan_modified = bool(asset.pan_schedule)
+
+    def _pan_flow_fields(self):
+        """See pan.flow.fields"""
+        return {
+            "pan_change_ids",
+            "pan_on_hold",
+            "pan_increase_of_id",
+            "pan_increase_ids",
+            "pan_schedule",
+        }
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        return super().create(checked_values(self, vals_list))
+
+    def write(self, vals):
+        if not self.env.su and self._pan_flow_fields() & set(vals):
+            refuse(self.env)
+        return super().write(vals)
 
     # The lines ---------------------------------------------------------------------
 
@@ -320,7 +340,7 @@ class AccountAsset(models.Model):
 
     def _pan_set_rows(self, rows):
         """These are the lines from now on. The settings on the form follow them."""
-        self.pan_schedule = {"rows": [row.dump() for row in rows]}
+        self.sudo().pan_schedule = {"rows": [row.dump() for row in rows]}
         self._pan_remake(rows)
         if not rows or self.pan_on_hold:
             return
@@ -362,7 +382,7 @@ class AccountAsset(models.Model):
             before += self._pan_book(move(parts, start, resume, clock))
             change.date_resume = resume
         else:
-            self.pan_on_hold = True
+            self.sudo().pan_on_hold = True
         self._pan_set_rows(before)
         for asset in self._pan_followers().filtered(lambda a: not a.pan_on_hold):
             asset._pan_change("pause", day, change.note, parent=change, resume=resume)
@@ -384,7 +404,7 @@ class AccountAsset(models.Model):
             raise UserError(
                 self.env._("Resume after %s.", format_date(self.env, start))
             )
-        self.pan_on_hold = False
+        self.sudo().pan_on_hold = False
         self._pan_set_rows(rows + self._pan_book(move(parts, start, day, clock)))
         for child in pause.child_ids.filtered(lambda c: c.state == "done"):
             asset = child.asset_id.sudo(False)
@@ -522,9 +542,9 @@ class AccountAsset(models.Model):
                 "name": text,
                 "amount": amount,
                 "line_date": change.date,
-                "pan_change_id": change.id,
             }
         )
+        line.sudo().pan_change_id = change
         line.move_id = entry
 
     def _pan_increase(self, change, start, stop, amount, account):
@@ -551,9 +571,9 @@ class AccountAsset(models.Model):
                 "days_calc": self.days_calc,
                 "use_leap_years": self.use_leap_years,
                 "prorata": True,
-                "pan_increase_of_id": self.id,
             }
         )
+        asset.sudo().pan_increase_of_id = self
         change.increase_asset_id = asset
         entry = self._pan_change_move(
             change, asset, text, profile.account_asset_id, account, amount

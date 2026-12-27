@@ -7,6 +7,8 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import SQL, format_date
 
+from odoo.addons.pan_accounting.models.flow_fields import defaults_given
+
 # What the checks said on the day of the closing, and what closing itself writes
 FIXED = (
     "state",
@@ -159,7 +161,7 @@ class PanClosing(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        for vals in vals_list:
+        for vals in [*vals_list, defaults_given(self)]:
             if vals.get("state", "open") != "open" or set(FIXED[1:]) & set(vals):
                 raise UserError(self.env._("A closing starts open."))
         closings = super().create(vals_list)

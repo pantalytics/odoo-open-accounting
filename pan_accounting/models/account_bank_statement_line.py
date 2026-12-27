@@ -8,6 +8,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import SQL, float_compare, split_every
 
+from ..locking import CONFLICT, take_free, try_again
 from .bank_text import (
     LOWER,
     MIN_NUMBER,
@@ -568,9 +569,16 @@ class AccountBankStatementLine(models.Model):
     @api.model
     def _pan_cron_match(self):
         """The bank lines of a big import, a few at a time. A line that somebody works on
-        already is left alone, and one that fails waits for the user."""
-        waiting = [("pan_to_match", "=", True)]
-        while lines := self.search(waiting, limit=MATCH_PER_BATCH, order="id"):
+        already is left alone, and one that fails waits for the user. One that somebody
+        saves at this moment comes a few minutes later."""
+        later = self.browse()
+
+        def waiting():
+            return [("pan_to_match", "=", True), ("id", "not in", later.ids)]
+
+        while found := self.search(waiting(), limit=MATCH_PER_BATCH, order="id"):
+            lines = take_free(found)
+            later |= found - lines
             lines.write({"pan_to_match": False})
             for some in lines.grouped("company_id").values():
                 try:
@@ -583,11 +591,17 @@ class AccountBankStatementLine(models.Model):
                         try:
                             with self.env.cr.savepoint():
                                 line._pan_match_now()
+                        except CONFLICT:  # an invoice of it is changed right now
+                            self.env.invalidate_all()
+                            later |= line
+                            line.pan_to_match = True
                         except Exception:
                             _logger.exception("Bank line %s is not matched", line.id)
                             self.env.invalidate_all()
+            if later:
+                try_again(self.env)
             if not self.env["ir.cron"]._commit_progress(
-                len(lines), remaining=self.search_count(waiting)
+                len(lines), remaining=self.search_count(waiting())
             ):
                 break
 

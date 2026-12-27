@@ -503,11 +503,6 @@ msgid "One-Off"
 msgstr ""
 
 #. module: pan_accounting_direct_debit
-#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_line__pan_open_amount
-msgid "Open When Added"
-msgstr ""
-
-#. module: pan_accounting_direct_debit
 #. odoo-python
 #: code:addons/pan_accounting_direct_debit/models/payment_return.py:0
 msgid "Paid or collected again since: %s."
@@ -871,6 +866,11 @@ msgstr ""
 msgid ""
 "There was a collection with mandate %s already. Its reference, scheme, type "
 "and customer cannot change any more: make a new mandate."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_line__pan_open_amount
+msgid "To Collect When Added"
 msgstr ""
 
 #. module: pan_accounting_direct_debit

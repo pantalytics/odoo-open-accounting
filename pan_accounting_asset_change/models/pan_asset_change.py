@@ -205,6 +205,7 @@ class PanAssetChange(models.Model):
             increase.unlink()
         move.with_context(
             pan_asset_change_undo=True, allow_asset=True, unlink_from_asset=True
-        )._pan_take_back()
-        asset.write(self.before["vals"])
+        )._pan_take_back(self.company_id)
+        # The user may change the asset, but not the fields that are of the changes
+        asset.sudo().write(self.before["vals"])
         asset._pan_remake(asset._pan_load(self.before["rows"]))

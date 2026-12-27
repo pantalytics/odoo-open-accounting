@@ -3,11 +3,13 @@
 
 """Balances per account, analytic and month end, by SQL, against sums made by hand."""
 
-from datetime import date
+from datetime import date, datetime
 from random import Random
+from unittest.mock import patch
 
 from freezegun import freeze_time
 from psycopg2 import IntegrityError
+from psycopg2.errors import SerializationFailure
 
 from odoo import Command
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -655,3 +657,45 @@ class TestTransfer(AccountTestInvoicingCommon):
             own.state = "draft"
         with self.assertRaisesRegex(UserError, "with the buttons only"):
             own.move_ids[0].pan_transfer_id = False
+
+    def test_invoice_with_a_link_stays(self):
+        """From before a user could not give one. No button takes an invoice back"""
+        invoice = self.init_invoice("out_invoice", amounts=[100], post=True)
+        self.book("2026-01-10", 1000)
+        transfer = self.transfer([(self.one, 100, {})])
+        invoice.sudo().pan_transfer_id = transfer
+        transfer.action_draft()
+        self.assertEqual(invoice.state, "posted")
+        self.assertFalse(invoice.reversal_move_ids)
+        self.assertEqual(self.balance(self.one), 0)
+
+    def test_one_that_somebody_has(self):
+        """The others go on, and this one comes a few minutes later"""
+        self.book("2026-01-10", 1000)
+        held, changed, free = (
+            self.transfer([(account, 10, {})], start=False)
+            for account in (self.one, self.two, self.three)
+        )
+        (held + changed + free).sudo().write({"state": "running"})
+        run = type(free)._pan_run
+        where = "odoo.addons.pan_accounting_transfer.models.pan_transfer"
+
+        def runs(transfer):
+            if transfer == changed:
+                raise SerializationFailure("changed by somebody else")
+            return run(transfer)
+
+        with (
+            patch(f"{where}.take_free", lambda records: records - held),
+            patch.object(type(free), "_pan_run", runs),
+        ):
+            self.cron()
+        self.assertEqual(
+            [bool(transfer.move_ids) for transfer in held + changed + free],
+            [False, False, True],
+        )
+        cron = self.env.ref("pan_accounting_transfer.ir_cron_transfer")
+        again = [("cron_id", "=", cron.id), ("call_at", ">", datetime.now())]
+        self.assertEqual(self.env["ir.cron.trigger"].search_count(again), 1)
+        self.cron()
+        self.assertTrue(all(transfer.move_ids for transfer in held + changed + free))

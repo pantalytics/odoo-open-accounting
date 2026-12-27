@@ -14,6 +14,8 @@ from odoo import fields, models
 from odoo.exceptions import UserError
 from odoo.tools import format_date
 
+from odoo.addons.pan_accounting.locking import CONFLICT, take_free, try_again
+
 _logger = logging.getLogger(__name__)
 
 ONLY_ADMIN = "account.group_account_manager"
@@ -83,18 +85,29 @@ class OnlineBankStatementProvider(models.Model):
         for provider in self:
             try:
                 with self.env.cr.savepoint():
-                    if not provider.try_lock_for_update(allow_referencing=True):
+                    if not take_free(provider):
+                        try_again(self.env)
                         continue
                     super(OnlineBankStatementProvider, provider)._pull(
                         provider._pan_since(date_since), date_until
                     )
                     if provider.service == "ponto":
                         provider._schedule_next_run()
+            except CONFLICT:  # nothing is wrong with the bank
+                self.env.invalidate_all()
+                try_again(self.env)
             except Exception as error:
                 self.env.invalidate_all()
                 provider._log_provider_exception(error, date_since, date_until)
                 provider._schedule_next_run(failed_since=date_since)
         return []
+
+    def _adjust_schedule(self):
+        """OCA writes the next run before it fetches. Somebody has this one open: then
+        _pull leaves it out too, and the other banks go on."""
+        if self.env.context.get("scheduled") and not take_free(self):
+            return None
+        return super()._adjust_schedule()
 
     def _pan_since(self, since):
         """GoCardless is asked for whole months. What the bank books late in the month

@@ -531,11 +531,6 @@ msgid "One-Off"
 msgstr "Eenmalig"
 
 #. module: pan_accounting_direct_debit
-#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_line__pan_open_amount
-msgid "Open When Added"
-msgstr "Open bij toevoegen"
-
-#. module: pan_accounting_direct_debit
 #. odoo-python
 #: code:addons/pan_accounting_direct_debit/models/payment_return.py:0
 msgid "Paid or collected again since: %s."
@@ -920,6 +915,11 @@ msgid ""
 msgstr ""
 "Met mandaat %s is al geïncasseerd. Kenmerk, schema, type en klant kunnen "
 "niet meer wijzigen: maak een nieuw mandaat."
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_line__pan_open_amount
+msgid "To Collect When Added"
+msgstr "Te innen bij toevoegen"
 
 #. module: pan_accounting_direct_debit
 #. odoo-python
