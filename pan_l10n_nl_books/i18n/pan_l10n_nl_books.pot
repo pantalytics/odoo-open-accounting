@@ -333,3 +333,40 @@ msgstr ""
 #: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
 msgid "The turnover on this return has the wrong sign: %(lines)s. The return is not changed. Check if a correction is needed."
 msgstr ""
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_pan_l10n_nl_icp_line__company_id
+msgid "Company"
+msgstr ""
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/l10n_nl_vat_statement.py:0
+msgid "%s has no VAT number for its ICP declaration."
+msgstr ""
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,field_description:pan_l10n_nl_books.field_pan_l10n_nl_icp_line__company_vat
+msgid "Company VAT number"
+msgstr ""
+
+#. module: pan_l10n_nl_books
+#: model:ir.model.fields,help:pan_l10n_nl_books.field_pan_l10n_nl_icp_line__company_id
+msgid ""
+"In a fiscal unit each company files its own ICP declaration, with its own "
+"VAT number."
+msgstr ""
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/with_all_companies.py:0
+msgid "This return is also of %s."
+msgstr ""
+
+#. module: pan_l10n_nl_books
+#. odoo-python
+#: code:addons/pan_l10n_nl_books/models/with_all_companies.py:0
+msgid ""
+"This return is also of %s. Ask somebody who has access to all companies on "
+"it."
+msgstr ""

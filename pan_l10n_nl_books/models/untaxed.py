@@ -93,7 +93,7 @@ class VatStatement(models.Model):
         companies = self.env["res.company"].browse(self._get_company_ids_full_list())
         untaxed = (
             period
-            & Domain("company_id", "in", companies.ids)
+            & self._pan_company_domain()
             & Domain("parent_state", "=", "posted")
             & Domain("display_type", "=", "product")
             & Domain("tax_ids", "=", False)

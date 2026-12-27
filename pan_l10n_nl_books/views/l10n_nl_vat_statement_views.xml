@@ -158,6 +158,16 @@
                     />
                     <field name="pan_icp_line_ids">
                         <list create="false" delete="false">
+                            <field
+                                name="company_id"
+                                optional="show"
+                                groups="base.group_multi_company"
+                            />
+                            <field
+                                name="company_vat"
+                                optional="hide"
+                                groups="base.group_multi_company"
+                            />
                             <field name="partner_id" />
                             <field name="country_code" />
                             <field name="vat" />

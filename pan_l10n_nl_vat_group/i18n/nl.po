@@ -1,0 +1,262 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_l10n_nl_vat_group
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 06:45+0000\n"
+"PO-Revision-Date: 2026-12-27 06:45+0000\n"
+"Last-Translator: \n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: pan_l10n_nl_vat_group
+#. odoo-python
+#: code:addons/pan_l10n_nl_vat_group/models/vat_group.py:0
+msgid "%(company)s is in a VAT group already: %(group)s."
+msgstr "%(company)s zit al in een fiscale eenheid: %(group)s."
+
+#. module: pan_l10n_nl_vat_group
+#. odoo-python
+#: code:addons/pan_l10n_nl_vat_group/models/vat_group.py:0
+msgid "%s has another currency."
+msgstr "%s heeft een andere valuta."
+
+#. module: pan_l10n_nl_vat_group
+#. odoo-python
+#: code:addons/pan_l10n_nl_vat_group/models/vat_group.py:0
+msgid "%s is in a VAT group already in these days."
+msgstr "%s zit in deze dagen al in een fiscale eenheid."
+
+#. module: pan_l10n_nl_vat_group
+#. odoo-python
+#: code:addons/pan_l10n_nl_vat_group/models/vat_group.py:0
+msgid "%s is not in the Netherlands."
+msgstr "%s is niet in Nederland gevestigd."
+
+#. module: pan_l10n_nl_vat_group
+#. odoo-python
+#: code:addons/pan_l10n_nl_vat_group/models/vat_group.py:0
+msgid "%s is posted. Reset it to draft first."
+msgstr "%s is geboekt. Zet die eerst terug naar concept."
+
+#. module: pan_l10n_nl_vat_group
+#. odoo-python
+#: code:addons/pan_l10n_nl_vat_group/models/fiscal_position.py:0
+msgid "0% VAT group"
+msgstr "0% fiscale eenheid"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group__active
+msgid "Active"
+msgstr "Actief"
+
+#. module: pan_l10n_nl_vat_group
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_vat_group.view_vat_group_form
+msgid "Archived"
+msgstr "Gearchiveerd"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model,name:pan_l10n_nl_vat_group.model_res_company
+msgid "Companies"
+msgstr "Bedrijven"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group_member__company_id
+msgid "Company"
+msgstr "Bedrijf"
+
+#. module: pan_l10n_nl_vat_group
+#: model_terms:ir.actions.act_window,help:pan_l10n_nl_vat_group.action_vat_group
+msgid "Create a VAT group"
+msgstr "Maak een fiscale eenheid"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group__create_uid
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group_member__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group__create_date
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group_member__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_account_fiscal_position__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_l10n_nl_vat_statement__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group_member__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_res_company__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model,name:pan_l10n_nl_vat_group.model_account_fiscal_position
+msgid "Fiscal Position"
+msgstr "Fiscale positie"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group_member__group_id
+msgid "Group"
+msgstr "Fiscale eenheid"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,help:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group__company_id
+msgid "Has the return of the group, and pays it."
+msgstr "Heeft de aangifte van de eenheid en betaalt die."
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_account_fiscal_position__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_account_move__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_l10n_nl_vat_statement__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group_member__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_res_company__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_l10n_nl_vat_group
+#. odoo-python
+#: code:addons/pan_l10n_nl_vat_group/models/l10n_nl_vat_statement.py:0
+msgid ""
+"In VAT group %(group)s from %(day)s. What is dated then is on the return of "
+"%(company)s."
+msgstr ""
+"In fiscale eenheid %(group)s vanaf %(day)s. Wat dan gedateerd is, staat op "
+"de aangifte van %(company)s."
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group_member__date_from
+msgid "Joined On"
+msgstr "Lid vanaf"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model,name:pan_l10n_nl_vat_group.model_account_move
+msgid "Journal Entry"
+msgstr "Boeking"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group_member__date_to
+msgid "Last Day"
+msgstr "Laatste dag"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group__write_uid
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group_member__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group__write_date
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group_member__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group__company_id
+msgid "Main Company"
+msgstr "Hoofdbedrijf"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group__member_ids
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_vat_group.view_vat_group_form
+msgid "Members"
+msgstr "Leden"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group__name
+msgid "Name"
+msgstr "Naam"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model,name:pan_l10n_nl_vat_group.model_l10n_nl_vat_statement
+msgid "Netherlands Vat Statement"
+msgstr "Nederlandse btw-aangifte"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.constraint,message:pan_l10n_nl_vat_group.constraint_pan_l10n_nl_vat_group_member_dates
+msgid "The last day is before the first day."
+msgstr "De laatste dag ligt voor de eerste dag."
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,help:pan_l10n_nl_vat_group.field_l10n_nl_vat_statement__pan_vat_group_number
+#: model:ir.model.fields,help:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group__vat
+msgid ""
+"The number the group files its return with. Each company keeps its own VAT "
+"number, for customers abroad and the ICP declaration."
+msgstr ""
+"Het omzetbelastingnummer waarmee de eenheid aangifte doet. Elk bedrijf houdt"
+" zijn eigen btw-id, voor klanten in het buitenland en de opgaaf ICP."
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model,name:pan_l10n_nl_vat_group.model_pan_l10n_nl_vat_group
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_l10n_nl_vat_statement__pan_vat_group_id
+msgid "VAT Group"
+msgstr "Fiscale eenheid"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model,name:pan_l10n_nl_vat_group.model_pan_l10n_nl_vat_group_member
+msgid "VAT Group Member"
+msgstr "Lid van fiscale eenheid"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.actions.act_window,name:pan_l10n_nl_vat_group.action_vat_group
+#: model:ir.ui.menu,name:pan_l10n_nl_vat_group.menu_vat_group
+msgid "VAT Groups"
+msgstr "Fiscale eenheden"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group_member__vat
+msgid "VAT Number"
+msgstr "Btw-id"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_l10n_nl_vat_statement__pan_vat_group_number
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group__vat
+msgid "VAT Return Number"
+msgstr "Ob-nummer"
+
+#. module: pan_l10n_nl_vat_group
+#. odoo-python
+#: code:addons/pan_l10n_nl_vat_group/models/l10n_nl_vat_statement.py:0
+msgid "VAT between members of the VAT group: %s."
+msgstr "Btw tussen leden van de fiscale eenheid: %s."
+
+#. module: pan_l10n_nl_vat_group
+#. odoo-python
+#: code:addons/pan_l10n_nl_vat_group/models/fiscal_position.py:0
+msgid "VAT group"
+msgstr "Fiscale eenheid"
+
+#. module: pan_l10n_nl_vat_group
+#. odoo-python
+#: code:addons/pan_l10n_nl_vat_group/models/l10n_nl_vat_statement.py:0
+msgid "VAT group tax for a contact that was not in the group: %s."
+msgstr ""
+"Btw-code van de fiscale eenheid voor een relatie die niet in de eenheid zat:"
+" %s."
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_account_fiscal_position__pan_vat_group
+msgid "Within a VAT Group"
+msgstr "Binnen een fiscale eenheid"
+
+#. module: pan_l10n_nl_vat_group
+#. odoo-python
+#: code:addons/pan_l10n_nl_vat_group/models/fiscal_position.py:0
+msgid "Within the VAT group"
+msgstr "Binnen de fiscale eenheid"
+
+#. module: pan_l10n_nl_vat_group
+#: model:ir.model.fields,help:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group_member__vat
+msgid "You can use '/' to indicate that the customer has no Tax ID."
+msgstr "Gebruik '/' als de klant geen btw-nummer heeft."

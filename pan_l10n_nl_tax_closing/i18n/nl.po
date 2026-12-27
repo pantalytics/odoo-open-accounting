@@ -1,0 +1,100 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_l10n_nl_tax_closing
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 06:45+0000\n"
+"PO-Revision-Date: 2026-12-27 06:45+0000\n"
+"Last-Translator: \n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_l10n_nl_vat_statement__pan_closing_due
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_tax_closing.view_l10n_nl_vat_statement_form
+msgid "Amount Due"
+msgstr "Openstaand bedrag"
+
+#. module: pan_l10n_nl_tax_closing
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_tax_closing.view_l10n_nl_vat_statement_form
+msgid "Closing Entry"
+msgstr "Afsluitboeking"
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model,name:pan_l10n_nl_tax_closing.model_res_company
+msgid "Companies"
+msgstr "Bedrijven"
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_l10n_nl_vat_statement__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_pan_tax_closing__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_res_company__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_l10n_nl_vat_statement__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_pan_tax_closing__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_res_company__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model.fields,help:pan_l10n_nl_tax_closing.field_l10n_nl_vat_statement__pan_closing_due
+msgid "Negative is to reclaim."
+msgstr "Negatief is terug te vragen."
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model,name:pan_l10n_nl_tax_closing.model_l10n_nl_vat_statement
+msgid "Netherlands Vat Statement"
+msgstr "Nederlandse btw-aangifte"
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_l10n_nl_vat_statement__pan_closing_ids
+msgid "Pan Closing"
+msgstr "Afsluiting"
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_l10n_nl_vat_statement__pan_closing_posted
+msgid "Pan Closing Posted"
+msgstr "Afsluiting geboekt"
+
+#. module: pan_l10n_nl_tax_closing
+#. odoo-python
+#: code:addons/pan_l10n_nl_tax_closing/models/l10n_nl_vat_statement.py:0
+msgid "Post the return first."
+msgstr "Boek eerst de aangifte."
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model,name:pan_l10n_nl_tax_closing.model_pan_tax_closing
+msgid "Tax Closing"
+msgstr "Btw-afsluiting"
+
+#. module: pan_l10n_nl_tax_closing
+#. odoo-python
+#: code:addons/pan_l10n_nl_tax_closing/models/l10n_nl_vat_statement.py:0
+msgid ""
+"The VAT accounts say %(booked)s for the entries on this return, the return "
+"says %(total)s. As long as they differ there is no closing entry."
+msgstr ""
+"Op de btw-rekeningen staat %(booked)s voor de boekingen op deze aangifte, op"
+" de aangifte staat %(total)s. Zolang dat verschilt, komt er geen "
+"afsluitboeking."
+
+#. module: pan_l10n_nl_tax_closing
+#. odoo-python
+#: code:addons/pan_l10n_nl_tax_closing/models/l10n_nl_vat_statement.py:0
+msgid "There is a closing already: %s."
+msgstr "Er is al een afsluiting: %s."
+
+#. module: pan_l10n_nl_tax_closing
+#: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_pan_tax_closing__pan_nl_statement_id
+msgid "VAT Return"
+msgstr "Btw-aangifte"

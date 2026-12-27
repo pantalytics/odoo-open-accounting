@@ -121,6 +121,19 @@ class TestServiceOrGoods(TaxRulesCommon):
         bill.action_post()
         self.assertIn(bill.name, self._statement().pan_check_messages)
 
+    def test_import_with_another_customs_tax(self):
+        """The small businesses scheme (KOR) has one of its own, that is all cost"""
+        bill = self._without_product("Parts")
+        bill.action_post()
+        self.assertIn(bill.name, self._statement().pan_check_messages)
+        cost = self._ref("pan_btw_douane").copy({"name": "Customs VAT as cost"})
+        tax_items = cost.repartition_line_ids.filtered(
+            lambda line: line.repartition_type == "tax"
+        )
+        tax_items.write({"account_id": False, "tag_ids": [Command.clear()]})
+        self._book("in_invoice", self.vendor_nl, 21, cost)
+        self.assertNotIn(bill.name, self._statement().pan_check_messages or "")
+
     # Orders: only where Sales and Purchase are installed ------------------------
 
     def test_sale_order(self):

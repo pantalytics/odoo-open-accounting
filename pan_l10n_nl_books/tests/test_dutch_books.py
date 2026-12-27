@@ -224,6 +224,7 @@ class TestDutchBooks(DutchBooksCommon):
         self.assertEqual(told.l10n_nl_vat_statement_id, first)
         turnover = first.line_ids.filtered(lambda ln: ln.code == "1a").omzet
         self.assertEqual(turnover, 100.0)
+        self.company.tax_lock_date = False  # set by pan_l10n_nl_tax_closing, when there
         late = self._by_hand(date(2026, 3, 2), **grid)
 
         def following(quarter):
@@ -258,6 +259,7 @@ class TestDutchBooks(DutchBooksCommon):
         self.assertIsNone(fine.pan_confirm_post())
         self.assertEqual(fine.state, "posted")
         fine.reset()
+        self.company.tax_lock_date = False  # set by pan_l10n_nl_tax_closing, when there
         entry = self._by_hand(date(2026, 3, 1), **{"1a (BTW)": -300.0})
         fine.statement_update()
         fine.invalidate_recordset()
@@ -542,6 +544,36 @@ class TestDutchBooks(DutchBooksCommon):
             self.assertFalse(
                 self.env.ref(f"{name}.{menu}", raise_if_not_found=False), menu
             )
+
+    def test_a_late_one_stop_shop_sale(self):
+        """Is on the OSS return, so nothing is left out here"""
+        if not self.env.ref("l10n_eu_oss.tag_oss", raise_if_not_found=False):
+            self.skipTest("Needs l10n_eu_oss")
+        self.company._map_eu_taxes()
+        abroad = self.env["account.fiscal.position"].search(
+            [
+                ("company_id", "=", self.company.id),
+                ("country_id", "=", self.env.ref("base.de").id),
+                ("tax_ids.repartition_line_ids.tag_ids.name", "=", "OSS"),
+            ],
+            limit=1,
+        )
+        tax = abroad.map_tax(self.tax["btw_21"])
+        self.assertNotEqual(tax, self.tax["btw_21"])
+        self._book("out_invoice", self.customer_nl, 100, self.tax["btw_21"])
+        self._statement().post()
+        self.company.tax_lock_date = False  # set by pan_l10n_nl_tax_closing, when there
+        self._book("out_invoice", self.customer_de, 50, tax, date(2026, 3, 1))
+
+        second = self.env["l10n.nl.vat.statement"].create(
+            {"from_date": date(2026, 4, 1), "to_date": date(2026, 6, 30)}
+        )
+        second.statement_update()
+        self.assertNotIn("on no return", second.pan_check_messages or "")
+        home = self._book("out_invoice", self.customer_nl, 70, self.tax["btw_21"])
+        second.invalidate_recordset()
+        self.assertIn("1 entries", second.pan_check_messages)
+        self.assertIn(home.name, second.pan_check_messages)
 
     def test_left_out_of_every_return(self):
         """History from before the first return is reported elsewhere. What was posted
