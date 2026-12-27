@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="view_move_form" model="ir.ui.view">
+        <field name="name">account.move.form.oss</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='accounting_info_group']" position="inside">
+                <field name="pan_has_oss" invisible="1" />
+                <field name="pan_oss_date" invisible="not pan_has_oss or move_type == 'entry'" groups="account.group_account_readonly" readonly="state == 'cancel'" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="action_report_pan_oss_return" model="ir.actions.report">
+        <field name="name">OSS Return</field>
+        <field name="model">pan.oss.return</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pan_accounting_oss.report_pan_oss_return</field>
+        <field name="print_report_name">object.name</field>
+        <field name="binding_model_id" ref="model_pan_oss_return" />
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
+    </record>
+    <record id="action_report_pan_oss_return_xlsx" model="ir.actions.report">
+        <field name="name">OSS Return (XLSX)</field>
+        <field name="model">pan.oss.return</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">pan_accounting_oss.report_pan_oss_return_xlsx</field>
+        <field name="report_file">oss_return</field>
+        <field name="print_report_name">object.name</field>
+        <field name="binding_model_id" ref="model_pan_oss_return" />
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
+    </record>
+    <template id="report_pan_oss_return">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="company" t-value="o.company_id" />
+                    <t t-set="euros" t-value="{'widget': 'monetary', 'display_currency': o.euro_id}" />
+                    <div class="page">
+                        <h2><span t-field="o.name" /> <small t-if="o.state == 'draft'">(draft)</small></h2>
+                        <table class="table table-sm table-borderless w-75">
+                            <tr><td>VAT number</td><td><span t-field="o.company_id.vat" /></td></tr>
+                            <tr><td>Period</td><td><span t-field="o.date_from" /> - <span t-field="o.date_to" /></td></tr>
+                            <tr><td>Due date</td><td><span t-field="o.date_due" /></td></tr>
+                            <tr><td>Payment reference</td><td><span t-field="o.reference" /></td></tr>
+                            <tr class="fw-bold"><td>To pay</td><td><span t-field="o.amount_due" t-options="euros" /></td></tr>
+                        </table>
+                        <t t-foreach="o._pan_boxes()" t-as="part">
+                            <t t-if="part[2]">
+                                <h4 class="mt-4"><span t-out="part[0]" /> <span t-out="part[1]" /></h4>
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Country</th>
+                                            <th t-if="part[0] == '2d'">From</th>
+                                            <th>Rate</th>
+                                            <th class="text-end">VAT %</th>
+                                            <th class="text-end">Taxable amount</th>
+                                            <th class="text-end">VAT</th>
+                                        </tr>
+                                    </thead>
+                                    <tr t-foreach="part[2]" t-as="line">
+                                        <td><span t-field="line.country_id" /></td>
+                                        <td t-if="part[0] == '2d'"><span t-field="line.dispatch_country_id" /> <span t-field="line.dispatch_vat" /></td>
+                                        <td><span t-field="line.rate_type" /></td>
+                                        <td class="text-end"><span t-field="line.rate" /></td>
+                                        <td class="text-end"><span t-field="line.base" t-options="euros" /></td>
+                                        <td class="text-end"><span t-field="line.vat" t-options="euros" /></td>
+                                    </tr>
+                                </table>
+                            </t>
+                        </t>
+                        <t t-if="o.correction_ids">
+                            <h4 class="mt-4">3 Corrections</h4>
+                            <table class="table table-sm">
+                                <thead><tr><th>Quarter</th><th>Country</th><th class="text-end">VAT</th></tr></thead>
+                                <tr t-foreach="o.correction_ids" t-as="line">
+                                    <td><span t-field="line.quarter_name" /></td>
+                                    <td><span t-field="line.country_id" /></td>
+                                    <td class="text-end"><span t-field="line.vat" t-options="euros" /></td>
+                                </tr>
+                            </table>
+                        </t>
+                        <t t-if="o.country_ids">
+                            <h4 class="mt-4">4 Per country</h4>
+                            <table class="table table-sm">
+                                <thead><tr><th>Country</th><th class="text-end">Supplies</th><th class="text-end">Corrections</th><th class="text-end">Balance</th></tr></thead>
+                                <tr t-foreach="o.country_ids" t-as="line">
+                                    <td><span t-field="line.country_id" /></td>
+                                    <td class="text-end"><span t-field="line.supply_vat" t-options="euros" /></td>
+                                    <td class="text-end"><span t-field="line.correction_vat" t-options="euros" /></td>
+                                    <td class="text-end"><span t-field="line.balance" t-options="euros" /></td>
+                                </tr>
+                            </table>
+                        </t>
+                        <t t-if="o.rate_ids">
+                            <h4 class="mt-4">Exchange rates of the European Central Bank</h4>
+                            <table class="table table-sm">
+                                <thead><tr><th>Currency</th><th>Day</th><th class="text-end">Units for one euro</th></tr></thead>
+                                <tr t-foreach="o.rate_ids" t-as="line">
+                                    <td><span t-field="line.currency_id" /></td>
+                                    <td><span t-field="line.day" /></td>
+                                    <td class="text-end"><span t-field="line.rate" /></td>
+                                </tr>
+                            </table>
+                        </t>
+                        <t t-foreach="[o.problems, o.warnings]" t-as="text">
+                            <div t-if="text" class="mt-3">
+                                <strong t-if="text == o.problems">To solve first</strong>
+                                <strong t-else="">To check</strong>
+                                <div t-foreach="text.split('\n')" t-as="message" t-out="message" />
+                            </div>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
