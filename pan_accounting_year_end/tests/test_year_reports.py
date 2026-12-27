@@ -3,6 +3,8 @@
 
 import io
 
+from lxml import etree
+
 from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import tagged
@@ -519,3 +521,54 @@ class TestYearReports(YearEndCommon):
         self.assertEqual(report.date_from, self.day("2025-01-01"))
         for button in ("action_pdf", "action_xlsx", "action_view"):
             self.assertEqual(getattr(report, button)()["type"], "ir.actions.report")
+
+    def test_long_lists(self):
+        """200 rows on the screen and in the PDF, totals over all, Excel complete"""
+        from openpyxl import load_workbook
+
+        count, amounts = 230, range(1, 231)
+        for number in amounts:
+            self.entry(
+                "2025-03-01",
+                (self.receivable, number, {"partner_id": self.customer.id}),
+                (self.revenue, -number, {"name": f"Sale {number:04}"}),
+            )
+        report = self.report("all")
+        html = (
+            self.env["ir.actions.report"]
+            ._render_qweb_html("pan_accounting_year_end.report_year", report.ids)[0]
+            .decode()
+        )
+        page = etree.HTML(html)
+        for table in page.iterfind(".//table"):
+            self.assertLessEqual(len(table.findall("tbody/tr")), 210)
+        [block] = [
+            block
+            for sheet in report._pan_sheets()
+            if sheet["code"] == "receivable"
+            for block in sheet["blocks"][:1]
+        ]
+        shown = report._pan_shown_rows({"code": "receivable"}, block)
+        [more] = [row[1][0] for row in shown if row[0] == "more"]
+        self.assertIn(more, html)
+        every, some = (
+            sum(row[0] in ("line", "item") for row in rows)
+            for rows in (block["rows"], shown)
+        )
+        self.assertGreaterEqual(every, count)
+        self.assertEqual(more, f"and {every - some} more, see the Excel file")
+        totals = [row for row in shown if row[0] == "total"]
+        self.assertEqual(totals, [r for r in block["rows"] if r[0] == "total"])
+        self.assertIn(sum(amounts), totals[-1][1])
+        content = self.env["ir.actions.report"]._render(
+            "pan_accounting_year_end.xlsx", report.ids
+        )[0]
+        book = load_workbook(io.BytesIO(content))
+        cells = [
+            cell.value for sheet in book for row in sheet.iter_rows() for cell in row
+        ]
+        self.assertFalse([c for c in cells if "see the Excel" in str(c)])
+        found = {
+            cell.value for row in book["Open Receivables"].iter_rows() for cell in row
+        }
+        self.assertLessEqual(set(amounts), found)

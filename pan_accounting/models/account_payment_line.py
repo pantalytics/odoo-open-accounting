@@ -7,6 +7,8 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import format_amount, format_date
 
+from ..locking import wait_for
+
 ON_THE_WAY = ("draft", "open", "generated")
 
 
@@ -316,6 +318,18 @@ class AccountPaymentLine(models.Model):
         return super()._draft2open_payment_line_check() + self._pan_errors()
 
 
+class AccountPayment(models.Model):
+    _inherit = "account.payment"
+
+    def _pan_outstanding_items(self):
+        """What is on its way from the bank, or was"""
+        return self.move_id.line_ids.filtered(
+            lambda item: (
+                item.account_id == item.move_id.origin_payment_id.outstanding_account_id
+            )
+        )
+
+
 class AccountPaymentOrder(models.Model):
     _inherit = "account.payment.order"
 
@@ -329,6 +343,23 @@ class AccountPaymentOrder(models.Model):
                     changes += line._pan_bill_changed()
             order.bill_changes = "\n".join(changes)
 
+    def _pan_lock(self, *states):
+        """Nobody else is changing these orders or their invoices now: the second of two
+        at once is told to start again, and then sees what the first one did. And a button
+        on an old screen does nothing."""
+        wait_for(self)
+        wait_for(self.payment_line_ids.move_line_id.move_id)
+        labels = dict(self._fields["state"]._description_selection(self.env))
+        for order in self:
+            if order.state not in states:
+                raise UserError(
+                    self.env._(
+                        "Order %(order)s is in status %(state)s already. Reload the page.",
+                        order=order.name,
+                        state=labels[order.state],
+                    )
+                )
+
     def _pan_refuse(self, errors):
         if not errors:
             return
@@ -340,6 +371,7 @@ class AccountPaymentOrder(models.Model):
 
     def draft2open(self):
         """All that is wrong with the bills at once, and what to do about it"""
+        self._pan_lock("draft")
         for order in self:
             order._pan_refuse(
                 [
@@ -357,8 +389,7 @@ class AccountPaymentOrder(models.Model):
     def open2generated(self):
         """Last look before the file for the bank is made."""
         self.ensure_one()
-        if self.state in ("draft", "cancel"):  # somebody else was first
-            raise UserError(self.env._("%s is not confirmed.", self.display_name))
+        self._pan_lock("open")
         errors = []
         for ln in self.payment_line_ids:
             errors += ln._pan_errors()
@@ -366,6 +397,29 @@ class AccountPaymentOrder(models.Model):
                 errors.append(error)
         self._pan_refuse(errors)
         return super().open2generated()
+
+    def generated2uploaded(self):
+        self._pan_lock("generated")
+        return super().generated2uploaded()
+
+    def action_cancel(self):
+        """Also after the upload: the bank can refuse a file. Not when the bank paid, as
+        the bills would be open again."""
+        self._pan_lock("draft", "open", "generated", "uploaded")
+        for order in self:
+            items = order.payment_ids._pan_outstanding_items()
+            if items.matched_debit_ids or items.matched_credit_ids:
+                raise UserError(
+                    self.env._(
+                        "Order %s is matched with the bank statement. Undo that first.",
+                        order.name,
+                    )
+                )
+        return super().action_cancel()
+
+    def cancel2draft(self):
+        self._pan_lock("cancel")
+        return super().cancel2draft()
 
     def action_take_open_amounts(self):
         """The bills that changed go on the order as they are now. What somebody lowered

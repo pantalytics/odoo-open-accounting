@@ -37,6 +37,13 @@ class AccountMove(models.Model):
                 move.pan_deferral_entry_ids.filtered(lambda e: e.state != "cancel")
             )
 
+    def _pan_flow_fields(self):
+        return super()._pan_flow_fields() | {
+            "pan_deferral_origin_id",
+            "pan_deferral_entry_ids",
+            "pan_deferral_cutoff",
+        }
+
     def action_pan_deferral_entries(self):
         self.ensure_one()
         return {

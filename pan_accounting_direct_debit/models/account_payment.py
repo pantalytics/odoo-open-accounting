@@ -30,14 +30,6 @@ class AccountPayment(models.Model):
                 and not payment.pan_return_id
             )
 
-    def _pan_outstanding_items(self):
-        """What is on its way from the bank, or was"""
-        return self.move_id.line_ids.filtered(
-            lambda item: (
-                item.account_id == item.move_id.origin_payment_id.outstanding_account_id
-            )
-        )
-
     def _pan_customer_items(self):
         return self.move_id.line_ids.filtered(
             lambda item: item.account_id.account_type == "asset_receivable"

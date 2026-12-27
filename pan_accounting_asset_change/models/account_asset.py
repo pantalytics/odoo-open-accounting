@@ -10,6 +10,8 @@ from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import format_date
 
+from odoo.addons.pan_accounting.locking import wait_for
+
 from ..plan import Clock, Row, book, done, exact, fresh, move, split
 
 DAY = timedelta(days=1)
@@ -257,7 +259,7 @@ class AccountAsset(models.Model):
         are from that day on. `account`: the other side of a change in value."""
         self.ensure_one()
         self.check_access("write")
-        self._pan_family().lock_for_update()
+        wait_for(self._pan_family())
         self.invalidate_recordset()
         self._pan_check_open_day(day)
         change = self._pan_change(change_type, day, note, **values)

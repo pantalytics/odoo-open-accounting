@@ -241,3 +241,17 @@ class TestLockException(AccountTestInvoicingCommon):
         screen.fiscalyear_lock_date = False
         screen.execute()
         self.assertFalse(self.company.fiscalyear_lock_date)
+
+    def test_dates_of_another_company(self):
+        other = self.setup_other_company(name="Other")["company"]
+        other.sudo().fiscalyear_lock_date = date(2024, 3, 31)
+        Window = self.env["pan.lock.exception"].with_user(self.boss)
+        vals = {
+            "company_id": other.id,
+            "lock_date_field": "fiscalyear_lock_date",
+            "reason": "x",
+        }
+        with self.assertRaises(AccessError):
+            Window.create(vals)
+        with self.assertRaises(AccessError):
+            Window.onchange(vals, ["company_id"], {"company_lock_date": {}})

@@ -17,6 +17,10 @@ class PanTaxClosing(models.Model):
         ondelete="cascade",
     )
 
+    def _pan_flow_fields(self):
+        """With a return on it the closing does not look at its period any more"""
+        return super()._pan_flow_fields() | {"pan_nl_statement_id"}
+
     def _pan_by_return(self):
         return super()._pan_by_return() or bool(self.sudo().pan_nl_statement_id)
 

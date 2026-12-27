@@ -11,6 +11,8 @@ from odoo import Command, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import SQL, format_date
 
+from odoo.addons.pan_accounting.locking import wait_for
+
 _logger = logging.getLogger(__name__)
 
 MONTHS = {"month": 1, "quarter": 3, "year": 12}
@@ -26,7 +28,7 @@ DOMAIN = f"[('account_type', 'not in', {NOT_THESE}), ('currency_id', '=', False)
 class PanTransfer(models.Model):
     _name = "pan.transfer"
     _description = "Automatic Transfer"
-    _inherit = ["mail.thread"]
+    _inherit = ["pan.flow.fields", "mail.thread"]
     _order = "sequence, id"
     _check_company_auto = True
 
@@ -137,6 +139,9 @@ class PanTransfer(models.Model):
                     self.env._("Together the lines are more than 100%.")
                 )
 
+    def _pan_flow_fields(self):
+        return super()._pan_flow_fields() | {"move_ids"}
+
     def write(self, vals):
         fixed = {"account_ids", "line_ids", "company_id", "date_start", "frequency"}
         if fixed & set(vals) and any(t.state != "draft" for t in self):
@@ -183,6 +188,7 @@ class PanTransfer(models.Model):
         ]
 
     def action_start(self):
+        self.check_access("write")
         for transfer in self:
             if transfer.state != "draft":
                 raise UserError(
@@ -193,7 +199,7 @@ class PanTransfer(models.Model):
                     self.env._("Fill in the accounts, and where they go to.")
                 )
             transfer._check_lines()
-            transfer.state = "running"
+            transfer.sudo().state = "running"
         self._pan_check_others()
         return self._pan_run_and_tell()
 
@@ -269,7 +275,7 @@ class PanTransfer(models.Model):
     def action_draft(self):
         self.check_access("write")
         self.sudo().move_ids._pan_take_back()
-        self.state = "draft"
+        self.sudo().state = "draft"
 
     def action_view_moves(self):
         self.ensure_one()
@@ -381,15 +387,7 @@ class PanTransfer(models.Model):
         up to that day. So an entry that comes late still goes over, in its own period, or
         when that is locked in the first one that is open."""
         for transfer in self.filtered(lambda transfer: transfer.state == "running"):
-            transfer.lock_for_update(allow_referencing=True)
-            # A lock alone lets a transaction that began earlier go on without seeing what
-            # this one books. After a real update the database refuses it.
-            self.env.cr.execute(
-                SQL(
-                    "UPDATE pan_transfer SET write_date = write_date WHERE id = %s",
-                    transfer.id,
-                )
-            )
+            wait_for(transfer)
             if ends := transfer._pan_periods()[0]:
                 transfer._pan_make_entries(ends)
 

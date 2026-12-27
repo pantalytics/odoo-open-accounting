@@ -604,6 +604,62 @@ class TestTaxClosing(AccountTestInvoicingCommon):
         )
         self.assertFalse(self.Closing.with_user(stranger).search([]))
 
+    def test_period_that_is_not_over(self):
+        """The tax lock date never goes into the future"""
+        user = new_test_user(self.env, "early", "account.group_account_user")
+        self.book("out_invoice", "2026-07-05", 1000)
+        for period in (
+            ("2026-07-01", "2026-07-31"),
+            ("2026-07-01", "2026-07-10"),
+            ("2026-07-01", "2027-12-31"),
+        ):
+            with self.assertRaisesRegex(UserError, "can be closed after"):
+                self.Closing.with_user(user)._pan_close(self.company, *period)
+        self.env.invalidate_all()
+        self.assertFalse(self.company.tax_lock_date)
+        # The day before is fine: a company that stopped on the 9th
+        closing = self.Closing.with_user(user)._pan_close(
+            self.company, "2026-07-01", "2026-07-09"
+        )
+        self.assertEqual(closing.amount_total, 150)
+        self.assertEqual(self.company.tax_lock_date, date(2026, 7, 9))
+
+    def test_running_period_is_not_proposed(self):
+        self.close(("2026-04-01", "2026-06-30"))
+        with Form(self.Closing) as form:
+            self.assertEqual(form.date_from, date(2026, 7, 1))
+            self.assertFalse(form.date_to)
+            form.date_to = "2026-07-31"
+
+    def test_state_not_by_hand(self):
+        """Draft by a call from outside: it could be deleted, and the entry would stay"""
+        self.book("out_invoice", Q1[0], 1000)
+        user = new_test_user(self.env, "by_hand", "account.group_account_user")
+        closing = self.close().with_user(user)
+        for vals in (
+            {"state": "draft"},
+            {"move_ids": [Command.clear()]},
+            {"line_ids": [Command.clear()]},
+        ):
+            with self.assertRaisesRegex(UserError, "with the buttons only"):
+                closing.write(vals)
+        with self.assertRaisesRegex(UserError, "with the buttons only"):
+            closing.move_ids.pan_tax_closing_id = False
+        for Closing in (
+            self.Closing.with_user(user),
+            self.Closing.with_user(user).with_context(default_state="posted"),
+        ):
+            vals = {"date_from": Q1[0], "date_to": Q1[1]}
+            if "default_state" not in Closing.env.context:
+                vals["state"] = "posted"
+            with self.assertRaisesRegex(UserError, "with the buttons only"):
+                Closing.create(vals)
+        with self.assertRaises(UserError):
+            closing.unlink()
+        self.assertTrue(closing.move_ids)
+        closing.action_draft()
+        closing.unlink()
+
 
 @tagged("post_install", "-at_install")
 @freeze_time("2026-07-10")

@@ -1038,3 +1038,19 @@ class TestAssetChange(AssetCommon):
         self.company.hard_lock_date = date(2025, 3, 31)
         with self.refused("locked"):
             asset._pan_modify("pause", date(2025, 3, 15))
+
+    def test_window_about_another_company(self):
+        """The value of an asset is not for who has no access to its company"""
+        asset = self.running()
+        Modify = self.env["pan.asset.modify"].with_user(self.stranger)
+        vals = {"asset_id": asset.id, "date": date(2026, 1, 1)}
+        with self.assertRaises(AccessError):
+            Modify.create(vals)
+        with self.assertRaises(AccessError):
+            Modify.with_context(default_asset_id=asset.id).create(
+                {"date": vals["date"]}
+            )
+        with self.assertRaises(AccessError):
+            Modify.onchange(vals, ["asset_id"], {"book_value": {}, "asset_id": {}})
+        own = Modify.with_user(self.bookkeeper).create(vals)
+        self.assertEqual(own.book_value, 4800)

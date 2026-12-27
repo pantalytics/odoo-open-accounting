@@ -721,3 +721,23 @@ class TestLoan(AccountTestInvoicingCommon):
         loan = self.loan()
         with self.assertRaises(AccessError):
             self.env["pan.loan.compute"].with_user(user).create({"loan_id": loan.id})
+
+    def test_state_not_by_hand(self):
+        """Draft by a call from outside: it could be deleted, and the entries would stay"""
+        loan = self.loan(confirm=True)
+        user = new_test_user(self.env, "loan_hand", "account.group_account_user")
+        own = loan.with_user(user)
+        for vals in ({"state": "draft"}, {"move_ids": [Command.clear()]}):
+            with self.assertRaisesRegex(UserError, "with the buttons only"):
+                own.write(vals)
+        with self.assertRaisesRegex(UserError, "with the buttons only"):
+            own.move_ids[0].pan_loan_id = False
+        with self.assertRaisesRegex(UserError, "with the buttons only"):
+            own.copy({"state": "running"})
+        with self.assertRaises(UserError):
+            own.unlink()
+        self.assertTrue(loan.move_ids)
+        own.action_draft()
+        self.assertEqual(loan.state, "draft")
+        own.action_confirm()
+        self.assertTrue(loan.move_ids)

@@ -14,6 +14,9 @@ class AccountMove(models.Model):
         string="Currency Revaluation", readonly=True, copy=False
     )
 
+    def _pan_flow_fields(self):
+        return super()._pan_flow_fields() | {"pan_revaluation"}
+
     def _pan_revaluation_entries(self):
         """The entries at the closing rate, without those that take them back the day
         after"""

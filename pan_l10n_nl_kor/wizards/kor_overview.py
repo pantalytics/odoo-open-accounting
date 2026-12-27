@@ -6,6 +6,7 @@ from datetime import timedelta
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
+from odoo.exceptions import AccessError
 
 from .. import kor
 
@@ -24,8 +25,8 @@ class KorOverview(models.TransientModel):
     year = fields.Integer(
         required=True, default=lambda self: fields.Date.context_today(self).year
     )
-    start = fields.Date(related="company_id.pan_kor_start", string="First Day")
-    end = fields.Date(related="company_id.pan_kor_end", string="Last Day")
+    start = fields.Date(compute="_compute_turnover", string="First Day")
+    end = fields.Date(compute="_compute_turnover", string="Last Day")
     turnover = fields.Monetary(compute="_compute_turnover")
     last_turnover = fields.Monetary(
         string="Turnover Year Before", compute="_compute_turnover"
@@ -41,11 +42,21 @@ class KorOverview(models.TransientModel):
         for overview in self:
             overview.display_name = f"KOR {overview.year}"
 
+    def _pan_check_company(self):
+        """The turnover is counted with SQL, for all branches"""
+        if not self.env.su and self.company_id - self.env.user.company_ids:
+            raise AccessError(
+                self.env._("The overview is for who has access to the main company.")
+            )
+
     @api.depends("company_id", "year")
     def _compute_turnover(self):
+        self._pan_check_company()
         today = fields.Date.context_today(self)
         for overview in self:
             company = overview.company_id
+            overview.start = company.pan_kor_start
+            overview.end = company.pan_kor_end
             year = overview.year if 2020 <= overview.year <= 2100 else today.year
             day = (
                 today
@@ -67,6 +78,7 @@ class KorOverview(models.TransientModel):
             overview.messages = "\n".join(company._pan_kor_messages(day)) or False
 
     def _pan_year(self):
+        self._pan_check_company()
         return self.company_id._pan_kor_year(
             fields.Date.context_today(self).replace(year=self.year, month=12, day=31)
         )

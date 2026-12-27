@@ -7,6 +7,8 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import format_date
 
+from odoo.addons.pan_accounting.locking import wait_for
+
 
 class PanAssetChange(models.Model):
     _name = "pan.asset.change"
@@ -76,7 +78,7 @@ class PanAssetChange(models.Model):
         for change in self:
             asset = change.asset_id
             asset.check_access("write")
-            asset._pan_family().lock_for_update()
+            wait_for(asset._pan_family())
             change.invalidate_recordset()
             if change.state == "undone":
                 continue

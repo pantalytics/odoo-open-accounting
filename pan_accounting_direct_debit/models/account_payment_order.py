@@ -8,7 +8,7 @@ from lxml import etree
 
 from odoo import fields, models
 from odoo.exceptions import UserError
-from odoo.tools import SQL, frozendict
+from odoo.tools import frozendict
 
 from .account_payment_method_line import bank_day
 
@@ -30,33 +30,6 @@ class AccountPaymentOrder(models.Model):
         return self.filtered(
             lambda order: order.payment_method_id.code == "sepa_direct_debit"
         )
-
-    def _pan_lock(self, *states):
-        """Nobody else is changing these orders or their invoices now: the second of two
-        at once is told to start again, and then sees what the first one did. And a button
-        on an old screen does nothing."""
-        self.flush_recordset()
-        items = self.payment_line_ids.move_line_id
-        for records in (self, items.move_id.sorted("id")):
-            if records:
-                self.env.cr.execute(
-                    SQL(
-                        "UPDATE %s SET write_date = write_date WHERE id IN %s",
-                        SQL.identifier(records._table),
-                        tuple(records.ids),
-                    )
-                )
-        self.invalidate_recordset(["state"])
-        labels = dict(self._fields["state"]._description_selection(self.env))
-        for order in self:
-            if order.state not in states:
-                raise UserError(
-                    self.env._(
-                        "Order %(order)s is in status %(state)s already. Reload the page.",
-                        order=order.name,
-                        state=labels[order.state],
-                    )
-                )
 
     def _pan_raise(self, errors):
         if errors := dict.fromkeys(errors):
@@ -217,14 +190,6 @@ class AccountPaymentOrder(models.Model):
                     self.env._(
                         "The bank returned collections of order %s. Cancel those returns "
                         "first.",
-                        order.name,
-                    )
-                )
-            items = order.payment_ids._pan_outstanding_items()
-            if items.matched_debit_ids or items.matched_credit_ids:
-                raise UserError(
-                    self.env._(
-                        "Order %s is matched with the bank statement. Undo that first.",
                         order.name,
                     )
                 )

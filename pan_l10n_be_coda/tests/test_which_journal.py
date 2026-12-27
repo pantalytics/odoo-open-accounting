@@ -3,6 +3,8 @@
 
 """CODA in the table of pan_accounting: the same answers as for CAMT and OFX"""
 
+from decimal import Decimal
+
 from odoo.tests import tagged
 
 from odoo.addons.pan_accounting.tests.test_which_journal import (
@@ -86,6 +88,19 @@ class TestWhichJournalCoda(AccountField, MixedFiles, WhichJournalCommon):
         self.check(data, None, MORE)
         self.check(data, self.other, "found for the file")
         self.check(one(STRANGER) + one(STRANGER, ident="X"), self.right, NOT_HERE)
+
+    def test_the_chosen_journal_and_the_other_accounts(self):
+        """Each on its own journal, and the chosen one is first for its number"""
+        twin = self.journal("Twin", self.company, FIRST)
+        three = (3, sum(map(Decimal, AMOUNTS)))
+        data = one(FIRST) + one(SECOND, ident="X")
+        for card in (twin, self.right):
+            with self.subTest(card=card.name), self.cr.savepoint() as savepoint:
+                self.load(data, card)
+                self.assertEqual(
+                    self.books()[0], {card.id: three, self.other.id: three}
+                )
+                savepoint.rollback()
 
     def test_nothing_is_skipped_and_booked_too(self):
         """The notice said skipped, and it was in the books of the other company"""

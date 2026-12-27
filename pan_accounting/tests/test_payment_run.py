@@ -273,3 +273,27 @@ class TestPaymentRun(AccountTestInvoicingCommon):
         self.assertEqual(bill.amount_residual, 100)
         _order, _xml, paid = self.run_order(bill)
         self.assertEqual(list(paid.values()), [100.0])
+
+    def test_old_screens(self):
+        """A button on a screen that is old does nothing: no second file"""
+        order, _xml, _paid = self.run_order(self.book(self.vendors[1], 100))
+        file = order.payment_file_id
+        for step in ("draft2open", "open2generated", "cancel2draft"):
+            with self.assertRaisesRegex(UserError, "in status .* already"):
+                getattr(order, step)()
+        order.generated2uploaded()
+        entries = order.payment_ids.move_id
+        for step in ("open2generated", "generated2uploaded", "cancel2draft"):
+            with self.assertRaisesRegex(UserError, "in status .* already"):
+                getattr(order, step)()
+        self.assertEqual(order.state, "uploaded")
+        self.assertEqual(order.payment_file_id, file)
+        self.assertEqual(order.payment_ids.move_id, entries)
+        # The bank refused the file: that way back stays
+        order.action_cancel()
+        with self.assertRaisesRegex(UserError, "in status .* already"):
+            order.action_cancel()
+        order.cancel2draft()
+        order.draft2open()
+        order.open2generated()
+        self.assertEqual(order.state, "generated")

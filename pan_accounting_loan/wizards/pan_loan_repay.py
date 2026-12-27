@@ -51,7 +51,7 @@ class PanLoanRepay(models.TransientModel):
                     ", ".join(format_date(self.env, line.date) for line in fixed),
                 )
             )
-        booked.with_context(pan_loan_undo=True).move_id = False
+        booked.sudo().with_context(pan_loan_undo=True).move_id = False
         moves.with_context(pan_loan_undo=True)._pan_take_back()
 
     def action_repay(self):

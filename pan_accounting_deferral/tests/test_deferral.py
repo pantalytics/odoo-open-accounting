@@ -4,6 +4,7 @@
 """What the journal items say at every month end, against sums made here by hand."""
 
 from datetime import date
+from unittest.mock import patch
 
 from freezegun import freeze_time
 
@@ -12,7 +13,9 @@ from odoo.exceptions import RedirectWarning, UserError, ValidationError
 from odoo.tests import Form, new_test_user, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+from odoo.addons.pan_accounting.locking import wait_for
 from odoo.addons.pan_accounting_deferral import hooks
+from odoo.addons.pan_accounting_deferral.wizards import pan_deferral_cutoff
 
 
 @tagged("post_install", "-at_install")
@@ -849,3 +852,31 @@ class TestDeferral(AccountTestInvoicingCommon):
 
     def rows(self, bill):
         return self.env["pan.deferral.line"].search([("origin_move_id", "=", bill.id)])
+
+    def test_two_cutoffs_at_once(self):
+        """The other one generates it while this one waits"""
+        self.company.pan_deferral_generate = "manual"
+        self.book(lines=[self.YEAR])
+        waited = []
+
+        def other_was_first(companies):
+            waited.append(companies)
+            if len(waited) == 1:
+                self.cutoff("2025-01-31")
+            wait_for(companies)
+
+        with (
+            patch.object(pan_deferral_cutoff, "wait_for", other_was_first),
+            self.assertRaisesRegex(UserError, "of this month already"),
+        ):
+            self.cutoff("2025-01-31")
+        self.assertEqual(waited, [self.company, self.company])
+        self.assertEqual(self.balance(self.prepaid, "2025-01-31"), 1100)
+        self.assertEqual(self.balance(self.prepaid, "2025-02-01"), 0)
+
+    def test_origin_not_by_hand(self):
+        bill = self.book(lines=[self.YEAR])
+        user = new_test_user(self.env, "deferral_hand", "account.group_account_user")
+        entry = bill.pan_deferral_entry_ids[0].with_user(user)
+        with self.assertRaisesRegex(UserError, "with the buttons only"):
+            entry.pan_deferral_origin_id = False

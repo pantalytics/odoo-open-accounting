@@ -28,7 +28,7 @@ SET_AT_START = (*ACCOUNTS, "company_id", "journal_id", "amount", "date", "entrie
 class PanLoan(models.Model):
     _name = "pan.loan"
     _description = "Loan"
-    _inherit = ["mail.thread", "mail.activity.mixin"]
+    _inherit = ["pan.flow.fields", "mail.thread", "mail.activity.mixin"]
     _order = "date desc, id desc"
     _check_company_auto = True
 
@@ -200,6 +200,9 @@ class PanLoan(models.Model):
 
     # --- What may change, and when -------------------------------------------------
 
+    def _pan_flow_fields(self):
+        return super()._pan_flow_fields() | {"move_ids", "plan"}
+
     def write(self, vals):
         fixed = [name for name in SET_AT_START if name in vals]
         for loan in self.filtered(lambda loan: loan.state != "draft"):
@@ -244,6 +247,7 @@ class PanLoan(models.Model):
     # --- Buttons ---------------------------------------------------------------------
 
     def action_confirm(self):
+        self.check_access("write")
         for loan in self:
             if loan.state != "draft":
                 raise UserError(
@@ -267,7 +271,7 @@ class PanLoan(models.Model):
                         day=format_date(self.env, first_open),
                     )
                 )
-            loan.state = "running"
+            loan.sudo().state = "running"
             loan._pan_set_up_short_term_account()
         self._pan_sync()
 
@@ -275,11 +279,11 @@ class PanLoan(models.Model):
         for loan in self:
             loan._pan_check_draft()
         self._pan_undo()
-        self.state = "draft"
+        self.sudo().state = "draft"
 
     def action_cancel(self):
         self._pan_undo()
-        self.state = "cancel"
+        self.sudo().state = "cancel"
 
     def action_make_missing(self):
         self.check_access("write")
@@ -370,7 +374,7 @@ class PanLoan(models.Model):
     def _pan_undo(self):
         self.check_access("write")
         moves = self.sudo().move_ids
-        self.with_context(pan_loan_undo=True).line_ids.move_id = False
+        self.sudo().with_context(pan_loan_undo=True).line_ids.move_id = False
         self.sudo().plan = False
         moves.with_context(pan_loan_undo=True)._pan_take_back()
 
@@ -584,7 +588,7 @@ class PanLoan(models.Model):
             )
             state = "closed" if all(line.is_booked for line in lines) else "running"
             if loan.state != state:
-                loan.state = state
+                loan.sudo().state = state
 
     def _pan_match(self):
         """The principal that became short against the principal that was due: what stays

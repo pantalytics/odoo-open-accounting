@@ -1994,3 +1994,9 @@ msgstr "Controles tonen"
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__waits_for
 msgid "Waiting for"
 msgstr "Wacht op"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/wizards/pan_year_report.py:0
+msgid "and %s more, see the Excel file"
+msgstr "en nog %s, zie het Excel-bestand"

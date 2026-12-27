@@ -8,6 +8,8 @@ from odoo.exceptions import UserError
 class PanCollectionReturn(models.TransientModel):
     _name = "pan.collection.return"
     _description = "Collection Returned by the Bank"
+    _inherit = ["pan.own.source"]
+    _pan_source = "payment_id"
 
     payment_id = fields.Many2one("account.payment", required=True, readonly=True)
     company_id = fields.Many2one(related="payment_id.company_id")
