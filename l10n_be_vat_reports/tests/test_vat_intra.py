@@ -8,6 +8,9 @@ from .common import TestVatReportsCommon
 
 
 class TestVatIntra(TestVatReportsCommon):
+    # the listing is for customers in the other member states
+    partner_vat = "NL123456782B90"
+
     def _get_tax(self):
         return self.env.ref(f"account.{self.env.company.id}_attn_VAT-OUT-00-EU-S")
 

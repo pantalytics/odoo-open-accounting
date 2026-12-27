@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- STAND-IN, for the tests only. Not the schema of the FPS Finance: see README.md. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.minfin.fgov.be/InputCommon" targetNamespace="http://www.minfin.fgov.be/InputCommon" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<xs:simpleType name="Text">
+		<xs:restriction base="xs:string">
+			<xs:pattern value="[\s\S]*\S[\s\S]*"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<!-- "exprimé en EUR à l'eurocent près" -->
+	<xs:simpleType name="SignedAmount_Type">
+		<xs:restriction base="xs:decimal">
+			<xs:pattern value="-?\d+\.\d{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="UnlimitedSignedAmount_Type">
+		<xs:restriction base="SignedAmount_Type"/>
+	</xs:simpleType>
+	<!-- "année au format YYYY" -->
+	<xs:simpleType name="Year_Type">
+		<xs:restriction base="xs:integer">
+			<xs:pattern value="\d{4}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="Month_Type">
+		<xs:restriction base="xs:integer">
+			<xs:minInclusive value="1"/>
+			<xs:maxInclusive value="12"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="Quarter_Type">
+		<xs:restriction base="xs:integer">
+			<xs:minInclusive value="1"/>
+			<xs:maxInclusive value="4"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<!-- "YES" or "NO" -->
+	<xs:simpleType name="YesNo_Type">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="YES"/>
+			<xs:enumeration value="NO"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<!-- the pattern that the OCA module gives for Intervat -->
+	<xs:simpleType name="BEVATNumber">
+		<xs:restriction base="xs:string">
+			<xs:pattern value="[0-1][0-9]{9}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<!-- the longest number of a member state has 12 characters after the state -->
+	<xs:simpleType name="EUVATNumber">
+		<xs:restriction base="xs:string">
+			<xs:pattern value="[0-9A-Z+*]{2,12}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="DeclarantReference_Type">
+		<xs:restriction base="Text"/>
+	</xs:simpleType>
+	<xs:simpleType name="RepresentativeReference_Type">
+		<xs:restriction base="Text"/>
+	</xs:simpleType>
+	<xs:simpleType name="IntervatDeclarationReference_Type">
+		<xs:restriction base="Text"/>
+	</xs:simpleType>
+	<xs:simpleType name="Comment_Type">
+		<xs:restriction base="Text"/>
+	</xs:simpleType>
+	<!-- the elements and the order that the OCA module writes -->
+	<xs:complexType name="Declarant_Type">
+		<xs:sequence>
+			<xs:element name="VATNumber" type="BEVATNumber"/>
+			<xs:element name="Name" type="Text"/>
+			<xs:element name="Street" type="Text"/>
+			<xs:element name="PostCode" type="Text"/>
+			<xs:element name="City" type="Text"/>
+			<xs:element name="CountryCode">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:pattern value="[A-Z]{2}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="EmailAddress">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:pattern value="[^@\s]+@[^@\s]+"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Phone">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:pattern value="\+?[0-9]+"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- never written by this module -->
+	<xs:complexType name="Representative_Type"/>
+	<xs:complexType name="FileAttachment_Type"/>
+	<xs:complexType name="Justification_Type"/>
+</xs:schema>

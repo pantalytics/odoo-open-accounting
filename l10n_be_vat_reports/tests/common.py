@@ -9,6 +9,8 @@ from odoo.addons.base.tests.common import BaseCommon
 
 
 class TestVatReportsCommon(BaseCommon):
+    partner_vat = "BE0477472701"
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -18,11 +20,11 @@ class TestVatReportsCommon(BaseCommon):
 
     def _create_test_data(self, invoice_tax):
         company = self.env.company
-        company.partner_id.write({"vat": "PT999999990"})
+        company.partner_id.write({"vat": "BE0246697724"})
         self.partner = self.env["res.partner"].create(
             {
                 "name": "dummy customer",
-                "vat": "BE0477472701",
+                "vat": self.partner_vat,
             }
         )
         invoice = self._create_test_invoice(invoice_tax)
