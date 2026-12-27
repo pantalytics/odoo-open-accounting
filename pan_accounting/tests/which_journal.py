@@ -149,8 +149,8 @@ class WhichJournalCommon(AccountTestInvoicingCommon):
 
     def check(self, data, card, expected, times=1, halfway=False, **options):
         """Expected: the journal, or the words of the refusal. After a refusal the books
-        are looked at before anything is rolled back. Halfway: the first file of a zip
-        was good, and is undone with the request."""
+        are looked at before anything is rolled back. Halfway: the refusal comes after
+        something was written, and that is undone with the request."""
         before = self.books()
         savepoint = self.env.cr.savepoint()
         told, refusal = [], None
@@ -294,10 +294,26 @@ class AccountField:
             company_id=branch.id,
             company_ids=[Command.set((branch + self.company).ids)],
         )
+        only = new_test_user(
+            self.env,
+            login="pan_only_branch",
+            groups="base.group_user,account.group_account_user",
+            company_id=branch.id,
+            company_ids=[Command.set(branch.ids)],
+        )
         own = self.journal("Own", branch, "BE43000000000101")
         here = {"user": user, "company": branch}
         self.check(self.make(FIRST), None, self.right, **here)
         self.check(self.make("BE43000000000101"), None, own, **here)
+        # Without access to the parent itself: Odoo lets nobody book there
+        nobody = {"user": only, "company": branch}
+        self.check(self.make(FIRST), None, "'create' access", halfway=True, **nobody)
+        self.check(
+            self.make(FIRST), self.right, "'create' access", halfway=True, **nobody
+        )
+        self.check(self.make("BE43000000000101"), None, own, **nobody)
+        self.check(self.make("7034"), self.right, NOT_HERE, **nobody)
+        self.check(self.make(None, currency="USD"), self.right, CURRENCY, **nobody)
         parent = {"user": user, "company": self.company}
         self.check(self.make("BE43000000000101"), None, NOT_HERE, **parent)
         self.check(self.make("BE43000000000101"), own, own, **parent)

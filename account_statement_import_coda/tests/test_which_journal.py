@@ -8,15 +8,16 @@ import base64
 import re
 
 from odoo.exceptions import UserError
-from odoo.tests.common import TransactionCase, tagged
+from odoo.tests.common import TransactionCase
 from odoo.tools.misc import file_open
 
 NUMBER, OTHER = b"BE46737018594236", "BE68539007547034"
 TRANSACTIONS, MOVED = 7, 1715.11
 
 
-@tagged("post_install", "-at_install")
 class TestWhichJournal(TransactionCase):
+    # At install, so without what another module makes of it: pan_l10n_be_coda has its
+    # own tests, and refuses this sample because its balances do not add up
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -132,12 +133,13 @@ class TestWhichJournal(TransactionCase):
         self.check(self.sample, None, "Right, Twin")
         self.check(self.sample, self.right, self.right)
         self.check(self.sample, twin, twin)
-        twin.currency_id = self.usd
+        twin.active = False
+        there = self.journal("Dollars", self.company, NUMBER.decode(), self.usd)
         self.check(self.sample, None, self.right)
         dollars = self.make(NUMBER.decode(), b"USD")
         self.assertNotEqual(dollars, self.sample)
-        self.check(dollars, None, twin)
-        self.check(self.sample, twin, "is that of: Right")
+        self.check(dollars, None, there)
+        self.check(self.sample, there, "is that of: Right")
 
     def test_another_company_and_currency(self):
         there = self.journal("There", self.other_company, NUMBER.decode())
@@ -147,7 +149,8 @@ class TestWhichJournal(TransactionCase):
         self.check(self.sample, None, "There is no bank journal with")
         self.check(self.sample, self.right, "There is no bank journal with")
         self.check(self.make(""), self.right, "no bank account number")
-        there.currency_id = self.usd
+        there.active = False
+        there = self.journal("Dollars", self.other_company, NUMBER.decode(), self.usd)
         self.check(self.sample, there, "not the currency of the journal")
         self.check(self.make(""), there, "not the currency of the journal")
 
