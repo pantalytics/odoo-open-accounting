@@ -82,6 +82,8 @@ The rows BE1 to BE15, of the Belgian return, are in [BELGIUM.md](BELGIUM.md).
 | F50 | bookkeeper | imports a QIF file without starting from an account, or a broken one | refused with the reason, nothing booked | unit TestQif |
 | F51 | bookkeeper | opens Possible Duplicates and deletes one | the pairs only; Odoo's rules hold, a paid invoice is open again | unit TestBankChecks, by hand on the screen, 27-12-2026 |
 | F52 | bookkeeper | misses a statement | the next one says how much is missing | unit TestBankChecks, by hand on the screen, 27-12-2026 |
+| F53 | bookkeeper | a picture, a PDF or another file that is no statement | refused, with the formats to download | unit TestOddFiles |
+| F54 | bookkeeper | a date format as DD-MM-JJJJ or DD-MM-AAAA | read | unit TestOddFiles |
 
 ## Reconciling
 
@@ -119,6 +121,10 @@ The rows BE1 to BE15, of the Belgian return, are in [BELGIUM.md](BELGIUM.md).
 | R30 | bookkeeper of another company | looks for our statements | sees none | unit TestBankByHand |
 | R31 | bookkeeper, or an API call | Reconcile on a line with nothing to match, or on one that is done | refused; nothing booked twice | unit TestBookOnAccount |
 | R32 | API call | books a bank line on an account | booked, also in another currency; refused when reconciled, or for an account of another company or the suspense account | unit TestBookOnAccount |
+| R33 | bookkeeper | a payment that names no bill, and one open item of that contact has exactly the amount | proposed on the screen, never booked in the background | unit TestSameAmount |
+| R34 | bookkeeper | the same, with two such bills or none | marked On Account; Reconcile asks whose account, and says how many items are open | unit TestSameAmount |
+| R35 | hasty bookkeeper | changes the contact of the bank line, and clicks Reconcile | the bill of the old contact is not paid; the question names who is booked | unit TestSameAmount |
+| R36 | two people | look at a row, and another payment settles the proposed bill | the proposal goes | unit TestSameAmount |
 
 ## Paying and reminding
 
@@ -636,3 +642,6 @@ IST: `pan_accounting_intrastat`. NIS: the CBS, `pan_l10n_nl_intrastat`.
 | U6 | administrator | upgrade of a Dutch company with entries, changed taxes, a branch and foreign companies | what somebody changed, entries and returns stay; an activity names what was left | unit TestTaxesOfBefore |
 | U7 | administrator | installs or upgrades, looks at the home screen | Accounting has our icon of now, also where an older one of ours was; one they chose or uploaded stays; Odoo's own is back after uninstalling | unit test_menu_icon |
 | U8 | administrator | upgrades with a part payment and a changed bill on an order, and with old reminders | nothing changes; the order asks about the two lines | by hand, 27-12-2026 |
+| U9 | administrator | upgrades a year of books with open work of every kind, from 19.0 and from the open pull request, twice | no entry, balance, return, lock date or setting changes; the second time changes nothing; the open work goes on | by script with SQL before and after, 27-12-2026 |
+| U10 | somebody with API access | gives a new invoice or entry the link of a loan, a transfer, a deferral or a closing | refused; the button never takes back an invoice, or an entry of another company | unit TestFlowFields |
+| U11 | the night jobs | find a record that somebody has open | the rest goes on; that one a few minutes later | unit TestLocking |

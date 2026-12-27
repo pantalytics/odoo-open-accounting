@@ -19,8 +19,10 @@ class AccountMove(models.Model):
 
     @api.depends("invoice_line_ids.asset_profile_id")
     def _compute_pan_has_asset_profile(self):
+        """What is saved: another column while somebody types takes the cursor away"""
         for move in self:
-            move.pan_has_asset_profile = bool(move.invoice_line_ids.asset_profile_id)
+            lines = move._origin.invoice_line_ids
+            move.pan_has_asset_profile = bool(lines.asset_profile_id)
 
     def _pan_flow_fields(self):
         """What says which record made this entry: see pan.flow.fields"""

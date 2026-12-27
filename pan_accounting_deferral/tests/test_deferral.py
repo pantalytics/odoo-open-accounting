@@ -81,6 +81,15 @@ class TestDeferral(AccountTestInvoicingCommon):
         )
         self.assertTrue(dated.pan_has_dates)
 
+    def test_the_cursor_stays(self):
+        """Other columns while somebody types put the end date in the description"""
+        bill = self.book(lines=[(100, False, False, {})], post=False)
+        with Form(bill) as form:
+            with form.invoice_line_ids.edit(0) as line:
+                line.start_date = line.end_date = "2025-01-01"
+            self.assertFalse(form.pan_has_dates)
+        self.assertTrue(bill.pan_has_dates)
+
     def book(
         self, move_type="in_invoice", day="2025-01-10", lines=(), post=True, **vals
     ):

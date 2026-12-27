@@ -19,9 +19,10 @@ class PanBookOnAccount(models.TransientModel):
     def _compute_question(self):
         for wizard in self:
             line = wizard.line_id
-            count = len(line._pan_open_items())
+            contact = line._pan_on_account_of() or line.partner_id
+            count = len(line._pan_open_items(contact))
             values = {
-                "contact": line.partner_id.commercial_partner_id.display_name,
+                "contact": contact.commercial_partner_id.display_name,
                 "count": count,
             }
             wizard.question = (

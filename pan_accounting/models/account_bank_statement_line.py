@@ -3,10 +3,11 @@
 
 import logging
 from collections import defaultdict
+from copy import deepcopy
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import SQL, float_compare, split_every
+from odoo.tools import SQL, float_compare, float_round, split_every
 
 from ..locking import CONFLICT, take_free, try_again
 from .bank_text import (
@@ -471,15 +472,75 @@ class AccountBankStatementLine(models.Model):
             self.reconcile_data_info = self._default_reconcile_data()
         return super()._onchange_manual_model_id()
 
+    @api.onchange("manual_reference", "manual_delete")
+    def _onchange_manual_reconcile_reference(self):
+        """A click on a row only shows it. Taking a row off is a choice."""
+        before = deepcopy(self.reconcile_data_info)
+        only_looks = before.get("pan_untouched") and not self.manual_delete
+        result = super()._onchange_manual_reconcile_reference()
+        if only_looks:
+            self._pan_still_untouched(before)
+        return result
+
+    @api.onchange(
+        "manual_account_id",
+        "manual_partner_id",
+        "manual_name",
+        "manual_amount",
+        "analytic_distribution",
+        "manual_amount_in_currency",
+    )
+    def _onchange_manual_reconcile_vals(self):
+        """Another contact on a line for which nobody chose anything: what is proposed is
+        of that contact, not of the old one."""
+        before = deepcopy(self.reconcile_data_info)
+        contact = self.partner_id
+        result = super()._onchange_manual_reconcile_vals()
+        if not before.get("pan_untouched"):
+            return result
+        if self.partner_id != contact:
+            self._pan_propose(True)
+            name = self.partner_id.display_name
+            data = [
+                {**row, "partner_id": [self.partner_id.id, name]}
+                if row["kind"] == "liquidity"
+                else row
+                for row in self.reconcile_data_info["data"]
+            ]
+            self.reconcile_data_info = {**self.reconcile_data_info, "data": data}
+            self.can_reconcile = self.reconcile_data_info["can_reconcile"]
+        elif self._pan_choices(before) == self._pan_choices(self.reconcile_data_info):
+            self._pan_still_untouched(before)
+        return result
+
+    @api.model
+    def _pan_choices(self, info):
+        """What a person can fill in on the rows"""
+        return [
+            (
+                row["reference"],
+                row["account_id"][0],
+                (row.get("partner_id") or [False])[0],
+                row["name"],
+                float_round(row["amount"], precision_digits=6),
+                row.get("analytic_distribution") or {},
+            )
+            for row in info["data"]
+        ]
+
+    def _pan_still_untouched(self, info):
+        self.reconcile_data_info = {**info, "manual_reference": self.manual_reference}
+        self.can_reconcile = info["can_reconcile"]
+
     def _pan_amount(self):
         return self.amount_currency if self.foreign_currency_id else self.amount
 
-    def _pan_open_items(self):
+    def _pan_open_items(self, contact=None):
         """What this money can be for: what is open of the contact, on the same side"""
         self.ensure_one()
         Item = self.env["account.move.line"]
         line = self._origin or self
-        contact = self.partner_id.commercial_partner_id
+        contact = (contact or self.partner_id).commercial_partner_id
         if not contact or not self.amount:
             return Item
         waiting = self.env["account.journal"].search(
@@ -525,6 +586,14 @@ class AccountBankStatementLine(models.Model):
     def _pan_left_open(self):
         """The open items of the contact, when Reconcile would book all of the money on
         its account. With an invoice, a write-off or a model it is a choice."""
+        contact = self._pan_on_account_of()
+        if not contact:
+            return self.env["account.move.line"]
+        return self._pan_open_items(contact)
+
+    def _pan_on_account_of(self):
+        """The contact on the row that is booked, that can be another one than on the
+        bank line"""
         self.ensure_one()
         rows = [
             row
@@ -537,8 +606,9 @@ class AccountBankStatementLine(models.Model):
             or not rows[0].get("pan_on_account")
             or rows[0].get("reconcile_model_id")
         ):
-            return self.env["account.move.line"]
-        return self._pan_open_items()
+            return self.env["res.partner"]
+        contact = (rows[0].get("partner_id") or [False])[0]
+        return self.env["res.partner"].browse(contact or [])
 
     def action_to_check(self):
         """This books the line as well. Not on account by itself: it is to be checked."""

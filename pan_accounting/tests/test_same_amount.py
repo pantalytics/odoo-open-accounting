@@ -8,7 +8,7 @@ from ast import literal_eval
 from lxml import etree
 
 from odoo import Command, fields
-from odoo.tests import new_test_user, tagged
+from odoo.tests import Form, new_test_user, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
@@ -220,6 +220,98 @@ class TestSameAmount(AccountTestInvoicingCommon):
         line.action_to_check()
         self.assertFalse(line.is_reconciled)
         self.assertFalse(line.move_id.checked)
+
+    def on_screen(self, line):
+        """A click on a row fills in a field that a test may not write while it hides"""
+        name = "account_reconcile_oca.bank_statement_line_form_reconcile_view"
+        self.env["ir.ui.view"].create(
+            {
+                "name": "clicks",
+                "model": line._name,
+                "inherit_id": self.env.ref(name).id,
+                "arch": """<field name="manual_reference" position="attributes">
+                    <attribute name="invisible">0</attribute></field>""",
+            }
+        )
+        return Form(
+            line, "account_reconcile_oca.bank_statement_line_form_reconcile_view"
+        )
+
+    def bank_row(self, line):
+        rows = line.reconcile_data_info["data"]
+        return next(row["reference"] for row in rows if row["kind"] == "liquidity")
+
+    def test_another_contact(self):
+        """The bank named the wrong one: its bill is not paid with this money"""
+        wrong = self.bill(200.0)
+        right = self.bill(200.0, partner_id=self.partner_b.id)
+        line = self.line(-200.0)
+        self.assertEqual(self.proposed(line).move_id, wrong)
+        with self.on_screen(line) as form:
+            form.manual_reference = self.bank_row(line)
+            form.manual_partner_id = self.partner_b
+            rows = form.reconcile_data_info["data"]
+            self.assertEqual(
+                {row["partner_id"][0] for row in rows}, {self.partner_b.id}
+            )
+        self.assertEqual(self.proposed(line).move_id, right)
+        self.assertIsNone(self.reconcile(line))
+        self.assertEqual(right.payment_state, "paid")
+        self.assertEqual(wrong.payment_state, "not_paid")
+        self.assertEqual(line.move_id.line_ids.partner_id, self.partner_b)
+
+    def test_another_contact_on_account(self):
+        self.bill(100.0)
+        self.bill(60.0, partner_id=self.partner_b.id)
+        line = self.line(-250.0)
+        with self.on_screen(line) as form:
+            form.manual_reference = self.bank_row(line)
+            form.manual_partner_id = self.partner_b
+        wizard = self.question(self.reconcile(line))
+        self.assertEqual(
+            wizard.question,
+            f"Book on account of {self.partner_b.name}? 1 item is still open.",
+        )
+        wizard.action_book()
+        self.assertEqual(line.move_id.line_ids.partner_id, self.partner_b)
+
+    def test_a_contact_where_there_was_none(self):
+        bill = self.bill(75.0)
+        line = self.line(-75.0, partner_id=False)
+        self.assertFalse(self.proposed(line))
+        with self.on_screen(line) as form:
+            form.manual_reference = self.bank_row(line)
+            form.manual_partner_id = self.partner_a
+        self.assertEqual(self.proposed(line).move_id, bill)
+
+    def test_the_question_names_who_is_booked(self):
+        """What somebody filled in on the row stays, also with another contact on top"""
+        self.bill(100.0)
+        self.bill(60.0, partner_id=self.partner_b.id)
+        line = self.line(-250.0)
+        row = line.reconcile_data_info["data"][-1]["reference"]
+        with self.on_screen(line) as form:
+            form.manual_reference = row
+            form.manual_name = "Advance"
+        with self.on_screen(line) as form:
+            form.manual_reference = self.bank_row(line)
+            form.manual_partner_id = self.partner_b
+        wizard = self.question(self.reconcile(line))
+        self.assertIn(self.partner_a.name, wizard.question)
+        wizard.action_book()
+        payable = line.move_id.line_ids.filtered(lambda item: item.name == "Advance")
+        self.assertEqual(payable.partner_id, self.partner_a)
+
+    def test_a_click_is_no_choice(self):
+        """Somebody looks at a row, and another payment settles the bill"""
+        bill = self.bill(100.0)
+        first, second = self.line(-100.0), self.line(-100.0)
+        for row in second.reconcile_data_info["data"]:
+            with self.on_screen(second) as form:
+                form.manual_reference = row["reference"]
+        self.assertEqual(self.proposed(second).move_id, bill)
+        self.reconcile(first)
+        self.assertFalse(self.proposed(second))
 
     def test_from_before(self):
         """What the last version kept of a line that nothing was found for"""

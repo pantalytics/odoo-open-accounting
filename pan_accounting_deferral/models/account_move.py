@@ -38,11 +38,13 @@ class AccountMove(models.Model):
         "invoice_line_ids.must_have_dates",
     )
     def _compute_pan_has_dates(self):
+        """Dates that are saved, or that a product asks for. Not the ones that somebody
+        types: another column at that moment takes the cursor away."""
         for move in self:
             move.pan_has_dates = any(
-                line.start_date or line.end_date or line.must_have_dates
-                for line in move.invoice_line_ids
-            )
+                line.start_date or line.end_date
+                for line in move._origin.invoice_line_ids
+            ) or any(line.must_have_dates for line in move.invoice_line_ids)
 
     @api.depends("pan_deferral_entry_ids.state")
     def _compute_pan_deferral_entry_count(self):

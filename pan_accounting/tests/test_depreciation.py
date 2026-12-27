@@ -11,7 +11,7 @@ from lxml import etree
 
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
-from odoo.tests import new_test_user, tagged
+from odoo.tests import Form, new_test_user, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
@@ -580,4 +580,11 @@ class TestFirstProfile(AssetCommon):
         bill = self.init_invoice("in_invoice", self.partner_a, amounts=[100])
         self.assertFalse(bill.pan_has_asset_profile)
         bill.invoice_line_ids.asset_profile_id = self.profile
+        self.assertTrue(bill.pan_has_asset_profile)
+        # Not while somebody types: that takes the cursor away
+        bill.invoice_line_ids.asset_profile_id = False
+        with Form(bill) as form:
+            with form.invoice_line_ids.edit(0) as line:
+                line.asset_profile_id = self.profile
+            self.assertFalse(form.pan_has_asset_profile)
         self.assertTrue(bill.pan_has_asset_profile)
