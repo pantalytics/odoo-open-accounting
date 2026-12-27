@@ -132,6 +132,47 @@ class TestDeferral(AccountTestInvoicingCommon):
             },
         )
 
+    def test_based_on(self):
+        """A year from the 16th, in each of the three ways. The first and the last month
+        are a half, a whole and none, or as many days as they have."""
+        for method, expected in (
+            (
+                "month",
+                {
+                    "2025-04-30": (50, 1150),
+                    "2025-05-31": (150, 1050),
+                    "2026-03-31": (1150, 50),
+                    "2026-04-30": (1200, 0),
+                },
+            ),
+            (
+                "full_month",
+                {
+                    "2025-04-30": (100, 1100),
+                    "2025-05-31": (200, 1000),
+                    "2026-03-31": (1200, 0),
+                    "2026-04-30": (1200, 0),
+                },
+            ),
+            (
+                "day",  # 15, 46 and 350 of 365 days
+                {
+                    "2025-04-30": (49.32, 1150.68),
+                    "2025-05-31": (151.23, 1048.77),
+                    "2026-03-31": (1150.68, 49.32),
+                    "2026-04-30": (1200, 0),
+                },
+            ),
+        ):
+            with self.subTest(method):
+                self.company.pan_deferral_method = method
+                bill = self.book(
+                    day="2025-04-16", lines=[(1200, "2025-04-16", "2026-04-15", {})]
+                )
+                self.check(self.expense, self.prepaid, expected)
+                bill.button_draft()
+                self.check(self.expense, self.prepaid, {"2026-04-30": (0, 0)})
+
     def test_future_entries_wait(self):
         bill = self.book(
             day="2026-12-10", lines=[(1200, "2026-12-01", "2027-11-30", {})]

@@ -133,6 +133,8 @@ class TestAssetChange(AssetCommon):
             gone += done
         self.assertEqual(dec(self.books(self.fixed)), cost)
         self.assertEqual(dec(self.books(self.profile.account_depreciation_id)), -gone)
+        # Without statistics on what this test made, the view of the OCA takes minutes
+        self.env.cr.execute("ANALYZE account_asset, account_asset_line")
         self.env.cr.execute(
             """SELECT SUM(gross_value), SUM(posted_value) FROM account_asset_report
                 WHERE asset_id IN %s""",
