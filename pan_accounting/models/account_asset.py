@@ -110,6 +110,14 @@ class AccountAssetLine(models.Model):
             self.company_id._get_violated_lock_dates(self.line_date, False, journal)
         )
 
+    def _setup_move_data(self, depreciation_date):
+        """The entry of an asset of a branch is of the branch. It is in the journal of the
+        profile, which is mostly one of the parent, and got the company of that."""
+        return {
+            **super()._setup_move_data(depreciation_date),
+            "company_id": self.asset_id.company_id.id,
+        }
+
     def create_move(self):
         if self.env.context.get("pan_skip_locked"):
             self = self.filtered(lambda line: not line._pan_locked())
@@ -175,6 +183,16 @@ class AccountAssetLine(models.Model):
             texts.append(text)
             journal.sudo()._pan_locked_activity(text, assets)
         return texts
+
+
+class AccountAssetRemove(models.TransientModel):
+    _inherit = "account.asset.remove"
+
+    def remove(self):
+        """OCA leaves the company of the entry to its journal, as with depreciation"""
+        asset = self.env["account.asset"].browse(self.env.context.get("active_id"))
+        self = self.with_context(default_company_id=asset.company_id.id)
+        return super().remove()
 
 
 class AccountJournal(models.Model):

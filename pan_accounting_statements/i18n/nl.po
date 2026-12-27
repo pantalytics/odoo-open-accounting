@@ -214,3 +214,8 @@ msgstr "Totaal activa"
 #: model:mis.report,description:pan_accounting_statements.mis_report_cash_flow
 msgid "Where the cash of a period came from and went to."
 msgstr "Waar het geld van een periode vandaan kwam en heen ging."
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_value_changes
+msgid "Changes in Value of Assets"
+msgstr "Waardeveranderingen van activa"

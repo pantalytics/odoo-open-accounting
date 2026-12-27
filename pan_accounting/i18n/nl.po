@@ -1467,3 +1467,8 @@ msgstr "Herinnering"
 #: code:addons/pan_accounting/models/account_payment_line.py:0
 msgid "no bank account"
 msgstr "geen bankrekening"
+
+#. module: pan_accounting
+#: model:ir.model.fields,field_description:pan_accounting.field_account_move_line__pan_no_cash
+msgid "Change in Value Only"
+msgstr "Alleen waardeverandering"

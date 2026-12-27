@@ -3,7 +3,7 @@
 {
     "name": "Accounting: Cash Flow Statement and Executive Summary",
     "summary": "Where the cash went, and the figures that say how the company does",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Accounting/Accounting",
     "author": "Pantalytics",
     "website": "https://github.com/pantalytics/odoo-open-accounting",

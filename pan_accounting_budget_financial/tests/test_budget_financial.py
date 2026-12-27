@@ -84,6 +84,19 @@ class TestBudgetFinancial(AccountTestInvoicingCommon):
             move.action_post()
         return move
 
+    def test_cash_flow_statement(self):
+        """Its rows ask for entries that moved cash. A budget has no entries."""
+        report = self.env.ref(
+            "pan_accounting_statements.mis_report_cash_flow", raise_if_not_found=False
+        )
+        if not report:
+            self.skipTest("Without the cash flow statement")
+        budget = self.budget(lines=[(self.revenue, 1200), (self.expense, 240)])
+        rows = self.compare(budget, "2024-01-01", "2024-03-31", report)
+        self.assertEqual(rows["result"][1], 240)
+        self.assertFalse(rows["value_changes"][1])
+        self.assertEqual(rows["operating"][1], 240)
+
     def months(self, line):
         count = len(line.budget_id._pan_months())
         return [line[f"month_{number}"] for number in range(1, count + 1)]

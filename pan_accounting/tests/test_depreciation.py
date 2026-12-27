@@ -209,6 +209,101 @@ class TestDepreciation(AssetCommon):
                 act(self.lines[0].with_user(self.stranger))
         self.assertTrue(self.lines[0].with_user(self.bookkeeper).read(["amount"]))
 
+    def test_branch_with_the_profile_of_its_parent(self):
+        """The entries of an asset of a branch are of the branch"""
+        branch = self.env["res.company"].create(
+            {"name": "Branch", "parent_id": self.company.id}
+        )
+        self.cr.precommit.run()
+        self.bookkeeper.company_ids |= branch
+        profile = self.profile.copy({"account_plus_value_id": self.expense_copy().id})
+        profile.account_min_value_id = profile.account_plus_value_id
+        # Whichever of the two is on top of the company menu
+        for companies in (branch + self.company, self.company + branch):
+            Asset = (
+                self.env["account.asset"]
+                .with_user(self.bookkeeper)
+                .with_context(allowed_company_ids=companies.ids)
+            )
+            asset = Asset.create(
+                {
+                    "name": f"Of the branch {companies[0].name}",
+                    "company_id": branch.id,
+                    "profile_id": profile.id,
+                    "purchase_value": 1200.0,
+                    "date_start": date(2025, 1, 1),
+                }
+            )
+            asset.compute_depreciation_board()
+            asset.validate()
+            lines = asset.depreciation_line_ids.filtered(
+                lambda line: line.type == "depreciate"
+            ).sorted("line_date")
+            moves = self.env["account.move"].browse(lines[0].create_move())
+            # At night, and by hand in the menu
+            _made, errors = asset._compute_entries(date(2025, 3, 31))
+            self.assertFalse(errors)
+            moves |= lines.move_id
+            self.assertEqual(len(moves), 3)
+            # Taken back, and booked again
+            self.env["wiz.asset.move.reverse"].with_user(self.bookkeeper).with_context(
+                allowed_company_ids=companies.ids
+            ).create(
+                {"line_id": lines[2].id, "date_reversal": "2025-03-31"}
+            ).reverse_move()
+            moves |= lines[2].browse(lines[2].id).move_id | moves.reversal_move_ids
+            moves |= self.env["account.move"].browse(lines[2].create_move())
+            # Sold
+            removal = (
+                self.env["account.asset.remove"]
+                .with_user(self.bookkeeper)
+                .with_context(
+                    allowed_company_ids=companies.ids,
+                    active_id=asset.id,
+                    active_ids=asset.ids,
+                    early_removal=True,
+                )
+                .create({"date_remove": "2025-04-01"})
+            )
+            sale = self.env["account.move"].search(removal.remove()["domain"])
+            self.assertTrue(sale)
+            sale.action_post()
+            moves |= sale | asset.depreciation_line_ids.move_id
+            self.assertEqual(moves.company_id, branch)
+            self.assertEqual(moves.journal_id, profile.journal_id)
+            self.env.flush_all()
+            self.cr.execute(
+                """SELECT account_id, company_id, SUM(balance) FROM account_move_line
+                    WHERE move_id IN %s AND parent_state = 'posted'
+                 GROUP BY account_id, company_id ORDER BY 3""",
+                (tuple(moves.ids),),
+            )
+            # Three months of 100 written off, and 900 lost at the sale
+            self.assertEqual(
+                [(row[1], float(row[2])) for row in self.cr.fetchall()],
+                [
+                    (branch.id, -1200.0),
+                    (branch.id, 0.0),
+                    (branch.id, 300.0),
+                    (branch.id, 900.0),
+                ],
+            )
+
+    def expense_copy(self):
+        return self.company_data["default_account_expense"].copy()
+
+    def test_an_unrelated_company_is_still_refused(self):
+        asset = self.asset.copy({"name": "Not ours"})
+        self.env.user.company_ids |= self.other
+        with self.assertRaisesRegex(UserError, "company inconsistencies"):
+            asset.company_id = self.other
+            asset.depreciation_line_ids[:1].create_move()
+        journal = self.env["account.journal"].search(
+            [("company_id", "=", self.other.id), ("type", "=", "general")], limit=1
+        )
+        with self.assertRaisesRegex(UserError, "company inconsistencies"):
+            self.profile.journal_id = journal
+
     def test_invoicing_reads_only(self):
         line = self.lines[0].with_user(self.invoicing)
         self.assertTrue(line.read(["amount"]))
