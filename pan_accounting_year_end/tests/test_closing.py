@@ -1,11 +1,14 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
+from datetime import date
+
 from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
+from ..models.res_company import intrastat_due
 from .common import YearEndCommon
 
 
@@ -14,6 +17,13 @@ class TestClosing(YearEndCommon):
     def found(self, closing, code):
         check = self.check(closing, code)
         return check.status, check.item_count, round(check.amount, 2)
+
+    def test_intrastat_due(self):
+        # Counted on a calendar: February 2027 starts on a Monday, May 2027 on a Saturday
+        self.assertEqual(intrastat_due("NL", date(2027, 1, 31)), date(2027, 2, 12))
+        self.assertEqual(intrastat_due("NL", date(2027, 4, 30)), date(2027, 5, 14))
+        self.assertEqual(intrastat_due("NL", date(2026, 12, 31)), date(2027, 1, 14))
+        self.assertEqual(intrastat_due("BE", date(2027, 1, 31)), date(2027, 2, 20))
 
     # --- Periods ------------------------------------------------------------------------
 
