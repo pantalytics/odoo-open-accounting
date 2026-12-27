@@ -424,8 +424,9 @@ class PanTaxClosing(models.Model):
         ):
             found[heads[company], account, group] += balance
         if not self._pan_by_return():
+            own = set(heads.values())
             for line in self._pan_others().line_ids:
-                if line.kind == "vat":
+                if line.kind == "vat" and line.company_id in own:
                     key = (line.company_id, line.account_id, line.tax_group_id)
                     found[key] -= line.balance
         currency = self.currency_id

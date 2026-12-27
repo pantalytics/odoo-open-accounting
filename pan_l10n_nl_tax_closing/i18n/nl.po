@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 06:33+0000\n"
-"PO-Revision-Date: 2026-12-27 06:33+0000\n"
+"POT-Creation-Date: 2026-12-27 06:45+0000\n"
+"PO-Revision-Date: 2026-12-27 06:45+0000\n"
 "Last-Translator: \n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
@@ -87,6 +87,12 @@ msgstr ""
 "Op de btw-rekeningen staat %(booked)s voor de boekingen op deze aangifte, op"
 " de aangifte staat %(total)s. Zolang dat verschilt, komt er geen "
 "afsluitboeking."
+
+#. module: pan_l10n_nl_tax_closing
+#. odoo-python
+#: code:addons/pan_l10n_nl_tax_closing/models/l10n_nl_vat_statement.py:0
+msgid "There is a closing already: %s."
+msgstr "Er is al een afsluiting: %s."
 
 #. module: pan_l10n_nl_tax_closing
 #: model:ir.model.fields,field_description:pan_l10n_nl_tax_closing.field_pan_tax_closing__pan_nl_statement_id

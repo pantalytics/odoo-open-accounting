@@ -506,6 +506,16 @@ class TestTaxClosing(AccountTestInvoicingCommon):
             tuple(both.partner_id.ids),
         )
         self.assertEqual(between, [-75.05, 75.05])
+        # The next period of the main company alone
+        alone = self.Closing.create(
+            {
+                "company_id": self.company.id,
+                "company_ids": [Command.set(self.company.ids)],
+                "date_from": Q2[0],
+                "date_to": Q2[1],
+            }
+        )
+        self.assertEqual(alone.amount_booked, 0)
         closing.action_draft()
         self.assertEqual(self.on_accounts(accounts, company=both), -225.05)
 

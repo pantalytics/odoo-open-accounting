@@ -237,6 +237,26 @@ class TestDutchClosing(DutchBooksCommon):
         statement.reset()
         self.assertEqual(statement.state, "draft")
 
+    def test_closed_by_hand(self):
+        """The VAT is moved once, whichever of the two is first"""
+        Closing = self.env["pan.tax.closing"]
+        self._book_quarter()
+        closing = Closing._pan_close(self.company, *QUARTERS[0])
+        owed = closing.amount_total
+        statement = self._statement()
+        self.assertIn("There is a closing already", statement.pan_check_messages)
+        statement.post()
+        self.assertFalse(statement.pan_closing_ids)
+        self.assertEqual(self.on(self.debt), -owed)
+        statement.reset()
+        closing.action_draft()
+        closing.unlink()
+        statement.post()
+        self.assertEqual(self.on(self.debt), -statement.pan_filing_total)
+        # And after the return there is only the next quarter to close
+        closing = Closing._pan_close(self.company, *QUARTERS[1])
+        self.assertEqual(closing.amount_total, 209.79)
+
     def test_posted_before_this_module(self):
         """Nothing happens to it until somebody presses the button"""
         self._book_quarter()

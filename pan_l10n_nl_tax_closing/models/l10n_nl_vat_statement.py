@@ -106,6 +106,19 @@ class VatStatement(models.Model):
         """An entry that says something else than the books or the return is worse than
         none"""
         self.ensure_one()
+        by_hand = self.env["pan.tax.closing"].search(
+            [
+                ("company_id", "=", self.company_id.id),
+                ("country_id", "=", self.env.ref("base.nl").id),
+                ("state", "=", "posted"),
+                ("pan_nl_statement_id", "=", False),
+                ("date_from", "<=", self.to_date),
+                ("date_to", ">=", self.from_date),
+            ],
+            limit=1,
+        )
+        if by_hand:
+            return self.env._("There is a closing already: %s.", by_hand.display_name)
         booked = -sum(self._pan_vat_items().mapped("balance"))
         total = self._pan_filed(whole=False)
         if self.currency_id.is_zero(booked - total):
