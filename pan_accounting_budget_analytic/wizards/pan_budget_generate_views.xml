@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="pan_budget_generate_view_form" model="ir.ui.view">
+        <field name="name">pan.budget.generate.form</field>
+        <field name="model">pan.budget.generate</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="name" />
+                        <field name="date_from" string="Period" widget="daterange" options="{'end_date_field': 'date_to'}" />
+                        <field name="date_to" invisible="1" />
+                        <field name="period" string="Split per" />
+                    </group>
+                    <group>
+                        <field name="plan_ids" widget="many2many_tags" options="{'no_create': True}" />
+                        <field name="budget_type" />
+                        <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" />
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_split" type="object" string="Split" class="btn-primary" data-hotkey="q" />
+                    <button special="cancel" string="Discard" class="btn-secondary" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="pan_budget_generate_action" model="ir.actions.act_window">
+        <field name="name">Generate Budgets</field>
+        <field name="res_model">pan.budget.generate</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
