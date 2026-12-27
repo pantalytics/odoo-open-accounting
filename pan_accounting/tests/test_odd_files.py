@@ -9,6 +9,7 @@ from datetime import date, datetime
 from io import BytesIO
 
 import openpyxl
+from lxml import etree
 
 from odoo.exceptions import UserError
 from odoo.tests import tagged
@@ -16,6 +17,7 @@ from odoo.tools import mute_logger
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
+from ..hooks import repair_date_formats
 from .test_camt import FIRST, camt, entry, statement
 
 SHEET = "Date;Amount;Name\n05-09-2024;1.250,10;Zoë Müller\n06-09-2024;-12,95;Café\n"
@@ -140,7 +142,114 @@ class TestOddFiles(AccountTestInvoicingCommon):
                 mapping=self.mapping,
             )
             self.assertIn("Line 3:", text)
-            self.assertIn(f"{day} does not fit the date format %d-%m-%Y", text)
+            self.assertIn(f"{day} does not fit the date format DD-MM-YYYY", text)
+            self.assertNotIn("%", text)
+
+    def test_a_file_that_is_no_statement(self):
+        """Also on a journal with a mapping of its own"""
+        self.bank.default_sheet_mapping_id = self.mapping
+        for name, content in {
+            "photo.pdf": b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n",
+            "photo.csv": b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n",
+            "photo.jpg": b"\xff\xd8\xff\xe0\0\x10JFIF",
+            "photo.png": b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR",
+            "page.xml": b"<html><body>Your session has expired</body></html>",
+        }.items():
+            for mapping in (self.mapping, None):
+                text = self.refused(content, name, mapping)
+                self.assertIn("not a bank statement", text, name)
+                self.assertIn("CAMT.053", text)
+                self.assertNotIn("mapping", text)
+        lines = self.load(
+            camt(statement(FIRST, "1", 0, 10, entry(10))), "a.xml", self.mapping
+        )
+        self.assertEqual(lines.mapped("amount"), [10.0])
+
+    def test_which_files_have_a_mapping(self):
+        view = "account_statement_import_file.account_statement_import_form"
+        for name, shown, needed in (
+            ("a.csv", True, True),
+            ("A.XLSX", True, True),
+            ("a.txt", True, False),
+            ("a.xml", False, False),
+            (False, False, False),
+        ):
+            wizard = self.env["account.statement.import"].new(
+                {"statement_filename": name}
+            )
+            self.assertEqual(wizard.pan_can_have_mapping, shown, name)
+            self.assertEqual(wizard.pan_needs_mapping, needed, name)
+        arch = etree.fromstring(self.dialog(view))
+        field = arch.find(".//group/field[@name='sheet_mapping_id']")
+        self.assertEqual(field.get("string"), "Mapping")
+        self.assertEqual(field.get("required"), "pan_needs_mapping")
+
+    def dialog(self, view):
+        view = self.env.ref(view)
+        return self.env["account.statement.import"].get_view(view.id, "form")["arch"]
+
+    def test_dates_as_people_write_them(self):
+        for written, code in {
+            "DD-MM-JJJJ": "%d-%m-%Y",
+            "dd/mm/jj": "%d/%m/%y",
+            "JJ/MM/AAAA": "%d/%m/%Y",
+            "JJ.MM.AA": "%d.%m.%y",
+            "YYYY-MM-DD": "%Y-%m-%d",
+            "YYYYMMDD": "%Y%m%d",
+            "D-M-JJJJ": "%d-%m-%Y",
+            "DD-MM-YYYY HH:MM:SS": "%d-%m-%Y %H:%M:%S",
+            "%d-%m-JJJJ": "%d-%m-%Y",
+            "%m/%d/%y": "%m/%d/%y",
+        }.items():
+            self.mapping.timestamp_format = written
+            self.assertEqual(self.mapping.timestamp_format, code, written)
+        for wrong in ("date", "DD-MM", "MM-JJJJ"):
+            with self.assertRaisesRegex(UserError, "DD-MM-YYYY"):
+                self.mapping.timestamp_format = wrong
+        self.mapping.timestamp_format = "%d-%m-%y %H:%M"
+        self.assertEqual(self.mapping._pan_date_words(), "DD-MM-YY HH:MM")
+        lines = self.load(
+            SHEET, mapping=self.make_mapping(timestamp_format="DD-MM-JJJJ")
+        )
+        self.assertEqual(sorted(lines.mapped("amount")), AMOUNTS)
+
+    def test_a_date_format_from_before(self):
+        self.env.flush_all()
+        self.env.cr.execute(
+            "UPDATE account_statement_import_sheet_mapping "
+            "SET timestamp_format = '%%d-%%m-JJJJ' WHERE id = %s",
+            [self.mapping.id],
+        )
+        repair_date_formats(self.env.cr)
+        self.env.invalidate_all()
+        self.assertEqual(self.mapping.timestamp_format, "%d-%m-%Y")
+
+    def test_another_separator(self):
+        for delimiter, sign, found in (
+            ("comma", ";", "semicolon"),
+            ("semicolon", ",", "comma"),
+            ("tab", ";", "semicolon"),
+        ):
+            mapping = self.make_mapping(delimiter=delimiter, name="Bank X")
+            for quote in ("", '"'):
+                rows = (("Date", "Amount", "Name"), ("05-09-2024", "1", "A"))
+                text = self.refused(
+                    "\n".join(
+                        sign.join(f"{quote}{value}{quote}" for value in row)
+                        for row in rows
+                    ),
+                    mapping=mapping,
+                )
+                self.assertRegex(text, f"{found} .* Bank X has {delimiter}")
+
+    def test_in_the_books_in_words(self):
+        """The date and the amount as everywhere on the screen"""
+        self.load(SHEET, mapping=self.mapping)
+        self.env["res.lang"]._activate_lang("nl_NL")
+        self.env = self.env(context={**self.env.context, "lang": "nl_NL"})
+        text = self.refused(SHEET, mapping=self.mapping)
+        self.assertNotRegex(text, r"\d{4}-\d\d-\d\d")
+        self.assertRegex(text, r"1\.250,10\s€")
 
     def test_upper_and_lower_case_for_debit(self):
         mapping = self.make_mapping(
@@ -252,7 +361,23 @@ class TestOddFiles(AccountTestInvoicingCommon):
         }.items():
             with self.subTest(name=name):
                 text = self.refused(content, name)
-                self.assertEqual("CAMT.053" in text, name == "statement.sta")
+                self.assertNotIn("module", text)
+                if name in ("empty.xml", "page.xml", "statement.pdf", "payment.xml"):
+                    self.assertRegex(
+                        text, "CAMT.053, OFX, QIF, CSV,? or Excel", "What to download"
+                    )
+
+    def test_empty_on_the_screen(self):
+        """The browser sends only the name of an empty file"""
+        wizard = self.env["account.statement.import"].new(
+            {"statement_filename": "bank.csv", "statement_file": False}
+        )
+        warning = wizard._onchange_statement_filename()["warning"]
+        self.assertIn("This file is empty.", warning["message"])
+        self.assertFalse(wizard.pan_needs_mapping)
+        wizard.statement_file = base64.b64encode(b"Date")
+        wizard.statement_filename = "bank.csv"
+        self.assertFalse(wizard._onchange_statement_filename())
 
     def test_half_a_file(self):
         """Cut anywhere, also where every balance and some transactions are still whole"""

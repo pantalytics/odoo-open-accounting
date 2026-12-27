@@ -5,12 +5,19 @@ from collections import defaultdict
 
 from markupsafe import Markup
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 
 class AccountMove(models.Model):
     _inherit = "account.move"
+
+    pan_has_asset_profile = fields.Boolean(compute="_compute_pan_has_asset_profile")
+
+    @api.depends("invoice_line_ids.asset_profile_id")
+    def _compute_pan_has_asset_profile(self):
+        for move in self:
+            move.pan_has_asset_profile = bool(move.invoice_line_ids.asset_profile_id)
 
     def _pan_flow_fields(self):
         """What says which record made this entry: see pan.flow.fields"""
@@ -62,6 +69,13 @@ class AccountMove(models.Model):
                 move.preferred_payment_method_line_id = line
                 if account and move.partner_bank_id != account:
                     move.partner_bank_id = account
+        for move in self:
+            if not move.preferred_payment_method_line_id:
+                text = self.env["account.payment.order"]._pan_no_method(
+                    move.company_id, "inbound" if move.is_inbound() else "outbound"
+                )
+                if text:
+                    raise UserError(text)
         before = self.line_ids.payment_line_ids
         moves = self.with_context(pan_own_order_message=True)
         action = super(AccountMove, moves).create_account_payment_line()

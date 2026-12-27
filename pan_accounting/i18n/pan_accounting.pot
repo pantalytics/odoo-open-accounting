@@ -130,6 +130,12 @@ msgstr ""
 
 #. module: pan_accounting
 #. odoo-python
+#: code:addons/pan_accounting/models/account_statement_import_sheet_mapping.py:0
+msgid "%(written)s is not a date format. Write it as %(example)s."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
 #: code:addons/pan_accounting/models/account_payment_line.py:0
 msgid "%s has its file already. Cancel it to change it."
 msgstr ""
@@ -186,6 +192,14 @@ msgstr ""
 #. module: pan_accounting
 #: model:ir.model,name:pan_accounting.model_credit_control_line
 msgid "A credit control line"
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_asset_profile.py:0
+msgid ""
+"A profile has the accounts and the number of years of a kind of asset, as "
+"computers or vans."
 msgstr ""
 
 #. module: pan_accounting
@@ -276,6 +290,11 @@ msgid "Asset depreciation table line"
 msgstr ""
 
 #. module: pan_accounting
+#: model:ir.model,name:pan_accounting.model_account_asset_profile
+msgid "Asset profile"
+msgstr ""
+
+#. module: pan_accounting
 #: model:mis.report,description:pan_accounting.mis_report_bs
 msgid "Assets, liabilities and equity at a date."
 msgstr ""
@@ -323,8 +342,34 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_accounting/models/account_payment_line.py:0
 msgid ""
-"Bank account %(account)s of %(vendor)s is archived or not trusted. Set the "
-"order back to draft and correct it."
+"Bank account %(account)s of %(vendor)s is archived. Set the order back to "
+"draft and choose another one."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_payment_line.py:0
+msgid ""
+"Bank account %(account)s of %(vendor)s is not trusted. Ask somebody with the"
+" right %(right)s to check the number and switch on %(field)s on the bank "
+"account: %(users)s."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_payment_line.py:0
+msgid ""
+"Bank account %(account)s of %(vendor)s is not trusted. Check the number and "
+"switch on %(field)s on the bank account."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_payment_line.py:0
+msgid ""
+"Bank account %(account)s of %(vendor)s is not trusted. Nobody has the right "
+"%(right)s, to check the number and switch on %(field)s. An administrator can"
+" give it to somebody."
 msgstr ""
 
 #. module: pan_accounting
@@ -356,6 +401,26 @@ msgstr ""
 
 #. module: pan_accounting
 #. odoo-python
+#: code:addons/pan_accounting/models/account_bank_statement_line.py:0
+#: model:ir.model,name:pan_accounting.model_pan_book_on_account
+#: model_terms:ir.ui.view,arch_db:pan_accounting.pan_book_on_account_form
+msgid "Book on Account"
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/book_on_account.py:0
+msgid "Book on account of %(contact)s? %(count)s items are still open."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/book_on_account.py:0
+msgid "Book on account of %(contact)s? 1 item is still open."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
 #: code:addons/pan_accounting/wizards/account_statement_import.py:0
 msgid ""
 "Booked as one transaction, because the bank gave no amount for each payment "
@@ -376,6 +441,12 @@ msgid "Budget Line"
 msgstr ""
 
 #. module: pan_accounting
+#: model_terms:ir.ui.view,arch_db:pan_accounting.account_statement_import_mapping_form
+msgid "CSV and Excel (XLSX)"
+msgstr ""
+
+#. module: pan_accounting
+#: model_terms:ir.ui.view,arch_db:pan_accounting.pan_book_on_account_form
 #: model_terms:ir.ui.view,arch_db:pan_accounting.pan_lock_exception_form
 msgid "Cancel"
 msgstr ""
@@ -443,11 +514,19 @@ msgid "Cost of Revenue"
 msgstr ""
 
 #. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_asset_profile.py:0
+msgid "Create an asset profile"
+msgstr ""
+
+#. module: pan_accounting
+#: model:ir.model.fields,field_description:pan_accounting.field_pan_book_on_account__create_uid
 #: model:ir.model.fields,field_description:pan_accounting.field_pan_lock_exception__create_uid
 msgid "Created by"
 msgstr ""
 
 #. module: pan_accounting
+#: model:ir.model.fields,field_description:pan_accounting.field_pan_book_on_account__create_date
 #: model:ir.model.fields,field_description:pan_accounting.field_pan_lock_exception__create_date
 msgid "Created on"
 msgstr ""
@@ -473,6 +552,8 @@ msgid "Current Year Earnings"
 msgstr ""
 
 #. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_statement_import_sheet_mapping.py:0
 #: model_terms:ir.ui.view,arch_db:pan_accounting.sheet_mapping_form
 msgid "DD-MM-YYYY"
 msgstr ""
@@ -529,6 +610,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting.field_account_account__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_asset__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_asset_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting.field_account_asset_profile__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_asset_remove__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement_line__display_name
@@ -538,7 +620,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting.field_account_lock_exception__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_move__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting.field_account_payment__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_payment_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting.field_account_payment_line_create__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_payment_method_line__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_payment_order__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_reconcile_model__display_name
@@ -557,6 +641,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting.field_credit_control_run__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_crossovered_budget_lines__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_general_ledger_report_wizard__display_name
+#: model:ir.model.fields,field_description:pan_accounting.field_ir_module_module__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_ir_ui_menu__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_journal_ledger_report_wizard__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_mail_mail__display_name
@@ -565,7 +650,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting.field_mis_report__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_mis_report_instance__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_mis_report_instance_period__display_name
+#: model:ir.model.fields,field_description:pan_accounting.field_pan_book_on_account__display_name
+#: model:ir.model.fields,field_description:pan_accounting.field_pan_flow_fields__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_pan_lock_exception__display_name
+#: model:ir.model.fields,field_description:pan_accounting.field_pan_own_source__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_report_account_financial_report_general_ledger__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_report_account_financial_report_trial_balance__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_res_company__display_name
@@ -607,6 +695,12 @@ msgstr ""
 #: model:ir.model.fields.selection,name:pan_accounting.selection__credit_control_communication__send_failure__deleted
 #: model:ir.model.fields.selection,name:pan_accounting.selection__credit_control_line__send_failure__deleted
 msgid "Email deleted before it was sent"
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import.py:0
+msgid "Empty file"
 msgstr ""
 
 #. module: pan_accounting
@@ -756,6 +850,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting.field_account_account__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_asset__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_asset_line__id
+#: model:ir.model.fields,field_description:pan_accounting.field_account_asset_profile__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_asset_remove__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement_line__id
@@ -765,7 +860,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting.field_account_lock_exception__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_move__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_move_line__id
+#: model:ir.model.fields,field_description:pan_accounting.field_account_payment__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_payment_line__id
+#: model:ir.model.fields,field_description:pan_accounting.field_account_payment_line_create__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_payment_method_line__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_payment_order__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_reconcile_model__id
@@ -784,6 +881,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting.field_credit_control_run__id
 #: model:ir.model.fields,field_description:pan_accounting.field_crossovered_budget_lines__id
 #: model:ir.model.fields,field_description:pan_accounting.field_general_ledger_report_wizard__id
+#: model:ir.model.fields,field_description:pan_accounting.field_ir_module_module__id
 #: model:ir.model.fields,field_description:pan_accounting.field_ir_ui_menu__id
 #: model:ir.model.fields,field_description:pan_accounting.field_journal_ledger_report_wizard__id
 #: model:ir.model.fields,field_description:pan_accounting.field_mail_mail__id
@@ -792,7 +890,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting.field_mis_report__id
 #: model:ir.model.fields,field_description:pan_accounting.field_mis_report_instance__id
 #: model:ir.model.fields,field_description:pan_accounting.field_mis_report_instance_period__id
+#: model:ir.model.fields,field_description:pan_accounting.field_pan_book_on_account__id
+#: model:ir.model.fields,field_description:pan_accounting.field_pan_flow_fields__id
 #: model:ir.model.fields,field_description:pan_accounting.field_pan_lock_exception__id
+#: model:ir.model.fields,field_description:pan_accounting.field_pan_own_source__id
 #: model:ir.model.fields,field_description:pan_accounting.field_report_account_financial_report_general_ledger__id
 #: model:ir.model.fields,field_description:pan_accounting.field_report_account_financial_report_trial_balance__id
 #: model:ir.model.fields,field_description:pan_accounting.field_res_company__id
@@ -852,11 +953,13 @@ msgid "Journal Ledger Report Wizard"
 msgstr ""
 
 #. module: pan_accounting
+#: model:ir.model.fields,field_description:pan_accounting.field_pan_book_on_account__write_uid
 #: model:ir.model.fields,field_description:pan_accounting.field_pan_lock_exception__write_uid
 msgid "Last Updated by"
 msgstr ""
 
 #. module: pan_accounting
+#: model:ir.model.fields,field_description:pan_accounting.field_pan_book_on_account__write_date
 #: model:ir.model.fields,field_description:pan_accounting.field_pan_lock_exception__write_date
 msgid "Last Updated on"
 msgstr ""
@@ -874,6 +977,11 @@ msgstr ""
 #. module: pan_accounting
 #: model:ir.ui.menu,name:pan_accounting.menu_ledgers
 msgid "Ledgers"
+msgstr ""
+
+#. module: pan_accounting
+#: model:ir.model.fields,field_description:pan_accounting.field_pan_book_on_account__line_id
+msgid "Line"
 msgstr ""
 
 #. module: pan_accounting
@@ -918,6 +1026,11 @@ msgid "Management"
 msgstr ""
 
 #. module: pan_accounting
+#: model_terms:ir.ui.view,arch_db:pan_accounting.account_statement_import_mapping_form
+msgid "Mapping"
+msgstr ""
+
+#. module: pan_accounting
 #: model:ir.model,name:pan_accounting.model_credit_control_emailer
 msgid "Mass credit line emailer"
 msgstr ""
@@ -953,6 +1066,11 @@ msgid "Missing Before"
 msgstr ""
 
 #. module: pan_accounting
+#: model:ir.model,name:pan_accounting.model_ir_module_module
+msgid "Module"
+msgstr ""
+
+#. module: pan_accounting
 #: model_terms:ir.ui.view,arch_db:pan_accounting.sheet_mapping_form
 msgid "Money in column"
 msgstr ""
@@ -977,6 +1095,12 @@ msgstr ""
 
 #. module: pan_accounting
 #. odoo-python
+#: code:addons/pan_accounting/models/account_asset_profile.py:0
+msgid "New Asset Profile"
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
 #: code:addons/pan_accounting/wizards/account_statement_import.py:0
 msgid "No bank statement, so skipped: %s"
 msgstr ""
@@ -996,6 +1120,12 @@ msgstr ""
 #. module: pan_accounting
 #: model_terms:ir.ui.view,arch_db:pan_accounting.pan_lock_exception_form
 msgid "No lock date"
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_payment_line.py:0
+msgid "No payment method"
 msgstr ""
 
 #. module: pan_accounting
@@ -1041,6 +1171,12 @@ msgid ""
 "Nothing was imported: a statement in this file has no account number, and "
 "the others have one: %s. Download it separately, and import it from the "
 "right bank journal on the dashboard."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-javascript
+#: code:addons/pan_accounting/static/src/on_account.xml:0
+msgid "On Account"
 msgstr ""
 
 #. module: pan_accounting
@@ -1134,6 +1270,22 @@ msgid "Paid column"
 msgstr ""
 
 #. module: pan_accounting
+#: model:ir.model.fields,field_description:pan_accounting.field_account_statement_import__pan_can_have_mapping
+msgid "Pan Can Have Mapping"
+msgstr ""
+
+#. module: pan_accounting
+#: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement_line__pan_has_asset_profile
+#: model:ir.model.fields,field_description:pan_accounting.field_account_move__pan_has_asset_profile
+msgid "Pan Has Asset Profile"
+msgstr ""
+
+#. module: pan_accounting
+#: model:ir.model.fields,field_description:pan_accounting.field_account_statement_import__pan_needs_mapping
+msgid "Pan Needs Mapping"
+msgstr ""
+
+#. module: pan_accounting
 #: model:mis.report.kpi,description:pan_accounting.mis_report_bs_payable
 msgid "Payables"
 msgstr ""
@@ -1213,6 +1365,11 @@ msgstr ""
 #. module: pan_accounting
 #: model_terms:ir.ui.view,arch_db:pan_accounting.account_statement_import_form_qif
 msgid "QIF"
+msgstr ""
+
+#. module: pan_accounting
+#: model:ir.model.fields,field_description:pan_accounting.field_pan_book_on_account__question
+msgid "Question"
 msgstr ""
 
 #. module: pan_accounting
@@ -1355,6 +1512,14 @@ msgid "The column with the money that was paid"
 msgstr ""
 
 #. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import_sheet_parser.py:0
+msgid ""
+"The columns of this file are separated by %(found)s, and the mapping "
+"%(mapping)s has %(own)s."
+msgstr ""
+
+#. module: pan_accounting
 #: model:ir.model.fields,help:pan_accounting.field_account_bank_statement_line__pan_contact_guessed
 msgid ""
 "The contact was found by a name that looks like it, not by the bank account."
@@ -1426,6 +1591,22 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_accounting/models/reminder_mail.py:0
 msgid "There is no failed reminder to send again."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_payment_line.py:0
+msgid ""
+"There is no payment method for this yet. Fill in the IBAN on the bank "
+"journal in euro first."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_payment_line.py:0
+msgid ""
+"There is no payment method for this yet. The IBAN on the bank journal in "
+"euro is filled in by an administrator of Accounting: %s."
 msgstr ""
 
 #. module: pan_accounting
@@ -1511,6 +1692,13 @@ msgstr ""
 
 #. module: pan_accounting
 #. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import.py:0
+msgid ""
+"This file is empty. Download the statement from your bank again, as %s."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
 #: code:addons/pan_accounting/wizards/account_statement_import_sheet_parser.py:0
 msgid "This file is in %(found)s and the bank journal in %(own)s."
 msgstr ""
@@ -1526,6 +1714,13 @@ msgstr ""
 msgid ""
 "This is an MT940 file. Download the statement from your bank as CAMT.053 "
 "instead."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/wizards/account_statement_import.py:0
+msgid ""
+"This is not a bank statement. Download the statement from your bank as %s."
 msgstr ""
 
 #. module: pan_accounting
@@ -1673,4 +1868,10 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_accounting/models/account_payment_line.py:0
 msgid "no bank account"
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_payment_line.py:0
+msgid "nobody has that right yet"
 msgstr ""

@@ -4,8 +4,11 @@
 import re
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
-CODES = {"yyyy": "%Y", "yy": "%y", "mm": "%m", "dd": "%d"}
+# Also as a Dutch (jjjj) and a French (aaaa) file or bank writes it
+YEARS = {"yyyy": "%Y", "yy": "%y", "jjjj": "%Y", "jj": "%y", "aaaa": "%Y", "aa": "%y"}
+CODES = {**YEARS, "mm": "%m", "m": "%m", "dd": "%d", "d": "%d"}
 
 
 class AccountStatementImportSheetMapping(models.Model):
@@ -31,9 +34,47 @@ class AccountStatementImportSheetMapping(models.Model):
     def _pan_date_format(self, vals):
         """DD-MM-YYYY is a date format too: OCA only knows %d-%m-%Y."""
         written = vals.get("timestamp_format")
-        if not written or "%" in written:
+        if not written:
             return vals
-        code = re.sub(
-            "yyyy|yy|mm|dd", lambda m: CODES[m[0].lower()], written, flags=re.IGNORECASE
+        if "%" in written:
+            code = re.sub(
+                r"(?<!%)(jjjj|jj|aaaa|aa)",
+                lambda m: YEARS[m[0].lower()],
+                written,
+                flags=re.IGNORECASE,
+            )
+            return {**vals, "timestamp_format": code}
+        # JJ is the day in French and the year in Dutch, that has DD for the day
+        codes = (
+            CODES if re.search("d", written, re.IGNORECASE) else {**CODES, "jj": "%d"}
         )
+        code = re.sub(
+            r"hh([:.])mm(?:([:.])ss)?",
+            lambda m: f"%H{m[1]}%M" + (f"{m[2]}%S" if m[2] else ""),
+            written,
+            flags=re.IGNORECASE,
+        )
+        code = re.sub(
+            r"%.|y+|m+|d+|j+|a+",
+            lambda m: codes.get(m[0].lower(), m[0]),
+            code,
+            flags=re.IGNORECASE,
+        )
+        if not all(re.search(f"%[{part}]", code) for part in ("d", "m", "Yy")):
+            raise UserError(
+                self.env._(
+                    "%(written)s is not a date format. Write it as %(example)s.",
+                    written=written,
+                    example=self.env._("DD-MM-YYYY"),
+                )
+            )
         return {**vals, "timestamp_format": code}
+
+    def _pan_date_words(self):
+        """The date format as somebody writes it, and not with % signs"""
+        day, month, year = self.env._("DD-MM-YYYY").split("-")
+        words = {"d": day, "m": month, "Y": year, "y": year[:2]}
+        words.update({"H": "HH", "M": "MM", "S": "SS"})
+        return re.sub(
+            r"%-?(.)", lambda m: words.get(m[1], m[1]), self.timestamp_format or ""
+        )

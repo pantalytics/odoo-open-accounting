@@ -235,6 +235,12 @@ class TestBankChecks(AccountTestInvoicingCommon):
                 self.env["res.users"].search([("login", "=", "checks_readonly")])
             ).search(domain, limit=1).unlink()
 
+    def test_open_a_row(self):
+        action = self.bank.with_user(self.bookkeeper).pan_open_duplicates()
+        self.assertEqual([kind for _view, kind in action["views"]], ["list", "form"])
+        form = self.env["account.bank.statement.line"].get_view(action["views"][1][0])
+        self.assertIn("move_id", form["arch"])
+
     def test_another_company(self):
         """The lines of a company the user has no access to stay out of it"""
         other = self.setup_other_company(name="Second")

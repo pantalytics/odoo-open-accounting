@@ -1,5 +1,6 @@
 from . import (
     account_asset,
+    account_asset_profile,
     account_bank_statement_line,
     account_chart_template,
     account_journal,

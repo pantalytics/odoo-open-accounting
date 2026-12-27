@@ -719,6 +719,18 @@ msgid "The BIC is wrong"
 msgstr "De BIC is onjuist"
 
 #. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_payment_method_line.py:0
+msgid ""
+"The SEPA creditor identifier of %s is not filled in. Your bank gives it to "
+"you with the direct debit contract. Ask an administrator to fill it in in "
+"the settings of Accounting."
+msgstr ""
+"Het incassant-ID van %s is niet ingevuld. Je krijgt het van je bank bij het "
+"incassocontract. Vraag een beheerder om het in te vullen bij de instellingen"
+" van Boekhouding."
+
+#. module: pan_accounting_direct_debit
 #: model:payment.return.reason,name:pan_accounting_direct_debit.reason_ac06
 msgid "The account is blocked"
 msgstr "De rekening is geblokkeerd"

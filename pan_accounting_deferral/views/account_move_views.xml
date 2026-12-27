@@ -32,4 +32,28 @@
             </div>
         </field>
     </record>
+    <!-- Hidden until a line has dates or needs them: with every column the amount fell off
+         the screen -->
+    <record id="view_move_form_dates" model="ir.ui.view">
+        <field name="name">account.move.form.deferral.dates</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account_invoice_start_end_dates.view_move_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='invoice_line_ids']" position="before">
+                <field name="pan_has_dates" invisible="1" />
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='start_date']" position="attributes">
+                <attribute name="optional">hide</attribute>
+                <attribute name="column_invisible">parent.pan_has_dates</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='end_date']" position="attributes">
+                <attribute name="optional">hide</attribute>
+                <attribute name="column_invisible">parent.pan_has_dates</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='end_date']" position="after">
+                <field name="start_date" required="must_have_dates" column_invisible="not parent.pan_has_dates" />
+                <field name="end_date" required="must_have_dates" column_invisible="not parent.pan_has_dates" />
+            </xpath>
+        </field>
+    </record>
 </odoo>

@@ -3,6 +3,7 @@
 
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import format_date
 
 TYPES = ("asset_receivable", "liability_payable")
 
@@ -84,6 +85,16 @@ class AccountMoveMakeNetting(models.TransientModel):
         company's currency. Of two invoices of 400 dollars a part then stays open, or one
         is paid with more than the other. In dollars both are gone, and Odoo books the
         difference between the rates."""
+        last = max(self.move_line_ids, key=lambda item: item.date)
+        if self.date < last.date:
+            raise UserError(
+                self.env._(
+                    "The date is before %(item)s of %(date)s, that is netted. Choose "
+                    "that date or a later one.",
+                    item=last.move_id.name,
+                    date=format_date(self.env, last.date),
+                )
+            )
         vals = super()._prepare_account_move()
         items, company = self.move_line_ids, self.company_id
         currency = items.currency_id

@@ -115,6 +115,19 @@ class TestNetting(AccountTestInvoicingCommon):
         self.assertEqual([bill.amount_residual for bill in bills], [0, 0])
         self.assertEqual(sale.payment_state, "partial")
 
+    def test_a_date_before_the_bill(self):
+        sale = self.invoice("out_invoice", 80, "2026-03-01")
+        bill = self.invoice("in_invoice", 80, "2026-05-10")
+        form = self.wizard(self.items(sale, bill))
+        form.date = "2026-05-09"
+        wizard = form.save()
+        with self.assertRaisesRegex(UserError, "05/10/2026"):
+            wizard.button_compensate()
+        self.assertEqual(sale.amount_residual, 80)
+        wizard.date = "2026-05-10"
+        wizard.button_compensate()
+        self.assertEqual((sale.amount_residual, bill.amount_residual), (0, 0))
+
     def test_a_bigger_bill(self):
         sale, bill = self.invoice("out_invoice", 80), self.invoice("in_invoice", 100.25)
         form = self.wizard(self.items(sale, bill))

@@ -8,7 +8,7 @@ from urllib.parse import quote
 from lxml import etree
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 OPEN_STATES = ("confirm", "validate")
 # What the amounts of an open budget hang on.
@@ -73,6 +73,16 @@ class CrossoveredBudget(models.Model):
             for budget, vals in zip(self, vals_list):
                 vals["name"] = self.env._("%s (copy)", budget.name)
         return vals_list
+
+    @api.constrains("date_from", "date_to")
+    def _pan_check_dates(self):
+        for budget in self:
+            if budget.date_from > budget.date_to:
+                raise ValidationError(
+                    self.env._(
+                        "The start date of %s is after its end date.", budget.name
+                    )
+                )
 
     @api.model_create_multi
     def create(self, vals_list):

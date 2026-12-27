@@ -361,7 +361,14 @@ class TestClosing(YearEndCommon):
         own = mine.check_ids.filtered(lambda check: not check.template_id)
         self.assertEqual(own.status, "todo")
         mine.check_ids[0].note = "Looked at it"
-        own.unlink()
+        own.action_delete()
+        self.assertFalse(own.exists())
+        # A trash button on every line, and all but one of them refuse
+        arch = etree.fromstring(mine.get_view(view_type="form")["arch"])
+        checks = arch.find(".//field[@name='check_ids']/list")
+        self.assertEqual(checks.get("delete"), "0")
+        button = checks.find("button[@name='action_delete']")
+        self.assertIn("template_id", button.get("invisible"))
 
     # --- Closing --------------------------------------------------------------------------
 

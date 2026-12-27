@@ -188,6 +188,10 @@ class PanClosingCheck(models.Model):
             }
         )
 
+    def action_delete(self):
+        """Only on a check that somebody added: the others are of the list"""
+        self.unlink()
+
     def action_open_items(self):
         self.ensure_one()
         self.closing_id.check_access("read")

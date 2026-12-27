@@ -7,6 +7,7 @@ from datetime import date
 from unittest.mock import patch
 
 from freezegun import freeze_time
+from lxml import etree
 
 from odoo import Command, fields
 from odoo.exceptions import RedirectWarning, UserError, ValidationError
@@ -48,6 +49,37 @@ class TestDeferral(AccountTestInvoicingCommon):
         )
         company.pan_deferral_method = "month"
         company.restrictive_audit_trail = False
+
+    def test_dates_on_the_screen(self):
+        """No columns for dates, until a line has them or its product asks for them"""
+        arch = etree.fromstring(
+            self.env["account.move"].get_view(view_type="form")["arch"]
+        )
+        for name in ("start_date", "end_date"):
+            hidden, shown = arch.findall(
+                f".//field[@name='invoice_line_ids']/list/field[@name='{name}']"
+            )
+            self.assertEqual(hidden.get("optional"), "hide")
+            self.assertEqual(hidden.get("column_invisible"), "parent.pan_has_dates")
+            self.assertFalse(shown.get("optional"))
+            self.assertEqual(shown.get("column_invisible"), "not parent.pan_has_dates")
+            self.assertEqual(shown.get("required"), "must_have_dates")
+        self.product_b.must_have_dates = True
+        bill = Form(
+            self.env["account.move"].with_context(default_move_type="in_invoice")
+        )
+        self.assertFalse(bill.pan_has_dates)
+        with bill.invoice_line_ids.new() as line:
+            line.product_id = self.product_a
+        self.assertFalse(bill.pan_has_dates)
+        with bill.invoice_line_ids.edit(0) as line:
+            line.product_id = self.product_b
+            line.start_date, line.end_date = "2025-01-01", "2025-12-31"
+        self.assertTrue(bill.pan_has_dates)
+        dated = self.book(
+            lines=[(100, "2025-01-01", "2025-12-31", {})], day="2025-01-10", post=False
+        )
+        self.assertTrue(dated.pan_has_dates)
 
     def book(
         self, move_type="in_invoice", day="2025-01-10", lines=(), post=True, **vals

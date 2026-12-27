@@ -121,11 +121,12 @@ class AccountJournal(models.Model):
     def pan_open_duplicates(self):
         self.ensure_one()
         view = self.env.ref("pan_accounting.bank_statement_line_duplicate_tree")
+        form = self.env.ref("account_statement_base.account_bank_statement_line_form")
         return {
             "type": "ir.actions.act_window",
             "name": self.env._("Possible Duplicates"),
             "res_model": "account.bank.statement.line",
-            "views": [(view.id, "list")],
+            "views": [(view.id, "list"), (form.id, "form")],
             "search_view_id": (
                 self.env.ref(
                     "account_statement_base.account_bank_statement_line_search"

@@ -348,6 +348,12 @@ msgid "Pan Deferral Entry Count"
 msgstr ""
 
 #. module: pan_accounting_deferral
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_account_bank_statement_line__pan_has_dates
+#: model:ir.model.fields,field_description:pan_accounting_deferral.field_account_move__pan_has_dates
+msgid "Pan Has Dates"
+msgstr ""
+
+#. module: pan_accounting_deferral
 #: model:ir.model.fields,field_description:pan_accounting_deferral.field_pan_deferral_line__partner_id
 #: model_terms:ir.ui.view,arch_db:pan_accounting_deferral.pan_deferral_line_view_search
 msgid "Partner"

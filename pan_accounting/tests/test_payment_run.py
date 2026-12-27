@@ -12,7 +12,7 @@ from lxml import etree
 
 from odoo import Command, fields
 from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
@@ -264,6 +264,81 @@ class TestPaymentRun(AccountTestInvoicingCommon):
         vendor.bank_ids.allow_out_payment = False
         with self.assertRaises(UserError):
             self.run_order(bill)
+
+    def test_who_may_trust_an_account(self):
+        """In the words of the screen, and a bookkeeper hears who to ask"""
+        for lang in ("en_US", "nl_NL"):
+            self.env["res.lang"]._activate_lang(lang)
+        trust = self.env.ref("account.group_validate_bank_account")
+        trust.with_context(lang="nl_NL").name = "Bankrekening bevestigen"
+        users = {
+            login: new_test_user(
+                self.env,
+                login,
+                name=login,
+                groups=groups,
+                lang="nl_NL",
+                company_id=self.company.id,
+                company_ids=[Command.set(self.company.ids)],
+            )
+            for login, groups in (
+                ("boek_trust", "account.group_account_user"),
+                (
+                    "baas_trust",
+                    "account.group_account_user,account.group_validate_bank_account",
+                ),
+            )
+        }
+        vendor = self.vendors[0]
+        bill = self.book(vendor, 100)
+        order = self.env["account.payment.order"].browse(
+            bill.create_account_payment_line()["res_id"]
+        )
+        vendor.bank_ids.allow_out_payment = False
+        name = vendor.bank_ids._fields["allow_out_payment"]._description_string(
+            self.env(context={"lang": "nl_NL"})
+        )
+        for login, user in users.items():
+            order = order.with_user(user).with_context(lang="nl_NL")
+            with self.assertRaises(UserError) as error, self.env.cr.savepoint():
+                order.draft2open()
+            text = str(error.exception)
+            self.assertIn(name, text, login)
+            self.assertNotIn("Geld versturen", text)
+            number = text.replace(" ", "").count("NL20INGB0001234567")
+            self.assertEqual(number, 1, text)
+            for word in (trust.with_context(lang="nl_NL").name, "baas_trust"):
+                (self.assertIn if login == "boek_trust" else self.assertNotIn)(
+                    word, text
+                )
+
+    def test_no_iban_on_the_journal(self):
+        """Without one there is no payment method: a bookkeeper hears who fills it in"""
+        bill = self.book(self.vendors[0], 100)
+        self.env["account.payment.method.line"].search(
+            [("company_id", "=", self.company.id), ("payment_order_ok", "=", True)]
+        ).unlink()
+        users = [
+            new_test_user(
+                self.env,
+                login,
+                f"account.group_account_{role}",
+                company_id=self.company.id,
+                company_ids=[Command.set(self.company.ids)],
+            )
+            for login, role in (("boek_iban", "user"), ("baas_iban", "manager"))
+        ]
+        for user in users:
+            Order = self.env["account.payment.order"].with_user(user)
+            order = Order.new(
+                {"payment_type": "outbound", "company_id": self.company.id}
+            )
+            text = order._onchange_pan_no_method()["warning"]["message"]
+            self.assertIn("IBAN on the bank journal", text)
+            is_boek = user.login == "boek_iban"
+            self.assertEqual("administrator of Accounting" in text, is_boek)
+            with self.assertRaisesRegex(UserError, "IBAN on the bank journal"):
+                bill.with_user(user).create_account_payment_line()
 
     def test_undo_a_run(self):
         """Cancel after the file was made: the bill can be paid again, once"""

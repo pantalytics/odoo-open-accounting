@@ -92,3 +92,37 @@ def keep_bill_terms(cr):
 def pre_init_hook(env):
     """A first install in books with payment orders is the same as an upgrade"""
     keep_bill_terms(env.cr)
+    mark_untouched_lines(env.cr)
+
+
+def mark_untouched_lines(cr):
+    """A bank line that nothing was found for kept what the screen shows from the day of
+    the import. Nobody chose anything on it, so the screen can look for an invoice."""
+    cr.execute(
+        """
+        UPDATE account_bank_statement_line line
+           SET reconcile_data = reconcile_data || '{"pan_untouched": true}'
+         WHERE NOT COALESCE(is_reconciled, FALSE)
+           AND jsonb_typeof(reconcile_data) = 'object'
+           AND NOT EXISTS (
+                   SELECT 1
+                     FROM jsonb_array_elements(reconcile_data -> 'data') row
+                    WHERE row ->> 'kind' NOT IN ('liquidity', 'suspense')
+               )
+        """
+    )
+
+
+def repair_date_formats(cr):
+    """The screen showed DD-MM-JJJJ as the example in Dutch, and only DD and MM were
+    understood"""
+    cr.execute(
+        """
+        UPDATE account_statement_import_sheet_mapping
+           SET timestamp_format = REGEXP_REPLACE(
+                   REGEXP_REPLACE(timestamp_format, '(jjjj|aaaa)', '%Y', 'i'),
+                   '(jj|aa)', '%y', 'i')
+         WHERE timestamp_format ~* '%d.*%m|%m.*%d'
+           AND timestamp_format ~* 'jj|aa'
+        """
+    )

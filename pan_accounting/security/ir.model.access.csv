@@ -8,3 +8,5 @@ access_asset_readonly,Asset: read-only accounting,account_asset_management.model
 access_asset_line_readonly,Asset line: read-only accounting,account_asset_management.model_account_asset_line,account.group_account_readonly,1,0,0,0
 access_asset_group_readonly,Asset group: read-only accounting,account_asset_management.model_account_asset_group,account.group_account_readonly,1,0,0,0
 access_asset_profile_readonly,Asset profile: read-only accounting,account_asset_management.model_account_asset_profile,account.group_account_readonly,1,0,0,0
+access_pan_book_on_account,Book on account: bookkeeper,model_pan_book_on_account,account.group_account_user,1,1,1,1
+access_asset_profile_bookkeeper,Asset profile: bookkeeper,account_asset_management.model_account_asset_profile,account.group_account_user,1,1,1,0

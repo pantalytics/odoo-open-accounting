@@ -3,13 +3,26 @@
 
 from markupsafe import Markup
 
-from odoo import api, fields, models
+from odoo import SUPERUSER_ID, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import format_amount, format_date
 
 from ..locking import wait_for
 
 ON_THE_WAY = ("draft", "open", "generated")
+
+
+def names_with(group, company):
+    """Whom to ask: the people with this right"""
+    users = group.sudo().all_user_ids.filtered(
+        lambda user: (
+            user.active
+            and not user.share
+            and user.id != SUPERUSER_ID
+            and company in user.company_ids
+        )
+    )
+    return ", ".join(users[:3].mapped("name")) + (", ..." if users[3:] else "")
 
 
 class AccountPaymentLine(models.Model):
@@ -300,11 +313,48 @@ class AccountPaymentLine(models.Model):
             or (bank.active and bank.allow_out_payment)
         ):
             return False
+        if bank.active:
+            return self._pan_not_trusted()
         return self.env._(
-            "Bank account %(account)s of %(vendor)s is archived or not trusted. "
-            "Set the order back to draft and correct it.",
+            "Bank account %(account)s of %(vendor)s is archived. Set the order back to "
+            "draft and choose another one.",
             account=bank.acc_number,
             vendor=self.partner_id.display_name,
+        )
+
+    def _pan_not_trusted(self):
+        """In the words of the screen. Who may say that an account is right is not always
+        who makes the payment order, and that stays so."""
+        self.ensure_one()
+        bank = self.partner_bank_id
+        words = {
+            "account": bank.acc_number,
+            "vendor": self.partner_id.display_name,
+            "field": bank._fields["allow_out_payment"]._description_string(self.env),
+        }
+        if bank._user_can_trust():
+            return self.env._(
+                "Bank account %(account)s of %(vendor)s is not trusted. Check the number "
+                "and switch on %(field)s on the bank account.",
+                **words,
+            )
+        group = self.env.ref("account.group_validate_bank_account").sudo()
+        users = names_with(group, self.company_id)
+        if not users:
+            return self.env._(
+                "Bank account %(account)s of %(vendor)s is not trusted. Nobody has the "
+                "right %(right)s, to check the number and switch on %(field)s. An "
+                "administrator can give it to somebody.",
+                right=group.name,
+                **words,
+            )
+        return self.env._(
+            "Bank account %(account)s of %(vendor)s is not trusted. Ask somebody with the "
+            "right %(right)s to check the number and switch on %(field)s on the bank "
+            "account: %(users)s.",
+            right=group.name,
+            users=users,
+            **words,
         )
 
     def _pan_errors(self):
@@ -315,7 +365,18 @@ class AccountPaymentLine(models.Model):
         return [error for error in errors if error]
 
     def _draft2open_payment_line_check(self):
-        return super()._draft2open_payment_line_check() + self._pan_errors()
+        checked = self.with_context(pan_trust_later=True)
+        errors = super(AccountPaymentLine, checked)._draft2open_payment_line_check()
+        bank = self.partner_bank_id
+        if (
+            self.bank_account_required
+            and self.order_id.payment_type == "outbound"
+            and bank
+            and not bank.allow_out_payment
+            and self.order_id._enforce_allow_out_payment()
+        ):
+            errors.append(self._pan_not_trusted())
+        return errors + self._pan_errors()
 
 
 class AccountPayment(models.Model):
@@ -333,7 +394,48 @@ class AccountPayment(models.Model):
 class AccountPaymentOrder(models.Model):
     _inherit = "account.payment.order"
 
+    @api.onchange("company_id", "payment_type")
+    def _onchange_pan_no_method(self):
+        text = self._pan_no_method(self.company_id, self.payment_type)
+        if text:
+            return {
+                "warning": {"title": self.env._("No payment method"), "message": text}
+            }
+        return None
+
+    @api.model
+    def _pan_no_method(self, company, payment_type):
+        """The payment methods come with the IBAN of the bank journal, and that is not for
+        everybody who pays: say who fills it in."""
+        methods = self.env["account.payment.method.line"].search_count(
+            [
+                ("payment_order_ok", "=", True),
+                ("payment_type", "=", payment_type),
+                ("company_id", "=", company.id),
+            ],
+            limit=1,
+        )
+        if methods or not company or not payment_type:
+            return False
+        if self.env["account.journal"].has_access("write"):
+            return self.env._(
+                "There is no payment method for this yet. Fill in the IBAN on the bank "
+                "journal in euro first."
+            )
+        group = self.env.ref("account.group_account_manager")
+        return self.env._(
+            "There is no payment method for this yet. The IBAN on the bank journal in "
+            "euro is filled in by an administrator of Accounting: %s.",
+            names_with(group, company) or self.env._("nobody has that right yet"),
+        )
+
     bill_changes = fields.Text("Changed Bills", compute="_compute_bill_changes")
+
+    def _enforce_allow_out_payment(self):
+        """The payment line says it itself, see _pan_not_trusted"""
+        if self.env.context.get("pan_trust_later"):
+            return False
+        return super()._enforce_allow_out_payment()
 
     def _compute_bill_changes(self):
         for order in self:

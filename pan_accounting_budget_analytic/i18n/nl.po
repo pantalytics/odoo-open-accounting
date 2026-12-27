@@ -470,6 +470,12 @@ msgid "The start date is after the end date."
 msgstr "De startdatum ligt na de einddatum."
 
 #. module: pan_accounting_budget_analytic
+#. odoo-python
+#: code:addons/pan_accounting_budget_analytic/models/crossovered_budget.py:0
+msgid "The start date of %s is after its end date."
+msgstr "De startdatum van %s ligt na de einddatum."
+
+#. module: pan_accounting_budget_analytic
 #: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__theoretical_amount
 #: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_lines_view_list
 #: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_view_form

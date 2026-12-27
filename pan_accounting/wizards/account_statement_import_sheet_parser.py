@@ -106,6 +106,7 @@ class AccountStatementImportSheetParser(models.TransientModel):
     def _get_column_indexes(self, header, column_name, mapping):
         for name in (mapping[column_name] or "").split(","):
             if name and not mapping.no_header and name not in header:
+                self._pan_check_delimiter(header, name, mapping)
                 raise UserError(
                     self.env._(
                         "There is no column %(name)s in this file. Its columns are: "
@@ -115,6 +116,29 @@ class AccountStatementImportSheetParser(models.TransientModel):
                     )
                 )
         return super()._get_column_indexes(header, column_name, mapping)
+
+    def _pan_check_delimiter(self, header, name, mapping):
+        """The column is there when the header is split at another sign"""
+        own = mapping._get_column_delimiter_character()
+        if not own:
+            return
+        line = own.join(header)
+        names = dict(mapping._fields["delimiter"]._description_selection(self.env))
+        for other in names:
+            sign = mapping.new({"delimiter": other})._get_column_delimiter_character()
+            if not sign or sign == own:
+                continue
+            options = {"delimiter": sign, "quotechar": mapping.quotechar or '"'}
+            if name in next(csv.reader([line], **options), []):
+                raise UserError(
+                    self.env._(
+                        "The columns of this file are separated by %(found)s, and the "
+                        "mapping %(mapping)s has %(own)s.",
+                        found=names[other],
+                        mapping=mapping.name,
+                        own=names[mapping.delimiter],
+                    )
+                )
 
     def _parse_one_line(self, mapping, currency_code, values, columns):
         """Say on which line of the file it is"""
@@ -184,7 +208,7 @@ class AccountStatementImportSheetParser(models.TransientModel):
                         "%(value)s does not fit the date format %(format)s of "
                         "%(mapping)s.",
                         value=day or '""',
-                        format=mapping.timestamp_format,
+                        format=mapping._pan_date_words(),
                         mapping=mapping.name,
                     )
                 ) from error

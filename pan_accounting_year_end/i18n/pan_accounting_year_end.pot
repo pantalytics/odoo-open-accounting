@@ -1995,3 +1995,8 @@ msgstr ""
 #: code:addons/pan_accounting_year_end/wizards/pan_year_report.py:0
 msgid "and %s more, see the Excel file"
 msgstr ""
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+msgid "Delete"
+msgstr ""

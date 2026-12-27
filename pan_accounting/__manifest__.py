@@ -47,10 +47,12 @@
         "views/account_lock_exception_views.xml",
         "views/account_statement_import_views.xml",
         "views/bank_checks_views.xml",
+        "views/bank_reconcile_views.xml",
     ],
     "assets": {
         "web.assets_backend": [
             "pan_accounting/static/src/menu_columns.scss",
+            "pan_accounting/static/src/on_account.xml",
             "pan_accounting/static/src/reconcile_phone.scss",
         ],
     },

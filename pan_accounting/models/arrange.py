@@ -38,6 +38,14 @@ MENUS = (
     ),
     ("account_reconcile_oca.account_account_reconcile_menu", None, ENTRIES, 12, None),
     ("account_asset_management.account_asset_menu", None, MANAGEMENT, 10, None),
+    # Configuration is for the administrator, and a first asset needs a profile
+    (
+        "account_asset_management.account_asset_profile_menu",
+        None,
+        MANAGEMENT,
+        11,
+        USER,
+    ),
     ("account_budget_oca.menu_act_crossovered_budget_view", None, MANAGEMENT, 20, None),
     (
         "account_asset_management.account_asset_compute_menu",
@@ -158,6 +166,9 @@ OCA_PARENTS = {
     "account_statement_import_file.account_statement_import_menu": ENTRIES_OCA,
     "account_reconcile_oca.account_account_reconcile_menu": ENTRIES_OCA,
     "account_asset_management.account_asset_menu": ASSETS_OCA,
+    "account_asset_management.account_asset_profile_menu": (
+        "account_asset_management.menu_finance_config_assets"
+    ),
     "account_asset_management.account_asset_compute_menu": ASSETS_OCA,
     "account_asset_management.wiz_account_asset_report_menu": ASSET_REPORTS_OCA,
     "account_asset_management.menu_action_account_asset_report": ASSET_REPORTS_OCA,

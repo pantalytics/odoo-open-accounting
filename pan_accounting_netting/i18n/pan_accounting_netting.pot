@@ -108,6 +108,14 @@ msgstr ""
 #. module: pan_accounting_netting
 #. odoo-python
 #: code:addons/pan_accounting_netting/wizards/account_move_make_netting.py:0
+msgid ""
+"The date is before %(item)s of %(date)s, that is netted. Choose that date or"
+" a later one."
+msgstr ""
+
+#. module: pan_accounting_netting
+#. odoo-python
+#: code:addons/pan_accounting_netting/wizards/account_move_make_netting.py:0
 msgid "There is nothing to net: all items are on one side."
 msgstr ""
 

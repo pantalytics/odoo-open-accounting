@@ -273,6 +273,7 @@ class TestCollection(DirectDebitCommon):
         with self.assertRaisesRegex(UserError, "creditor identifier") as caught:
             order.with_user(self.bookkeeper).draft2open()
         self.assertNotIsInstance(caught.exception, RedirectWarning)
+        self.assertIn("Ask an administrator", str(caught.exception))
         self.method.sepa_creditor_identifier = CREDITOR
         order.draft2open()
 

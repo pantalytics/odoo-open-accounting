@@ -7,6 +7,8 @@ import random
 from calendar import monthrange
 from datetime import date, timedelta
 
+from lxml import etree
+
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import new_test_user, tagged
@@ -491,3 +493,91 @@ class TestDepreciation(AssetCommon):
         self.company.fiscalyear_lock_date = date(2025, 10, 31)
         self.lines[0].with_user(self.bookkeeper).create_move()
         self.assertGreater(self.lines[0].move_id.date, date(2025, 10, 31))
+
+
+@tagged("post_install", "-at_install")
+class TestFirstProfile(AssetCommon):
+    """Somebody who does the books alone starts with nothing"""
+
+    def values(self, **vals):
+        return {
+            "name": "Computers",
+            "account_asset_id": self.fixed.copy().id,
+            "account_depreciation_id": self.fixed.copy().id,
+            "account_expense_depreciation_id": self.company_data[
+                "default_account_expense"
+            ].id,
+            "journal_id": self.company_data["default_journal_misc"].id,
+            **vals,
+        }
+
+    def test_a_bookkeeper_makes_one(self):
+        user = self.bookkeeper
+        Profile = self.env["account.asset.profile"].with_user(user)
+        profile = Profile.create(self.values())
+        account = profile.account_asset_id
+        self.assertEqual(account.asset_profile_id, profile)
+        profile.method_number = 3
+        other = self.fixed.copy()
+        profile.account_asset_id = other
+        self.assertEqual(other.asset_profile_id, profile)
+        asset = (
+            self.env["account.asset"]
+            .with_user(user)
+            .create(
+                {
+                    "name": "Laptop",
+                    "profile_id": profile.id,
+                    "purchase_value": 900,
+                    "date_start": "2025-01-01",
+                }
+            )
+        )
+        self.assertEqual(asset.method_number, 3)
+        with self.assertRaises(AccessError):
+            account.with_user(user).name = "Mine"
+        with self.assertRaises(AccessError):
+            account.with_user(user).write({"asset_profile_id": False, "name": "Mine"})
+        for other in (self.invoicing, self.user_of(self.company, "readonly")):
+            with self.assertRaises(AccessError):
+                Profile.with_user(other).create(self.values())
+
+    def test_of_another_company(self):
+        user = self.stranger
+        profile = self.profile.with_user(user)
+        self.assertFalse(profile.search([("company_id", "=", self.company.id)]))
+        with self.assertRaises(AccessError):
+            profile.name = "Mine"
+        with self.assertRaises(AccessError):
+            profile.create(self.values(company_id=self.company.id))
+        with self.assertRaises(AccessError):
+            self.fixed.with_user(user).asset_profile_id = False
+
+    def test_where_it_is(self):
+        user = self.bookkeeper
+        menu = self.env.ref("account_asset_management.account_asset_profile_menu")
+        self.assertIn(
+            menu.id, self.env["ir.ui.menu"].with_user(user)._visible_menu_ids()
+        )
+        action = self.env.ref("account_asset_management.account_asset_profile_action")
+        help_text = action.with_user(user)._get_action_dict()["help"]
+        self.assertIn('data-method="action_pan_new"', help_text)
+        new = self.env["account.asset.profile"].with_user(user).action_pan_new()
+        self.assertEqual(new["views"], [(False, "form")])
+        help_text = action.with_user(self.invoicing)._get_action_dict()["help"]
+        self.assertNotIn("action_pan_new", help_text or "")
+
+    def test_column_on_the_bill(self):
+        arch = etree.fromstring(
+            self.env["account.move"].get_view(view_type="form")["arch"]
+        )
+        hidden, shown = arch.findall(
+            ".//field[@name='invoice_line_ids']/list/field[@name='asset_profile_id']"
+        )
+        self.assertEqual(hidden.get("optional"), "hide")
+        self.assertFalse(shown.get("optional"))
+        self.assertIn("not parent.pan_has_asset_profile", shown.get("column_invisible"))
+        bill = self.init_invoice("in_invoice", self.partner_a, amounts=[100])
+        self.assertFalse(bill.pan_has_asset_profile)
+        bill.invoice_line_ids.asset_profile_id = self.profile
+        self.assertTrue(bill.pan_has_asset_profile)

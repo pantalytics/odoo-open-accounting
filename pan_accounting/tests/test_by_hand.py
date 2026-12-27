@@ -359,8 +359,6 @@ class TestBudgetByHand(ByHand):
             self.assertEqual((booked, percentage), (-300.0, 0.0))
             day = date(2024, 3, 1)
             self.assertEqual(self.figures(self.budget(-100, day, day))[0], -300.0)
-            booked, _planned, _percentage = self.figures(self.budget(-100, *year[::-1]))
-            self.assertEqual(booked, 0.0)
             first = self.budget(-1000, *year)
             copy = first.copy()
             self.assertEqual(self.figures(copy)[0], -300.0)

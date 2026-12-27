@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="bank_statement_line_form_ask_first" model="ir.ui.view">
+        <field name="name">account.bank.statement.line.reconcile.ask.first</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="inherit_id" ref="account_reconcile_oca.bank_statement_line_form_reconcile_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='reconcile_bank_line'][1]" position="attributes">
+                <attribute name="context">{'pan_ask_first': True}</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record id="pan_book_on_account_form" model="ir.ui.view">
+        <field name="name">pan.book.on.account.form</field>
+        <field name="model">pan.book.on.account</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="line_id" invisible="1" />
+                <field name="question" />
+                <footer>
+                    <button name="action_book" type="object" string="Book on Account" class="btn-primary" />
+                    <button special="cancel" string="Cancel" class="btn-secondary" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

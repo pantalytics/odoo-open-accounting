@@ -29,6 +29,19 @@ class AccountMove(models.Model):
         compute="_compute_pan_deferral_entry_count"
     )
     pan_deferral_cutoff = fields.Boolean(readonly=True, copy=False)
+    pan_has_dates = fields.Boolean(compute="_compute_pan_has_dates")
+
+    @api.depends(
+        "invoice_line_ids.start_date",
+        "invoice_line_ids.end_date",
+        "invoice_line_ids.must_have_dates",
+    )
+    def _compute_pan_has_dates(self):
+        for move in self:
+            move.pan_has_dates = any(
+                line.start_date or line.end_date or line.must_have_dates
+                for line in move.invoice_line_ids
+            )
 
     @api.depends("pan_deferral_entry_ids.state")
     def _compute_pan_deferral_entry_count(self):

@@ -41,7 +41,7 @@
                     <notebook>
                         <page name="checks" string="Checks" invisible="not id">
                             <field name="check_ids" readonly="state == 'closed'" nolabel="1">
-                                <list editable="bottom" limit="60" decoration-muted="status == 'passed'" decoration-danger="status == 'anomaly'">
+                                <list editable="bottom" limit="60" delete="0" decoration-muted="status == 'passed'" decoration-danger="status == 'anomaly'">
                                     <field name="template_id" column_invisible="1" />
                                     <field name="currency_id" column_invisible="1" />
                                     <field name="decision" column_invisible="1" />
@@ -59,6 +59,7 @@
                                     <button name="action_reviewed" type="object" icon="fa-check" title="Reviewed" class="btn-link" invisible="closing_state == 'closed' or status in ('passed', 'reviewed') or not id" groups="account.group_account_user" />
                                     <button name="action_anomaly" type="object" icon="fa-exclamation-triangle" title="Anomaly" class="btn-link" invisible="closing_state == 'closed' or status == 'anomaly' or not id" groups="account.group_account_user" />
                                     <button name="action_reset" type="object" icon="fa-undo" title="To Review" class="btn-link" invisible="closing_state == 'closed' or not decision" groups="account.group_account_user" />
+                                    <button name="action_delete" type="object" icon="fa-trash-o" title="Delete" class="btn-link" invisible="closing_state == 'closed' or template_id or not id" groups="account.group_account_user" />
                                 </list>
                                 <form>
                                     <header>

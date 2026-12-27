@@ -396,11 +396,16 @@ class TestBudgetAnalytic(BudgetCommon):
         self.assertFalse(line.exists())
 
     def test_turned_around(self):
-        budget = self.budget(
-            [({self.col_p: self.a.id}, 1)], "2024-12-31", "2024-01-01", state="draft"
-        )
-        with self.assertRaises(UserError):
-            budget.action_budget_confirm()
+        with self.assertRaisesRegex(ValidationError, "after its end date"):
+            self.budget(
+                [({self.col_p: self.a.id}, 1)],
+                "2024-12-31",
+                "2024-01-01",
+                state="draft",
+            )
+        budget = self.budget([({self.col_p: self.a.id}, 1)], state="draft")
+        with self.assertRaisesRegex(ValidationError, "after its end date"):
+            budget.date_to = "2023-12-31"
 
     def test_period_of_the_lines(self):
         """Lines go along with the period of their budget, unless they have their own."""

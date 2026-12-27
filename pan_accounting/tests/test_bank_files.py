@@ -252,7 +252,7 @@ class TestBankFiles(AccountTestInvoicingCommon):
         count, told = self.told(self.month("Kind"), "2.csv")
         self.assertEqual(count, 14)
         self.assertEqual(len(told), 1)
-        self.assertIn("2024-09-03 3.5 Kind 3", told[0])
+        self.assertRegex(told[0], "09/03/2024 .*3.50.* Kind 3")
         self.assertNotIn("Kind 4", told[0])
 
     def test_csv_ordinary_files(self):

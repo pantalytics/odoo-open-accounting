@@ -149,6 +149,28 @@ msgstr ""
 "            </p>\n"
 "        "
 
+#. module: account_statement_import_sheet_file
+#: model_terms:ir.ui.view,arch_db:account_statement_import_sheet_file.account_statement_import_sheet_mapping_form
+msgid ""
+"<span class=\"fa fa-info-circle\">\n"
+"                                    Add the column names or column number (when the file has no header). You can concatenate multiple columns in the file into the same field, indicating the column names or numbers separated by comma.\n"
+"                                </span>"
+msgstr ""
+"<span class=\"fa fa-info-circle\">\n"
+"                                    Vul de namen van de kolommen in, of hun nummers als het bestand geen kopregel heeft. Meer kolommen in één veld: zet een komma tussen de namen of nummers.\n"
+"                                </span>"
+
+#. module: account_statement_import_sheet_file
+#: model_terms:ir.ui.view,arch_db:account_statement_import_sheet_file.account_statement_import_sheet_mapping_form
+msgid ""
+"<span class=\"fa fa-info-circle\">\n"
+"                                    indicate the column number in the Columns section. The first column is 0.\n"
+"                                </span>"
+msgstr ""
+"<span class=\"fa fa-info-circle\">\n"
+"                                    Geef bij Kolommen het nummer van de kolom op. De eerste kolom is 0.\n"
+"                                </span>"
+
 #. module: account_credit_control
 #: model_terms:ir.ui.view,arch_db:account_credit_control.credit_control_policy_changer_form
 msgid ""
@@ -719,7 +741,7 @@ msgid ""
 "on it."
 msgstr ""
 "Bankrekening '%(bank_account)s' van '%(partner)s' is niet vertrouwd. "
-"Controleer de rekening en zet daarna 'Geld versturen' aan."
+"Controleer de rekening en zet daarna 'Betalen' aan."
 
 #. module: account_statement_import_sheet_file
 #: model:ir.model.fields,field_description:account_statement_import_sheet_file.field_account_statement_import_sheet_mapping__bank_account_column
@@ -4407,6 +4429,11 @@ msgstr "Te kiezen in opdrachten"
 msgid "Selected Journal Items to Create Transactions"
 msgstr "Gekozen boekingsregels"
 
+#. module: account_statement_import_sheet_file
+#: model:ir.model.fields.selection,name:account_statement_import_sheet_file.selection__account_statement_import_sheet_mapping__delimiter__semicolon
+msgid "semicolon (;)"
+msgstr "puntkomma (;)"
+
 #. module: account_credit_control
 #: model:ir.actions.act_window,name:account_credit_control.open_credit_line_emailer_wizard
 #: model:ir.actions.act_window,name:account_credit_control.open_credit_line_emailer_wizard_menu_action
@@ -4421,7 +4448,7 @@ msgstr "E-mails versturen voor de geselecteerde posten"
 #. module: account_payment_batch_oca
 #: model:ir.model.fields,field_description:account_payment_batch_oca.field_account_payment_line__partner_bank_allow_out_payment
 msgid "Send Money"
-msgstr "Geld versturen"
+msgstr "Betalen"
 
 #. module: account_credit_control
 #: model_terms:ir.ui.view,arch_db:account_credit_control.credit_line_emailer_form

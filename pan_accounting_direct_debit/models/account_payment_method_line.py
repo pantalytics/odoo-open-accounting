@@ -93,15 +93,21 @@ class AccountPaymentMethodLine(models.Model):
         payments in it."""
         self.ensure_one()
         if not self._pan_creditor_identifier():
-            message = self.env._(
-                "Fill in the SEPA creditor identifier of %s first. Your bank gives "
-                "it to you with the direct debit contract.",
-                self.company_id.display_name,
-            )
             if not self.env["res.config.settings"].has_access("create"):
-                raise UserError(message)
+                raise UserError(
+                    self.env._(
+                        "The SEPA creditor identifier of %s is not filled in. Your bank "
+                        "gives it to you with the direct debit contract. Ask an "
+                        "administrator to fill it in in the settings of Accounting.",
+                        self.company_id.display_name,
+                    )
+                )
             raise RedirectWarning(
-                message,
+                self.env._(
+                    "Fill in the SEPA creditor identifier of %s first. Your bank gives "
+                    "it to you with the direct debit contract.",
+                    self.company_id.display_name,
+                ),
                 self.env.ref("account.action_account_config").id,
                 self.env._("Go to Settings"),
             )
