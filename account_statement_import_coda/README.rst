@@ -60,6 +60,35 @@ Installation
 To install this module, you need to install the python library
 `pycoda <https://pypi.python.org/pypi/pycoda>`__.
 
+Changelog
+=========
+
+19.0.1.1.0 (2026-12-27)
+-----------------------
+
+Changes by Pantalytics:
+
+- A file that is cut off or changed is refused: the records are counted, and the totals
+  of the trailer record are checked.
+- A file with several accounts: each statement goes to its own account. All went to the
+  first one.
+- The details of a detail (types 7 and 9) were booked on top of it. Details that do not
+  add up to their total are not booked: the total is.
+- Only a Belgian structured communication becomes ``+++123/4567/89002+++``. The digits of a
+  card or a direct debit did too, and an ISO 11649 reference (RF) was cut.
+- A communication over several records keeps its words, and all of record 3.2.
+- A value date that is not known (000000) and a foreign account that is no IBAN are read.
+- Accents in the character sets of DOS and in UTF-8.
+- An account is found when its number was typed with spaces.
+- A transaction without a communication has another label than its number in the file.
+- Information records belong to the movement before them, also without a bank reference.
+- Dutch and French.
+
+19.0.1.0.0
+----------
+
+- Port to 19.0 (OCA pull request 299).
+
 Bug Tracker
 ===========
 
@@ -84,6 +113,14 @@ Contributors
 - Laurent Mignon <laurent.mignon@acsone.eu>
 - Stéphane Bidoul <stephane.bidoul@acsone.eu>
 - Jacques-Etienne Baudoux (BCIM) <je@bcim.be>
+
+Other credits
+-------------
+
+This is `OCA/l10n-belgium <https://github.com/OCA/l10n-belgium>`__ pull
+request `299 <https://github.com/OCA/l10n-belgium/pull/299>`__, the port to
+19.0, at commit ``b30fa3d060630376f4e5b5de883171da9b1ef2fc``, with the
+changes in the changelog.
 
 Maintainers
 -----------
