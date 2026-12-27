@@ -8,7 +8,7 @@
         <field name="inherit_id" ref="pan_l10n_nl_books.view_l10n_nl_vat_statement_form" />
         <field name="arch" type="xml">
             <field name="multicompany_fiscal_unit" position="attributes">
-                <attribute name="invisible">pan_vat_group_id or not display_multicompany_fiscal_unit</attribute>
+                <attribute name="invisible">pan_vat_group_id or pan_branch_ids or not display_multicompany_fiscal_unit</attribute>
             </field>
             <field name="fiscal_unit_company_ids" position="attributes">
                 <attribute name="readonly">pan_vat_group_id or state in ['posted','final']</attribute>

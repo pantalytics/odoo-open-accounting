@@ -279,6 +279,7 @@ class VatStatement(models.Model):
         if not self.line_ids:
             return [self.env._("Press Update to compute the return.")]
         messages += self._pan_check_complete()
+        messages += self._pan_check_branches()
         line_3b = self.line_ids.filtered(lambda ln: ln.code == "3b")[:1]
         # [ICP] "Het totaalbedrag van rubriek 3 van de opgaaf ... moet gelijk
         # zijn aan het totaal van vraag 3b van de btw-aangifte(n)".

@@ -182,6 +182,21 @@ class TestClosing(YearEndCommon):
         listed = sum(i["open"] for i in items if i["account_id"] == self.receivable.id)
         self.assertAlmostEqual(listed, float(total))
 
+    def test_the_tax_office_needs_no_contact(self):
+        account = self.payable.copy()
+        self.env["account.tax.group"].create(
+            {
+                "name": "Taxes",
+                "company_id": self.company.id,
+                "tax_payable_account_id": account.id,
+            }
+        )
+        self.entry("2025-06-01", (self.bank, 5), (account, -5))
+        closing = self.closing()
+        self.assertEqual(self.found(closing, "no_partner")[:2], ("passed", 0))
+        self.entry("2025-06-01", (self.bank, 5), (self.payable, -5))
+        self.assertEqual(self.found(closing, "no_partner"), ("todo", 1, -5))
+
     def test_allocation(self):
         self.entry("2024-05-01", (self.bank, 300), (self.revenue, -300))
         self.entry("2025-05-01", (self.bank, 50), (self.revenue, -50))
@@ -450,3 +465,64 @@ class TestClosing(YearEndCommon):
             self.assertEqual(bool(check), model in self.env)
             if check:
                 self.assertEqual(check.status, "passed")
+
+    def test_intrastat(self):
+        """A declaration that is not done is open; a correction takes the place of the one
+        before it"""
+        if "pan.intrastat.year" not in self.env:
+            self.skipTest("Needs pan_accounting_intrastat")
+        Declaration = self.env["intrastat.product.declaration"]
+        self.company.country_id = self.env.ref("base.nl")
+
+        def declare(month, flow="arrivals", **vals):
+            return Declaration.create(
+                {
+                    "company_id": self.company.id,
+                    "year": "2025",
+                    "month": month,
+                    "declaration_type": flow,
+                    **vals,
+                }
+            )
+
+        def due():
+            rows = self.company._pan_returns(
+                self.day("2025-01-01"), self.day("2025-12-31")
+            )
+            return [
+                (row["name"], str(row["date_from"]), str(row["date_to"]), row["state"])
+                for row in rows
+                if row["name"].startswith("Intrastat")
+            ]
+
+        self.assertEqual(due(), [])
+        february, dispatches = declare("02"), declare("02", "dispatches")
+        declare("04", state="done")
+        arrivals = ("Intrastat Arrivals", "2025-02-01", "2025-02-28")
+        self.assertEqual(
+            due(),
+            [
+                (*arrivals, "open"),
+                ("Intrastat Dispatches", "2025-02-01", "2025-02-28", "open"),
+                ("Intrastat Arrivals", "2025-04-01", "2025-04-30", "done"),
+            ],
+        )
+        quarter = self.closing("2025-03-31", "quarter")
+        self.assertEqual(self.found(quarter, "returns")[:2], ("todo", 2))
+        # Confirmed is not done yet
+        february.state = "confirmed"
+        dispatches.state = "done"
+        quarter.action_refresh()
+        self.assertEqual(self.found(quarter, "returns")[:2], ("todo", 1))
+        # Done, corrected, and the correction is done as well
+        february.state = "done"
+        quarter.action_refresh()
+        self.assertEqual(self.found(quarter, "returns")[:2], ("passed", 0))
+        correction = declare("02", revision=2)
+        self.assertEqual(due()[0], (*arrivals, "open"))
+        self.assertEqual(len(due()), 3)
+        quarter.action_refresh()
+        self.assertEqual(self.found(quarter, "returns")[:2], ("todo", 1))
+        correction.state = "done"
+        quarter.action_refresh()
+        self.assertEqual(self.found(quarter, "returns")[:2], ("passed", 0))

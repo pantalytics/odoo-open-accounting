@@ -282,10 +282,19 @@ class PanClosing(models.Model):
         return self._pan_ledger(family, "liability_payable")
 
     def _pan_check_no_partner(self, family):
+        """On the accounts of a tax group it is the tax office, contact or not"""
+        groups = (
+            self.env["account.tax.group"]
+            .sudo()
+            .search([("company_id", "in", family.sudo().parent_ids.ids)])
+        )
+        taxes = groups.tax_payable_account_id | groups.tax_receivable_account_id
         items = [
             item
             for item in self._pan_items(family, "asset_receivable", "liability_payable")
-            if not item["partner_id"] and not self._pan_zero(item["open"])
+            if not item["partner_id"]
+            and item["account_id"] not in taxes.ids
+            and not self._pan_zero(item["open"])
         ]
         return self._pan_found_items(
             items,
@@ -676,6 +685,10 @@ class PanClosing(models.Model):
                     .search(statement._get_move_lines_domain())
                     .move_id
                 )
+                if hasattr(statement, "_pan_left_out"):
+                    # Of a branch that is not on it
+                    for items in statement._pan_left_out().values():
+                        moves |= items.move_id
         if not known:
             return None
         return self._pan_found(

@@ -13,5 +13,6 @@ from . import (
     service_or_goods,
     untaxed,
     up_to_date,
+    vat_branches,
     with_all_companies,
 )

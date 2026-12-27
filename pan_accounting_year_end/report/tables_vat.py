@@ -139,13 +139,18 @@ class PanYearReport(models.TransientModel):
     # --- The Netherlands ----------------------------------------------------------------------
 
     def _pan_statements(self):
-        """The returns of this fiscal year that are posted"""
+        """The returns of this fiscal year that are posted, also one that another company
+        files for these"""
         return (
             self.env["l10n.nl.vat.statement"]
             .sudo()
             .search(
                 [
+                    "|",
                     ("company_id", "in", self.company_ids.ids),
+                    "&",
+                    ("multicompany_fiscal_unit", "=", True),
+                    ("fiscal_unit_company_ids", "in", self.company_ids.ids),
                     ("state", "in", ("posted", "final")),
                     ("from_date", ">=", self.date_from),
                     ("to_date", "<=", self.date_to),
@@ -165,13 +170,18 @@ class PanYearReport(models.TransientModel):
         }
 
     def _pan_tagged(self):
-        """The items of this year, and those on its returns, per tag"""
+        """The items of this year, and those on its returns, per tag. ``chosen`` is false
+        for those of a company that is on the same return and not in this report."""
         tags = self._pan_rubriek_tags()
         rows = self._pan_rows(
             """SELECT l.id, l.move_id, l.account_id, l.balance,
                       a.account_type IN ('income', 'income_other') AS revenue,
                       l.date BETWEEN %(start)s AND %(end)s
                           AND l.company_id IN %(companies)s AS this_year,
+                      l.company_id IN %(companies)s AS chosen,
+                      l.tax_line_id IS NOT NULL OR EXISTS (
+                          SELECT 1 FROM account_move_line_account_tax_rel x
+                           WHERE x.account_move_line_id = l.id) AS counted,
                       l.l10n_nl_vat_statement_id AS statement,
                       ARRAY_AGG(r.account_account_tag_id) AS tags
                  FROM account_move_line l
@@ -247,6 +257,22 @@ class PanYearReport(models.TransientModel):
     def _pan_rubrieken(self, tagged):
         _ = self.env._
         statements = self._pan_statements()
+        # A return that another company files has only its total: of that, what these
+        # companies have on it. What was filled in by hand is of the company that files.
+        others = statements.filtered(lambda st: st.company_id not in self.company_ids)
+        shared, rest = defaultdict(float), [row for row in tagged if not row["chosen"]]
+        tagged = [row for row in tagged if row["chosen"]]
+        for row in rest + tagged:
+            if not row["counted"]:
+                continue
+            for key in row["rubrieken"]:
+                code, column = key
+                positive = code in BOUGHT and column == "omzet" or code == "5b"
+                amount = row["balance"] if positive else -row["balance"]
+                if row["chosen"] and row["statement"] in others.ids:
+                    shared[key] += amount
+                elif not row["chosen"] and row["statement"] not in others.ids:
+                    shared[key] -= amount
         books, unfiled, elsewhere, foreign = (defaultdict(float) for _x in range(4))
         for row in tagged:
             filed = row["statement"] in statements.ids
@@ -263,9 +289,9 @@ class PanYearReport(models.TransientModel):
                         elsewhere[key] += amount
                 elif filed:
                     foreign[key] -= amount
-        returns = defaultdict(float)
+        returns = shared
         known = {code for code, _column in self._pan_rubriek_tags().values()}
-        for line in statements.line_ids:
+        for line in (statements - others).line_ids:
             if line.code in known:
                 returns[line.code, "omzet"] += line.omzet
                 returns[line.code, "btw"] += line.btw
@@ -304,7 +330,19 @@ class PanYearReport(models.TransientModel):
                 "rows": rows,
             }
         ]
-        named = []
+        named = [
+            (
+                "line",
+                [
+                    statement.to_date,
+                    statement.name,
+                    "",
+                    _("On the return of %s", statement.company_id.name),
+                ],
+            )
+            for statement in others.sorted("to_date")
+            if any(row["statement"] == statement.id for row in tagged)
+        ]
         moves = self.env["account.move"].sudo()
         for reason, chosen in (
             (

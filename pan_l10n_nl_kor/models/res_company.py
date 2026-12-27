@@ -7,6 +7,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.fields import Domain
 from odoo.tools import SQL, format_date, formatLang
 
 from .. import kor
@@ -61,6 +62,42 @@ class ResCompany(models.Model):
             for xmlid in kor.TURNOVER:
                 if tax := company._pan_kor_ref(xmlid):
                     tax.pan_kor_turnover = True
+
+    def _pan_no_vat_return(self, date_from, date_to):
+        """[KOR] "U doet geen btw-aangifte meer." Wholly within the scheme, and nothing for
+        a return: VAT that was reverse-charged or charged by mistake is still filed."""
+        root = self.sudo().root_id
+        start, end = root.pan_kor_start, root.pan_kor_end
+        if not start or date_from < start or (end and end < date_to):
+            return super()._pan_no_vat_return(date_from, date_to)
+        Statement = self.env["l10n.nl.vat.statement"].sudo()
+        tags = Statement._get_tags_map()
+        first, last = Domain("date", ">=", date_from), Domain("date", "<=", date_to)
+        period = first & last
+        if self.sudo().l10n_nl_tax_invoice_basis:
+            invoiced = Domain("move_id.invoice_date", ">=", date_from) & Domain(
+                "move_id.invoice_date", "<=", date_to
+            )
+            period = (Domain("move_id.invoice_date", "=", False) & period) | invoiced
+        amounts = {}
+        for tag, balance in (
+            self.env["account.move.line"]
+            .sudo()
+            ._read_group(
+                period
+                & Domain("company_id", "in", self._pan_btw_companies().ids)
+                & Domain("parent_state", "=", "posted")
+                & Domain("l10n_nl_vat_statement_id", "=", False)
+                & Domain("tax_tag_ids", "in", list(tags)),
+                ["tax_tag_ids"],
+                ["balance:sum"],
+            )
+        ):
+            if tag.id in tags:
+                code, column = tags[tag.id]
+                box = (Statement._strip_sign_in_tag_code(code), column)
+                amounts[box] = amounts.get(box, 0) + balance
+        return all(root.currency_id.is_zero(amount) for amount in amounts.values())
 
     # --- The turnover ------------------------------------------------------------------
 
