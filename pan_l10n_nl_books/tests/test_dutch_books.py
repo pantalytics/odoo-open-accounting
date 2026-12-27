@@ -21,6 +21,7 @@ from odoo.tests import Form, new_test_user, tagged
 from odoo.tools import file_path
 from odoo.tools.convert import convert_file
 from odoo.tools.misc import formatLang
+from odoo.tools.translate import code_translations
 
 from ..models import filing
 from .common import DutchBooksCommon
@@ -347,7 +348,7 @@ class TestDutchBooks(DutchBooksCommon):
                 company_ids=self.company.ids,
             )
             seen = self.env["ir.ui.menu"].with_user(user).load_menus(False)
-            for menu in ("dutch_bookkeeping", "dutch_vat_return", "dutch_audit_file"):
+            for menu in ("dutch_vat_return", "dutch_audit_file"):
                 menu = self.env.ref(f"pan_l10n_nl_books.menu_{menu}")
                 self.assertEqual(menu.id in seen, can, (role, menu.name))
             env = self.env(user=user)
@@ -617,15 +618,102 @@ class TestDutchBooks(DutchBooksCommon):
 
     def test_upgrade_after_a_menu_was_deleted(self):
         name = "pan_l10n_nl_books"
-        for menu in ("menu_dutch_audit_file", "menu_dutch_bookkeeping"):
+        for menu in ("menu_dutch_audit_file", "menu_dutch_vat_return"):
             self.env.ref(f"{name}.{menu}").unlink()
         self.env.ref("account_financial_report.action_trial_balance_wizard").unlink()
         for path in self.env["ir.module.module"].get_module_info(name)["data"]:
             convert_file(self.env, name, path, {}, mode="update")
-        for menu in ("menu_dutch_audit_file", "menu_dutch_bookkeeping"):
+        for menu in ("menu_dutch_audit_file", "menu_dutch_vat_return"):
             self.assertFalse(
                 self.env.ref(f"{name}.{menu}", raise_if_not_found=False), menu
             )
+
+    def _old_menus(self):
+        """As 19.0.1.6 had them: a heading of our own, and the ledgers again"""
+        Menu = self.env["ir.ui.menu"]
+        heading = Menu.create(
+            {
+                "name": "Netherlands",
+                "parent_id": self.env.ref("account.menu_finance_reports").id,
+            }
+        )
+        copies = Menu.create(
+            [{"name": name, "parent_id": heading.id} for name in ("Ledger", "Trial")]
+        )
+        for name, menu in zip(
+            ("bookkeeping", "general_ledger", "trial_balance"),
+            heading + copies,
+            strict=True,
+        ):
+            self.env["ir.model.data"]._update_xmlids(
+                [{"xml_id": f"pan_l10n_nl_books.menu_dutch_{name}", "record": menu}]
+            )
+        returns = self.env.ref("pan_l10n_nl_books.menu_dutch_vat_return")
+        files = self.env.ref("pan_l10n_nl_books.menu_dutch_audit_file")
+        for menu, sequence in ((returns, 10), (files, 20)):
+            menu.write(
+                {
+                    "parent_id": heading.id,
+                    "sequence": sequence,
+                    "group_ids": [Command.clear()],
+                }
+            )
+        return heading, copies, returns, files
+
+    def _migrate_menus(self):
+        path = "pan_l10n_nl_books/migrations/19.0.1.7.0/post-migrate.py"
+        runpy.run_path(file_path(path))["_menus_to_taxes"](self.env)
+
+    def test_upgrade_puts_the_returns_together(self):
+        heading, copies, returns, files = self._old_menus()
+        self._migrate_menus()
+        self.assertFalse((heading + copies).exists())
+        taxes = self.env.ref("account.account_reports_taxes_and_fiscal_menu")
+        self.assertEqual((returns + files).parent_id, taxes)
+        self.assertEqual((returns.sequence, files.sequence), (10, 50))
+        user = new_test_user(
+            self.env,
+            login="pan_invoices_only",
+            groups="base.group_user,account.group_account_invoice",
+        )
+        seen = self.env["ir.ui.menu"].with_user(user).load_menus(False)
+        self.assertFalse({returns.id, files.id} & set(seen))
+
+    def test_upgrade_leaves_what_was_moved(self):
+        heading, _copies, returns, files = self._old_menus()
+        above = self.env.ref("account.menu_finance")
+        returns.parent_id = above
+        own = self.env["ir.ui.menu"].create({"name": "Own", "parent_id": heading.id})
+        self._migrate_menus()
+        self.assertEqual(returns.parent_id, above)
+        self.assertNotEqual(files.parent_id, heading)
+        self.assertEqual(own.parent_id, heading)
+        self.assertTrue(heading.exists())
+
+    def test_upgrade_after_the_heading_was_moved_or_deleted(self):
+        heading, copies, returns, _files = self._old_menus()
+        heading.parent_id = self.env.ref("account.menu_finance")
+        self._migrate_menus()
+        self.assertEqual(returns.parent_id, heading)
+        self.assertEqual(copies.exists(), copies)
+        heading.unlink()
+        self._migrate_menus()
+
+    def test_words(self):
+        """Nothing was sent when a return is posted"""
+        self.env["base.language.install"].create(
+            {"lang_ids": self.env.ref("base.lang_nl").ids}
+        ).lang_install()
+        field = self.env["l10n.nl.vat.statement"].with_context(lang="nl_NL")
+        states = dict(field.fields_get(["state"])["state"]["selection"])
+        self.assertEqual(states["posted"], "Geboekt")
+        self.assertEqual(states["final"], "Ingediend")
+        menu = self.env.ref("pan_l10n_nl_books.menu_dutch_vat_return")
+        self.assertEqual(menu.with_context(lang="nl_NL").name, "Btw-aangiften en ICP")
+        said = code_translations.get_python_translations(
+            "l10n_nl_tax_statement", "nl_NL"
+        )
+        self.assertFalse([text for text in said.values() if "ingezonden" in text])
 
     def test_a_late_one_stop_shop_sale(self):
         """Is on the OSS return, so nothing is left out here"""

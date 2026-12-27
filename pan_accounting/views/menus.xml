@@ -35,7 +35,7 @@
             <field name="name">Ledgers</field>
             <field name="parent_id" ref="account.menu_finance_reports" />
             <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
-            <field name="sequence">2</field>
+            <field name="sequence">3</field>
         </record>
     </data>
 

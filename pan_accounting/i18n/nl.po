@@ -260,6 +260,18 @@ msgstr "Uitzondering op vergrendelingsdatum toevoegen"
 
 #. module: pan_accounting
 #. odoo-python
+#: code:addons/pan_accounting/models/account_move.py:0
+msgid "Added to collection order %s"
+msgstr "Toegevoegd aan incasso-opdracht %s"
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_move.py:0
+msgid "Added to payment order %s"
+msgstr "Toegevoegd aan betaalopdracht %s"
+
+#. module: pan_accounting
+#. odoo-python
 #: code:addons/pan_accounting/wizards/account_lock_exception.py:0
 msgid "An exception is for the administrator of Accounting."
 msgstr "Een uitzondering is voor de beheerder van de boekhouding."

@@ -12,10 +12,10 @@
         </record>
         <record id="menu_pan_return_due" model="ir.ui.menu" forcecreate="0">
             <field name="name">Tax Returns Due</field>
-            <field name="parent_id" ref="account.account_closing_menu" />
+            <field name="parent_id" ref="account.account_reports_taxes_and_fiscal_menu" />
             <field name="action" ref="pan_return_due_action" />
             <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
-            <field name="sequence">2</field>
+            <field name="sequence">5</field>
         </record>
         <record id="menu_pan_year_report" model="ir.ui.menu" forcecreate="0">
             <field name="name">Year-End Reports</field>
