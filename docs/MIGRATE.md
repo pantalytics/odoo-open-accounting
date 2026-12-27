@@ -12,12 +12,39 @@ tried on one.** What was tested, with our own records, is named with its test.
 - **Posted entries come over as they are.** They are history. Do not let our buttons make them again: Mark as Filed,
   Post on a tax closing and Create Entry of a revaluation all book. So does Confirm on a loan: fill in
   the day its entries start first.
-- **Fields that only a button writes** (the state of a loan, a transfer, a tax closing or an OSS return, and the links from an
-  entry to what made it) are refused for a user: "This changes with the buttons only." The migration writes them as
-  superuser (`sudo()`).
+- **Fields that only a button writes** are refused for every user, also for an administrator, over the API, in an
+  import and as a default: "This changes with the buttons only." An empty value is allowed on a new record. They are
+  the state of a loan, a transfer, a tax closing and an OSS return, and the links in the table below.
+- **Only the superuser writes them.** There are two ways:
+  1. A script on the server, in `odoo shell` or in a module. `env["account.move"].sudo().create({...})`, or create the
+     entry as a user and then `move.sudo().write({"pan_loan_id": loan.id})`. The entry keeps its user.
+  2. Over the API only: a user with the group Settings creates a server action (`ir.actions.server`, `state = "code"`)
+     and calls `run()` on it. Its code may use `.sudo()`. Somebody who only has rights in Accounting cannot create one.
+     Delete the action when the migration is done.
+- A link stays within its company, also for the superuser. An entry of a tax closing is of one of the companies of that
+  closing.
+- Do not put such a link on an invoice or a bill. The buttons only take back journal entries, so it would stay.
+- Links that were in the database before an update stay as they are. An update does not check them.
 - **Defaults are for a new company.** Give what the old one had, also when it is empty there.
 - A module that is not named here needs nothing: `pan_accounting_netting`, `pan_accounting_statements`,
   `pan_accounting_budget_purchase`, `pan_l10n_be_coda` and `pan_l10n_nl_books_pos`.
+
+| Model | Fields | Module |
+|---|---|---|
+| `account.move.line` | `pan_no_cash` | `pan_accounting` |
+| `account.move` | `pan_deferral_origin_id`, `pan_deferral_entry_ids`, `pan_deferral_cutoff` | `pan_accounting_deferral` |
+| `account.move` | `pan_loan_id` | `pan_accounting_loan` |
+| `account.move` | `pan_transfer_id` | `pan_accounting_transfer` |
+| `account.move` | `pan_tax_closing_id` | `pan_accounting_tax_closing` |
+| `account.move` | `pan_revaluation` | `pan_accounting_currency_revaluation` |
+| `account.move` | `pan_be_vat_return_id` | `pan_l10n_be_books` |
+| `account.asset` | `pan_change_ids`, `pan_on_hold`, `pan_increase_of_id`, `pan_increase_ids`, `pan_schedule` | `pan_accounting_asset_change` |
+| `account.asset.line` | `pan_change_id` | `pan_accounting_asset_change` |
+| `account.payment` | `pan_return_id` | `pan_accounting_direct_debit` |
+| `pan.loan`, `pan.loan.line` | `state`, `move_ids`, `plan`; `move_id`, `payment_item_id` | `pan_accounting_loan` |
+| `pan.transfer` | `state`, `move_ids` | `pan_accounting_transfer` |
+| `pan.tax.closing` | `state`, `line_ids`, `move_ids`, `pan_nl_statement_id` | `pan_accounting_tax_closing`, `pan_l10n_nl_tax_closing` |
+| `pan.oss.return` | `state`, `move_id`, `payable_item_id` | `pan_accounting_oss` |
 
 ## Order
 
