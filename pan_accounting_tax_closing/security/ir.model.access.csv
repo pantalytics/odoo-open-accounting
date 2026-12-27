@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pan_tax_closing_readonly,Tax closing: read-only,model_pan_tax_closing,account.group_account_readonly,1,0,0,0
+access_pan_tax_closing_user,Tax closing: bookkeeper,model_pan_tax_closing,account.group_account_user,1,1,1,1
+access_pan_tax_closing_line_readonly,Tax closing line: read-only,model_pan_tax_closing_line,account.group_account_readonly,1,0,0,0

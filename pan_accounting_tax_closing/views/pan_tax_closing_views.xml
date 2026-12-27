@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="view_pan_tax_closing_form" model="ir.ui.view">
+        <field name="name">pan.tax.closing.form</field>
+        <field name="model">pan.tax.closing</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_post" string="Post" type="object" class="btn-primary" invisible="state != 'draft' or by_return" groups="account.group_account_user" data-hotkey="q" />
+                    <button name="action_post" string="Post Changes" type="object" invisible="state != 'posted' or by_return" groups="account.group_account_user" />
+                    <button name="action_draft" string="Reset to Draft" type="object" invisible="state != 'posted' or by_return" groups="account.group_account_user" data-hotkey="x" />
+                    <field name="state" widget="statusbar" />
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" type="object" class="oe_stat_button" icon="fa-book" invisible="not move_count">
+                            <field name="move_count" widget="statinfo" string="Entries" />
+                        </button>
+                    </div>
+                    <field name="by_return" invisible="1" />
+                    <field name="currency_id" invisible="1" />
+                    <div class="oe_title">
+                        <h1><field name="display_name" /></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date_from" string="Period" widget="daterange" options="{'end_date_field': 'date_to'}" readonly="state != 'draft'" />
+                            <field name="date_to" invisible="1" />
+                            <field name="date_due" readonly="state != 'draft'" />
+                            <field name="partner_id" readonly="state != 'draft'" />
+                            <field name="journal_id" readonly="state != 'draft'" options="{'no_create': True}" />
+                            <field name="country_id" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}" />
+                            <field name="company_id" readonly="state != 'draft'" options="{'no_create': True}" groups="base.group_multi_company" />
+                            <field name="company_ids" widget="many2many_tags" readonly="state != 'draft'" options="{'no_create': True}" groups="base.group_multi_company" />
+                        </group>
+                        <group>
+                            <field name="amount_booked" />
+                            <field name="is_rounded" readonly="state != 'draft'" />
+                            <field name="amount_filed" invisible="not is_rounded" readonly="state != 'draft'" />
+                            <field name="amount_total" invisible="state != 'posted'" />
+                            <field name="amount_due" invisible="state != 'posted'" />
+                        </group>
+                    </group>
+                    <notebook invisible="not line_ids">
+                        <page string="Accounts" name="accounts">
+                            <field name="line_ids">
+                                <list>
+                                    <field name="company_id" groups="base.group_multi_company" optional="show" />
+                                    <field name="kind" />
+                                    <field name="account_id" />
+                                    <field name="partner_id" optional="show" />
+                                    <field name="tax_group_id" optional="hide" />
+                                    <field name="currency_id" column_invisible="1" />
+                                    <field name="balance" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pan_tax_closing_list" model="ir.ui.view">
+        <field name="name">pan.tax.closing.list</field>
+        <field name="model">pan.tax.closing</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'draft'">
+                <field name="date_from" />
+                <field name="date_to" />
+                <field name="company_id" groups="base.group_multi_company" optional="show" />
+                <field name="date_due" optional="show" />
+                <field name="currency_id" column_invisible="1" />
+                <field name="amount_total" />
+                <field name="amount_due" />
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'posted'" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pan_tax_closing_kanban" model="ir.ui.view">
+        <field name="name">pan.tax.closing.kanban</field>
+        <field name="model">pan.tax.closing</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="currency_id" />
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="display_name" class="fw-bold" />
+                            <field name="amount_total" class="fw-bold" />
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <field name="date_due" />
+                            <field name="state" widget="label_selection" options="{'classes': {'draft': 'info', 'posted': 'success'}}" />
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_pan_tax_closing" model="ir.actions.act_window">
+        <field name="name">Tax Closings</field>
+        <field name="res_model">pan.tax.closing</field>
+        <field name="path">tax-closings</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Close a tax period</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_pan_tax_closing" name="Tax Closings" parent="account.account_closing_menu" action="action_pan_tax_closing" groups="account.group_account_readonly" sequence="15" />
+</odoo>
