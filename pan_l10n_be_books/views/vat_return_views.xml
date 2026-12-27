@@ -68,6 +68,15 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button
+                            name="action_open_listing"
+                            string="Intra-Community Listing"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-globe"
+                            invisible="not has_listing"
+                            groups="account.group_account_user,account.group_account_manager"
+                        />
+                        <button
                             name="action_open_closing_move"
                             string="Closing Entry"
                             type="object"

@@ -2,13 +2,18 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 {
     "name": "Belgian Bookkeeping",
-    "summary": "Periodic VAT return with checks, closing entry and Intervat file",
+    "summary": "VAT return with checks, closing entry and Intervat file, and the listings",
     "version": "19.0.1.0.0",
     "category": "Accounting/Localizations",
     "author": "Pantalytics",
     "website": "https://github.com/pantalytics/odoo-open-accounting",
     "license": "LGPL-3",
-    "depends": ["l10n_be", "mail"],
+    "depends": [
+        "l10n_be",
+        "mail",
+        # OCA/l10n-belgium 18.0, ported to 19.0 in this repository: the two listings
+        "l10n_be_vat_reports",
+    ],
     "data": [
         "security/ir.model.access.csv",
         "security/rules.xml",

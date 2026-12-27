@@ -65,6 +65,7 @@ class VatReturn(models.Model):
     amount_to_receive = fields.Monetary(
         string="Amount Due by the State", compute="_compute_balance"
     )
+    has_listing = fields.Boolean(compute="_compute_balance")
     include_earlier = fields.Boolean(
         string="Include Earlier Entries",
         help="Entries from before this period that are on no return.",
@@ -319,6 +320,20 @@ class VatReturn(models.Model):
         values.append({"sequence": last + 2, "grid": "72", "amount": max(-due, 0.0)})
         return values
 
+    def _intra_total(self):
+        """What the intra-Community listing of the period should add up to"""
+        amounts = self._amounts()
+        return grids.cents(
+            amounts.get("44", 0.0) + amounts.get("46", 0.0) - amounts.get("48", 0.0)
+        )
+
+    def action_open_listing(self):
+        self.ensure_one()
+        self.check_access("read")
+        return self.env["partner.vat.intra"].action_open_period(
+            self.company_id, self.date_from, self.date_to
+        )
+
     def _amounts(self):
         """{grid: amount} on the return as it is kept"""
         self.ensure_one()
@@ -331,6 +346,7 @@ class VatReturn(models.Model):
             record.amount_to_pay = amounts.get("71", 0.0)
             record.amount_to_receive = amounts.get("72", 0.0)
             record.balance = record.amount_to_pay - record.amount_to_receive
+            record.has_listing = any(amounts.get(code) for code in ("44", "46", "48"))
 
     def action_update(self):
         for record in self:

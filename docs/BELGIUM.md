@@ -51,6 +51,22 @@ What `pan_l10n_be_books` does, why, and what nobody has proven yet. Sources were
   fiscal country than Belgium files no return here, so a Dutch and a Belgian company in one
   database each keep their own.
 
+## The listings
+
+`l10n_be_vat_reports` is OCA's module of 18.0, ported to 19.0 here under its own licence
+(AGPL-3) and authors; what changed is in its `readme/HISTORY.md`.
+
+- **Intra-Community listing**: from the button on the return, for the same period. The return
+  compares its total with grids 44 and 46 less 48, and names customers without a valid VAT
+  number of another EU country. Those stop the file, not the return.
+- **Annual client listing**: Reporting > Belgium. Belgian customers above 250 euros a year.
+  Exactly 250 is not listed; sources do not agree on that.
+- Its XML is checked with the schemas that OCA ships, but these import two files that OCA does
+  not have: `IntervatInputCommon_v0_9.xsd` and `IntervatIsoTypes_v0_9.xsd`. A person puts them in
+  `l10n_be_vat_reports/reports`; until then the files are made without that check.
+- A credit note on an earlier period counts in the period of the credit note. The schema has
+  a `CorrectingPeriod` for it, which is not used yet.
+
 ## Checks
 
 "Grid 54 is not the VAT on grids 01, 02 and 03" and the four others with 21% are the control

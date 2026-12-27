@@ -286,27 +286,30 @@ class VatReturn(models.Model):
         ]
 
     def _check_customers_abroad(self):
-        """44 and 46 are for customers with a VAT number of another EU country"""
-        items = self._items(("44", "46L", "46T")).sudo()
-        europe = self.env.ref("base.europe").country_ids.mapped("code")
-        wrong = items.partner_id.commercial_partner_id.filtered(
-            lambda p: (
-                not intervat_rules.foreign_eu_number(p.vat, p.country_id.code, europe)
-            )
-        )
-        messages = []
+        """44, 46 and 48 are on the intra-Community listing too, which is for customers
+        with a VAT number of another EU country"""
+        listing = self.env["partner.vat.intra"].sudo()
+        period = self.company_id, self.date_from, self.date_to
+        clients, messages = listing._get_intra_clients(*period), []
+        wrong = [client for client in clients if client["issue"]]
         if wrong:
+            names = [
+                f"{client['partner_name']} ({client['issue']})" for client in wrong
+            ]
             messages.append(
                 self.env._(
-                    "In grid 44 or 46, without a VAT number of another EU country: %s.",
-                    self._names(wrong),
+                    "To correct for the intra-Community listing: %s.",
+                    ", ".join(names[:10]) + (", ..." if names[10:] else ""),
                 )
             )
-        nobody = items.filtered(lambda ln: not ln.partner_id).move_id
-        if nobody:
+        listed, on_return = sum(c["amount"] for c in clients), self._intra_total()
+        if not self.currency_id.is_zero(listed - on_return):
             messages.append(
                 self.env._(
-                    "In grid 44 or 46, without a customer: %s.", self._names(nobody)
+                    "The intra-Community listing has %(listed)s, grids 44 and 46 less 48 "
+                    "have %(on_return)s.",
+                    listed=self._money(listed),
+                    on_return=self._money(on_return),
                 )
             )
         return messages

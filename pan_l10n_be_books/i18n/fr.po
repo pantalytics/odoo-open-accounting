@@ -153,11 +153,6 @@ msgid "Belgian VAT Return Line"
 msgstr "Ligne de déclaration TVA belge"
 
 #. module: pan_l10n_be_books
-#: model:ir.ui.menu,name:pan_l10n_be_books.menu_belgium
-msgid "Belgium"
-msgstr "Belgique"
-
-#. module: pan_l10n_be_books
 #: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
 msgid "Check Again"
 msgstr "Vérifier à nouveau"
@@ -502,6 +497,11 @@ msgid "Has Entries"
 msgstr ""
 
 #. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__has_listing
+msgid "Has Listing"
+msgstr ""
+
+#. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__has_message
 msgid "Has Message"
 msgstr ""
@@ -546,18 +546,6 @@ msgid "If checked, some messages have a delivery error."
 msgstr ""
 
 #. module: pan_l10n_be_books
-#. odoo-python
-#: code:addons/pan_l10n_be_books/models/checks.py:0
-msgid "In grid 44 or 46, without a VAT number of another EU country: %s."
-msgstr "En grille 44 ou 46, sans numéro de TVA d'un autre pays de l'UE : %s."
-
-#. module: pan_l10n_be_books
-#. odoo-python
-#: code:addons/pan_l10n_be_books/models/checks.py:0
-msgid "In grid 44 or 46, without a customer: %s."
-msgstr "En grille 44 ou 46, sans client : %s."
-
-#. module: pan_l10n_be_books
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__include_earlier
 msgid "Include Earlier Entries"
 msgstr "Inclure les écritures antérieures"
@@ -576,6 +564,11 @@ msgstr "Fichier Intervat"
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__intervat_reference
 msgid "Intervat Reference"
 msgstr "Référence Intervat"
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "Intra-Community Listing"
+msgstr "Relevé intracommunautaire"
 
 #. module: pan_l10n_be_books
 #. odoo-python
@@ -944,6 +937,16 @@ msgstr "Les montants proviennent des écritures."
 #. module: pan_l10n_be_books
 #. odoo-python
 #: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
+"The intra-Community listing has %(listed)s, grids 44 and 46 less 48 have "
+"%(on_return)s."
+msgstr ""
+"Le relevé intracommunautaire donne %(listed)s, les grilles 44 et 46 moins 48"
+" donnent %(on_return)s."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
 msgid "The period is not over yet."
 msgstr "La période n'est pas encore terminée."
 
@@ -988,6 +991,12 @@ msgstr "À recevoir"
 #: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__blocking
 msgid "To Solve"
 msgstr "À résoudre"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "To correct for the intra-Community listing: %s."
+msgstr "À corriger pour le relevé intracommunautaire : %s."
 
 #. module: pan_l10n_be_books
 #. odoo-python

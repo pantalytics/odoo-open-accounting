@@ -74,7 +74,26 @@ class TestWarnings(BelgianBooksCommon):
 
     def test_customer_without_a_foreign_number(self):
         self._book("out_invoice", [(100, "VAT-OUT-00-EU-L")])
-        self.assertIn(self.customer.name, self._make().warnings)
+        self._book("out_invoice", [(70, "VAT-OUT-00-EU-S")], partner=self.customer_de)
+        vat_return = self._make()
+        self.assertIn(self.customer.name, vat_return.warnings)
+        self.assertNotIn(self.customer_de.name, vat_return.warnings)
+
+    def test_listing_equals_the_return(self):
+        for move_type, amount, key in (
+            ("out_invoice", 500, "VAT-OUT-00-EU-L"),
+            ("out_invoice", 70.55, "VAT-OUT-00-EU-S"),
+            ("out_invoice", 30, "VAT-OUT-00-EU-T"),
+            ("out_refund", 100, "VAT-OUT-00-EU-L"),
+        ):
+            self._book(move_type, [(amount, key)], partner=self.customer_de)
+        vat_return = self._make()
+        self.assertFalse(vat_return.warnings)
+        action = vat_return.action_open_listing()
+        listing = self.env[action["res_model"]].browse(action["res_id"])
+        self.assertEqual(listing.amount_total, 500.55)
+        self.assertEqual(vat_return._intra_total(), 500.55)
+        self.assertEqual(sorted(listing.client_ids.mapped("code")), ["L", "S", "T"])
 
     def test_draft_of_the_period(self):
         self._book("out_invoice", [(100, SALE[21])], post=False)
@@ -139,18 +158,6 @@ class TestWarnings(BelgianBooksCommon):
             self.assertEqual(intervat_rules.belgian_number(number), "0477472701")
         for number in (False, "", "BE0477472702", "NL123456789B01", "BE04774727"):
             self.assertFalse(intervat_rules.belgian_number(number), number)
-        europe = ["DE", "GR", "BE"]
-        for number, country, expected in (
-            ("DE123456788", "DE", True),
-            ("EL123456783", "GR", True),
-            ("XI123456789", "GB", True),
-            ("DE123456788", "BE", True),
-            ("BE0477472701", "BE", False),
-            ("GB123456789", "GB", False),
-            (False, "DE", False),
-        ):
-            found = intervat_rules.foreign_eu_number(number, country, europe)
-            self.assertEqual(found, expected, number)
 
     def test_closed_returns_that_nobody_touched(self):
         for quarter in "1q", "2q", "3q":

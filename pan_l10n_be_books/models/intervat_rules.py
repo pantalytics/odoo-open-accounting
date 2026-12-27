@@ -114,13 +114,3 @@ def belgian_number(vat):
     if not re.fullmatch(r"[01][0-9]{9}", digits):
         return False
     return digits if 97 - int(digits[:8]) % 97 == int(digits[8:]) else False
-
-
-def foreign_eu_number(vat, country_code, europe):
-    """The VAT number has the prefix of another EU country (or Northern Ireland)"""
-    number = re.sub(r"[\s.\-/]", "", (vat or "").upper())
-    if len(number) < 4:
-        return False
-    prefix = number[:2] if number[:2].isalpha() else (country_code or "")
-    prefix = {"EL": "GR"}.get(prefix, prefix)
-    return prefix != "BE" and (prefix in europe or prefix == "XI")
