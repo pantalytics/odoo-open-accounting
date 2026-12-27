@@ -993,6 +993,12 @@ msgstr ""
 #. module: pan_l10n_be_books
 #. odoo-python
 #: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "The VAT is moved already by %s. Reset that to draft first."
+msgstr "La TVA est déjà transférée par %s. Remettez-la d'abord en brouillon."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
 msgid ""
 "The amount cannot be negative: %(amounts)s. Correct the entry, or put the "
 "deduction on a credit note: %(entries)s."

@@ -434,7 +434,7 @@ class TestCountries(CountriesCommon):
                 "foreign_vat": VAT["DE"],
             }
         )
-        position.action_create_foreign_taxes()
+        position.with_company(self.nl).action_create_foreign_taxes()
         tax = self.env["account.tax"].search(
             [
                 ("company_id", "=", self.nl.id),
@@ -481,7 +481,7 @@ class TestCountries(CountriesCommon):
         france = self.env.ref("base.fr")
         found = {}
         for company in self.three:
-            company._map_eu_taxes()
+            company.with_company(company)._map_eu_taxes()
             position = self.env["account.fiscal.position"].search(
                 [
                     ("company_id", "=", company.id),

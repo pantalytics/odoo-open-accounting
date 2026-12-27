@@ -1,6 +1,8 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
+import re
+
 from odoo import fields, models
 
 
@@ -17,10 +19,14 @@ class ResCompany(models.Model):
         """The company that files for this one: a branch with a VAT number of its own
         files itself, any other branch is on the return of its company."""
         self.ensure_one()
-        company = self.sudo()
-        while company.parent_id and company.vat in (False, company.parent_id.vat):
-            company = company.parent_id
-        return company.sudo(False)
+        chain = self.sudo().parent_ids
+        found, known = chain[0], {}
+        for company in chain:
+            # "/" is how Odoo writes that there is none
+            number = re.sub(r"[^0-9A-Z]", "", (company.vat or "").upper())
+            if number:
+                found = known.setdefault(number, company)
+        return self.browse(found.id)
 
     def _pan_files_be_vat(self):
         self.ensure_one()

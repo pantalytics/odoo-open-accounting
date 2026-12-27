@@ -34,13 +34,13 @@ class BelgianYearCommon(AccountTestInvoicingCommon):
                 "phone": "+32 2 555 12 12",
             }
         )
-        cls.customer = cls.partner("Klant", "be", "BE0403170701")
-        cls.german = cls.partner("Beispiel GmbH", "de", "DE123456788")
+        cls.customer = cls.contact("Klant", "be", "BE0403170701")
+        cls.german = cls.contact("Beispiel GmbH", "de", "DE123456788")
         cls.high = cls.tax("VAT-OUT-21-L")
         cls.eu = cls.tax("VAT-OUT-00-EU-L")
 
     @classmethod
-    def partner(cls, name, country, vat):
+    def contact(cls, name, country, vat):
         return cls.env["res.partner"].create(
             {
                 "name": name,
@@ -220,7 +220,7 @@ class TestBelgianYear(BelgianYearCommon):
 
     def test_branch_files_with_its_company(self):
         self.company.child_ids = [
-            Command.create({"name": "Shop"}),
+            Command.create({"name": "Shop", "vat": "/"}),
             Command.create({"name": "Own number", "vat": "BE0403170701"}),
         ]
         shop, own = self.company.child_ids.sorted("id")
@@ -316,10 +316,7 @@ class TestThreeCountries(BelgianYearCommon):
         Due = self.env["pan.return.due"].with_context(allowed_company_ids=companies.ids)
         if user:
             Due = Due.with_user(user)
-        rows = Due.browse(Due._pan_fill().ids)
-        self.assertEqual(
-            Due.search(Due.action_list()["domain"]).company_id, rows.company_id
-        )
+        rows = Due.search(Due.action_list()["domain"])
         return {
             (row.company_id, row.name): (row.state, row.date_due, row.res_model)
             for row in rows
@@ -382,7 +379,7 @@ class TestThreeCountries(BelgianYearCommon):
             self.skipTest("Needs pan_accounting_oss")
         self.quarter()
         for company in self.three:
-            company._map_eu_taxes()
+            company.with_company(company)._map_eu_taxes()
             self.env["pan.oss.return"].create(
                 {"company_id": company.id, "year": 2026, "quarter": "1"}
             )

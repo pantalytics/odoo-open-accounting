@@ -19,6 +19,13 @@ msgstr ""
 #. module: pan_accounting_tax_closing
 #. odoo-python
 #: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
+msgid "%(company)s closes its VAT periods with its own return: %(name)s."
+msgstr ""
+"%(company)s sluit de btw-tijdvakken af met de eigen aangifte: %(name)s."
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
 msgid "%(company)s: %(first)s - %(last)s"
 msgstr "%(company)s: %(first)s - %(last)s"
 
@@ -92,6 +99,11 @@ msgstr "Saldo"
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__by_return
 msgid "By Return"
 msgstr "Via aangifte"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__can_post
+msgid "Can Post"
+msgstr "Kan boeken"
 
 #. module: pan_accounting_tax_closing
 #. odoo-python
@@ -170,6 +182,7 @@ msgstr "Valuta"
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_ir_ui_menu__display_name
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__display_name
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing_line__display_name
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_res_company__display_name
@@ -232,6 +245,7 @@ msgstr "Heeft bericht"
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_account_move__id
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_ir_ui_menu__id
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__id
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing_line__id
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_res_company__id
@@ -289,6 +303,11 @@ msgid "Member of the VAT Group"
 msgstr "Lid van de fiscale eenheid"
 
 #. module: pan_accounting_tax_closing
+#: model:ir.model,name:pan_accounting_tax_closing.model_ir_ui_menu
+msgid "Menu"
+msgstr "Menu"
+
+#. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_has_error
 msgid "Message Delivery error"
 msgstr "Fout bij bezorgen bericht"
@@ -332,6 +351,11 @@ msgstr "Aantal berichten met bezorgfout"
 #: model:ir.model.fields.selection,name:pan_accounting_tax_closing.selection__pan_tax_closing_line__kind__advance
 msgid "Paid in Advance"
 msgstr "Vooruitbetaald"
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_res_config_settings__pan_uses_tax_closing
+msgid "Pan Uses Tax Closing"
+msgstr "Gebruikt btw-afsluiting"
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing_line__partner_id

@@ -6,6 +6,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 09:42+0000\n"
+"PO-Revision-Date: 2026-12-27 09:42+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
@@ -949,6 +953,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_l10n_be_books/models/checks.py:0
 msgid "The VAT accounts and the grids differ by %(amount)s: %(entries)s."
+msgstr ""
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "The VAT is moved already by %s. Reset that to draft first."
 msgstr ""
 
 #. module: pan_l10n_be_books

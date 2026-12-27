@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 06:54+0000\n"
-"PO-Revision-Date: 2026-12-27 06:54+0000\n"
+"POT-Creation-Date: 2026-12-27 09:42+0000\n"
+"PO-Revision-Date: 2026-12-27 09:42+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -318,6 +318,12 @@ msgid "Choose your own companies."
 msgstr ""
 
 #. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/res_company.py:0
+msgid "Client Listing"
+msgstr ""
+
+#. module: pan_accounting_year_end
 #: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_close_form
 #: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
 msgid "Close"
@@ -399,6 +405,7 @@ msgstr ""
 #. module: pan_accounting_year_end
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__code
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__code
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_filed__code
 msgid "Code"
 msgstr ""
 
@@ -413,6 +420,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__company_id
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__company_id
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__company_id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_filed__company_id
 #: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_search
 #: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_search
 msgid "Company"
@@ -454,6 +462,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_reopen__create_uid
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__create_uid
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_filed__create_uid
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__create_uid
 msgid "Created by"
 msgstr ""
@@ -465,6 +474,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_reopen__create_date
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__create_date
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__create_date
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_filed__create_date
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__create_date
 msgid "Created on"
 msgstr ""
@@ -488,6 +498,11 @@ msgstr ""
 #: code:addons/pan_accounting_year_end/report/tables_vat.py:0
 #: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_search
 msgid "Date"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_filed__date_to
+msgid "Date To"
 msgstr ""
 
 #. module: pan_accounting_year_end
@@ -586,6 +601,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_reopen__display_name
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__display_name
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__display_name
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_filed__display_name
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__display_name
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_report_pan_accounting_year_end_xlsx__display_name
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_res_company__display_name
@@ -717,6 +733,11 @@ msgid "Filed"
 msgstr ""
 
 #. module: pan_accounting_year_end
+#: model:ir.model,name:pan_accounting_year_end.model_pan_return_filed
+msgid "Filed Return"
+msgstr ""
+
+#. module: pan_accounting_year_end
 #: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_closing__kind__year
 msgid "Fiscal Year"
 msgstr ""
@@ -792,6 +813,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_reopen__id
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__id
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_filed__id
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__id
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_report_pan_accounting_year_end_xlsx__id
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_res_company__id
@@ -835,6 +857,24 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_accounting_year_end/report/tables_balances.py:0
 msgid "Increase"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/res_company.py:0
+msgid "Intra-Community Listing"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/res_company.py:0
+msgid "Intrastat Arrivals"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/res_company.py:0
+msgid "Intrastat Dispatches"
 msgstr ""
 
 #. module: pan_accounting_year_end
@@ -911,6 +951,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_reopen__write_uid
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__write_uid
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_filed__write_uid
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__write_uid
 msgid "Last Updated by"
 msgstr ""
@@ -922,6 +963,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_reopen__write_date
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__write_date
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__write_date
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_filed__write_date
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__write_date
 msgid "Last Updated on"
 msgstr ""
@@ -995,6 +1037,17 @@ msgstr ""
 #. module: pan_accounting_year_end
 #: model:pan.closing.template,name:pan_accounting_year_end.check_lock
 msgid "Lock date set"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__mark
+msgid "Mark"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_kanban
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_list
+msgid "Mark as Filed"
 msgstr ""
 
 #. module: pan_accounting_year_end
@@ -1128,6 +1181,8 @@ msgid "Not Due"
 msgstr ""
 
 #. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_kanban
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_list
 #: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_search
 msgid "Not Filed"
 msgstr ""
@@ -1224,6 +1279,12 @@ msgstr ""
 #. module: pan_accounting_year_end
 #. odoo-python
 #: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "On the return of %s"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
 msgid "On the return, not revenue: %s"
 msgstr ""
 
@@ -1231,6 +1292,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_accounting_year_end/models/pan_closing.py:0
 #: code:addons/pan_accounting_year_end/models/pan_closing_check.py:0
+#: code:addons/pan_accounting_year_end/models/pan_return_due.py:0
 msgid "Only a bookkeeper can do this."
 msgstr ""
 
@@ -1902,22 +1964,4 @@ msgstr ""
 #: model:ir.actions.report,print_report_name:pan_accounting_year_end.action_report_pdf
 #: model:ir.actions.report,print_report_name:pan_accounting_year_end.action_report_xlsx
 msgid "object.display_name"
-msgstr ""
-
-#. module: pan_accounting_year_end
-#. odoo-python
-#: code:addons/pan_accounting_year_end/models/res_company.py:0
-msgid "Intrastat Arrivals"
-msgstr ""
-
-#. module: pan_accounting_year_end
-#. odoo-python
-#: code:addons/pan_accounting_year_end/models/res_company.py:0
-msgid "Intrastat Dispatches"
-msgstr ""
-
-#. module: pan_accounting_year_end
-#. odoo-python
-#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
-msgid "On the return of %s"
 msgstr ""

@@ -989,6 +989,12 @@ msgstr "De btw-rekeningen en de roosters verschillen %(amount)s: %(entries)s."
 #. module: pan_l10n_be_books
 #. odoo-python
 #: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "The VAT is moved already by %s. Reset that to draft first."
+msgstr "De btw is al overgeboekt door %s. Zet die eerst terug naar concept."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
 msgid ""
 "The amount cannot be negative: %(amounts)s. Correct the entry, or put the "
 "deduction on a credit note: %(entries)s."

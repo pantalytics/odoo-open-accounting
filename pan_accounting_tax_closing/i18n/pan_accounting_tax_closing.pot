@@ -6,14 +6,20 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 06:45+0000\n"
-"PO-Revision-Date: 2026-12-27 06:45+0000\n"
+"POT-Creation-Date: 2026-12-27 09:42+0000\n"
+"PO-Revision-Date: 2026-12-27 09:42+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: pan_accounting_tax_closing
+#. odoo-python
+#: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
+msgid "%(company)s closes its VAT periods with its own return: %(name)s."
+msgstr ""
 
 #. module: pan_accounting_tax_closing
 #. odoo-python
@@ -93,6 +99,11 @@ msgid "By Return"
 msgstr ""
 
 #. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__can_post
+msgid "Can Post"
+msgstr ""
+
+#. module: pan_accounting_tax_closing
 #. odoo-python
 #: code:addons/pan_accounting_tax_closing/models/pan_tax_closing.py:0
 msgid "Choose the Tax Rounding Account under Settings > Accounting."
@@ -167,6 +178,7 @@ msgstr ""
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_ir_ui_menu__display_name
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__display_name
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing_line__display_name
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_res_company__display_name
@@ -228,6 +240,7 @@ msgstr ""
 
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_account_move__id
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_ir_ui_menu__id
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__id
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing_line__id
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_res_company__id
@@ -285,6 +298,11 @@ msgid "Member of the VAT Group"
 msgstr ""
 
 #. module: pan_accounting_tax_closing
+#: model:ir.model,name:pan_accounting_tax_closing.model_ir_ui_menu
+msgid "Menu"
+msgstr ""
+
+#. module: pan_accounting_tax_closing
 #: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_pan_tax_closing__message_has_error
 msgid "Message Delivery error"
 msgstr ""
@@ -327,6 +345,11 @@ msgstr ""
 #. module: pan_accounting_tax_closing
 #: model:ir.model.fields.selection,name:pan_accounting_tax_closing.selection__pan_tax_closing_line__kind__advance
 msgid "Paid in Advance"
+msgstr ""
+
+#. module: pan_accounting_tax_closing
+#: model:ir.model.fields,field_description:pan_accounting_tax_closing.field_res_config_settings__pan_uses_tax_closing
+msgid "Pan Uses Tax Closing"
 msgstr ""
 
 #. module: pan_accounting_tax_closing
