@@ -8,6 +8,7 @@ from . import (
     test_book_on_account,
     test_bookkeeper_month,
     test_budget,
+    test_by_hand,
     test_camt,
     test_changed_bill,
     test_depreciation,
