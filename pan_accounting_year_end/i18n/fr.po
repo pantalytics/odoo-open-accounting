@@ -1,0 +1,2004 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_year_end
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 09:42+0000\n"
+"PO-Revision-Date: 2026-12-27 09:42+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid ""
+"%(journal)s: %(books)s in the books, %(bank)s at the bank (statement of "
+"%(day)s)"
+msgstr ""
+"%(journal)s : %(books)s en comptabilité, %(bank)s à la banque (extrait du "
+"%(day)s)"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "%s VAT"
+msgstr "%s TVA"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "%s has no statement"
+msgstr "%s n'a pas d'extrait"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "%s not allocated"
+msgstr "%s non affecté"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "%s not booked"
+msgstr "%s non comptabilisé"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "%s turnover"
+msgstr "%s chiffre d'affaires"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing.py:0
+#: code:addons/pan_accounting_year_end/models/pan_closing_check.py:0
+msgid "A closed period does not change."
+msgstr "Une période clôturée ne change pas."
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing.py:0
+msgid "A closing starts open."
+msgstr "Une clôture commence ouverte."
+
+#. module: pan_accounting_year_end
+#: model:ir.model,name:pan_accounting_year_end.model_account_financial_report_abstract_wizard
+msgid "Abstract Wizard"
+msgstr "Assistant - Couche d'abstraction"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Account"
+msgstr "Compte"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__account_ids
+msgid "Accounts"
+msgstr "Comptes"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Accumulated Depreciation"
+msgstr "Amortissements cumulés"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__message_needaction
+msgid "Action Needed"
+msgstr "Nécessite une action"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__activity_ids
+msgid "Activities"
+msgstr "Activités"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Indicateur d’exception d’activité"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__activity_state
+msgid "Activity State"
+msgstr "Statut de l'activité"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icône de type d'activité"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Additions"
+msgstr "Acquisitions"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_template_list
+msgid "All companies"
+msgstr "Toutes les sociétés"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_left_out
+msgid "All entries with VAT on a return"
+msgstr "Toutes les écritures avec TVA sur une déclaration"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__amount
+msgid "Amount"
+msgstr "Montant"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__anomaly_count
+msgid "Anomalies"
+msgstr "Anomalies"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_check.py:0
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_closing_check__decision__anomaly
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_closing_check__status__anomaly
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+msgid "Anomaly"
+msgstr "Anomalie"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_template_search
+msgid "Archived"
+msgstr "Archivé"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Asset"
+msgstr "Immobilisation"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Asset Profile"
+msgstr "Catégorie d'immobilisation"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Asset of another date or company"
+msgstr "Immobilisation d'une autre date ou société"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Assets"
+msgstr "Immobilisations"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__is_automatic
+msgid "Automatic"
+msgstr "Automatique"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+msgid "Back to Open"
+msgstr "Rouvrir le contrôle"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+msgid "Balance"
+msgstr "Solde"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+msgid "Balance Sheet"
+msgstr "Bilan"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+msgid "Balance of the Accounts"
+msgstr "Solde des comptes"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_year_report_form
+msgid "Balance sheet accounts with a balance"
+msgstr "Comptes de bilan avec un solde"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Bank Statements"
+msgstr "Extraits de compte"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_bank_balance
+msgid "Bank balance equal to the last statement"
+msgstr "Solde bancaire égal au dernier extrait"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_bank_unmatched
+msgid "Bank transactions matched"
+msgstr "Transactions bancaires lettrées"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Bank transactions: %s"
+msgstr "Transactions bancaires : %s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Book Value"
+msgstr "Valeur comptable"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Books"
+msgstr "Comptabilité"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Books and VAT Returns"
+msgstr "Comptabilité et déclarations TVA"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__decided_by_id
+msgid "By"
+msgstr "Par"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_template_search
+msgid "By Hand"
+msgstr "À la main"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_close__can_lock
+msgid "Can Lock"
+msgstr "Peut verrouiller"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_close__can_lock_tax
+msgid "Can Lock Tax"
+msgstr "Peut verrouiller la TVA"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__can_open
+msgid "Can Open"
+msgstr "Peut ouvrir"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_check.py:0
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_close__check_ids
+msgid "Check"
+msgstr "Contrôle"
+
+#. module: pan_accounting_year_end
+#: model:ir.model,name:pan_accounting_year_end.model_pan_closing_check
+msgid "Check of a Closing"
+msgstr "Contrôle d'une clôture"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__check_ids
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+msgid "Checks"
+msgstr "Contrôles"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/wizards/pan_year_report.py:0
+msgid "Choose your own companies."
+msgstr "Choisissez vos propres sociétés."
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/res_company.py:0
+msgid "Client Listing"
+msgstr "Listing clients"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_close_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+msgid "Close"
+msgstr "Clôturer"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_close_form
+msgid "Close Anyway"
+msgstr "Clôturer quand même"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing.py:0
+#: model:ir.model,name:pan_accounting_year_end.model_pan_closing_close
+msgid "Close Period"
+msgstr "Clôturer la période"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_closing__state__closed
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_search
+msgid "Closed"
+msgstr "Clôturé"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__closed_on
+msgid "Closed On"
+msgstr "Clôturée le"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__closed_by_id
+msgid "Closed by"
+msgstr "Clôturé par"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing.py:0
+msgid "Closed with these open: %s."
+msgstr "Clôturé avec ces points ouverts : %s."
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__closing_id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_close__closing_id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_reopen__closing_id
+msgid "Closing"
+msgstr "Clôture"
+
+#. module: pan_accounting_year_end
+#: model:ir.model,name:pan_accounting_year_end.model_pan_closing_template
+msgid "Closing Check"
+msgstr "Contrôle de clôture"
+
+#. module: pan_accounting_year_end
+#: model:ir.actions.act_window,name:pan_accounting_year_end.pan_closing_action
+#: model:ir.ui.menu,name:pan_accounting_year_end.menu_pan_closing
+msgid "Closing Checklist"
+msgstr "Liste de contrôle de clôture"
+
+#. module: pan_accounting_year_end
+#: model:ir.actions.act_window,name:pan_accounting_year_end.pan_closing_template_action
+#: model:ir.ui.menu,name:pan_accounting_year_end.menu_pan_closing_template
+msgid "Closing Checks"
+msgstr "Contrôles de clôture"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__closing_state
+msgid "Closing Status"
+msgstr "Statut de clôture"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing.py:0
+msgid "Closing is for the administrator of Accounting."
+msgstr "La clôture est réservée à l'administrateur de la comptabilité."
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__code
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__code
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_filed__code
+msgid "Code"
+msgstr "Code"
+
+#. module: pan_accounting_year_end
+#: model:ir.model,name:pan_accounting_year_end.model_res_company
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__company_ids
+msgid "Companies"
+msgstr "Sociétés"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__company_id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__company_id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__company_id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__company_id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_filed__company_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_search
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_search
+msgid "Company"
+msgstr "Société"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__compare_from
+msgid "Compare From"
+msgstr "Comparer du"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__compare_to
+msgid "Compare To"
+msgstr "Comparer au"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Contact"
+msgstr "Contact"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Contacts: %s"
+msgstr "Contacts : %s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Cost"
+msgstr "Coût"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_close__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_reopen__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_filed__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__create_date
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__create_date
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_close__create_date
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_reopen__create_date
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__create_date
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__create_date
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_filed__create_date
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+msgid "Credit"
+msgstr "Crédit"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__currency_id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__currency_id
+msgid "Currency"
+msgstr "Devise"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_search
+msgid "Date"
+msgstr "Date"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_filed__date_to
+msgid "Date To"
+msgstr "Date de fin"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+msgid "Dates"
+msgstr "Dates"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__day
+msgid "Day in the Period"
+msgstr "Jour de la période"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+msgid "Debit"
+msgstr "Débit"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__decision
+msgid "Decision"
+msgstr "Décision"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+msgid "Decrease"
+msgstr "Diminution"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__defaults
+msgid "Defaults"
+msgstr "Valeurs par défaut"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Deferrals"
+msgstr "Régularisations"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_deferral
+msgid "Deferrals posted"
+msgstr "Régularisations comptabilisées"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Deferrals without a posted entry: %s"
+msgstr "Régularisations sans écriture comptabilisée : %s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Depreciation"
+msgstr "Amortissement"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_depreciation
+msgid "Depreciation posted"
+msgstr "Amortissements comptabilisés"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+msgid "Description"
+msgstr "Description"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Difference"
+msgstr "Différence"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Differences"
+msgstr "Différences"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_close_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_reopen_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_year_report_form
+msgid "Discard"
+msgstr "Ignorer"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_account_financial_report_abstract_wizard__display_name
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_general_ledger_report_wizard__display_name
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__display_name
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__display_name
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_close__display_name
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_reopen__display_name
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__display_name
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__display_name
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_filed__display_name
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__display_name
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_report_pan_accounting_year_end_xlsx__display_name
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_res_company__display_name
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_trial_balance_report_wizard__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Disposals"
+msgstr "Sorties"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Draft Entries"
+msgstr "Écritures en brouillon"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Draft asset"
+msgstr "Immobilisation en brouillon"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_asset_draft
+msgid "Draft assets confirmed"
+msgstr "Immobilisations en brouillon confirmées"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Draft assets: %s"
+msgstr "Immobilisations en brouillon : %s"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_draft
+msgid "Draft entries posted or deleted"
+msgstr "Écritures en brouillon comptabilisées ou supprimées"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Draft entries: %s"
+msgstr "Écritures en brouillon : %s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Draft entry"
+msgstr "Écriture en brouillon"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__date_due
+msgid "Due Date"
+msgstr "Échéance"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_kanban
+msgid "Due Date:"
+msgstr "Échéance :"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__date_to
+msgid "End Date"
+msgstr "Date de fin"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Entries"
+msgstr "Écritures"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Entries after a Missing Number"
+msgstr "Écritures après un numéro manquant"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Entries on No Return"
+msgstr "Écritures sur aucune déclaration"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Entries on no return: %s"
+msgstr "Écritures sur aucune déclaration : %s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Entries without an asset"
+msgstr "Écritures sans immobilisation"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Entry of another year on a return of this year"
+msgstr "Écriture d'une autre année sur une déclaration de cette année"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_year_report__report__equity
+msgid "Equity"
+msgstr "Capitaux propres"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing.py:0
+msgid "Everything until %s is under the hard lock date."
+msgstr "Tout jusqu'au %s est sous la date de verrouillage définitive."
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_year_report_form
+msgid "Export XLSX"
+msgstr "Exporter en XLSX"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_return_due__state__done
+msgid "Filed"
+msgstr "Déposée"
+
+#. module: pan_accounting_year_end
+#: model:ir.model,name:pan_accounting_year_end.model_pan_return_filed
+msgid "Filed Return"
+msgstr "Déclaration déposée"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_closing__kind__year
+msgid "Fiscal Year"
+msgstr "Exercice"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_search
+msgid "Fiscal Years"
+msgstr "Exercices"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_year_report__report__assets
+msgid "Fixed Assets"
+msgstr "Actifs immobilisés"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (Partenaires)"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,help:pan_accounting_year_end.field_pan_closing__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icône Font Awesome par ex. fa-tasks"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Foreign Currency"
+msgstr "Devise étrangère"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__date_from
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__date_from
+msgid "From"
+msgstr "Du"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "From Revenue to Turnover"
+msgstr "Des produits au chiffre d'affaires"
+
+#. module: pan_accounting_year_end
+#: model:ir.model,name:pan_accounting_year_end.model_general_ledger_report_wizard
+msgid "General Ledger Report Wizard"
+msgstr "Assistant d'impression du grand livre"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/res_company.py:0
+msgid "ICP"
+msgstr "ICP"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_account_financial_report_abstract_wizard__id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_account_move_line__id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_general_ledger_report_wizard__id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_close__id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_reopen__id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_filed__id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_report_pan_accounting_year_end_xlsx__id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_res_company__id
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_trial_balance_report_wizard__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__activity_exception_icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,help:pan_accounting_year_end.field_pan_closing__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icône pour indiquer une activité d'exception."
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,help:pan_accounting_year_end.field_pan_closing__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,help:pan_accounting_year_end.field_pan_closing__message_has_error
+#: model:ir.model.fields,help:pan_accounting_year_end.field_pan_closing__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur de livraison."
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_closing__state__review
+msgid "In Review"
+msgstr "En révision"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "In more than one rubriek"
+msgstr "Dans plus d'une rubrique"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+msgid "Increase"
+msgstr "Augmentation"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/res_company.py:0
+msgid "Intra-Community Listing"
+msgstr "Relevé des opérations intracommunautaires"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/res_company.py:0
+msgid "Intrastat Arrivals"
+msgstr "Intrastat arrivées"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/res_company.py:0
+msgid "Intrastat Dispatches"
+msgstr "Intrastat expéditions"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__message_is_follower
+msgid "Is Follower"
+msgstr "Est un abonné"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__item_count
+msgid "Items"
+msgstr "Écritures"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Items without a Contact"
+msgstr "Écritures sans contact"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Items: %(count)s, the oldest due %(day)s"
+msgstr "Écritures : %(count)s, la plus ancienne échue le %(day)s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Journal Entry"
+msgstr "Pièce comptable"
+
+#. module: pan_accounting_year_end
+#: model:ir.model,name:pan_accounting_year_end.model_account_move_line
+msgid "Journal Item"
+msgstr "Écriture comptable"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__kept_amount
+msgid "Kept Amount"
+msgstr "Montant conservé"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__kept_count
+msgid "Kept Count"
+msgstr "Nombre conservé"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__kept_result
+msgid "Kept Result"
+msgstr "Résultat conservé"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__kept_status
+msgid "Kept Status"
+msgstr "Statut conservé"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_list
+msgid "Kind"
+msgstr "Genre"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+msgid "Label"
+msgstr "Libellé"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_close__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_reopen__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_filed__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__write_uid
+msgid "Last Updated by"
+msgstr "Mis à jour par"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__write_date
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__write_date
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_close__write_date
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_reopen__write_date
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__write_date
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__write_date
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_filed__write_date
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__write_date
+msgid "Last Updated on"
+msgstr "Mis à jour le"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+msgid "Last Year"
+msgstr "L'année dernière"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_return_due__state__late
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_search
+msgid "Late"
+msgstr "En retard"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Ledger and Accounts"
+msgstr "Livre auxiliaire et comptes"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Ledger and accounts differ %s"
+msgstr "Le livre auxiliaire et les comptes diffèrent de %s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Lines not posted: %(lines)s, assets: %(assets)s"
+msgstr "Lignes non comptabilisées : %(lines)s, immobilisations : %(assets)s"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_loan
+msgid "Loan payments posted"
+msgstr "Paiements d'emprunt comptabilisés"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Loans"
+msgstr "Emprunts"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__lock_before
+msgid "Lock Before"
+msgstr "Verrouillage avant"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_close_form
+msgid "Lock Date"
+msgstr "Date de verrouillage"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_close__lock
+msgid "Lock Journal Entries"
+msgstr "Verrouiller les pièces comptables"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__lock_set
+msgid "Lock Set"
+msgstr "Verrouillage défini"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_close__lock_tax
+msgid "Lock Tax Return"
+msgstr "Verrouiller la déclaration TVA"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_lock
+msgid "Lock date set"
+msgstr "Date de verrouillage définie"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__mark
+msgid "Mark"
+msgstr "Mark"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_kanban
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_list
+msgid "Mark as Filed"
+msgstr "Marquer comme déposée"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur d'envoi du message"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Missing numbers: %(count)s, before %(entries)s"
+msgstr "Numéros manquants : %(count)s, avant %(entries)s"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__for_month
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_closing__kind__month
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_template_kanban
+msgid "Month"
+msgstr "Mois"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+msgid "Movement"
+msgstr "Mouvement"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Movements of Fixed Assets"
+msgstr "Mouvements des immobilisations"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Échéance de mon activité"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__name
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Negative Balances"
+msgstr "Soldes négatifs"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing.py:0
+msgid "New"
+msgstr "Nouveau"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Échéance de l'activité à venir"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__activity_summary
+msgid "Next Activity Summary"
+msgstr "Résumé de l'activité suivante"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__activity_type_id
+msgid "Next Activity Type"
+msgstr "Type d'activités à venir"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+msgid "No contact"
+msgstr "Pas de contact"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "No entry with this asset"
+msgstr "Aucune écriture avec cette immobilisation"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+msgid "No label"
+msgstr "Pas de libellé"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_sequence
+msgid "No missing numbers in the journals"
+msgstr "Aucun numéro manquant dans les journaux"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_negative_payable
+msgid "No negative payables"
+msgstr "Aucune dette négative"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_negative_receivable
+msgid "No negative receivables"
+msgstr "Aucune créance négative"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "No rate for %s"
+msgstr "Pas de taux pour %s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "No tax"
+msgstr "Pas de taxe"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_search
+msgid "Not Closed"
+msgstr "Non clôturé"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+msgid "Not Due"
+msgstr "Non échu"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_kanban
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_list
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_search
+msgid "Not Filed"
+msgstr "Non déposée"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Not equal for %s"
+msgstr "Pas égal pour %s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Not on the return: %s"
+msgstr "Pas sur la déclaration : %s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Not set"
+msgstr "Non défini"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__note
+msgid "Note"
+msgstr "Note"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.actions.act_window,help:pan_accounting_year_end.pan_return_due_window
+msgid "Nothing is due"
+msgstr "Rien n'est à déposer"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,help:pan_accounting_year_end.field_pan_closing__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages nécessitant une action"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,help:pan_accounting_year_end.field_pan_closing__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec des erreurs d'envoi"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+msgid "Off-Balance Sheet"
+msgstr "Hors bilan"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__decided_on
+msgid "On"
+msgstr "Le"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "On No Return"
+msgstr "Sur aucune déclaration"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "On Other Accounts"
+msgstr "Sur d'autres comptes"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "On Revenue Accounts"
+msgstr "Sur des comptes de produits"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "On a return of another year"
+msgstr "Sur une déclaration d'une autre année"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "On no return"
+msgstr "Sur aucune déclaration"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "On the return of %s"
+msgstr "Sur la déclaration de %s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "On the return, not revenue: %s"
+msgstr "Sur la déclaration, pas en produits : %s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing.py:0
+#: code:addons/pan_accounting_year_end/models/pan_closing_check.py:0
+#: code:addons/pan_accounting_year_end/models/pan_return_due.py:0
+msgid "Only a bookkeeper can do this."
+msgstr "Seul un comptable peut faire ceci."
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_closing__state__open
+msgid "Open"
+msgstr "Ouvert"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_year_report__report__payable
+msgid "Open Payables"
+msgstr "Dettes ouvertes"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_year_report__report__receivable
+msgid "Open Receivables"
+msgstr "Créances ouvertes"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Open items in a foreign currency: %s"
+msgstr "Postes ouverts en devise étrangère : %s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Open items without a contact: %s"
+msgstr "Postes ouverts sans contact : %s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+msgid "Opening"
+msgstr "Ouverture"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Other Year"
+msgstr "Autre année"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Other date or amount"
+msgstr "Autre date ou montant"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Outstanding Payments"
+msgstr "Paiements en suspens"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_outstanding
+msgid "Outstanding payments matched with the bank"
+msgstr "Paiements en suspens lettrés avec la banque"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Overdue"
+msgstr "En retard"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_closing_check__status__passed
+msgid "Passed"
+msgstr "Réussi"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_overdue_payable
+msgid "Payables more than 60 days overdue"
+msgstr "Dettes échues depuis plus de 60 jours"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_payable_ledger
+msgid "Payables per contact equal to the accounts"
+msgstr "Dettes par contact égales aux comptes"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Payments not matched with the bank: %s"
+msgstr "Paiements non lettrés avec la banque : %s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Payments without a posted entry: %s"
+msgstr "Paiements sans écriture comptabilisée : %s"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__kind
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_close_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_list
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_reopen_form
+msgid "Period"
+msgstr "Période"
+
+#. module: pan_accounting_year_end
+#: model:ir.model,name:pan_accounting_year_end.model_pan_closing
+msgid "Period Closing"
+msgstr "Clôture de période"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_year_report_form
+msgid "Print PDF"
+msgstr "Imprimer PDF"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+msgid "Profit and Loss"
+msgstr "Compte de résultats"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__for_quarter
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_closing__kind__quarter
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_template_kanban
+msgid "Quarter"
+msgstr "Trimestre"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_reopen__reason
+msgid "Reason"
+msgstr "Motif"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_no_partner
+msgid "Receivables and payables have a contact"
+msgstr "Les créances et dettes ont un contact"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_overdue_receivable
+msgid "Receivables more than 60 days overdue"
+msgstr "Créances échues depuis plus de 60 jours"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_receivable_ledger
+msgid "Receivables per contact equal to the accounts"
+msgstr "Créances par contact égales aux comptes"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_kanban
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_list
+msgid "Refresh"
+msgstr "Actualiser"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_reopen_form
+msgid "Reopen"
+msgstr "Rouvrir"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing.py:0
+msgid "Reopen %s first."
+msgstr "Rouvrez d'abord %s."
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing.py:0
+#: model:ir.model,name:pan_accounting_year_end.model_pan_closing_reopen
+msgid "Reopen Period"
+msgstr "Rouvrir la période"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing.py:0
+msgid "Reopen the closing first."
+msgstr "Rouvrez d'abord la clôture."
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing.py:0
+msgid "Reopened: %s"
+msgstr "Rouvert : %s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing.py:0
+msgid "Reopening is for the administrator of Accounting."
+msgstr "La réouverture est réservée à l'administrateur de la comptabilité."
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__report
+msgid "Report"
+msgstr "Rapport"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__res_id
+msgid "Res"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__res_model
+msgid "Res Model"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__activity_user_id
+msgid "Responsible User"
+msgstr "Utilisateur responsable"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__result
+msgid "Result"
+msgstr "Résultat"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Result of Earlier Years"
+msgstr "Résultat des années antérieures"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_allocation
+msgid "Result of earlier years allocated"
+msgstr "Résultat des années antérieures affecté"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+msgid "Result of earlier years, not allocated"
+msgstr "Résultat des années antérieures, non affecté"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+msgid "Result of this year"
+msgstr "Résultat de cette année"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__name
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_search
+msgid "Return"
+msgstr "Déclaration"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Returns"
+msgstr "Déclarations"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Revenue in the books"
+msgstr "Produits en comptabilité"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Revenue per Account"
+msgstr "Produits par compte"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_check.py:0
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_closing_check__decision__reviewed
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_closing_check__status__reviewed
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+msgid "Reviewed"
+msgstr "Vérifié"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Rounding and by Hand"
+msgstr "Arrondis et à la main"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Rubriek"
+msgstr "Rubrique"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi SMS"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Salvage value still on the account"
+msgstr "Valeur résiduelle encore sur le compte"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__seen
+msgid "Seen"
+msgstr "Vu"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__sequence
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__sequence
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__show_items
+msgid "Show Items"
+msgstr "Afficher les écritures"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+msgid "Specification"
+msgstr "Spécification"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_year_report__report__specification
+msgid "Specification of Accounts"
+msgstr "Spécification des comptes"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+msgid "Specified"
+msgstr "Spécifié"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+msgid "Start Review"
+msgstr "Commencer la révision"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_year_report__date_from
+msgid "Start of the Fiscal Year"
+msgstr "Début de l'exercice"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__state
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__status
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__state
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_search
+msgid "Status"
+msgstr "Statut"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,help:pan_accounting_year_end.field_pan_closing__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Statut basé sur les activités\n"
+"En retard : l'échéance est déjà dépassée\n"
+"Aujourd'hui : la date d'activité est aujourd'hui\n"
+"Planifiée : activités futures"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_close_form
+msgid "Still Open"
+msgstr "Encore ouvert"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Suspense and Transfer Accounts"
+msgstr "Comptes d'attente et de transfert"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_suspense
+msgid "Suspense and transfer accounts at zero"
+msgstr "Comptes d'attente et de transfert à zéro"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Tax"
+msgstr "Taxe"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__tax_lock_before
+msgid "Tax Lock Before"
+msgstr "Verrouillage TVA avant"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__tax_lock_set
+msgid "Tax Lock Set"
+msgstr "Verrouillage TVA défini"
+
+#. module: pan_accounting_year_end
+#: model:ir.model,name:pan_accounting_year_end.model_pan_return_due
+msgid "Tax Return Due"
+msgstr "Déclaration à déposer"
+
+#. module: pan_accounting_year_end
+#: model:ir.actions.act_window,name:pan_accounting_year_end.pan_return_due_window
+#: model:ir.actions.server,name:pan_accounting_year_end.pan_return_due_action
+#: model:ir.ui.menu,name:pan_accounting_year_end.menu_pan_return_due
+msgid "Tax Returns Due"
+msgstr "Déclarations à déposer"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_tax_lock
+msgid "Tax return lock date set"
+msgstr "Date de verrouillage de la TVA définie"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_returns
+msgid "Tax returns of the period filed"
+msgstr "Déclarations TVA de la période déposées"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_check__template_id
+msgid "Template"
+msgstr "Modèle"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/wizards/pan_year_report.py:0
+msgid "The fiscal years of these companies are not the same."
+msgstr "Les exercices de ces sociétés ne sont pas les mêmes."
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_check.py:0
+msgid "The name of this check is in the configuration."
+msgstr "Le nom de ce contrôle se trouve dans la configuration."
+
+#. module: pan_accounting_year_end
+#: model:ir.model.constraint,message:pan_accounting_year_end.constraint_pan_closing_period_once
+msgid "There is a closing for this period already."
+msgstr "Il y a déjà une clôture pour cette période."
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_check.py:0
+msgid "There is nothing to show."
+msgstr "Il n'y a rien à afficher."
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/wizards/pan_year_report.py:0
+msgid "These companies have different currencies. Use Consolidation."
+msgstr "Ces sociétés ont des devises différentes. Utilisez la consolidation."
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/wizards/pan_year_report.py:0
+msgid "These reports are for Accounting."
+msgstr "Ces rapports sont réservés à la comptabilité."
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_check.py:0
+msgid "This check comes from the configuration. Archive it there."
+msgstr "Ce contrôle vient de la configuration. Archivez-le là."
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing.py:0
+msgid "This period is closed already."
+msgstr "Cette période est déjà clôturée."
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing.py:0
+msgid "This period is not closed."
+msgstr "Cette période n'est pas clôturée."
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing.py:0
+msgid "This period is not over yet."
+msgstr "Cette période n'est pas encore terminée."
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__date_to
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_close__date_to
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_return_due__date_to
+msgid "To"
+msgstr "Au"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_return_due__state__open
+msgid "To File"
+msgstr "À déposer"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_check.py:0
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__open_count
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_closing_check__status__todo
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+msgid "To Review"
+msgstr "À vérifier"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+#: code:addons/pan_accounting_year_end/report/tables_open.py:0
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Total"
+msgstr "Total"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+msgid "Total %s"
+msgstr "Total %s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+msgid "Trial Balance"
+msgstr "Balance générale"
+
+#. module: pan_accounting_year_end
+#: model:ir.model,name:pan_accounting_year_end.model_trial_balance_report_wizard
+msgid "Trial Balance Report Wizard"
+msgstr "Assistant de balance générale"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_balances.py:0
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_year_report__report__trial_balance
+msgid "Trial Balance with Last Year"
+msgstr "Balance générale avec l'année précédente"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Turnover and VAT"
+msgstr "Chiffre d'affaires et TVA"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_year_report__report__vat
+msgid "Turnover and VAT Returns"
+msgstr "Chiffre d'affaires et déclarations TVA"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Turnover for the VAT return (1a-1e, 3a-3c)"
+msgstr "Chiffre d'affaires pour la déclaration TVA (1a-1e, 3a-3c)"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "Turnover per Tax"
+msgstr "Chiffre d'affaires par taxe"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,help:pan_accounting_year_end.field_pan_closing__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type d'activité d'exception enregistrée."
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Unmatched Bank Transactions"
+msgstr "Transactions bancaires non lettrées"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Unrealized Currency Gains/Losses"
+msgstr "Gains/pertes de change non réalisés"
+
+#. module: pan_accounting_year_end
+#: model:pan.closing.template,name:pan_accounting_year_end.check_currency
+msgid "Unrealized currency gains and losses booked"
+msgstr "Gains et pertes de change non réalisés comptabilisés"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_return_due__state__coming
+msgid "Upcoming"
+msgstr "À venir"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_check.py:0
+msgid "Use the buttons of the check."
+msgstr "Utilisez les boutons du contrôle."
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing.py:0
+msgid "Use the buttons of the closing."
+msgstr "Utilisez les boutons de la clôture."
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "VAT"
+msgstr "TVA"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/res_company.py:0
+msgid "VAT Return"
+msgstr "Déclaration TVA"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_year_report_form
+msgid "View"
+msgstr "Vue"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site web"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,help:pan_accounting_year_end.field_pan_closing__website_message_ids
+msgid "Website communication history"
+msgstr "Historique de communication du site web"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields.selection,name:pan_accounting_year_end.selection__pan_year_report__report__all
+msgid "Whole File"
+msgstr "Dossier complet"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_check.py:0
+msgid "Write in the note what is wrong."
+msgstr "Écrivez dans la note ce qui ne va pas."
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing_template__for_year
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_template_kanban
+msgid "Year"
+msgstr "Année"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+msgid "Year-End File"
+msgstr "Dossier annuel"
+
+#. module: pan_accounting_year_end
+#: model:ir.actions.report,name:pan_accounting_year_end.action_report_html
+#: model:ir.actions.report,name:pan_accounting_year_end.action_report_pdf
+#: model:ir.model,name:pan_accounting_year_end.model_pan_year_report
+msgid "Year-End Report"
+msgstr "Rapport annuel"
+
+#. module: pan_accounting_year_end
+#: model:ir.actions.report,name:pan_accounting_year_end.action_report_xlsx
+#: model:ir.model,name:pan_accounting_year_end.model_report_pan_accounting_year_end_xlsx
+msgid "Year-End Report (XLSX)"
+msgstr "Rapport annuel (XLSX)"
+
+#. module: pan_accounting_year_end
+#: model:ir.actions.act_window,name:pan_accounting_year_end.pan_year_report_action
+#: model:ir.ui.menu,name:pan_accounting_year_end.menu_pan_year_report
+msgid "Year-End Reports"
+msgstr "Rapports annuels"
+
+#. module: pan_accounting_year_end
+#: model:ir.actions.report,print_report_name:pan_accounting_year_end.action_report_pdf
+#: model:ir.actions.report,print_report_name:pan_accounting_year_end.action_report_xlsx
+msgid "object.display_name"
+msgstr "object.display_name"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Entries reversed by hand: %s"
+msgstr "Écritures extournées à la main : %s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Revaluation"
+msgstr "Réévaluation"
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+msgid "Show Checks"
+msgstr "Afficher les contrôles"
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__waits_for
+msgid "Waiting for"
+msgstr "En attente de"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/wizards/pan_year_report.py:0
+msgid "and %s more, see the Excel file"
+msgstr "et encore %s, voir le fichier Excel"

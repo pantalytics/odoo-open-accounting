@@ -126,7 +126,7 @@ class TestDutchYear(AccountTestInvoicingCommon):
             self.assertEqual(due()[last], "done")
 
     def test_reader_clicks_a_return(self):
-        """Read-only accounting has no VAT returns: what is due, and no error"""
+        """Read-only opens the return that is there, and makes none"""
         self.book("2025-05-10", 100, self.high)
         self.file("2025-04-01", "2025-06-30", final=False)
         reader = new_test_user(
@@ -141,7 +141,8 @@ class TestDutchYear(AccountTestInvoicingCommon):
         self.assertTrue(rows.filtered(lambda row: not row.res_id))
         for row in rows:
             action = row.action_open()
-            self.assertEqual(action["res_model"], "pan.return.due")
+            there = row.res_model if row.res_id else "pan.return.due"
+            self.assertEqual(action["res_model"], there)
             record = self.env[action["res_model"]].with_user(reader)
             self.assertTrue(record.browse(action["res_id"]).read(["name", "state"]))
 

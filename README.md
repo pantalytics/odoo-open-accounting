@@ -15,9 +15,45 @@ Apps for Odoo 19 Community, one on top of the other:
   in `requirements.txt`; the other apps do without.
 - **Small modules** for one job each: the table below.
 
+# Install
+
+1. Odoo 19 Community, with PostgreSQL. No Enterprise addons in the path.
+2. The 15 OCA repositories of [tools/oca.txt](tools/oca.txt), next to this one, at the commits there:
+
+   ```bash
+   grep -v '^#' tools/oca.txt | while read -r repo branch commit; do
+     git clone --branch "$branch" "https://github.com/OCA/$repo.git" "../oca/$repo"
+     git -C "../oca/$repo" checkout "$commit"
+   done
+   ```
+
+3. In `addons_path`: Odoo's own addons, each folder in `../oca`, and this folder. Restart Odoo.
+4. Only for CODA: `pip install -r requirements.txt`, for the Python that runs Odoo (with
+   `--break-system-packages` for the one of Debian or Ubuntu).
+5. In a new database, first set the country of the company (Settings > Users & Companies > Companies): the
+   chart of accounts follows it. Then Apps > Update Apps List, as administrator in developer mode.
+
+| Company | Install first | Then, when needed |
+|---|---|---|
+| Dutch | `pan_accounting`, `pan_l10n_nl_books` | `pan_accounting_tax_closing` (closing entry of the return), `pan_l10n_nl_kor`, `pan_l10n_nl_vat_group`, `pan_l10n_nl_intrastat` |
+| Belgian | `pan_accounting`, `pan_l10n_be_books` | `account_statement_import_coda` |
+| Another | Odoo's module for that country (`l10n_de` and so on), `pan_accounting` | `pan_accounting_tax_closing` |
+
+For all of them: `pan_accounting_year_end`, and what the table below calls "apart".
+
+Give the access rights on the user (Settings > Users & Companies > Users):
+
+- **Accounting: Bookkeeper** for who does the books, **Read-only** for an accountant who looks,
+  **Invoicing** for who only makes invoices.
+- **Accounting: Administrator** for who closes and opens periods, sets lock dates, and sets up accounts.
+- **Bank: Validate bank account** for who may trust the bank account of a vendor. Without that trust
+  nothing is paid to it. Give it to somebody else than who enters the bills.
+
 # Which module does what
 
-Menus are inside the app Accounting. The modules need `pan_accounting`, or what the table says.
+Menus are inside the app Accounting; Settings is Configuration > Settings there, for administrators. What
+is Dutch or Belgian only shows when a selected company files there, or still has returns there. With both
+selected the name has the country: VAT Returns (BE). The modules need `pan_accounting`, or what the table says.
 "By itself": a new install brings it along. The others you install yourself, and after an update
 of an older install all of them.
 
@@ -26,24 +62,24 @@ of an older install all of them.
 | **Bank and payments** | | | |
 | `pan_accounting_bank_sync` | Transactions straight from the bank, through Ponto or GoCardless | Connect, on the dashboard | apart |
 | `pan_accounting_direct_debit` | Collect from customers with SEPA direct debit: mandates, notice, file, returned collections | Customers > Direct Debits | apart |
-| `pan_accounting_netting` | Net what a customer owes with what you owe the same company | Accounting > Journal Items > Actions | apart |
-| `pan_accounting_loan` | A loan with its schedule, an entry per payment, and the part due within a year on its own account | Accounting > Loans | by itself |
+| `pan_accounting_netting` | Net what a customer owes with what you owe the same company | Review > Control > Journal Items, Actions | apart |
+| `pan_accounting_loan` | A loan with its schedule, an entry per payment, and the part due within a year on its own account | Accounting > Management > Loans | by itself |
 | **Customers and vendors** | | | |
 | `pan_accounting_partner_statement` | Customer statements by email, and a partner ledger | Customers > Customer Statements | apart |
 | `pan_accounting_three_way_match` | Pay a bill only for what was ordered and came in | Purchase > Configuration > Settings | apart |
 | `pan_accounting_deferral` | Spread an invoice or bill line over the months between two dates | Reporting > Management > Deferred Revenue and Expenses | apart |
 | **Assets and budgets** | | | |
-| `pan_accounting_asset_change` | Pause an asset that runs, or change its value or its end | Accounting > Assets > Modify | apart |
-| `pan_accounting_budget_analytic` | Budgets per project, department or any analytic account | Accounting > Analytic Budgets | apart |
+| `pan_accounting_asset_change` | Pause an asset that runs, or change its value or its end | Accounting > Management > Assets, Modify | apart |
+| `pan_accounting_budget_analytic` | Budgets per project, department or any analytic account | Accounting > Management > Analytic Budgets | apart |
 | `pan_accounting_budget_purchase` | Counts purchase orders in those budgets | Budget, on a purchase order | with the one above and Purchase |
-| `pan_accounting_budget_financial` | Budgets per account, next to the profit and loss | Accounting > Financial Budgets | apart |
+| `pan_accounting_budget_financial` | Budgets per account, next to the profit and loss | Accounting > Management > Financial Budgets | apart |
 | **Period and reports** | | | |
-| `pan_accounting_transfer` | Move what is booked on accounts to other accounts, by percentage, every month, quarter or year | Accounting > Automatic Transfers | by itself |
+| `pan_accounting_transfer` | Move what is booked on accounts to other accounts, by percentage, every month, quarter or year | Accounting > Management > Automatic Transfers | by itself |
 | `pan_accounting_currency_revaluation` | Unrealized currency gains and losses at the end of a period | Reporting > Management > Unrealized Currency Gains/Losses | apart |
 | `pan_accounting_statements` | Cash flow statement and executive summary | Reporting > Statement Reports | by itself |
 | `pan_accounting_consolidation` | Balance sheet and profit and loss of companies with different currencies in one | Reporting > Statement Reports > Consolidated Reports | apart |
 | `pan_accounting_fiscal_category` | Which part of the costs is not deductible, with percentages from a date | Reporting > Management > Fiscal Categories | by itself |
-| `pan_accounting_year_end` | Closing checklist, tax returns that are due, year-end file for the accountant | Accounting > Closing Checklist | apart |
+| `pan_accounting_year_end` | Closing checklist, tax returns that are due, year-end file for the accountant | Accounting > Closing > Closing Checklist | apart |
 | **Tax, any country** | | | |
 | `pan_accounting_tax_closing` | Closing entry of a VAT period, for a country without a return here | Reporting > Taxes & Fiscal > Tax Closings | apart |
 | `pan_accounting_oss` | Quarterly One Stop Shop return (Union scheme) | Reporting > Taxes & Fiscal > OSS Returns | apart |
@@ -68,17 +104,17 @@ work through a month:
 
 | Work | Menu | Module (OCA, 19.0) |
 |---|---|---|
-| Import a bank statement: CAMT.053, OFX, CSV and Excel | Accounting > Import Bank Statement | `account_statement_import_camt`, `_ofx`, `_sheet_file` (bank-statement-import); QIF is ours |
-| Match it with invoices and bills | Accounting > Bank Transactions, Reconcile | `account_reconcile_oca` (account-reconcile) |
+| Import a bank statement: CAMT.053, OFX, CSV and Excel | Accounting > Transactions > Import Bank Statement | `account_statement_import_camt`, `_ofx`, `_sheet_file` (bank-statement-import); QIF is ours |
+| Match it with invoices and bills | Accounting > Transactions > Bank Transactions, Reconcile | `account_reconcile_oca` (account-reconcile) |
 | Remind customers who pay late | Follow-up | `account_credit_control` (credit-control) |
 | Pay vendors with one SEPA file | Vendors > Payment Orders | `account_payment_sepa_credit_transfer` (bank-payment-alternative) |
-| Assets and their depreciation | Accounting > Assets, Post Depreciation | `account_asset_management` (account-financial-tools) |
-| Budgets | Accounting > Budgets | `account_budget_oca` (account-budgeting) |
+| Assets and their depreciation | Accounting > Management > Assets; Closing > Post Depreciation | `account_asset_management` (account-financial-tools) |
+| Budgets | Accounting > Management > Budgets | `account_budget_oca` (account-budgeting) |
 | Balance sheet, profit and loss | Reporting > Statement Reports | `mis_builder` (mis-builder), the reports are ours |
 | General ledger, trial balance, journal ledger | Reporting > Ledgers | `account_financial_report` (account-financial-reporting) |
 | Open items, aged balance | Reporting > Partner Reports | the same |
 | VAT report | Reporting > Taxes & Fiscal | the same |
-| Fiscal years, lock dates, and exceptions to them for a person and a time | Accounting > Lock Dates | `account_fiscal_year`, `account_lock_date_update` (account-financial-tools) |
+| Fiscal years, lock dates, and exceptions to them for a person and a time | Accounting > Closing > Lock Dates | `account_fiscal_year`, `account_lock_date_update` (account-financial-tools) |
 
 What this module adds itself:
 
@@ -165,7 +201,7 @@ What this module adds itself:
   next run does not make it again. Send Failed Again sends it once.
 - **Opening balances.** Community marks every item of a journal entry as No Follow-Up, also an
   open invoice that came in with the opening balance. To remind for one, untick No Follow-Up on
-  the item (Journal Items, optional column). Open invoices brought in as invoices are reminded
+  the item (Review > Control > Journal Items, optional column). Open invoices brought in as invoices are reminded
   like any other.
 
 **Assets, reports and closing**
@@ -183,7 +219,7 @@ What this module adds itself:
   takes a draft asset away. A branch may use the asset profile and journal of its parent; the
   entries are those of the branch.
 - The scheduled action that posts due depreciation is switched on, unless the books have
-  depreciation waiting from before the install: then Accounting > Post Depreciation does it when
+  depreciation waiting from before the install: then Accounting > Closing > Post Depreciation does it when
   you are ready. A locked period is left alone, with an activity on the journal of the assets.
   Posted from the asset itself, the entry goes on the first open day.
 - Fiscal years of another length, long or short, step by fiscal year in the reports. A branch has
@@ -259,9 +295,9 @@ Configuration > Accounting > Currency Rates Providers. Until then type the rates
 **Deferrals** (`pan_accounting_deferral`)
 
 - Put a start and an end date on the line. The amount is spread by **months** (the default: the first and
-  the last month by their days), by days, or by full months. The choice is in Settings > Invoicing.
+  the last month by their days), by days, or by full months. The choice is in Configuration > Settings.
 - An entry per line on posting (the default), or "Manually and grouped": one entry per month with
-  Accounting > Generate Deferral Entries. Generate that month again and it books only what changed.
+  Accounting > Closing > Generate Deferral Entries. Generate that month again and it books only what changed.
 - When a bill of such a month comes late, the entry gets a to-do.
 
 **Assets that change** (`pan_accounting_asset_change`)
@@ -316,8 +352,8 @@ Configuration > Accounting > Currency Rates Providers. Until then type the rates
 
 **Consolidation** (`pan_accounting_consolidation`)
 
-- Select the companies in the company menu first. Each has a column, with one for eliminations and one
-  for the group.
+- Choose from every company you have access to, ticked in the company menu or not. Each has a column,
+  with one for eliminations and one for the group.
 - Results and equity go at the rate of the day of each entry, other balances at that of the last day.
   Enterprise uses an average rate, so figures differ a little from it.
 - Eliminate Between Companies takes out receivables, payables, income and expenses with a company of
@@ -346,7 +382,7 @@ Configuration > Accounting > Currency Rates Providers. Until then type the rates
   is no Tax Closings for it, and the server refuses one. It does get one for another country where it has
   a foreign VAT number.
 - Post brings the VAT accounts to one amount to pay or reclaim, on the accounts of the tax group, and sets
-  the tax lock date. Choose the tax office in Settings > Invoicing first. A period can be closed from the
+  the tax lock date. Choose the tax office in Configuration > Settings first. A period can be closed from the
   day after it.
 - Close in order, without a gap. What is entered late goes in the next closing, or in the same one with
   Post Changes.
@@ -368,7 +404,7 @@ Configuration > Accounting > Currency Rates Providers. Until then type the rates
 
 **Intrastat** (`pan_accounting_intrastat`)
 
-- First set the transport mode in Settings > Invoicing, and on each product the commodity code (8 digits),
+- First set the transport mode in Configuration > Settings, and on each product the commodity code (8 digits),
   weight and country of origin.
 - One declaration a month for arrivals and one for dispatches: Generate Lines, look at To Check, Confirm,
   Mark as Done.
@@ -394,9 +430,6 @@ Bugs in OCA modules that we found and worked around, module by module, are in
 [docs/PARITY.md](docs/PARITY.md#worked-around-to-report-to-the-oca). Of use to a developer:
 `account.bank.statement.line.pan_book_on_account(account_id, label)` books a line on an account, and a call to
 Reconcile with nothing to match is refused.
-
-Repositories and commits: `tools/oca.txt`. No Python packages beyond Odoo's own
-are needed, but for CODA.
 
 ## Not there yet
 
@@ -511,7 +544,7 @@ Not here and not in the OCA for 19.0: filing straight to the Belastingdienst
 
 **Small businesses scheme** (`pan_l10n_nl_kor`, KOR)
 
-- Fill in the first day in Settings > Invoicing > Taxes. From that day sales have 0% KOR with the note for
+- Fill in the first day in Configuration > Settings, Taxes. From that day sales have 0% KOR with the note for
   article 25, and VAT on bills is cost. Prices do not change, so check a price list with VAT included.
 - The day of the invoice decides. An invoice with VAT, or a line without any tax, is stopped at posting:
   press Update KOR Taxes. An exempt sale keeps the tax 0% Exempt; tick Counts for the KOR on that tax when it
@@ -570,7 +603,7 @@ The rules are in `pan_l10n_nl_books/models/filing.py`, each with its quote:
 | Goods from outside the EU, with the permit | 21% or 9% EX O EU | 4a, 5b | the same |
 | Service from outside the EU | 21% or 9% EX O EU S | 4a, 5b | the same rubrieken |
 
-**Article 23 Permit** is a setting of the company (Settings > Invoicing > Taxes), off for a
+**Article 23 Permit** is a setting of the company (Configuration > Settings, Taxes), off for a
 new company. Customs VAT: enter the amount of the VAT as the price of the line; the whole
 line is VAT.
 

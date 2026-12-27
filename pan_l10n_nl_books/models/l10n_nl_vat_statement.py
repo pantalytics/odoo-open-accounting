@@ -7,7 +7,7 @@ deadline, and the checks to run before filing. Sources in ``filing.py``."""
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import float_compare
 from odoo.tools.misc import format_date, formatLang
@@ -25,6 +25,7 @@ ICP_FIELD = {
 class VatStatement(models.Model):
     _inherit = "l10n.nl.vat.statement"
 
+    company_id = fields.Many2one(default=lambda self: self._pan_default_company())
     pan_icp_line_ids = fields.One2many(
         "pan.l10n.nl.icp.line", "statement_id", string="ICP lines", readonly=True
     )
@@ -46,6 +47,25 @@ class VatStatement(models.Model):
     )
     pan_ready = fields.Boolean(compute="_compute_pan_check_messages")
     pan_open_when_posted = fields.Text(readonly=True, copy=False)
+
+    @api.model
+    def _pan_default_company(self):
+        """Of the selected companies the first one with a Dutch return"""
+        companies = self.env.company | self.env.companies
+        found = companies.filtered(lambda c: c._pan_files_btw())[:1]
+        if not found:
+            raise UserError(self._pan_no_dutch_return(self.env.company))
+        return found
+
+    @api.model
+    def _pan_no_dutch_return(self, company):
+        return self.env._("%s files no Dutch VAT return.", company.sudo().name)
+
+    @api.constrains("company_id")
+    def _check_pan_company(self):
+        for company in self.company_id:
+            if not company._pan_files_btw():
+                raise ValidationError(self._pan_no_dutch_return(company))
 
     @api.model
     def default_get(self, fields_list):

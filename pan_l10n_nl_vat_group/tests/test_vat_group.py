@@ -417,6 +417,41 @@ class TestVatGroup(DutchBooksCommon):
             Command.create({"company_id": self.shop.id, "date_from": date(2026, 4, 1)})
         ]
 
+    def test_number_of_the_return(self):
+        for number in "NL123456789B01", "1234.56.789.B.02", "123456789b01", False:
+            self.group.vat = number
+        for number in "123", "123456789", "NL123456789B0", "BE0477472701":
+            with (
+                self.subTest(number=number),
+                self.assertRaisesRegex(ValidationError, "123456789B01"),
+                self.cr.savepoint(),
+            ):
+                self.group.vat = number
+
+    def test_read_only_sees_the_group(self):
+        """Only with its companies, and without a way to change it"""
+        reader = new_test_user(
+            self.env,
+            "group.reader",
+            "account.group_account_readonly",
+            company_id=self.main.id,
+            company_ids=[Command.set(self.main.ids)],
+        )
+        menu = self.env.ref("pan_l10n_nl_vat_group.menu_vat_group")
+        env = self.env(user=reader, context={"allowed_company_ids": self.main.ids})
+        self.assertIn(menu.id, env["ir.ui.menu"].load_web_menus(False))
+        group = self.group.with_env(env)
+        self.assertEqual(group.name, self.group.name)
+        with self.assertRaises(AccessError):
+            group.name = "Other"
+        # Not next to a company that files elsewhere
+        abroad = self.env["res.company"].create(
+            {"name": "Abroad", "country_id": self.env.ref("base.us").id}
+        )
+        reader.sudo().company_ids |= abroad
+        env = self.env(user=reader, context={"allowed_company_ids": abroad.ids})
+        self.assertNotIn(menu.id, env["ir.ui.menu"].load_web_menus(False))
+
     def test_what_a_group_may_be(self):
         def join(company, start=date(2026, 1, 1), end=False):
             self.group.member_ids = [

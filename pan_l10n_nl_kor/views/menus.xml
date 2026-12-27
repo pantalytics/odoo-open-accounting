@@ -5,7 +5,7 @@
     <record id="menu_kor_overview" model="ir.ui.menu" forcecreate="0">
         <field name="name">Small Businesses Scheme (KOR)</field>
         <field name="parent_id" ref="account.account_reports_taxes_and_fiscal_menu" />
-        <field name="group_ids" eval="[Command.link(ref('account.group_account_manager')), Command.link(ref('account.group_account_user'))]" />
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_manager')), Command.link(ref('account.group_account_user')), Command.link(ref('account.group_account_readonly'))]" />
         <field name="action" ref="kor_overview_action" />
         <field name="sequence">25</field>
     </record>

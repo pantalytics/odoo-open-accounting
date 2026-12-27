@@ -65,7 +65,8 @@ What `pan_l10n_be_books` does, why, and what nobody has proven yet. Sources were
   the return of the company. One with its own number files itself; a "/" as VAT number is none. The
   lock date of its company holds for it too, as Odoo has it: close such a branch first, the company says so. A company with another
   fiscal country than Belgium files no return here, so a Dutch and a Belgian company in one
-  database each keep their own.
+  database each keep their own. The menus follow the selected companies: Belgian returns only show for a Belgian
+  company, or for one that still has them, and with "(BE)" next to a company of another country.
 
 ## The listings
 
@@ -117,8 +118,14 @@ A CODA file goes the way of every bank file:
 - Two journals with the same number: start from the card of the right one. One statement without a number between
   others that have one: the file is refused, and the statement is named.
 - A file with several accounts can be imported from the card of any of them.
-- The general import messages come from `pan_accounting`, which has no French translation yet and
-  shows bare amounts and dates in some of them.
+- The general import messages come from `pan_accounting` and show bare amounts and dates in some of them.
+
+## French
+
+The modules a Belgian company uses are in French too, with the words of Belgian bookkeeping (note de crédit,
+extrait de compte, clôture, lettrage). So are the menus and screens of the OCA that they use, as far as OCA has no
+French of its own. **No French-speaking bookkeeper has read it.** What stays in English: names of technical
+fields, and reports of the OCA here and there.
 
 ## Scenarios
 
@@ -140,6 +147,7 @@ Ids as in [SCENARIOS.md](SCENARIOS.md); all are unit tests of `pan_l10n_be_books
 | BE12 | invoicing, auditor, other company | opens or changes a return | no access, or reading only | TestAccess |
 | BE13 | bookkeeper | file for Intervat, corrections and refund included | fits a stand-in of the schema | TestIntervat |
 | BE14 | administrator | uninstalls with closed returns | no error, entries stay | by hand, 27-12-2026 |
+| BE15 | bookkeeper | makes the next return while the last one is not over yet | the period after it, not one that exists | TestCompanies |
 
 ## Left out on purpose
 

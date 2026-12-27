@@ -20,6 +20,25 @@ class ResCompany(models.Model):
         self.ensure_one()
         return re.sub(r"[^0-9A-Z]", "", filing.vat_number(self.sudo()).upper())
 
+    def _pan_files_btw(self):
+        """In the Netherlands, or from another country with a Dutch VAT number: then these
+        books have the Dutch taxes with their rubrieken too"""
+        self.ensure_one()
+        root = self.sudo().root_id
+        if root.account_fiscal_country_id.code == "NL":
+            return True
+        Position = self.env["account.fiscal.position"].sudo()
+        return bool(
+            Position.search_count(
+                [
+                    *Position._check_company_domain(root),
+                    ("foreign_vat", "!=", False),
+                    ("country_id.code", "=", "NL"),
+                ],
+                limit=1,
+            )
+        )
+
     def _pan_btw_company(self):
         """The company whose VAT number this one reports with: itself, or the nearest one
         above it that has a number of its own"""

@@ -1,0 +1,643 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_budget_financial
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: pan_accounting_budget_financial
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_view_form
+msgid "<span class=\"o_stat_text\">Budget Report</span>"
+msgstr "<span class=\"o_stat_text\">Rapport budgétaire</span>"
+
+#. module: pan_accounting_budget_financial
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_view_form
+msgid "<span class=\"o_stat_text\">Per Month</span>"
+msgstr "<span class=\"o_stat_text\">Par mois</span>"
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/models/budget.py:0
+msgid "A budget has %s months at most."
+msgstr "Un budget compte %s mois au maximum."
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/wizards/budget_copy_actuals.py:0
+msgid "A decrease is 100% at most."
+msgstr "Une diminution est de 100% au maximum."
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/wizards/budget_import.py:0
+#: model:ir.model,name:pan_accounting_budget_financial.model_account_account
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__account_id
+msgid "Account"
+msgstr "Compte"
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/wizards/budget_import.py:0
+msgid "Account Name"
+msgstr "Nom du compte"
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/wizards/budget_compare.py:0
+msgid "Actual"
+msgstr "Réel"
+
+#. module: pan_accounting_budget_financial
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_copy_view_form
+msgid "Actuals"
+msgstr "Réel"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_copy_actuals__date_from
+msgid "Actuals From"
+msgstr "Réel du"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_copy_actuals__date_to
+msgid "Actuals To"
+msgstr "Réel au"
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/wizards/budget_import.py:0
+msgid "And %s more."
+msgstr "Et encore %s."
+
+#. module: pan_accounting_budget_financial
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_view_search
+msgid "Archived"
+msgstr "Archivé"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_copy_actuals__budget_id
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_import__budget_id
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__budget_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_item_view_list
+msgid "Budget"
+msgstr "Budget"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_mis_budget_by_account__pan_line_ids
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_view_form
+msgid "Budget Lines"
+msgstr "Lignes de budget"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_mis_budget_by_account__name
+msgid "Budget Name"
+msgstr "Nom du budget"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_mis_budget_by_account_item__pan_amount
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__amount
+msgid "Budgeted"
+msgstr "Budgété"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_compare__budget_ids
+msgid "Budgets"
+msgstr "Budgets"
+
+#. module: pan_accounting_budget_financial
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_view_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/wizards/budget_import.py:0
+msgid "Cell %(cell)s: %(value)s is not an amount."
+msgstr "Cellule %(cell)s : %(value)s n'est pas un montant."
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_copy_actuals__percentage
+msgid "Change in %"
+msgstr "Variation en %"
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/wizards/budget_import.py:0
+msgid "Choose an Excel file."
+msgstr "Choisissez un fichier Excel."
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/wizards/budget_import.py:0
+msgid ""
+"Column %(column)s: %(name)s is not a month of this budget, or it is there "
+"twice."
+msgstr ""
+"Colonne %(column)s : %(name)s n'est pas un mois de ce budget, ou y figure "
+"deux fois."
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model,name:pan_accounting_budget_financial.model_res_company
+msgid "Companies"
+msgstr "Sociétés"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_mis_budget_by_account__company_id
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: pan_accounting_budget_financial
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_copy_view_form
+msgid "Copy"
+msgstr "Copier"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.actions.act_window,name:pan_accounting_budget_financial.financial_budget_copy_action
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_view_form
+msgid "Copy Actuals"
+msgstr "Copier le réel"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model,name:pan_accounting_budget_financial.model_pan_financial_budget_copy_actuals
+msgid "Copy Actuals to a Budget"
+msgstr "Copier le réel dans un budget"
+
+#. module: pan_accounting_budget_financial
+#: model_terms:ir.actions.act_window,help:pan_accounting_budget_financial.financial_budget_action
+msgid "Create a budget"
+msgstr "Créer un budget"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_compare__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_copy_actuals__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_import__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_compare__create_date
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_copy_actuals__create_date
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_import__create_date
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_mis_budget_by_account__pan_currency_id
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__currency_id
+msgid "Currency"
+msgstr "Devise"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_import__current
+msgid "Current Amounts"
+msgstr "Montants actuels"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_import__current_name
+msgid "Current Name"
+msgstr "Nom actuel"
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/models/budget.py:0
+msgid "Delete the budget lines before you choose another company."
+msgstr "Supprimez les lignes de budget avant de choisir une autre société."
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/wizards/budget_compare.py:0
+msgid "Difference"
+msgstr "Différence"
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/wizards/budget_compare.py:0
+msgid "Difference %"
+msgstr "Écart %"
+
+#. module: pan_accounting_budget_financial
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_compare_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_copy_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_import_view_form
+msgid "Discard"
+msgstr "Ignorer"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_account_account__display_name
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_mis_budget_by_account__display_name
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_mis_budget_by_account_item__display_name
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_mis_report__display_name
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_mis_report_instance__display_name
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_compare__display_name
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_copy_actuals__display_name
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_import__display_name
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_res_company__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: pan_accounting_budget_financial
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_view_search
+msgid "Draft"
+msgstr "Brouillon"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_mis_budget_by_account__date_to
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_compare__date_to
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_item_view_list
+msgid "End Date"
+msgstr "Date de fin"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_import__file
+msgid "Excel File"
+msgstr "Fichier Excel"
+
+#. module: pan_accounting_budget_financial
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_month_view_search
+msgid "Expenses"
+msgstr "Charges"
+
+#. module: pan_accounting_budget_financial
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_view_form
+msgid "Export"
+msgstr "Exporter"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_import__file_name
+msgid "File Name"
+msgstr "Nom de fichier"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model,name:pan_accounting_budget_financial.model_mis_budget_by_account
+msgid "Financial Budget"
+msgstr "Budget financier"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model,name:pan_accounting_budget_financial.model_pan_financial_budget_line
+msgid "Financial Budget Line"
+msgstr "Ligne de budget financier"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model,name:pan_accounting_budget_financial.model_mis_budget_by_account_item
+msgid "Financial Budget Month"
+msgstr "Mois de budget financier"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.actions.act_window,name:pan_accounting_budget_financial.financial_budget_compare_action
+#: model:ir.model,name:pan_accounting_budget_financial.model_pan_financial_budget_compare
+#: model:ir.ui.menu,name:pan_accounting_budget_financial.menu_financial_budget_report
+msgid "Financial Budget Report"
+msgstr "Rapport de budget financier"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.actions.act_window,name:pan_accounting_budget_financial.financial_budget_action
+#: model:ir.ui.menu,name:pan_accounting_budget_financial.menu_financial_budget
+msgid "Financial Budgets"
+msgstr "Budgets financiers"
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/wizards/budget_copy_actuals.py:0
+msgid "Go back one year or more."
+msgstr "Reculez d'un an ou plus."
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_account_account__id
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_mis_budget_by_account__id
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_mis_budget_by_account_item__id
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_mis_report__id
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_mis_report_instance__id
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_compare__id
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_copy_actuals__id
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_import__id
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__id
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_res_company__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_accounting_budget_financial
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_import_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_view_form
+msgid "Import"
+msgstr "Import"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model,name:pan_accounting_budget_financial.model_pan_financial_budget_import
+msgid "Import a Budget from Excel"
+msgstr "Importer un budget depuis Excel"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.actions.act_window,name:pan_accounting_budget_financial.financial_budget_import_action
+msgid "Import from Excel"
+msgstr "Importer depuis Excel"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_mis_budget_by_account__item_ids
+msgid "Item"
+msgstr "Élément"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_compare__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_copy_actuals__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_import__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__write_uid
+msgid "Last Updated by"
+msgstr "Mis à jour par"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_compare__write_date
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_copy_actuals__write_date
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_import__write_date
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__write_date
+msgid "Last Updated on"
+msgstr "Mis à jour le"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model,name:pan_accounting_budget_financial.model_mis_report_instance
+msgid "MIS Report Instance"
+msgstr "MIS Modèle de rapport"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model,name:pan_accounting_budget_financial.model_mis_report
+msgid "MIS Report Template"
+msgstr "MIS Modèle de rapport"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_1
+msgid "Month 1"
+msgstr "Mois 1"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_10
+msgid "Month 10"
+msgstr "Mois 10"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_11
+msgid "Month 11"
+msgstr "Mois 11"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_12
+msgid "Month 12"
+msgstr "Mois 12"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_13
+msgid "Month 13"
+msgstr "Mois 13"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_14
+msgid "Month 14"
+msgstr "Mois 14"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_15
+msgid "Month 15"
+msgstr "Mois 15"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_16
+msgid "Month 16"
+msgstr "Mois 16"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_17
+msgid "Month 17"
+msgstr "Mois 17"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_18
+msgid "Month 18"
+msgstr "Mois 18"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_19
+msgid "Month 19"
+msgstr "Mois 19"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_2
+msgid "Month 2"
+msgstr "Mois 2"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_20
+msgid "Month 20"
+msgstr "Mois 20"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_21
+msgid "Month 21"
+msgstr "Mois 21"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_22
+msgid "Month 22"
+msgstr "Mois 22"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_23
+msgid "Month 23"
+msgstr "Mois 23"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_24
+msgid "Month 24"
+msgstr "Mois 24"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_3
+msgid "Month 3"
+msgstr "Mois 3"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_4
+msgid "Month 4"
+msgstr "Mois 4"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_5
+msgid "Month 5"
+msgstr "Mois 5"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_6
+msgid "Month 6"
+msgstr "Mois 6"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_7
+msgid "Month 7"
+msgstr "Mois 7"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_8
+msgid "Month 8"
+msgstr "Mois 8"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__month_9
+msgid "Month 9"
+msgstr "Mois 9"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__item_ids
+msgid "Months"
+msgstr "Mois"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_mis_budget_by_account__pan_profit
+msgid "Net Profit"
+msgstr "Bénéfice net"
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/models/budget.py:0
+msgid "Only a budget in draft can be changed. Reset it to draft."
+msgstr ""
+"Seul un budget en brouillon peut être modifié. Remettez-le en brouillon."
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/models/budget.py:0
+msgid "Only a budget in draft or a cancelled one can be deleted."
+msgstr "Seul un budget en brouillon ou annulé peut être supprimé."
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields.selection,name:pan_accounting_budget_financial.selection__mis_budget_by_account__state__confirmed
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_view_search
+msgid "Open"
+msgstr "Ouvert"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_mis_budget_by_account_item__pan_line_id
+msgid "Pan Line"
+msgstr ""
+
+#. module: pan_accounting_budget_financial
+#: model:ir.actions.act_window,name:pan_accounting_budget_financial.financial_budget_month_action
+msgid "Per Month"
+msgstr "Par mois"
+
+#. module: pan_accounting_budget_financial
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_compare_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_view_form
+msgid "Period"
+msgstr "Période"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_compare__report_id
+msgid "Report"
+msgstr "Rapport"
+
+#. module: pan_accounting_budget_financial
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_view_form
+msgid "Reset to Draft"
+msgstr "Remettre en brouillon"
+
+#. module: pan_accounting_budget_financial
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_month_view_search
+msgid "Revenue"
+msgstr "Produits"
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/wizards/budget_import.py:0
+msgid "Row %(row)s: account %(code)s is there twice."
+msgstr "Ligne %(row)s : le compte %(code)s y figure deux fois."
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/wizards/budget_import.py:0
+msgid "Row %(row)s: no account %(code)s."
+msgstr "Ligne %(row)s : pas de compte %(code)s."
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/wizards/budget_import.py:0
+msgid "Row %s: no account."
+msgstr "Ligne %s : aucun compte."
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_mis_budget_by_account__date_from
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_compare__date_from
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_item_view_list
+msgid "Start Date"
+msgstr "Date de début"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_mis_budget_by_account__state
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_line__state
+msgid "Status"
+msgstr "Statut"
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/wizards/budget_import.py:0
+msgid "The file has more than %s rows."
+msgstr "Le fichier compte plus de %s lignes."
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/wizards/budget_import.py:0
+msgid ""
+"The first row needs the months from column C on, or one column with the "
+"amounts of the whole budget."
+msgstr ""
+"La première ligne doit contenir les mois à partir de la colonne C, ou une "
+"seule colonne avec les montants de tout le budget."
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/models/budget.py:0
+#: code:addons/pan_accounting_budget_financial/wizards/budget_compare.py:0
+msgid "The start date is after the end date."
+msgstr "La date de début est postérieure à la date de fin."
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/wizards/budget_import.py:0
+msgid "There are no amounts in this file."
+msgstr "Il n'y a aucun montant dans ce fichier."
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.constraint,message:pan_accounting_budget_financial.constraint_pan_financial_budget_line_account_once
+msgid "This account is in the budget already."
+msgstr "Ce compte est déjà dans le budget."
+
+#. module: pan_accounting_budget_financial
+#. odoo-python
+#: code:addons/pan_accounting_budget_financial/wizards/budget_import.py:0
+msgid "This is not an Excel file (.xlsx)."
+msgstr "Ceci n'est pas un fichier Excel (.xlsx)."
+
+#. module: pan_accounting_budget_financial
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_compare_view_form
+msgid "View"
+msgstr "Vue"
+
+#. module: pan_accounting_budget_financial
+#: model:ir.model.fields,field_description:pan_accounting_budget_financial.field_pan_financial_budget_copy_actuals__years
+msgid "Years Back"
+msgstr "Années en arrière"
+
+#. module: pan_accounting_budget_financial
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_financial.financial_budget_view_form
+msgid "e.g. Budget 2027"
+msgstr "p. ex. Budget 2027"

@@ -1,0 +1,537 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_currency_revaluation
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/wizards/pan_revaluation.py:0
+msgid "%(currency)s at %(rate)s"
+msgstr "%(currency)s à %(rate)s"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/wizards/pan_revaluation.py:0
+msgid "%(date)s is locked in %(company)s."
+msgstr "Le %(date)s est verrouillé dans %(company)s."
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/models/account_move.py:0
+msgid "%(entry)s is reversed already by %(other)s."
+msgstr "%(entry)s est déjà extournée par %(other)s."
+
+#. module: pan_accounting_currency_revaluation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.report_revaluation
+msgid "(excluded)"
+msgstr "(exclu)"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.constraint,message:pan_accounting_currency_revaluation.constraint_pan_revaluation_rate_rate
+msgid "A rate is above 0."
+msgstr "Un taux est supérieur à 0."
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/report/revaluation_xlsx.py:0
+#: model:ir.model,name:pan_accounting_currency_revaluation.model_account_account
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_line__account_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.report_revaluation
+msgid "Account"
+msgstr "Compte"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model,name:pan_accounting_currency_revaluation.model_pan_revaluation_line
+msgid "Account of a Currency Revaluation"
+msgstr "Compte d'une réévaluation de devises"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation__line_ids
+msgid "Accounts"
+msgstr "Comptes"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields.selection,name:pan_accounting_currency_revaluation.selection__account_account__pan_revaluation__yes
+msgid "Always"
+msgstr "Toujours"
+
+#. module: pan_accounting_currency_revaluation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.view_account_form
+msgid "Automatic"
+msgstr "Automatique"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/report/revaluation_xlsx.py:0
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_line__amount_currency
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.report_revaluation
+msgid "Balance in Currency"
+msgstr "Solde en devise"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_account_move_line__pan_open_booked
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_line__booked
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.report_revaluation
+msgid "Booked Value"
+msgstr "Valeur comptabilisée"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/report/revaluation_xlsx.py:0
+msgid "Booked Value (%s)"
+msgstr "Valeur comptabilisée (%s)"
+
+#. module: pan_accounting_currency_revaluation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.pan_revaluation_view_form
+msgid "Closing Value"
+msgstr "Valeur de clôture"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model,name:pan_accounting_currency_revaluation.model_res_company
+msgid "Companies"
+msgstr "Sociétés"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/report/revaluation_xlsx.py:0
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation__company_id
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_line__company_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.report_revaluation
+msgid "Company"
+msgstr "Société"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_line__company_currency_id
+msgid "Company Currency"
+msgstr "Devise de la société"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model,name:pan_accounting_currency_revaluation.model_res_config_settings
+msgid "Config Settings"
+msgstr "Paramètres de configuration"
+
+#. module: pan_accounting_currency_revaluation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.pan_revaluation_view_form
+msgid "Create Entry"
+msgstr "Créer une écriture"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_line__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_rate__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation__create_date
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_line__create_date
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_rate__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/report/revaluation_xlsx.py:0
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation__company_currency_id
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_line__currency_id
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_rate__currency_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.report_revaluation
+msgid "Currency"
+msgstr "Devise"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_account_account__pan_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_account_bank_statement_line__pan_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_account_move__pan_revaluation
+msgid "Currency Revaluation"
+msgstr "Réévaluation des devises"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/wizards/pan_revaluation.py:0
+msgid "Currency Revaluation Entries"
+msgstr "Écritures de réévaluation des devises"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation__date
+msgid "Date"
+msgstr "Date"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_account_move_line__pan_open_difference
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_line__difference
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.report_revaluation
+msgid "Difference"
+msgstr "Différence"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/report/revaluation_xlsx.py:0
+msgid "Difference (%s)"
+msgstr "Écart (%s)"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_account_account__display_name
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation__display_name
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_rate__display_name
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_report_pan_accounting_currency_revaluation_xlsx__display_name
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_res_company__display_name
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,help:pan_accounting_currency_revaluation.field_account_account__pan_revaluation
+msgid ""
+"Empty: receivables, payables, bank and credit cards, and other balance sheet"
+" accounts that have a foreign currency of their own."
+msgstr ""
+"Vide : créances, dettes, banque et cartes de crédit, et autres comptes de "
+"bilan qui ont leur propre devise étrangère."
+
+#. module: pan_accounting_currency_revaluation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.pan_revaluation_view_form
+msgid "Entries"
+msgstr "Écritures"
+
+#. module: pan_accounting_currency_revaluation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.res_config_settings_view_form
+msgid "Exchange difference journal"
+msgstr "Journal des différences de change"
+
+#. module: pan_accounting_currency_revaluation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.res_config_settings_view_form
+msgid "Exchange gain account"
+msgstr "Compte de gains de change"
+
+#. module: pan_accounting_currency_revaluation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.res_config_settings_view_form
+msgid "Exchange loss account"
+msgstr "Compte de pertes de change"
+
+#. module: pan_accounting_currency_revaluation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.pan_revaluation_view_form
+msgid "Exclude"
+msgstr "Exclure"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/report/revaluation_xlsx.py:0
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_line__excluded
+msgid "Excluded"
+msgstr "Exclu"
+
+#. module: pan_accounting_currency_revaluation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.pan_revaluation_view_form
+msgid "Export XLSX"
+msgstr "Exporter en XLSX"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/wizards/pan_revaluation.py:0
+msgid "Fill in the journal and the accounts of the entry."
+msgstr "Remplissez le journal et les comptes de l'écriture."
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/wizards/pan_revaluation.py:0
+msgid "Fill in the rate of %s."
+msgstr "Remplissez le taux de %s."
+
+#. module: pan_accounting_currency_revaluation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.res_config_settings_view_form
+msgid "Gains"
+msgstr "Gains"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation__income_account_id
+msgid "Gains Account"
+msgstr "Compte de gains"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_account_account__id
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_account_move__id
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_account_move_line__id
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation__id
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_line__id
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_rate__id
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_report_pan_accounting_currency_revaluation_xlsx__id
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_res_company__id
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_res_config_settings__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_accounting_currency_revaluation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.pan_revaluation_view_form
+msgid "In Currency"
+msgstr "En devise"
+
+#. module: pan_accounting_currency_revaluation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.pan_revaluation_view_form
+msgid "Include"
+msgstr "Inclure"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation__journal_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.res_config_settings_view_form
+msgid "Journal"
+msgstr "Journal"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model,name:pan_accounting_currency_revaluation.model_account_move
+msgid "Journal Entry"
+msgstr "Pièce comptable"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model,name:pan_accounting_currency_revaluation.model_account_move_line
+msgid "Journal Item"
+msgstr "Écriture comptable"
+
+#. module: pan_accounting_currency_revaluation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.pan_revaluation_view_form
+msgid "Journal Items"
+msgstr "Écritures comptables"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_line__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_rate__write_uid
+msgid "Last Updated by"
+msgstr "Mis à jour par"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation__write_date
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_line__write_date
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_rate__write_date
+msgid "Last Updated on"
+msgstr "Mis à jour le"
+
+#. module: pan_accounting_currency_revaluation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.res_config_settings_view_form
+msgid "Losses"
+msgstr "Pertes"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation__expense_account_id
+msgid "Losses Account"
+msgstr "Compte de pertes"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields.selection,name:pan_accounting_currency_revaluation.selection__account_account__pan_revaluation__no
+msgid "Never"
+msgstr "Jamais"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/wizards/pan_revaluation.py:0
+msgid "Nothing changed since %s."
+msgstr "Rien n'a changé depuis %s."
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/wizards/pan_revaluation.py:0
+msgid "Only a bookkeeper can do this."
+msgstr "Seul un comptable peut faire ceci."
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_account_move_line__pan_open_currency
+msgid "Open in Currency"
+msgstr "Ouvert en devise"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_rate__company_currency_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.report_revaluation
+msgid "Per"
+msgstr "Par"
+
+#. module: pan_accounting_currency_revaluation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.pan_revaluation_view_form
+msgid "Print"
+msgstr "Imprimer"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/report/revaluation_xlsx.py:0
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_line__rate
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_rate__rate
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.report_revaluation
+msgid "Rate"
+msgstr "Taux"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_rate__date
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.report_revaluation
+msgid "Rate Date"
+msgstr "Date du taux"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model,name:pan_accounting_currency_revaluation.model_pan_revaluation_rate
+msgid "Rate of a Currency Revaluation"
+msgstr "Taux d'une réévaluation de devises"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation__rate_ids
+msgid "Rates"
+msgstr "Taux"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/models/account_move.py:0
+msgid "Reset %s to draft, this entry goes with it."
+msgstr "Remettez %s en brouillon, cette écriture suit."
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_line__revaluation_id
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_rate__revaluation_id
+msgid "Revaluation"
+msgstr "Réévaluation"
+
+#. module: pan_accounting_currency_revaluation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.res_config_settings_view_form
+msgid "Revaluation Entries"
+msgstr "Écritures de réévaluation"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_res_company__pan_revaluation_journal_id
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_res_config_settings__pan_revaluation_journal_id
+msgid "Revaluation Journal"
+msgstr "Journal de réévaluation"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/models/account_move.py:0
+msgid "Reversal of %s"
+msgstr "Extourne de %s"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/wizards/pan_revaluation.py:0
+msgid "Select %s in the company menu too."
+msgstr "Sélectionnez aussi %s dans le menu des sociétés."
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_line__sequence
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/wizards/pan_revaluation.py:0
+msgid "There is no difference to book."
+msgstr "Il n'y a aucun écart à comptabiliser."
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/report/revaluation_xlsx.py:0
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.pan_revaluation_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.view_move_line_open_list
+msgid "Total"
+msgstr "Total"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model,name:pan_accounting_currency_revaluation.model_pan_revaluation
+msgid "Unrealized Currency Gains and Losses"
+msgstr "Gains et pertes de change non réalisés"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model,name:pan_accounting_currency_revaluation.model_report_pan_accounting_currency_revaluation_xlsx
+msgid "Unrealized Currency Gains and Losses (XLSX)"
+msgstr "Gains et pertes de change non réalisés (XLSX)"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/report/revaluation_xlsx.py:0
+#: code:addons/pan_accounting_currency_revaluation/wizards/pan_revaluation.py:0
+#: model:ir.actions.report,name:pan_accounting_currency_revaluation.action_report_pdf
+#: model:ir.actions.server,name:pan_accounting_currency_revaluation.pan_revaluation_action
+#: model:ir.ui.menu,name:pan_accounting_currency_revaluation.menu_pan_revaluation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.report_revaluation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.res_config_settings_view_form
+msgid "Unrealized Currency Gains/Losses"
+msgstr "Gains/pertes de change non réalisés"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.actions.report,name:pan_accounting_currency_revaluation.action_report_xlsx
+msgid "Unrealized Currency Gains/Losses (XLSX)"
+msgstr "Gains/pertes de change non réalisés (XLSX)"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/wizards/pan_revaluation.py:0
+msgid "Unrealized Currency Results %s"
+msgstr "Résultats de change non réalisés %s"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_res_company__pan_revaluation_income_account_id
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_res_config_settings__pan_revaluation_income_account_id
+msgid "Unrealized Gains Account"
+msgstr "Compte de gains non réalisés"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_res_company__pan_revaluation_expense_account_id
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_res_config_settings__pan_revaluation_expense_account_id
+msgid "Unrealized Losses Account"
+msgstr "Compte de pertes non réalisées"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation__difference
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.report_revaluation
+msgid "Unrealized Result"
+msgstr "Résultat non réalisé"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/report/revaluation_xlsx.py:0
+msgid "Unrealized Results"
+msgstr "Résultats non réalisés"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/wizards/pan_revaluation.py:0
+msgid "Unrealized currency results %s"
+msgstr "Résultats de change non réalisés %s"
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_account_move_line__pan_open_value
+#: model:ir.model.fields,field_description:pan_accounting_currency_revaluation.field_pan_revaluation_line__value
+#: model_terms:ir.ui.view,arch_db:pan_accounting_currency_revaluation.report_revaluation
+msgid "Value at Closing Rate"
+msgstr "Valeur au taux de clôture"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/report/revaluation_xlsx.py:0
+msgid "Value at Closing Rate (%s)"
+msgstr "Valeur au taux de clôture (%s)"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/report/revaluation_xlsx.py:0
+msgid "Yes"
+msgstr "Oui"
+
+#. module: pan_accounting_currency_revaluation
+#. odoo-python
+#: code:addons/pan_accounting_currency_revaluation/wizards/pan_revaluation.py:0
+msgid "You have no access to %s."
+msgstr "Vous n'avez pas accès à %s."
+
+#. module: pan_accounting_currency_revaluation
+#: model:ir.actions.report,print_report_name:pan_accounting_currency_revaluation.action_report_pdf
+#: model:ir.actions.report,print_report_name:pan_accounting_currency_revaluation.action_report_xlsx
+msgid "object.display_name"
+msgstr "object.display_name"

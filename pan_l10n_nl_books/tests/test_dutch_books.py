@@ -295,7 +295,9 @@ class TestDutchBooks(DutchBooksCommon):
         """The open points of a return are for who may read the return"""
         self._by_hand(date(2026, 3, 1), **{"1a (BTW)": -300.0})
         statement = self._statement()
-        other = self.env["res.company"].create({"name": "Another company"})
+        other = self.env["res.company"].create(
+            {"name": "Another company", "country_id": self.env.ref("base.nl").id}
+        )
         user = new_test_user(
             self.env,
             login="pan_vat_other",
@@ -330,8 +332,8 @@ class TestDutchBooks(DutchBooksCommon):
         self.assertEqual(statement.state, "draft")
 
     def test_what_each_role_can_do(self):
-        """Filing is the work of the bookkeeper. Who makes invoices or only reads does
-        not have the menu."""
+        """Filing is the work of the bookkeeper. Who only reads has the menu, and who makes
+        invoices does not."""
         self._book_quarter()
         self._by_hand(date(2026, 3, 1), **{"1a (BTW)": -300.0})
         for role, can in (
@@ -350,7 +352,9 @@ class TestDutchBooks(DutchBooksCommon):
             seen = self.env["ir.ui.menu"].with_user(user).load_menus(False)
             for menu in ("dutch_vat_return", "dutch_audit_file"):
                 menu = self.env.ref(f"pan_l10n_nl_books.menu_{menu}")
-                self.assertEqual(menu.id in seen, can, (role, menu.name))
+                self.assertEqual(
+                    menu.id in seen, can or role == "readonly", (role, menu.name)
+                )
             env = self.env(user=user)
             if not can:
                 with self.assertRaises(AccessError):

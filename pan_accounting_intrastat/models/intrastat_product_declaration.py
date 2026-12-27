@@ -28,6 +28,8 @@ class IntrastatProductDeclaration(models.Model):
     company_id = fields.Many2one(
         default=lambda self: self.env.company._pan_intrastat_company()
     )
+    # Nobody chooses it here, so "Replace -> Nihil" in the log says nothing
+    action = fields.Selection(tracking=False)
     pan_check_ids = fields.One2many(
         "pan.intrastat.check", "declaration_id", string="To Check", readonly=True
     )

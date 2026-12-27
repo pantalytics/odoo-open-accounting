@@ -5523,3 +5523,59 @@ msgid ""
 msgstr ""
 "{{object.payment_type == \"inbound\" and 'Incasso' or 'Betaling'}} door {{ "
 "object.company_id.name }}"
+
+#. module: account_financial_report
+#: model_terms:ir.ui.view,arch_db:account_financial_report.res_config_settings_view_form
+msgid "<span class=\"o_form_label\">Intervals configuration</span>"
+msgstr "<span class=\"o_form_label\">Indeling in perioden</span>"
+
+#. module: account_financial_report
+#: model_terms:ir.ui.view,arch_db:account_financial_report.res_config_settings_view_form
+msgid "Configurations"
+msgstr "Indelingen"
+
+#. module: account_financial_report
+#: model_terms:ir.ui.view,arch_db:account_financial_report.res_config_settings_view_form
+msgid ""
+"Here you can set the intervals that will appear on the Aged Partner Balance."
+msgstr "De perioden waarin de ouderdomsanalyse de posten verdeelt."
+
+#. module: account_financial_report
+#: model_terms:ir.ui.view,arch_db:account_financial_report.res_config_settings_view_form
+msgid "OCA Aged Report Configuration"
+msgstr "Indeling ouderdomsanalyse"
+
+#. module: account_credit_control
+#: model:ir.model.fields,help:account_credit_control.field_res_config_settings__default_apply_max_policy_level
+msgid ""
+"Apply max policy lavel for one partner in a credit control run execution to "
+"have all credit control lines on same communication level"
+msgstr ""
+"Alle posten van een relatie in een ronde krijgen het hoogste "
+"herinneringsniveau"
+
+#. module: currency_rate_update
+#: model_terms:ir.ui.view,arch_db:currency_rate_update.res_config_settings_view_form
+msgid "Values set here are company-specific."
+msgstr "Deze waarden gelden per bedrijf."
+
+#. module: account_credit_control
+#: model:credit.control.policy,name:account_credit_control.credit_control_3_time
+msgid "3 time policy"
+msgstr "3 herinneringen"
+
+#. module: account_credit_control
+#: model:credit.control.policy,name:account_credit_control.credit_control_2_time
+msgid "2 time policy"
+msgstr "2 herinneringen"
+
+#. module: account_credit_control
+#: model:credit.control.policy,name:account_credit_control.credit_control_no_follow
+msgid "No follow"
+msgstr "Niet opvolgen"
+
+#. module: intrastat_product
+#. odoo-python
+#: code:addons/intrastat_product/models/intrastat_product_declaration.py:0
+msgid "Generate Lines from Invoices"
+msgstr "Regels opgehaald uit de facturen"

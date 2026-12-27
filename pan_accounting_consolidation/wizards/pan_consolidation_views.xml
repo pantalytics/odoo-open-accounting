@@ -20,9 +20,18 @@
                             <field name="eliminate_partners" />
                         </group>
                         <group>
-                            <field name="company_ids" widget="many2many_tags" options="{'no_create': True}" />
+                            <field
+                                name="company_ids"
+                                widget="many2many_tags"
+                                options="{'no_create': True}"
+                                context="{'pan_every_company': True}"
+                            />
                             <field name="currency_id" options="{'no_create': True}" />
-                            <field name="company_id" options="{'no_create': True}" />
+                            <field
+                                name="company_id"
+                                options="{'no_create': True}"
+                                context="{'pan_every_company': True}"
+                            />
                         </group>
                     </group>
                     <field name="html" nolabel="1" readonly="1" />

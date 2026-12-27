@@ -53,6 +53,12 @@ msgid "0% VAT group"
 msgstr "0% fiscale eenheid"
 
 #. module: pan_l10n_nl_vat_group
+#. odoo-python
+#: code:addons/pan_l10n_nl_vat_group/models/vat_group.py:0
+msgid "A VAT return number looks like 123456789B01."
+msgstr "Een aangiftenummer ziet eruit als 123456789B01."
+
+#. module: pan_l10n_nl_vat_group
 #: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group__active
 msgid "Active"
 msgstr "Actief"
@@ -92,6 +98,7 @@ msgstr "Aangemaakt op"
 #. module: pan_l10n_nl_vat_group
 #: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_account_fiscal_position__display_name
 #: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_ir_ui_menu__display_name
 #: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_l10n_nl_vat_statement__display_name
 #: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group__display_name
 #: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group_member__display_name
@@ -117,6 +124,7 @@ msgstr "Heeft de aangifte van de eenheid en betaalt die."
 #. module: pan_l10n_nl_vat_group
 #: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_account_fiscal_position__id
 #: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_account_move__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_ir_ui_menu__id
 #: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_l10n_nl_vat_statement__id
 #: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group__id
 #: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group_member__id
@@ -173,6 +181,11 @@ msgid "Members"
 msgstr "Leden"
 
 #. module: pan_l10n_nl_vat_group
+#: model:ir.model,name:pan_l10n_nl_vat_group.model_ir_ui_menu
+msgid "Menu"
+msgstr "Menu"
+
+#. module: pan_l10n_nl_vat_group
 #: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group__name
 msgid "Name"
 msgstr "Naam"
@@ -213,6 +226,12 @@ msgstr "Lid van fiscale eenheid"
 #: model:ir.ui.menu,name:pan_l10n_nl_vat_group.menu_vat_group
 msgid "VAT Groups"
 msgstr "Fiscale eenheden"
+
+#. module: pan_l10n_nl_vat_group
+#. odoo-python
+#: code:addons/pan_l10n_nl_vat_group/models/ir_ui_menu.py:0
+msgid "VAT Groups (NL)"
+msgstr "Fiscale eenheden (NL)"
 
 #. module: pan_l10n_nl_vat_group
 #: model:ir.model.fields,field_description:pan_l10n_nl_vat_group.field_pan_l10n_nl_vat_group_member__vat

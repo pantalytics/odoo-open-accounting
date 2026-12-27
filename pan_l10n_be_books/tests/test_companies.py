@@ -7,7 +7,7 @@ from datetime import date, datetime
 from freezegun import freeze_time
 
 from odoo.exceptions import ValidationError
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
@@ -77,6 +77,54 @@ class TestCompanies(BelgianBooksCommon):
         self.env.user.company_ids |= company
         self._use_chart_template(company, "nl")
         return company
+
+    def test_menus(self):
+        """For who files in Belgium, with the country next to those of another one"""
+        abroad = self.env["res.company"].create(
+            {"name": "Elsewhere GmbH", "country_id": self.env.ref("base.de").id}
+        )
+        self.env.user.company_ids |= abroad
+        user = new_test_user(
+            self.env,
+            "belgian_menus",
+            "account.group_account_user",
+            company_id=self.company.id,
+            company_ids=[(6, 0, (self.company | abroad).ids)],
+        )
+        xmlids = (
+            "pan_l10n_be_books.menu_vat_return",
+            "l10n_be_vat_reports.l10_be_vat_intra",
+            "l10n_be_vat_reports.partner_vat_list_menu",
+        )
+
+        def names(companies):
+            env = self.env(user=user, context={"allowed_company_ids": companies.ids})
+            menus = env["ir.ui.menu"].load_web_menus(False)
+            ids = [self.env.ref(xmlid).id for xmlid in xmlids]
+            listed = {child for menu in menus.values() for child in menu["children"]}
+            self.assertEqual(listed & set(ids), menus.keys() & set(ids))
+            return [menus[number]["name"] for number in ids if number in menus]
+
+        own = ["VAT Returns", "Intra-Community Listing", "Annual Client Listing"]
+        self.assertEqual(names(self.company), own)
+        self.assertFalse(names(abroad))
+        self.assertEqual(names(self.company | abroad), [f"{n} (BE)" for n in own])
+        # who moved keeps its returns
+        self._make()
+        self.company.account_fiscal_country_id = self.env.ref("base.de")
+        self.assertEqual(len(names(self.company)), 3)
+
+    @freeze_time("2026-12-27")
+    def test_a_new_return_is_of_a_period_without_one(self):
+        def proposed():
+            new = self.Return.new({})
+            return new.year, new.period
+
+        self.assertEqual(proposed(), (2026, "3q"))
+        self._make(period="3q")
+        self.assertEqual(proposed(), (2026, "4q"))
+        self._make(period="4q")
+        self.assertEqual(proposed(), (2027, "1q"))
 
     def _foreign_tag_with_a_belgian_name(self):
         tag = self.env["account.account.tag"].create(

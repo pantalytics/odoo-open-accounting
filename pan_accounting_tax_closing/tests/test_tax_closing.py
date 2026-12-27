@@ -229,6 +229,10 @@ class TestTaxClosing(AccountTestInvoicingCommon):
         self.book("out_invoice", Q1[0], 1000)
         with self.assertRaises(RedirectWarning):
             self.close()
+        # A button is only for who can use it, and when there is a tax group to open
+        self.env.user.group_ids -= self.env.ref("account.group_account_manager")
+        with self.assertRaisesRegex(UserError, "Tax Payable Account"):
+            self.close()
 
     def test_paid_in_advance(self):
         advance = self.make_account("Advance", "149990", "asset_current")

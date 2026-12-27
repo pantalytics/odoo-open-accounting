@@ -3,6 +3,8 @@
 
 """The names and places of the menus of others, in each language"""
 
+from lxml import etree
+
 from odoo.tests import new_test_user, tagged
 from odoo.tools.translate import code_translations
 
@@ -21,6 +23,19 @@ NAMES = {
     "account_lock_date_update.account_update_lock_date_menu": "Vergrendelingsdatums",
     "account_reconcile_oca.menu_account_reconcile_model": "Afletteringsmodellen",
     "account_payment_base_oca.account_payment_method_line_menu": "Betaalmethodes",
+}
+FRENCH = {
+    "account_credit_control.credit_control_run_menu": "Séries de rappels",
+    "account_credit_control.credit_control_line_action_menu": "Postes échus",
+    "account_asset_management.account_asset_compute_menu": (
+        "Comptabiliser l'amortissement"
+    ),
+    "account_lock_date_update.account_update_lock_date_menu": "Dates de verrouillage",
+    "account_reconcile_oca.menu_account_reconcile_model": "Modèles de lettrage",
+    "account_statement_base.account_bank_statement_line_action": (
+        "Lignes d'extrait de compte"
+    ),
+    "account_credit_control.credit_control_3_time": "3 rappels",
 }
 OVERDUE = "account_credit_control.credit_control_line_action_menu"
 LEDGER = "account_financial_report.menu_general_ledger_wizard"
@@ -43,6 +58,58 @@ class TestMenus(AccountTestInvoicingCommon):
             for xmlid, name in NAMES.items():
                 with self.subTest(lang=lang, menu=xmlid):
                     self.assertEqual(self.name(xmlid, code), name)
+
+    def test_names_in_french(self):
+        """Who does the books of a Belgian company in French"""
+        for lang, code in (("fr", "fr_FR"), ("fr_BE", "fr_BE")):
+            self.install(lang)
+            for xmlid, name in FRENCH.items():
+                with self.subTest(lang=lang, record=xmlid):
+                    self.assertEqual(self.name(xmlid, code), name)
+
+    def test_settings_in_the_language_of_the_user(self):
+        for lang, code, headings, policy in (
+            ("nl", "nl_NL", ["Indeling ouderdomsanalyse"], "3 herinneringen"),
+            ("fr_BE", "fr_BE", ["Configuration de la balance âgée"], "3 rappels"),
+        ):
+            self.install(lang)
+            Settings = self.env["res.config.settings"].with_context(lang=code)
+            arch = etree.fromstring(Settings.get_view(view_type="form")["arch"])
+            titles = arch.xpath("//app[@name='account']//block/@title")
+            self.assertLessEqual(set(headings), set(titles))
+            self.assertEqual(
+                self.name("account_credit_control.credit_control_3_time", code), policy
+            )
+
+    def test_no_advert_for_what_is_here(self):
+        """The settings: no advert of Enterprise next to our own, and no empty heading"""
+        Settings = self.env["res.config.settings"]
+        arch = etree.fromstring(Settings.get_view(view_type="form")["arch"])
+
+        def shown(path):
+            [node] = arch.xpath(path)
+            chain = [node, *node.iterancestors()]
+            return not any(part.get("invisible") in ("1", "True") for part in chain)
+
+        def advert(module):
+            return shown(f"//field[@name='module_{module}']")
+
+        for module in (
+            "account_batch_payment",
+            "account_iso20022",
+            "account_reports",
+            "account_budget",
+            "account_bank_statement_import_qif",
+        ):
+            self.assertFalse(advert(module), module)
+        self.assertFalse(shown("//block[@id='accounting_reports']"))
+        self.assertTrue(shown("//block[@id='bank_cash']"))
+        # The rates come by themselves when that module of the OCA is there
+        rates = "currency_rates_autoupdate" in Settings._fields
+        self.assertEqual(advert("currency_rate_live"), not rates)
+        # What works in Community stays, and what is not here at all
+        for module in "product_margin", "account_extract":
+            self.assertTrue(advert(module), module)
 
     def test_name_of_a_user(self):
         self.install("nl")

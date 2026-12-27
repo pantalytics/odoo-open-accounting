@@ -1,0 +1,217 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_fiscal_category
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: pan_accounting_fiscal_category
+#. odoo-python
+#: code:addons/pan_accounting_fiscal_category/models/pan_fiscal_category.py:0
+msgid "%(account)s is in %(category)s already."
+msgstr "%(account)s est déjà dans %(category)s."
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_report__account_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_fiscal_category.pan_fiscal_report_view_search
+msgid "Account"
+msgstr "Compte"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_category__account_ids
+msgid "Accounts"
+msgstr "Comptes"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_category__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_report__amount
+msgid "Amount"
+msgstr "Montant"
+
+#. module: pan_accounting_fiscal_category
+#: model_terms:ir.ui.view,arch_db:pan_accounting_fiscal_category.pan_fiscal_category_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_fiscal_category.pan_fiscal_category_view_search
+msgid "Archived"
+msgstr "Archivé"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_rate__category_id
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_report__category_id
+msgid "Category"
+msgstr "Catégorie"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_category__code
+msgid "Code"
+msgstr "Code"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_category__company_id
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_report__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: pan_accounting_fiscal_category
+#: model_terms:ir.actions.act_window,help:pan_accounting_fiscal_category.pan_fiscal_category_action
+msgid "Create a fiscal category"
+msgstr "Créer une catégorie fiscale"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_category__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_rate__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_category__create_date
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_rate__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_report__currency_id
+msgid "Currency"
+msgstr "Devise"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_report__date
+#: model_terms:ir.ui.view,arch_db:pan_accounting_fiscal_category.pan_fiscal_report_view_search
+msgid "Date"
+msgstr "Date"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_report__allowed
+msgid "Deductible"
+msgstr "Déductible"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_category__display_name
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_rate__display_name
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_report__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_report__move_id
+msgid "Entry"
+msgstr "Pièce"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.actions.act_window,name:pan_accounting_fiscal_category.pan_fiscal_category_action
+#: model:ir.actions.act_window,name:pan_accounting_fiscal_category.pan_fiscal_report_action
+#: model:ir.ui.menu,name:pan_accounting_fiscal_category.menu_pan_fiscal_category
+#: model:ir.ui.menu,name:pan_accounting_fiscal_category.menu_pan_fiscal_report
+msgid "Fiscal Categories"
+msgstr "Catégories fiscales"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model,name:pan_accounting_fiscal_category.model_pan_fiscal_report
+msgid "Fiscal Categories Report"
+msgstr "Rapport des catégories fiscales"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model,name:pan_accounting_fiscal_category.model_pan_fiscal_category
+#: model_terms:ir.ui.view,arch_db:pan_accounting_fiscal_category.pan_fiscal_report_view_search
+msgid "Fiscal Category"
+msgstr "Catégorie fiscale"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model,name:pan_accounting_fiscal_category.model_pan_fiscal_rate
+msgid "Fiscal Category Rate"
+msgstr "Taux de catégorie fiscale"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_rate__date_from
+msgid "From"
+msgstr "Du"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_category__id
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_rate__id
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_report__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_report__move_line_id
+msgid "Journal Item"
+msgstr "Écriture comptable"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_category__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_rate__write_uid
+msgid "Last Updated by"
+msgstr "Mis à jour par"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_category__write_date
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_rate__write_date
+msgid "Last Updated on"
+msgstr "Mis à jour le"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_category__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_category__rate
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_report__disallowed
+#: model_terms:ir.ui.view,arch_db:pan_accounting_fiscal_category.pan_fiscal_report_view_search
+msgid "Not Deductible"
+msgstr "Non déductible"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_rate__rate
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_report__rate
+#: model_terms:ir.ui.view,arch_db:pan_accounting_fiscal_category.pan_fiscal_category_view_list
+msgid "Not Deductible (%)"
+msgstr "Non déductible (%)"
+
+#. module: pan_accounting_fiscal_category
+#: model_terms:ir.ui.view,arch_db:pan_accounting_fiscal_category.pan_fiscal_report_view_list
+msgid "Open the entry"
+msgstr "Ouvrir l'écriture"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_report__partner_id
+msgid "Partner"
+msgstr "Partenaire"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.fields,field_description:pan_accounting_fiscal_category.field_pan_fiscal_category__rate_ids
+msgid "Rate"
+msgstr "Taux"
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.constraint,message:pan_accounting_fiscal_category.constraint_pan_fiscal_rate_rate
+msgid "Take a percentage from 0 to 100."
+msgstr "Prenez un pourcentage de 0 à 100."
+
+#. module: pan_accounting_fiscal_category
+#: model:ir.model.constraint,message:pan_accounting_fiscal_category.constraint_pan_fiscal_rate_one_a_day
+msgid "There is a percentage from this day already."
+msgstr "Il y a déjà un pourcentage à partir de ce jour."
+
+#. module: pan_accounting_fiscal_category
+#: model_terms:ir.ui.view,arch_db:pan_accounting_fiscal_category.pan_fiscal_report_view_list
+msgid "Total"
+msgstr "Total"
+
+#. module: pan_accounting_fiscal_category
+#: model_terms:ir.ui.view,arch_db:pan_accounting_fiscal_category.pan_fiscal_category_view_form
+msgid "e.g. Meals and drinks"
+msgstr "p. ex. Repas et boissons"

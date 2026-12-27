@@ -7,7 +7,7 @@ What people do with these modules, and what has to come out. Covered by:
 - `by hand`: somebody ran it on that day; there is no script of it here.
 - `✗`: nobody ran it, with the reason.
 
-The rows BE1 to BE14, of the Belgian return, are in [BELGIUM.md](BELGIUM.md).
+The rows BE1 to BE15, of the Belgian return, are in [BELGIUM.md](BELGIUM.md).
 
 ## Menus
 
@@ -17,11 +17,14 @@ The rows BE1 to BE14, of the Belgian return, are in [BELGIUM.md](BELGIUM.md).
 | M2 | invoicing only | opens every menu | no error | browser |
 | M3 | bookkeeper, phone of 390px | opens every menu | no error, nothing wider than the screen | browser |
 | M4 | each role | looks at the menu | only what the role may use | unit TestBookkeeperMonth |
-| M5 | each role | looks for the VAT return and the audit file | one menu for each for the bookkeeper and the administrator, who can file; none for the others | unit TestDutchBooks |
+| M5 | each role | looks for the VAT return and the audit file | one menu for each for the bookkeeper and the administrator, who can file, and for read-only, who opens and prints them; none for invoicing | unit TestDutchBooks, TestDutchMenus |
 | M6 | bookkeeper | looks for the VAT return after ours was deleted | OCA's menu shows | unit TestDutchBooks |
 | M7 | administrator | opens every menu | no error | browser |
 | M8 | read-only, invoicing, bookkeeper | opens the list and the first record, or a new form, of every accounting menu of the installed modules | no error | unit TestRoleWalk |
 | M9 | administrator | updates with the old headings, with a menu that was moved, with a heading that was deleted | the returns are under Taxes & Fiscal; what somebody moved stays | unit TestMenus, test_upgrade_puts_the_returns_together, test_upgrade_leaves_what_was_moved, test_upgrade_after_the_heading_was_moved_or_deleted |
+| M10 | each role with a Dutch, a Belgian and a German company | selects one, two or all of them | Dutch and Belgian returns only for a company that files there or still has them, with (NL) and (BE) next to another country | unit TestDutchMenus, TestCompanies, by hand on the screen, 27-12-2026 |
+| M11 | administrator | opens Settings | no advert of Enterprise for what is here, no empty heading, no English in Dutch or French | unit TestMenus, by hand on the screen, 27-12-2026 |
+| M12 | bookkeeper in French | opens the menus and screens of these modules | French, also where OCA has none | unit TestMenus, by hand on the screen, 27-12-2026; read by nobody who does books in French |
 
 ## Bank files
 
@@ -424,6 +427,7 @@ behind it.
 | CON7 | accountant | debt between companies after the currency revaluation | no elimination difference | unit TestConsolidation |
 | CON8 | accountant | a branch or company that is not selected, no rate | told so on the screen | unit TestConsolidation |
 | CON9 | invoicing, read-only, bookkeeper; a company of somebody else | open | no access; reads; reads; refused | unit TestConsolidation |
+| CON10 | accountant with access to more companies than are ticked | opens the report, chooses companies, looks at the accounts and at the items of one that is not ticked | every company to choose from, the same totals as with all ticked; for the items: asked to select the company | unit test_companies_that_are_not_ticked, by hand on the screen, 27-12-2026 |
 
 ## Budgets
 
@@ -501,6 +505,8 @@ TC: `pan_accounting_tax_closing`. NTC: the Dutch return, `pan_l10n_nl_tax_closin
 | VG8 | bookkeeper | closing entry of the group | debt at the main company, claim on the member, by SQL | unit test_closing_entry |
 | VG9 | bookkeeper | company with a branch, before, in and after a group | the branch is on the return each time | unit test_branches_without_a_group |
 | VG10 | bookkeeper | a member posts an own return for days that are on the posted return of the group | refused | unit test_a_period_once |
+| VG11 | bookkeeper | fills in 123 as number of the return | refused, with an example | unit test_number_of_the_return |
+| VG12 | read-only | opens the group | reads it, no buttons that change something | unit test_read_only_sees_the_group |
 
 ## One Stop Shop
 
@@ -604,7 +610,7 @@ IST: `pan_accounting_intrastat`. NIS: the CBS, `pan_l10n_nl_intrastat`.
 | YE24 | accountant | the result allocated two years in a row, once for a part | the line has what is left, no line 999990, totals equal the books | unit test_allocation_two_years_in_a_row, test_equity_after_allocation |
 | YE25 | bookkeeper | reverses a depreciation, a deferral, or the grouped deferral entry by hand | To Do on the checklist from the date of the reversal | unit test_assets, test_deferral_reversed_by_hand |
 | YE26 | bookkeeper | posts a VAT return, does not make it final | stays open in Tax Returns Due and in the checklist | unit test_posted_is_not_filed |
-| YE27 | read-only | clicks a VAT row in Tax Returns Due | a small window, no access error | unit test_reader_clicks_a_return |
+| YE27 | read-only | clicks a VAT row in Tax Returns Due | the return, to read; a small window where there is none yet | unit test_reader_clicks_a_return |
 | YE28 | bookkeeper | makes a new checklist, reviews it | checks after one button; who closes is named | unit test_a_new_checklist_shows_its_checks |
 | YE29 | bookkeeper BE | what is due, per month and per quarter, listings, a correction | dates of the tax office; filed is done | unit TestBelgianYear |
 | YE30 | bookkeeper with NL, BE and DE | Tax Returns Due and year-end file for all | each its own return; the comparison is about the Dutch company | unit TestThreeCountries |

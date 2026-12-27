@@ -62,6 +62,7 @@ msgid "Bank and Cash"
 msgstr ""
 
 #. module: pan_accounting_consolidation
+#: model:ir.model,name:pan_accounting_consolidation.model_res_company
 #: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation__company_ids
 msgid "Companies"
 msgstr ""
@@ -140,6 +141,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation__display_name
 #: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation_line__display_name
 #: model:ir.model.fields,field_description:pan_accounting_consolidation.field_report_pan_accounting_consolidation_xlsx__display_name
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_res_company__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -226,6 +228,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation__id
 #: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation_line__id
 #: model:ir.model.fields,field_description:pan_accounting_consolidation.field_report_pan_accounting_consolidation_xlsx__id
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_res_company__id
 msgid "ID"
 msgstr ""
 
@@ -429,6 +432,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation_line__kind
 #: model_terms:ir.ui.view,arch_db:pan_accounting_consolidation.pan_consolidation_line_view_search
 msgid "Type"
+msgstr ""
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "You have no access to %s."
 msgstr ""
 
 #. module: pan_accounting_consolidation

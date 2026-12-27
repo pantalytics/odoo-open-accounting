@@ -467,6 +467,11 @@ msgid "Company"
 msgstr "Bedrijf"
 
 #. module: pan_accounting
+#: model:ir.model,name:pan_accounting.model_res_config_settings
+msgid "Config Settings"
+msgstr "Configuratie-instellingen"
+
+#. module: pan_accounting
 #: model:ir.model.fields,field_description:pan_accounting.field_account_bank_statement_line__pan_contact_guessed
 msgid "Contact Found by Name"
 msgstr "Contact gevonden op naam"
@@ -572,7 +577,9 @@ msgstr "Aangemerkt als spam"
 #: model:ir.model.fields,field_description:pan_accounting.field_account_lock_exception__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_move__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting.field_account_payment__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_payment_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting.field_account_payment_line_create__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_payment_method_line__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_payment_order__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_account_reconcile_model__display_name
@@ -591,6 +598,7 @@ msgstr "Aangemerkt als spam"
 #: model:ir.model.fields,field_description:pan_accounting.field_credit_control_run__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_crossovered_budget_lines__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_general_ledger_report_wizard__display_name
+#: model:ir.model.fields,field_description:pan_accounting.field_ir_module_module__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_ir_ui_menu__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_journal_ledger_report_wizard__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_mail_mail__display_name
@@ -599,10 +607,13 @@ msgstr "Aangemerkt als spam"
 #: model:ir.model.fields,field_description:pan_accounting.field_mis_report__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_mis_report_instance__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_mis_report_instance_period__display_name
+#: model:ir.model.fields,field_description:pan_accounting.field_pan_flow_fields__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_pan_lock_exception__display_name
+#: model:ir.model.fields,field_description:pan_accounting.field_pan_own_source__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_report_account_financial_report_general_ledger__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_report_account_financial_report_trial_balance__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_res_company__display_name
+#: model:ir.model.fields,field_description:pan_accounting.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_trial_balance_report_wizard__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_vat_report_wizard__display_name
 #: model:ir.model.fields,field_description:pan_accounting.field_wiz_asset_move_reverse__display_name
@@ -801,7 +812,9 @@ msgstr "Brutowinst"
 #: model:ir.model.fields,field_description:pan_accounting.field_account_lock_exception__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_move__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_move_line__id
+#: model:ir.model.fields,field_description:pan_accounting.field_account_payment__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_payment_line__id
+#: model:ir.model.fields,field_description:pan_accounting.field_account_payment_line_create__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_payment_method_line__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_payment_order__id
 #: model:ir.model.fields,field_description:pan_accounting.field_account_reconcile_model__id
@@ -820,6 +833,7 @@ msgstr "Brutowinst"
 #: model:ir.model.fields,field_description:pan_accounting.field_credit_control_run__id
 #: model:ir.model.fields,field_description:pan_accounting.field_crossovered_budget_lines__id
 #: model:ir.model.fields,field_description:pan_accounting.field_general_ledger_report_wizard__id
+#: model:ir.model.fields,field_description:pan_accounting.field_ir_module_module__id
 #: model:ir.model.fields,field_description:pan_accounting.field_ir_ui_menu__id
 #: model:ir.model.fields,field_description:pan_accounting.field_journal_ledger_report_wizard__id
 #: model:ir.model.fields,field_description:pan_accounting.field_mail_mail__id
@@ -828,10 +842,13 @@ msgstr "Brutowinst"
 #: model:ir.model.fields,field_description:pan_accounting.field_mis_report__id
 #: model:ir.model.fields,field_description:pan_accounting.field_mis_report_instance__id
 #: model:ir.model.fields,field_description:pan_accounting.field_mis_report_instance_period__id
+#: model:ir.model.fields,field_description:pan_accounting.field_pan_flow_fields__id
 #: model:ir.model.fields,field_description:pan_accounting.field_pan_lock_exception__id
+#: model:ir.model.fields,field_description:pan_accounting.field_pan_own_source__id
 #: model:ir.model.fields,field_description:pan_accounting.field_report_account_financial_report_general_ledger__id
 #: model:ir.model.fields,field_description:pan_accounting.field_report_account_financial_report_trial_balance__id
 #: model:ir.model.fields,field_description:pan_accounting.field_res_company__id
+#: model:ir.model.fields,field_description:pan_accounting.field_res_config_settings__id
 #: model:ir.model.fields,field_description:pan_accounting.field_trial_balance_report_wizard__id
 #: model:ir.model.fields,field_description:pan_accounting.field_vat_report_wizard__id
 #: model:ir.model.fields,field_description:pan_accounting.field_wiz_asset_move_reverse__id
@@ -990,6 +1007,11 @@ msgid "Missing Before"
 msgstr "Ontbreekt hiervoor"
 
 #. module: pan_accounting
+#: model:ir.model,name:pan_accounting.model_ir_module_module
+msgid "Module"
+msgstr "Module"
+
+#. module: pan_accounting
 #: model_terms:ir.ui.view,arch_db:pan_accounting.sheet_mapping_form
 msgid "Money in column"
 msgstr "Kolom bij"
@@ -1008,6 +1030,11 @@ msgid ""
 msgstr ""
 "Meer dan één bankdagboek heeft rekeningnummer %(number)s: %(journals)s. Ga "
 "naar het dashboard en klik op Afschrift importeren bij het juiste."
+
+#. module: pan_accounting
+#: model:ir.model.fields,field_description:pan_accounting.field_credit_control_policy__name
+msgid "Name"
+msgstr "Naam"
 
 #. module: pan_accounting
 #: model:mis.report.kpi,description:pan_accounting.mis_report_pl_net

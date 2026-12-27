@@ -39,6 +39,11 @@ msgid "Above"
 msgstr ""
 
 #. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_declaration__action
+msgid "Action"
+msgstr ""
+
+#. module: pan_accounting_intrastat
 #: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_threshold__amount
 msgid "Amount"
 msgstr ""

@@ -492,13 +492,81 @@ class TestConsolidation(AccountTestInvoicingCommon):
         self.assertEqual(rows["Revenue"][self.parent.id], 10)
         self.assertEqual(rows["Revenue"][self.branch.id], 5)
         self.assertEqual(rows["Revenue"]["all"], 15)
-        # not in silence without the branch
-        report = self.report().with_context(
-            allowed_company_ids=(self.parent + self.other).ids
+        # not in silence without a branch that the user may not see
+        user = new_test_user(
+            self.env,
+            "consolidation_no_branch",
+            "account.group_account_user",
+            company_id=self.parent.id,
+            company_ids=[Command.set((self.parent + self.other).ids)],
         )
-        with self.assertRaisesRegex(UserError, "Select Branch"):
+        report = (
+            self.env["pan.consolidation"]
+            .with_user(user)
+            .with_context(allowed_company_ids=(self.parent + self.other).ids)
+            .create({"company_ids": [Command.set(self.parent.ids)]})
+        )
+        with self.assertRaisesRegex(UserError, "no access to Branch"):
             report._pan_data()
-        self.assertIn("Select Branch", report.html)
+        self.assertIn("no access to Branch", report.html)
+
+    def test_companies_that_are_not_ticked(self):
+        """The company menu says where you work, not what the group is. The figures are
+        those of all companies ticked."""
+        self.book(self.parent, "2025-03-10", 10, "asset_cash", "income")
+        self.book(self.branch, "2025-03-10", 5, "asset_cash", "income")
+        self.book(self.other, "2025-03-10", 95, "asset_cash", "income")
+        ticked = self.rows(self.report())
+        one = self.env["pan.consolidation"].with_context(
+            allowed_company_ids=self.parent.ids
+        )
+        # opened with one company ticked: all of the user are in it
+        action = one.action_open()
+        report = one.browse(action["res_id"])
+        self.env.invalidate_all()
+        self.assertLessEqual(
+            {self.parent.id, self.other.id},
+            {key for key, _name in report._pan_data()["columns"]},
+        )
+        self.assertNotIn(
+            self.branch.id, [key for key, _name in report._pan_data()["columns"]]
+        )
+        # and on the screen, though the browser keeps sending the ticked one
+        spec = {"company_ids": {"fields": {"display_name": {}}}}
+        for shown in (report.web_read(spec), report.web_save({}, spec)):
+            self.env.invalidate_all()
+            self.assertLessEqual(
+                {self.parent.id, self.other.id},
+                {company["id"] for company in shown[0]["company_ids"]},
+            )
+        companies = one.env["res.company"].with_context(pan_every_company=True)
+        named = {"display_name": {}}
+        self.assertIn(
+            self.other.id, [c["id"] for c in companies.web_name_search("", named)]
+        )
+        found = companies.web_search_read([], named)["records"]
+        self.assertIn(self.other.id, [c["id"] for c in found])
+        # what is chosen is what counts, and no amount changes
+        report = self.report().with_env(one.env)
+        self.env.invalidate_all()
+        self.assertEqual(self.rows(report), ticked)
+        self.env.invalidate_all()
+        self.assertIn("100.00", report.html)
+        self.env.invalidate_all()
+        action = report.action_accounts()
+        lines = report.env["pan.consolidation.line"].search(action["domain"])
+        self.assertEqual(lines.company_id, self.parent + self.branch + self.other)
+        line = lines.filtered(lambda i: i.company_id == self.other)[:1]
+        with self.assertRaisesRegex(UserError, self.other.name):
+            line.with_env(one.env).action_items()
+        line = lines.filtered(lambda i: i.company_id == self.parent)[:1]
+        action = line.with_env(one.env).action_items()
+        self.assertTrue(one.env["account.move.line"].search(action["domain"]))
+        # two that are ticked are the choice of the user
+        two = one.with_context(allowed_company_ids=(self.parent + self.other).ids)
+        action = two.action_open()
+        report = two.browse(action["res_id"])
+        self.assertEqual(report.company_ids, self.parent + self.other)
 
     def test_rates_are_those_of_odoo(self):
         self.env["res.currency.rate"].create(

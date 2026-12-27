@@ -93,6 +93,9 @@
             <xpath expr="//setting[@id='account_budget']" position="attributes">
                 <attribute name="invisible">1</attribute>
             </xpath>
+            <xpath expr="//setting[field[@name='module_account_bank_statement_import_qif']]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
         </field>
     </record>
 </odoo>
