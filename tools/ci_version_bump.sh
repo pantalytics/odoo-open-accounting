@@ -14,6 +14,7 @@ for module in pan_accounting_prepare pan_accounting pan_l10n_nl_books pan_l10n_n
   pan_accounting_tax_closing pan_l10n_nl_tax_closing pan_l10n_nl_vat_group \
   pan_accounting_year_end pan_accounting_partner_statement pan_accounting_asset_change \
   pan_accounting_budget_analytic pan_accounting_budget_purchase pan_accounting_budget_financial \
+  pan_accounting_intrastat pan_l10n_nl_intrastat \
   l10n_be_vat_reports pan_l10n_be_books account_statement_import_coda pan_l10n_be_coda; do
   git diff --quiet "$base" -- "$module" && { echo "$module unchanged."; continue; }
   new="$(ver < "$module/__manifest__.py")"
