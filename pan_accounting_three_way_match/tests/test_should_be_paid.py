@@ -388,18 +388,21 @@ class TestShouldBePaid(MatchCommon):
     # By hand -------------------------------------------------------------------
 
     def test_by_hand_and_back(self):
+        self.env = self.env(context={})
         line = self.order((self.goods, 10, 5)).order_line
         bill = self.bill((line, 10, 5))
         user = new_test_user(
             self.env, "invoicing", groups="account.group_account_invoice"
         )
-        mine = bill.with_user(user).with_context(tracking_disable=False)
+        self.cr.precommit.run()  # what is made in one transaction is not tracked
+        mine = bill.with_user(user)
         mine.pan_should_be_paid_manual = "yes"
         self.cr.precommit.run()
+        self.env.invalidate_all()
         self.assertAnswer(bill, "yes", "not received")
         self.assertEqual(bill.pan_should_be_paid_user_id, user)
         self.assertTrue(bill.pan_should_be_paid_date)
-        said = bill.message_ids.tracking_value_ids.filtered(
+        said = bill.message_ids.sudo().tracking_value_ids.filtered(
             lambda value: value.field_id.name == "pan_should_be_paid_manual"
         )
         self.assertEqual(said.new_value_char, "Yes")

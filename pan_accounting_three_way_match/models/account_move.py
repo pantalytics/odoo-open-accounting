@@ -183,6 +183,8 @@ class AccountMove(models.Model):
         """{bill: (problems, lines that wait for a receipt, those with nothing in)}, for
         the bills with an order"""
         orders = {}
+        # All at once in memory, instead of a query for each bill
+        self.invoice_line_ids.purchase_line_id.mapped("order_id")
         for bill in self:
             lines = bill.invoice_line_ids.filtered(
                 lambda ln: ln.display_type == "product"
@@ -369,7 +371,12 @@ class AccountMove(models.Model):
                     kinds.append("twice")
             elif unit.compare(billed, line.product_qty) > 0:
                 kinds.append("ordered")
-        if quantity > 0 and waits and unit.compare(billed, line.qty_received) > 0:
+        if (
+            quantity > 0
+            and waits
+            and unit.compare(billed, line.qty_received) > 0
+            and unit.compare(billed, line.qty_received + line._pan_received_slack()) > 0
+        ):
             none = unit.compare(line.qty_received - before, 0) <= 0
             kinds.append("none" if none else "part")
         expected = quantity * price

@@ -74,12 +74,15 @@ class MatchCommon(AccountTestInvoicingCommon):
         if line.qty_received_method != "stock_moves":
             line.qty_received += quantity
             return self.env["purchase.order"]
-        line.product_uom_id.ensure_one()
         picking = line.order_id.picking_ids.filtered(
             lambda p: p.state not in ("done", "cancel")
         )[:1]
         for move in picking.move_ids:
-            move.quantity = quantity if move.purchase_line_id == line else 0
+            move.quantity = (
+                line.product_uom_id._compute_quantity(quantity, move.product_uom)
+                if move.purchase_line_id == line
+                else 0
+            )
             move.picked = move.purchase_line_id == line
         picking.with_context(skip_backorder=False)._action_done()
         return picking

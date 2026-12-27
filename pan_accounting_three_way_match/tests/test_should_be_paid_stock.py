@@ -71,3 +71,16 @@ class TestShouldBePaidStock(MatchCommon):
         self.assertAnswer(bill, "exception", "received 1")
         self.receive(line, 1)
         self.assertAnswer(bill, "yes")
+
+    def test_received_one_by_one(self):
+        """Each is 0.08 of a dozen, and twelve of them are 0.96. That is Inventory's
+        rounding, nothing is missing."""
+        line = self.order(
+            (self.goods, 1, 60, {"product_uom_id": self.dozen.id})
+        ).order_line
+        bill = self.bill((line, 1, 60))
+        for number in range(12):
+            self.assertAnswer(bill, "exception" if number else "no")
+            self.receive(line, 1 / 12)
+        self.assertLess(line.qty_received, 1)
+        self.assertAnswer(bill, "yes")

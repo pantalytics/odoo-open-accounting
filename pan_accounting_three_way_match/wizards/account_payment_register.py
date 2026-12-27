@@ -7,7 +7,9 @@ from odoo import api, fields, models
 class AccountPaymentRegister(models.TransientModel):
     _inherit = "account.payment.register"
 
-    pan_held_bills = fields.Char(compute="_compute_pan_held_bills")
+    pan_held_bills = fields.Char(
+        "Bills Not to Be Paid", compute="_compute_pan_held_bills"
+    )
 
     @api.depends("line_ids")
     def _compute_pan_held_bills(self):

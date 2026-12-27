@@ -153,6 +153,7 @@ class TestShouldBePaidPayment(MatchCommon):
         payment = self.pay(self.held)
         self.assertAnswer(self.held, "no")
         payment.action_draft()
+        payment.unlink()
         self.assertAnswer(self.held, "yes")
 
     def test_partly_paid(self):

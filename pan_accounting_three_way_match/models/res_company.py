@@ -16,7 +16,7 @@ class ResCompany(models.Model):
         "amount filled in too, both limits count. Without either, no difference passes.",
     )
     pan_match_tolerance_amount = fields.Monetary(
-        "Price Tolerance",
+        "Price Tolerance (Amount)",
         help="How far the amount of a bill line may be from what was ordered. With a "
         "percentage filled in too, both limits count.",
     )

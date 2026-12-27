@@ -33,3 +33,16 @@ class PurchaseOrderLine(models.Model):
             return False
         product = self.product_id
         return product.type != "service" or product.purchase_method == "receive"
+
+    def _pan_received_slack(self):
+        """Inventory rounds every receipt to the unit of the order: twelve receipts of one
+        piece make 0.96 dozen. Half a digit for each receipt in another unit."""
+        self.ensure_one()
+        if self.qty_received_method != "stock_moves":
+            return 0.0
+        moves = self.move_ids.filtered(
+            lambda move: (
+                move.state == "done" and move.product_uom != self.product_uom_id
+            )
+        )
+        return len(moves) * self.product_uom_id.rounding / 2
