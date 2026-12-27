@@ -21,9 +21,16 @@ class AccountMove(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        for vals in vals_list:
+        for vals in [*vals_list, self._defaults_in_context()]:
             self._check_be_vat_return(vals)
         return super().create(vals_list)
+
+    def _defaults_in_context(self):
+        return {
+            key.removeprefix("default_"): value
+            for key, value in self.env.context.items()
+            if key.startswith("default_")
+        }
 
     def _check_be_vat_return(self, vals):
         """Closing a return puts its entries on it, nobody else does"""

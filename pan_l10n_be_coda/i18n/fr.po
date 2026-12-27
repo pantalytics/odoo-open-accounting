@@ -52,3 +52,13 @@ msgstr ""
 #: code:addons/pan_l10n_be_coda/wizards/account_statement_import.py:0
 msgid "There are no transactions in this file."
 msgstr "Ce fichier ne contient aucune transaction."
+
+#. module: pan_l10n_be_coda
+#. odoo-python
+#: code:addons/pan_l10n_be_coda/wizards/account_statement_import.py:0
+msgid ""
+"This file says that more statements follow, and they are not in it. "
+"Compare the last balance with your bank."
+msgstr ""
+"Selon ce fichier, d'autres relevés suivent, et ils n'y figurent pas. "
+"Comparez le dernier solde avec votre banque."

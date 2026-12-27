@@ -41,9 +41,21 @@ class TestAccess(BelgianBooksCommon):
         self.assertTrue(mine.amount_to_pay)
         self.assertFalse(mine.warnings)
         self.assertTrue(mine.line_ids.filtered("grid")[0].action_open_entries())
-        for method in "action_update", "action_close", "action_file", "action_draft":
-            with self.assertRaises(AccessError):
+        for method in (
+            "action_update",
+            "action_close",
+            "action_file",
+            "action_draft",
+            "action_correct",
+            "action_not_filed",
+            "action_check_xml",
+        ):
+            with self.subTest(method=method), self.assertRaises(AccessError):
                 getattr(mine, method)()
+        with self.assertRaises(AccessError):
+            self.env["pan.l10n.be.vat.confirm"].with_user(mine.env.user).create(
+                {"return_id": vat_return.id}
+            )
 
     def test_invoicing_user_sees_nothing(self):
         vat_return = self._make()
@@ -74,6 +86,11 @@ class TestAccess(BelgianBooksCommon):
             vat_return.write({"state": "filed"})
         with self.assertRaises(UserError):
             vat_return.create({"year": 2027, "period": "1q", "state": "filed"})
+        for name in "closing_move_id", "replaces_id", "state":
+            with self.assertRaises(UserError):
+                vat_return.with_context(**{f"default_{name}": 1}).create(
+                    {"year": 2027, "period": "1q"}
+                )
         for change in (
             {"closing_move_id": False},
             {"deadline": "2030-01-01"},
@@ -92,6 +109,8 @@ class TestAccess(BelgianBooksCommon):
                 mine.write({"pan_be_vat_return_id": value})
         with self.assertRaises(UserError):
             mine.create({"pan_be_vat_return_id": vat_return.id})
+        with self.assertRaises(UserError):
+            mine.with_context(default_pan_be_vat_return_id=vat_return.id).create({})
 
     def test_two_people_make_the_same_return(self):
         """The constraint did not see the other one yet; the database does"""

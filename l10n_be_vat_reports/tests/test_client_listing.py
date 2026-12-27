@@ -90,12 +90,13 @@ class TestClientListing(ListingCommon):
 
     def test_number_without_a_country(self):
         """Belgian when it can be, and never left out in silence"""
-        for number in "0800123405", "123":
+        for number in "0800123405", "TVA 0477.472.701", "123":
             partner = self._customer(number, raw_vat=number)
             partner.country_id = False
             self._sale(partner, self.tax_21, 1000, "2025-01-01")
         lines = {p.vat: p.issue for p in self._listing().partner_ids}
         self.assertFalse(lines["BE0800123405"])
+        self.assertFalse(lines["BE0477472701"])
         self.assertTrue(lines["123"])
 
     def test_one_line_per_vat_number(self):
@@ -268,6 +269,44 @@ class TestClientListing(ListingCommon):
         html = report._render_qweb_html(report, listing.ids)[0].decode()
         self.assertIn("BE0477472701", html)
         self.assertIn("1,234.50", html)
+
+    def test_not_in_euro(self):
+        self._sale(self.customer, self.tax_21, 1000, "2025-01-01")
+        listing = self._listing()
+        self.assertTrue(listing.create_xml())
+        # A company with entries keeps its currency, so not through the ORM
+        self.env.cr.execute(
+            "UPDATE res_company SET currency_id = %s WHERE id = %s",
+            (self.env.ref("base.USD").id, self.company.id),
+        )
+        self.env.invalidate_all()
+        with self.assertRaisesRegex(UserError, "not in euro"):
+            listing.create_xml()
+
+    def test_other_company(self):
+        """Every model of both listings"""
+        self._sale(self.customer, self.tax_21, 1000, "2025-01-01")
+        listing = self._listing()
+        intra = self.env["partner.vat.intra"].create({"period_code": "012025"})
+        other = self.setup_other_company(name="Other")["company"]
+        stranger = new_test_user(
+            self.env,
+            "client_stranger",
+            "account.group_account_manager",
+            company_id=other.id,
+            company_ids=[Command.set(other.ids)],
+        )
+        lines = self.env["vat.intra.client"].create({"intra_id": intra.id})
+        for record in listing, listing.partner_ids, intra, lines:
+            self.assertTrue(record)
+            theirs = record.with_user(stranger)
+            theirs.invalidate_recordset()
+            with self.subTest(model=record._name):
+                self.assertFalse(theirs.search([("id", "in", record.ids)]))
+                with self.assertRaises(AccessError):
+                    theirs.read(["create_date"])
+                with self.assertRaises(AccessError):
+                    theirs.unlink()
 
     def test_access(self):
         self._sale(self.customer, self.tax_21, 1000, "2025-01-01")

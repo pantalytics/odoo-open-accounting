@@ -449,7 +449,12 @@ class VatReturn(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        for vals in vals_list:
+        defaults = {
+            key.removeprefix("default_"): value
+            for key, value in self.env.context.items()
+            if key.startswith("default_")
+        }
+        for vals in [*vals_list, defaults]:
             self._check_ours(vals)
         records = super().create(vals_list)
         records.action_update()

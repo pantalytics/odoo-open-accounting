@@ -168,6 +168,16 @@ class TestCodaFigures(CodaCommon):
             with self.subTest(end=end):
                 self.assertIn("damaged", self.refused(both[:end]))
 
+    def test_a_statement_that_should_follow(self):
+        """Cut exactly after a statement: what is there is whole, and more was coming"""
+        first = coda(moves=[move(10, "one")], last=False)
+        second = coda(SECOND, moves=[move(5, "three")])
+        lines, told = self.load(first)
+        self.assertEqual(lines.mapped("amount"), [10])
+        self.assertIn("more statements follow", " ".join(told))
+        _lines, told = self.load(first + second)
+        self.assertNotIn("more statements follow", " ".join(told))
+
     def test_an_empty_file(self):
         for content in (b"", b"\n \n", b"0", b"\0" * 300):
             with self.subTest(content=content[:5]):

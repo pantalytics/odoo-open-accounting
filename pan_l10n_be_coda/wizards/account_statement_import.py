@@ -9,6 +9,8 @@ from odoo.exceptions import UserError
 from odoo.tools import float_compare
 from odoo.tools.misc import formatLang
 
+from odoo.addons.account_statement_import_coda.wizard.coda_parser import records
+
 
 class AccountStatementImport(models.TransientModel):
     _inherit = "account.statement.import"
@@ -24,6 +26,14 @@ class AccountStatementImport(models.TransientModel):
             and self._check_coda(file_data)
         ):
             raise UserError(self.env._("There are no transactions in this file."))
+        # The last record says whether another statement comes after it
+        if self._check_coda(file_data) and records(file_data)[-1][127] == "1":
+            result["notifications"].append(
+                self.env._(
+                    "This file says that more statements follow, and they are not in it. "
+                    "Compare the last balance with your bank."
+                )
+            )
         return res
 
     def _pan_parse_zip(self, data_file):

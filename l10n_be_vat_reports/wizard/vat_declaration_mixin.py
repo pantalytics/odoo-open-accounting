@@ -89,6 +89,8 @@ class VATDeclarationMixin(models.AbstractModel):
         """
         partner = partner.sudo().commercial_partner_id
         vat = re.sub(r"[^A-Z0-9+*]", "", (partner.vat or "").upper())
+        # Before the number on many a letterhead
+        vat = re.sub(r"^(BTW|TVA|MWST)(?=(BE)?\d)", "", vat)
         if not vat:
             return "", ""
         country, number = vat[:2], vat[2:]
