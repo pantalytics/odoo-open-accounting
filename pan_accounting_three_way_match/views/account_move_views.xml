@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="view_move_form" model="ir.ui.view">
+        <field name="name">account.move.form: should be paid</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form" />
+        <field name="arch" type="xml">
+            <header position="after">
+                <div
+                    class="alert alert-warning mb-0"
+                    role="alert"
+                    invisible="move_type != 'in_invoice' or state == 'cancel' or payment_state in ('paid', 'in_payment', 'reversed') or pan_should_be_paid not in ('no', 'exception')"
+                >
+                    <span class="fw-bold">Should Be Paid: <field name="pan_should_be_paid" class="oe_inline" /></span>
+                    <field name="pan_should_be_paid_reason" invisible="not pan_should_be_paid_reason" />
+                </div>
+            </header>
+            <xpath expr="//group[@name='accounting_info_group']" position="inside">
+                <field name="pan_three_way_match" invisible="1" />
+                <label for="pan_should_be_paid" invisible="move_type != 'in_invoice' or not pan_three_way_match" />
+                <div
+                    class="d-flex flex-wrap align-items-center gap-2"
+                    invisible="move_type != 'in_invoice' or not pan_three_way_match"
+                >
+                    <field
+                        name="pan_should_be_paid"
+                        widget="badge"
+                        class="w-auto"
+                        decoration-success="pan_should_be_paid == 'yes'"
+                        decoration-danger="pan_should_be_paid == 'no' and payment_state not in ('paid', 'in_payment', 'reversed')"
+                        decoration-warning="pan_should_be_paid == 'exception'"
+                    />
+                    <field
+                        name="pan_should_be_paid_manual"
+                        class="w-auto"
+                        placeholder="Automatic"
+                        groups="account.group_account_invoice"
+                    />
+                </div>
+                <field name="pan_should_be_paid_user_id" invisible="not pan_should_be_paid_user_id" />
+                <field name="pan_should_be_paid_date" invisible="not pan_should_be_paid_user_id" />
+                <field
+                    name="pan_should_be_paid_reason"
+                    invisible="move_type != 'in_invoice' or not pan_should_be_paid_reason"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_in_invoice_bill_tree" model="ir.ui.view">
+        <field name="name">account.move.list: should be paid</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_in_invoice_bill_tree" />
+        <field name="arch" type="xml">
+            <field name="status_in_payment" position="after">
+                <field
+                    name="pan_should_be_paid"
+                    widget="badge"
+                    optional="show"
+                    decoration-success="pan_should_be_paid == 'yes'"
+                    decoration-danger="pan_should_be_paid == 'no' and payment_state not in ('paid', 'in_payment', 'reversed')"
+                    decoration-warning="pan_should_be_paid == 'exception'"
+                />
+                <field name="pan_should_be_paid_reason" optional="hide" />
+            </field>
+        </field>
+    </record>
+
+    <record id="view_account_bill_filter" model="ir.ui.view">
+        <field name="name">account.move.search: should be paid</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_bill_filter" />
+        <field name="arch" type="xml">
+            <filter name="in_payment" position="before">
+                <separator />
+                <filter
+                    name="pan_should_be_paid_yes"
+                    string="Should Be Paid: Yes"
+                    domain="[('pan_should_be_paid', '=', 'yes')]"
+                />
+                <filter
+                    name="pan_should_be_paid_no"
+                    string="Should Be Paid: No"
+                    domain="[('pan_should_be_paid', '=', 'no')]"
+                />
+                <filter
+                    name="pan_should_be_paid_exception"
+                    string="Should Be Paid: Exception"
+                    domain="[('pan_should_be_paid', '=', 'exception')]"
+                />
+                <separator />
+            </filter>
+            <filter name="status" position="after">
+                <filter
+                    name="group_pan_should_be_paid"
+                    string="Should Be Paid"
+                    context="{'group_by': 'pan_should_be_paid'}"
+                />
+            </filter>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,337 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_three_way_match
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_payment_line.py:0
+msgid ""
+"%(bill)s: Should Be Paid is %(answer)s. %(reason)s\n"
+"Remove payment line %(line)s, or set the bill to Yes."
+msgstr ""
+"%(bill)s: Mag betaald worden staat op %(answer)s. %(reason)s\n"
+"Verwijder betaalregel %(line)s, of zet de factuur op Ja."
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "%(line)s, %(order)s: %(problems)s. %(facts)s%(unit)s."
+msgstr "%(line)s, %(order)s: %(problems)s. %(facts)s%(unit)s."
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/wizards/account_payment_register.py:0
+msgid "%(names)s and %(count)s more"
+msgstr "%(names)s en nog %(count)s"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "%(order)s: billed %(amount)s more than ordered, with the down payment."
+msgstr ""
+"%(order)s: met de aanbetaling is %(amount)s meer gefactureerd dan besteld."
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "%s: not on a purchase order."
+msgstr "%s: staat niet op een inkooporder."
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_bank_statement_line__pan_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_move__pan_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_company__pan_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_config_settings__pan_three_way_match
+msgid "3-Way Matching"
+msgstr "3-way matching"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.constraint,message:pan_accounting_three_way_match.constraint_res_company_pan_match_tolerance
+msgid "A price tolerance cannot be negative."
+msgstr "Een prijstolerantie kan niet negatief zijn."
+
+#. module: pan_accounting_three_way_match
+#: model_terms:ir.ui.view,arch_db:pan_accounting_three_way_match.view_move_form
+msgid "Automatic"
+msgstr "Automatisch"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "Billed %s"
+msgstr "Gefactureerd %s"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_payment_register__pan_held_bills
+msgid "Bills Not to Be Paid"
+msgstr "Niet te betalen facturen"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model,name:pan_accounting_three_way_match.model_res_company
+msgid "Companies"
+msgstr "Bedrijven"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model,name:pan_accounting_three_way_match.model_res_config_settings
+msgid "Config Settings"
+msgstr "Configuratie-instellingen"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_payment_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_payment_order__display_name
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_payment_register__display_name
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_purchase_order_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_company__display_name
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields.selection,name:pan_accounting_three_way_match.selection__account_move__pan_should_be_paid__exception
+#: model:ir.model.fields.selection,name:pan_accounting_three_way_match.selection__account_move__pan_should_be_paid_manual__exception
+msgid "Exception"
+msgstr "Uitzondering"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,help:pan_accounting_three_way_match.field_res_company__pan_match_tolerance_amount
+#: model:ir.model.fields,help:pan_accounting_three_way_match.field_res_config_settings__pan_match_tolerance_amount
+msgid ""
+"How far the amount of a bill line may be from what was ordered. With a "
+"percentage filled in too, both limits count."
+msgstr ""
+"Hoeveel het bedrag van een factuurregel mag afwijken van wat besteld is. Is "
+"er ook een percentage ingevuld, dan gelden beide grenzen."
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,help:pan_accounting_three_way_match.field_res_company__pan_match_tolerance_percent
+#: model:ir.model.fields,help:pan_accounting_three_way_match.field_res_config_settings__pan_match_tolerance_percent
+msgid ""
+"How far the price on a bill may be from the price on the order. With an "
+"amount filled in too, both limits count. Without either, no difference "
+"passes."
+msgstr ""
+"Hoeveel de prijs op een factuur mag afwijken van de prijs op de order. Is er"
+" ook een bedrag ingevuld, dan gelden beide grenzen. Is er niets ingevuld, "
+"dan mag de prijs niet afwijken."
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_move__id
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_payment_line__id
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_payment_order__id
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_payment_register__id
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_purchase_order_line__id
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_company__id
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_config_settings__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model,name:pan_accounting_three_way_match.model_account_move
+msgid "Journal Entry"
+msgstr "Boeking"
+
+#. module: pan_accounting_three_way_match
+#: model_terms:ir.ui.view,arch_db:pan_accounting_three_way_match.res_config_settings_view_form
+msgid ""
+"Make sure you only pay bills for which you received the goods you ordered"
+msgstr "Betaal alleen facturen waarvan je de bestelde goederen hebt ontvangen"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields.selection,name:pan_accounting_three_way_match.selection__account_move__pan_should_be_paid__no
+#: model:ir.model.fields.selection,name:pan_accounting_three_way_match.selection__account_move__pan_should_be_paid_manual__no
+msgid "No"
+msgstr "Nee"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "Ordered %s"
+msgstr "Besteld %s"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "Paid, or a payment is on its way."
+msgstr "Betaald, of er is een betaling onderweg."
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model,name:pan_accounting_three_way_match.model_account_payment_register
+msgid "Pay"
+msgstr "Betalen"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model,name:pan_accounting_three_way_match.model_account_payment_line
+msgid "Payment Lines"
+msgstr "Betaalregels"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model,name:pan_accounting_three_way_match.model_account_payment_order
+msgid "Payment/Debit Order"
+msgstr "Betaal-/incasso-opdracht"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_company__pan_match_tolerance_percent
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_config_settings__pan_match_tolerance_percent
+msgid "Price Tolerance (%)"
+msgstr "Prijstolerantie (%)"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_company__pan_match_tolerance_amount
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_config_settings__pan_match_tolerance_amount
+msgid "Price Tolerance (Amount)"
+msgstr "Prijstolerantie (bedrag)"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model,name:pan_accounting_three_way_match.model_purchase_order_line
+msgid "Purchase Order Line"
+msgstr "Inkooporderregel"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_bank_statement_line__pan_should_be_paid_reason
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_move__pan_should_be_paid_reason
+msgid "Reason"
+msgstr "Reden"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_bank_statement_line__pan_should_be_paid_user_id
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_move__pan_should_be_paid_user_id
+msgid "Set by"
+msgstr "Ingesteld door"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_bank_statement_line__pan_should_be_paid_date
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_move__pan_should_be_paid_date
+msgid "Set on"
+msgstr "Ingesteld op"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_bank_statement_line__pan_should_be_paid
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_move__pan_should_be_paid
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_payment_line__pan_should_be_paid
+#: model_terms:ir.ui.view,arch_db:pan_accounting_three_way_match.view_account_bill_filter
+msgid "Should Be Paid"
+msgstr "Mag betaald worden"
+
+#. module: pan_accounting_three_way_match
+#: model_terms:ir.ui.view,arch_db:pan_accounting_three_way_match.view_account_payment_register_form
+msgid "Should Be Paid is No or Exception:"
+msgstr "Mag betaald worden staat op Nee of Uitzondering:"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_bank_statement_line__pan_should_be_paid_manual
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_move__pan_should_be_paid_manual
+msgid "Should Be Paid, by Hand"
+msgstr "Mag betaald worden, handmatig"
+
+#. module: pan_accounting_three_way_match
+#: model_terms:ir.ui.view,arch_db:pan_accounting_three_way_match.view_move_form
+msgid "Should Be Paid:"
+msgstr "Mag betaald worden:"
+
+#. module: pan_accounting_three_way_match
+#: model_terms:ir.ui.view,arch_db:pan_accounting_three_way_match.view_account_bill_filter
+msgid "Should Be Paid: Exception"
+msgstr "Mag betaald worden: Uitzondering"
+
+#. module: pan_accounting_three_way_match
+#: model_terms:ir.ui.view,arch_db:pan_accounting_three_way_match.view_account_bill_filter
+msgid "Should Be Paid: No"
+msgstr "Mag betaald worden: Nee"
+
+#. module: pan_accounting_three_way_match
+#: model_terms:ir.ui.view,arch_db:pan_accounting_three_way_match.view_account_bill_filter
+msgid "Should Be Paid: Yes"
+msgstr "Mag betaald worden: Ja"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields.selection,name:pan_accounting_three_way_match.selection__account_move__pan_should_be_paid__yes
+#: model:ir.model.fields.selection,name:pan_accounting_three_way_match.selection__account_move__pan_should_be_paid_manual__yes
+msgid "Yes"
+msgstr "Ja"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "You need the access right Invoicing to set Should Be Paid."
+msgstr ""
+"Je hebt het toegangsrecht Facturatie nodig om Mag betaald worden in te "
+"stellen."
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "another price than ordered"
+msgstr "andere prijs dan besteld"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "another product than ordered"
+msgstr "ander product dan besteld"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "billed %s"
+msgstr "gefactureerd %s"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "billed more than ordered"
+msgstr "meer gefactureerd dan besteld"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "not received"
+msgstr "niet ontvangen"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "on other bills and credit notes %s"
+msgstr "op andere facturen en creditfacturen %s"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "price %(price)s, ordered at %(ordered)s"
+msgstr "prijs %(price)s, besteld voor %(ordered)s"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "received %s"
+msgstr "ontvangen %s"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "received less than billed"
+msgstr "minder ontvangen dan gefactureerd"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "the order is not confirmed"
+msgstr "de order is niet bevestigd"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "this down payment was billed before"
+msgstr "deze aanbetaling is al eerder gefactureerd"
