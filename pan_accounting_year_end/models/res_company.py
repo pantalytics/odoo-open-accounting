@@ -22,6 +22,16 @@ def month_after(day):
     return day.replace(day=calendar.monthrange(day.year, day.month)[1])
 
 
+def intrastat_due(country, day):
+    """The 20th of the next month in Belgium (National Bank), elsewhere the tenth working day,
+    as the CBS asks (manual 2027, 2.5). Holidays are not known here: early, never too late."""
+    day = day + relativedelta(months=1, day=1)
+    if country == "BE":
+        return day.replace(day=20)
+    days = [day + relativedelta(days=n) for n in range(14)]
+    return [day for day in days if day.weekday() < 5][9]
+
+
 class ResCompany(models.Model):
     _inherit = "res.company"
 
@@ -106,7 +116,9 @@ class ResCompany(models.Model):
                         "name": names[record.declaration_type],
                         "date_from": start,
                         "date_to": end,
-                        "date_due": month_after(end),
+                        "date_due": intrastat_due(
+                            self.account_fiscal_country_id.code, end
+                        ),
                         "state": "done" if record.state == "done" else "open",
                         "record": record,
                     }
@@ -261,7 +273,6 @@ class ResCompany(models.Model):
             row = {
                 "date_from": start,
                 "date_to": end,
-                "state": "done" if record.state in ("posted", "final") else "open",
                 "record": record,
                 "model": record._name,
                 "context": {
@@ -278,7 +289,14 @@ class ResCompany(models.Model):
             due = month_after(end)
             if yearly:
                 due = end + relativedelta(months=3, day=31)
-            rows.append({**row, "name": self.env._("VAT Return"), "date_due": due})
+            rows.append(
+                {
+                    **row,
+                    "name": self.env._("VAT Return"),
+                    "date_due": due,
+                    "state": self._pan_dutch_state(record, due),
+                }
+            )
             supplies = Item.search_count(
                 [
                     *taxed[:2],
@@ -289,10 +307,28 @@ class ResCompany(models.Model):
                 limit=1,
             )
             if supplies:
+                due = month_after(end)
                 rows.append(
-                    {**row, "name": self.env._("ICP"), "date_due": month_after(end)}
+                    {
+                        **row,
+                        "name": self.env._("ICP"),
+                        "date_due": due,
+                        "state": self._pan_dutch_state(record, due),
+                    }
                 )
         return rows
+
+    def _pan_dutch_state(self, statement, due):
+        """Posting closes the figures, the last step says that they were sent. Who never
+        took that step has no list of returns of years ago."""
+        if statement._name == "pan.tax.closing":
+            # By hand, from before the return: posted is all it knows
+            return "done" if statement.state == "posted" else "open"
+        year_ago = fields.Date.context_today(self) - relativedelta(years=1)
+        filed = statement.state == "final" or (
+            statement.state == "posted" and due < year_ago
+        )
+        return "done" if filed else "open"
 
     def _pan_closed_by_hand(self, taken):
         """The periods that were closed with a tax closing before this company had the

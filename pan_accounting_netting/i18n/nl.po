@@ -1,0 +1,122 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * pan_accounting_netting
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: pan_accounting_netting
+#: model:ir.model.fields,field_description:pan_accounting_netting.field_account_move_make_netting__balance
+msgid "Balance"
+msgstr "Saldo"
+
+#. module: pan_accounting_netting
+#: model_terms:ir.ui.view,arch_db:pan_accounting_netting.view_netting_form
+msgid "Cancel"
+msgstr "Annuleren"
+
+#. module: pan_accounting_netting
+#: model_terms:ir.ui.view,arch_db:pan_accounting_netting.view_netting_form
+msgid "Contact"
+msgstr "Contact"
+
+#. module: pan_accounting_netting
+#: model_terms:ir.ui.view,arch_db:pan_accounting_netting.view_netting_form
+msgid "Date"
+msgstr "Datum"
+
+#. module: pan_accounting_netting
+#: model:ir.model.fields,field_description:pan_accounting_netting.field_account_move_make_netting__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_accounting_netting
+#: model:ir.model.fields,field_description:pan_accounting_netting.field_account_move_make_netting__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_accounting_netting
+#: model_terms:ir.ui.view,arch_db:pan_accounting_netting.view_netting_form
+msgid "Journal"
+msgstr "Dagboek"
+
+#. module: pan_accounting_netting
+#: model_terms:ir.ui.view,arch_db:pan_accounting_netting.view_netting_form
+msgid "Left to Pay"
+msgstr "Nog te betalen"
+
+#. module: pan_accounting_netting
+#: model_terms:ir.ui.view,arch_db:pan_accounting_netting.view_netting_form
+msgid "Left to Receive"
+msgstr "Nog te ontvangen"
+
+#. module: pan_accounting_netting
+#: model:ir.actions.act_window,name:account_netting.act_account_move_make_netting
+#: model_terms:ir.ui.view,arch_db:pan_accounting_netting.view_netting_form
+msgid "Net Receivables and Payables"
+msgstr "Debiteuren en crediteuren verrekenen"
+
+#. module: pan_accounting_netting
+#: model:ir.model.fields,field_description:pan_accounting_netting.field_account_move_make_netting__pan_amount
+msgid "Netted Amount"
+msgstr "Te verrekenen"
+
+#. module: pan_accounting_netting
+#. odoo-python
+#: code:addons/pan_accounting_netting/wizards/account_move_make_netting.py:0
+msgid "Netting"
+msgstr "Verrekening"
+
+#. module: pan_accounting_netting
+#: model:ir.model.fields,field_description:pan_accounting_netting.field_account_move_make_netting__pan_currency_id
+msgid "Pan Currency"
+msgstr "Valuta"
+
+#. module: pan_accounting_netting
+#: model_terms:ir.ui.view,arch_db:pan_accounting_netting.view_netting_form
+msgid "Post"
+msgstr "Boeken"
+
+#. module: pan_accounting_netting
+#: model_terms:ir.ui.view,arch_db:pan_accounting_netting.view_netting_form
+msgid "Reference"
+msgstr "Referentie"
+
+#. module: pan_accounting_netting
+#. odoo-python
+#: code:addons/pan_accounting_netting/wizards/account_move_make_netting.py:0
+msgid "Select items in one currency."
+msgstr "Kies boekingsregels in één valuta."
+
+#. module: pan_accounting_netting
+#. odoo-python
+#: code:addons/pan_accounting_netting/wizards/account_move_make_netting.py:0
+msgid "Select items of one company."
+msgstr "Kies boekingsregels van één bedrijf."
+
+#. module: pan_accounting_netting
+#. odoo-python
+#: code:addons/pan_accounting_netting/wizards/account_move_make_netting.py:0
+msgid ""
+"Select posted items of one contact that are still open, on its receivable "
+"and its payable account."
+msgstr ""
+"Kies geboekte, nog openstaande boekingsregels van één contact, op de "
+"debiteuren- en de crediteurenrekening."
+
+#. module: pan_accounting_netting
+#. odoo-python
+#: code:addons/pan_accounting_netting/wizards/account_move_make_netting.py:0
+msgid "There is nothing to net: all items are on one side."
+msgstr ""
+"Er valt niets te verrekenen: alle boekingsregels staan aan dezelfde kant."
+
+#. module: pan_accounting_netting
+#: model:ir.model,name:pan_accounting_netting.model_account_move_make_netting
+msgid "Wizard to generate account moves for netting"
+msgstr "Wizard om debiteuren en crediteuren te verrekenen"

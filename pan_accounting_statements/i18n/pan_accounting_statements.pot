@@ -67,6 +67,11 @@ msgid "Change in Cash"
 msgstr ""
 
 #. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_value_changes
+msgid "Changes in Value of Assets"
+msgstr ""
+
+#. module: pan_accounting_statements
 #: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_purchases
 msgid "Costs and Expenses"
 msgstr ""
@@ -89,6 +94,11 @@ msgstr ""
 #. module: pan_accounting_statements
 #: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_depreciation
 msgid "Depreciation"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:ir.model.fields,field_description:pan_accounting_statements.field_mis_report__display_name
+msgid "Display Name"
 msgstr ""
 
 #. module: pan_accounting_statements
@@ -120,6 +130,11 @@ msgid "Gross Profit Margin"
 msgstr ""
 
 #. module: pan_accounting_statements
+#: model:ir.model.fields,field_description:pan_accounting_statements.field_mis_report__id
+msgid "ID"
+msgstr ""
+
+#. module: pan_accounting_statements
 #: model:mis.report.instance.period,name:pan_accounting_statements.mis_instance_cash_flow_4
 #: model:mis.report.instance.period,name:pan_accounting_statements.mis_instance_summary_4
 msgid "Last fiscal year"
@@ -139,6 +154,11 @@ msgstr ""
 #. module: pan_accounting_statements
 #: model:mis.report.kpi,description:pan_accounting_statements.mis_report_cash_flow_loans
 msgid "Loans and Other Non-current Liabilities"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:ir.model,name:pan_accounting_statements.model_mis_report
+msgid "MIS Report Template"
 msgstr ""
 
 #. module: pan_accounting_statements
@@ -185,6 +205,11 @@ msgstr ""
 #. module: pan_accounting_statements
 #: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_income
 msgid "Revenue"
+msgstr ""
+
+#. module: pan_accounting_statements
+#: model:mis.report.kpi,description:pan_accounting_statements.mis_report_summary_cash_forecast
+msgid "Short-Term Cash Forecast (30 days)"
 msgstr ""
 
 #. module: pan_accounting_statements

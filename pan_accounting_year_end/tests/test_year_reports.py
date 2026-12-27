@@ -88,8 +88,58 @@ class TestYearReports(YearEndCommon):
         [sheet] = self.report("equity")._pan_sheets()
         rows = self.rows(sheet)
         self.assertCells(rows[self.name(self.equity)], [0, 1220.10, 0, 1220.10])
-        self.assertCells(rows[self.name(unaffected)], [0, 0, -220.10, -220.10])
+        self.assertCells(
+            rows["Result of earlier years, not allocated"], [220.10, 0, -220.10, 0]
+        )
+        self.assertNotIn(self.name(unaffected), rows)
         self.assertCells(rows["Equity"], [220.10, 1530.65, -220.10, 1530.65])
+
+    def test_allocation_two_years_in_a_row(self):
+        """The result of 2025 goes to the reserves in 2026, a part of that of 2026 in
+        2027. The line has what is left of it, and is gone when nothing is."""
+        unaffected = self.company.get_unaffected_earnings_account()
+        text = "Result of earlier years, not allocated"
+        # Until 2025: 70 + 150.10 + 310.55. Of 2026: 999 and 400
+        self.entry("2026-03-01", (unaffected, 530.65), (self.equity, -530.65))
+        self.entry("2026-05-01", (self.bank, 400), (self.revenue, -400))
+        self.entry("2027-03-01", (unaffected, 150), (self.equity, -150))
+        self.entry("2028-03-01", (unaffected, 1249), (self.equity, -1249))
+        for year, earlier, trial in (
+            (2026, [530.65, 0, -530.65, 0], [-220.10, -530.65, 530.65, 0, 0, 220.10]),
+            (2027, [1399, 0, -150, 1249], [0, -1399, 150, 0, -1249, -1249]),
+            (2028, [1249, 0, -1249, 0], [-1249, -1249, 1249, 0, 0, 1249]),
+            (2029, None, None),
+        ):
+            day = f"{year}-12-31"
+            with self.subTest(year=year):
+                [sheet] = self.report("equity", day, show_items=True)._pan_sheets()
+                rows = self.rows(sheet)
+                self.assertNotIn(self.name(unaffected), rows)
+                [(total,)] = self.sql(
+                    "SELECT -SUM(l.balance) FROM account_move_line l "
+                    "JOIN account_account a ON a.id = l.account_id "
+                    "WHERE l.parent_state = 'posted' AND l.date <= %s "
+                    "AND l.company_id = %s AND split_part(a.account_type, '_', 1) "
+                    "IN ('equity', 'income', 'expense')",
+                    day,
+                    self.company.id,
+                )
+                self.assertAlmostEqual(rows["Equity"][3], float(total))
+                # The entries of the year still name the account
+                items = [row[1] for row in sheet["blocks"][1]["rows"]]
+                self.assertEqual(
+                    [item[4] for item in items if item[2] == self.name(unaffected)],
+                    [earlier[2]] if earlier else [],
+                )
+                [sheet] = self.report("trial_balance", day)._pan_sheets()
+                book = self.rows(sheet)
+                self.assertNotIn(self.name(unaffected), book)
+                self.assertAlmostEqual(book["Total"][4], 0)
+                if earlier:
+                    self.assertCells(rows[text], earlier)
+                    self.assertCells(book[text], trial)
+                else:
+                    self.assertNotIn(text, rows)
 
     def test_receivables(self):
         def item(partner, amount, day, due):
@@ -242,6 +292,34 @@ class TestYearReports(YearEndCommon):
         # The next year starts with what was left
         [sheet] = self.report("assets", "2026-12-31")._pan_sheets()
         self.assertCells(self.rows(sheet, 0)["Machines"], [1800, 0, 0, 1800])
+
+    def test_fixed_assets_worth_more(self):
+        """What a change adds to the value of an asset was not bought"""
+        if "pan.asset.change" not in self.env:
+            self.skipTest("Without the app that changes assets")
+        cost, _spent, assets = self._assets()
+        day = self.day("2026-07-01")
+        change = assets[0]._pan_modify(
+            "reevaluate",
+            day,
+            value=assets[0]._pan_book_value(day) + 700,
+            account=self.equity,
+        )
+        self.assertEqual(change.increase_asset_id.purchase_value, 700)
+        names = ["Opening", "Additions", "Disposals", "Closing"]
+        for year, columns, cells in (
+            (2025, names, [1400, 800, 0, 2200]),
+            (2026, [*names[:2], "Revaluation", *names[2:]], [2200, 0, 700, 0, 2900]),
+            (2027, names, [2900, 0, 0, 2900]),
+        ):
+            with self.subTest(year=year):
+                [sheet] = self.report("assets", f"{year}-12-31")._pan_sheets()
+                found = [name for name, _kind in sheet["blocks"][0]["columns"]]
+                self.assertEqual(found[1:], columns)
+                self.assertCells(self.rows(sheet)["Total"], cells)
+                self.assertEqual(len(sheet["blocks"][1]["columns"]), 5)
+                accounts = self.rows(sheet, 3)
+                self.assertCells(accounts[self.name(cost)], [cells[-1]] * 2 + [0])
 
     def test_fixed_assets_difference(self):
         cost, _spent, _assets = self._assets()

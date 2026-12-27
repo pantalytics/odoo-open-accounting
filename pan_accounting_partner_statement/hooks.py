@@ -24,9 +24,6 @@ def post_init_hook(env):
             Command.link(env.ref(f"partner_statement.group_{kind}_statement").id)
             for kind in ("activity", "outstanding")
         ]
-    # The same under Print would be there twice
-    for action in _actions(env):
-        action.binding_model_id = False
 
 
 def uninstall_hook(env):

@@ -127,6 +127,22 @@ class TestReminderMail(MockSmtplibCase, AccountTestInvoicingCommon):
         )
         return [row[0] for row in self.env.cr.fetchall()]
 
+    def test_send_before_approving(self):
+        run = self.run_at()
+        with self.assertRaisesRegex(UserError, "Approve the reminders first"):
+            run.run_channel_action()
+        run.set_to_ready_lines()
+        run.run_channel_action()
+        self.assertEqual(run.line_ids.state, "queued")
+        with self.assertRaisesRegex(UserError, "nothing to send"):
+            run.run_channel_action()
+
+    def test_lists_without_a_filter(self):
+        """OCA's list opens on what is still to send: what failed is not on it"""
+        run = self.approve()
+        for action in (run.open_failed_lines(), run.open_credit_lines()):
+            self.assertNotIn("search_default", str(action["context"]))
+
     def test_sent(self):
         run = self.approve()
         self.assertEqual(run.line_ids.state, "queued")

@@ -375,6 +375,8 @@ class TestThreeCountries(BelgianYearCommon):
         statement.statement_update()
         statement.post()
         self.assertTrue(statement.pan_closing_ids)
+        self.assertEqual(self.rows(self.nl)[self.nl, VAT][0], "open")
+        statement.finalize()
         self.file("1q", 2026)
         rows = self.rows(self.three)
         self.assertEqual(len(rows), 3)

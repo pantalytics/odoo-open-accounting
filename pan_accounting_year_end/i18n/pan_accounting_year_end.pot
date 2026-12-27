@@ -1449,6 +1449,8 @@ msgstr ""
 
 #. module: pan_accounting_year_end
 #: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_kanban
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_return_due_list
 msgid "Refresh"
 msgstr ""
 
@@ -1964,4 +1966,26 @@ msgstr ""
 #: model:ir.actions.report,print_report_name:pan_accounting_year_end.action_report_pdf
 #: model:ir.actions.report,print_report_name:pan_accounting_year_end.action_report_xlsx
 msgid "object.display_name"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Entries reversed by hand: %s"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Revaluation"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_year_end.pan_closing_form
+msgid "Show Checks"
+msgstr ""
+
+#. module: pan_accounting_year_end
+#: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__waits_for
+msgid "Waiting for"
 msgstr ""

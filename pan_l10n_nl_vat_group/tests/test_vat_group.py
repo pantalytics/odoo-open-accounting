@@ -295,6 +295,18 @@ class TestVatGroup(DutchBooksCommon):
             sorted((self.main | self.shop).ids),
         )
 
+    def test_a_period_once(self):
+        """Refused for who was in the group, not for who came or left on the way"""
+        self.group.member_ids = [
+            Command.create({"company_id": self.shop.id, "date_from": date(2026, 2, 15)})
+        ]
+        self.make_return().post()
+        with self.assertRaisesRegex(UserError, "is posted for this period"):
+            self.make_return(company=self.works).post()
+        own = self.make_return(company=self.shop)
+        own.post()
+        self.assertEqual(own.state, "posted")
+
     def test_late_entry_of_who_left(self):
         self.group.member_ids.date_to = date(2026, 3, 31)
         self.make_return().post()

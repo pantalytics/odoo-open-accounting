@@ -2,7 +2,9 @@
 <!-- Copyright 2026 Pantalytics B.V.
      License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
 <!-- Built on account types, as the balance sheet. In the cash flow statement a tag Operating,
-     Investing or Financing Activities on an account goes before its type.
+     Investing or Financing Activities on an account goes before its type. An entry that only
+     changes the value of an asset (pan_no_cash on its items) moved no cash: it is in no
+     section, and what it did to the result is taken off again under Operating.
      The reports are the customer's: forcecreate="0", so an upgrade does not bring back
      what somebody deleted. -->
 <odoo noupdate="1">
@@ -28,7 +30,19 @@
         <field name="sequence">20</field>
         <field name="name">depreciation</field>
         <field name="description">Depreciation</field>
-        <field name="expression">balp[('account_type', '=', 'expense_depreciation')]</field>
+        <field name="expression">balp[('account_type', '=', 'expense_depreciation')][('pan_no_cash', '=', False)]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="pan_accounting.mis_style_account" />
+    </record>
+    <record id="mis_report_cash_flow_value_changes" model="mis.report.kpi" forcecreate="0">
+        <field name="report_id" ref="mis_report_cash_flow" />
+        <field name="sequence">25</field>
+        <field name="name">value_changes</field>
+        <field name="description">Changes in Value of Assets</field>
+        <field name="expression">balp[('account_type', 'in', ('income', 'income_other', 'expense', 'expense_direct_cost', 'expense_depreciation', 'expense_other'))][('pan_no_cash', '=', True)]</field>
         <field name="type">num</field>
         <field name="compare_method">pct</field>
         <field name="accumulation_method">sum</field>
@@ -40,7 +54,7 @@
         <field name="sequence">30</field>
         <field name="name">receivables</field>
         <field name="description">Receivables</field>
-        <field name="expression">-balp[('account_type', '=', 'asset_receivable'), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))]</field>
+        <field name="expression">-balp[('account_type', '=', 'asset_receivable'), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))][('pan_no_cash', '=', False)]</field>
         <field name="type">num</field>
         <field name="compare_method">pct</field>
         <field name="accumulation_method">sum</field>
@@ -52,7 +66,7 @@
         <field name="sequence">40</field>
         <field name="name">payables</field>
         <field name="description">Payables</field>
-        <field name="expression">-balp[('account_type', '=', 'liability_payable'), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))]</field>
+        <field name="expression">-balp[('account_type', '=', 'liability_payable'), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))][('pan_no_cash', '=', False)]</field>
         <field name="type">num</field>
         <field name="compare_method">pct</field>
         <field name="accumulation_method">sum</field>
@@ -64,7 +78,7 @@
         <field name="sequence">50</field>
         <field name="name">current</field>
         <field name="description">Other Current Assets and Liabilities</field>
-        <field name="expression">-balp[('account_type', 'in', ('asset_current', 'asset_prepayments', 'liability_credit_card', 'liability_current')), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))] - balp[('account_type', 'in', ('asset_receivable', 'asset_current', 'asset_prepayments', 'asset_fixed', 'asset_non_current', 'liability_payable', 'liability_credit_card', 'liability_current', 'liability_non_current', 'equity', 'equity_unaffected')), ('tag_ids', 'in', (ref('account.account_tag_operating').id,))]</field>
+        <field name="expression">-balp[('account_type', 'in', ('asset_current', 'asset_prepayments', 'liability_credit_card', 'liability_current')), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))][('pan_no_cash', '=', False)] - balp[('account_type', 'in', ('asset_receivable', 'asset_current', 'asset_prepayments', 'asset_fixed', 'asset_non_current', 'liability_payable', 'liability_credit_card', 'liability_current', 'liability_non_current', 'equity', 'equity_unaffected')), ('tag_ids', 'in', (ref('account.account_tag_operating').id,))][('pan_no_cash', '=', False)]</field>
         <field name="type">num</field>
         <field name="compare_method">pct</field>
         <field name="accumulation_method">sum</field>
@@ -76,7 +90,7 @@
         <field name="sequence">60</field>
         <field name="name">operating</field>
         <field name="description">Cash from Operating Activities</field>
-        <field name="expression">result + depreciation + receivables + payables + current</field>
+        <field name="expression">result + depreciation + value_changes + receivables + payables + current</field>
         <field name="type">num</field>
         <field name="compare_method">pct</field>
         <field name="accumulation_method">sum</field>
@@ -87,7 +101,7 @@
         <field name="sequence">70</field>
         <field name="name">fixed</field>
         <field name="description">Fixed and Non-current Assets</field>
-        <field name="expression">-balp[('account_type', 'in', ('asset_fixed', 'asset_non_current')), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))] - balp[('account_type', 'in', ('asset_receivable', 'asset_current', 'asset_prepayments', 'asset_fixed', 'asset_non_current', 'liability_payable', 'liability_credit_card', 'liability_current', 'liability_non_current', 'equity', 'equity_unaffected')), ('tag_ids', 'in', (ref('account.account_tag_investing').id,)), ('tag_ids', 'not in', (ref('account.account_tag_operating').id,))]</field>
+        <field name="expression">-balp[('account_type', 'in', ('asset_fixed', 'asset_non_current')), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))][('pan_no_cash', '=', False)] - balp[('account_type', 'in', ('asset_receivable', 'asset_current', 'asset_prepayments', 'asset_fixed', 'asset_non_current', 'liability_payable', 'liability_credit_card', 'liability_current', 'liability_non_current', 'equity', 'equity_unaffected')), ('tag_ids', 'in', (ref('account.account_tag_investing').id,)), ('tag_ids', 'not in', (ref('account.account_tag_operating').id,))][('pan_no_cash', '=', False)]</field>
         <field name="type">num</field>
         <field name="compare_method">pct</field>
         <field name="accumulation_method">sum</field>
@@ -120,7 +134,7 @@
         <field name="sequence">90</field>
         <field name="name">loans</field>
         <field name="description">Loans and Other Non-current Liabilities</field>
-        <field name="expression">-balp[('account_type', '=', 'liability_non_current'), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))] - balp[('account_type', 'in', ('asset_receivable', 'asset_current', 'asset_prepayments', 'asset_fixed', 'asset_non_current', 'liability_payable', 'liability_credit_card', 'liability_current', 'liability_non_current', 'equity', 'equity_unaffected')), ('tag_ids', 'in', (ref('account.account_tag_financing').id,)), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id,))]</field>
+        <field name="expression">-balp[('account_type', '=', 'liability_non_current'), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))][('pan_no_cash', '=', False)] - balp[('account_type', 'in', ('asset_receivable', 'asset_current', 'asset_prepayments', 'asset_fixed', 'asset_non_current', 'liability_payable', 'liability_credit_card', 'liability_current', 'liability_non_current', 'equity', 'equity_unaffected')), ('tag_ids', 'in', (ref('account.account_tag_financing').id,)), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id,))][('pan_no_cash', '=', False)]</field>
         <field name="type">num</field>
         <field name="compare_method">pct</field>
         <field name="accumulation_method">sum</field>
@@ -132,7 +146,7 @@
         <field name="sequence">100</field>
         <field name="name">equity</field>
         <field name="description">Equity</field>
-        <field name="expression">-balp[('account_type', 'in', ('equity', 'equity_unaffected')), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))]</field>
+        <field name="expression">-balp[('account_type', 'in', ('equity', 'equity_unaffected')), ('tag_ids', 'not in', (ref('account.account_tag_operating').id, ref('account.account_tag_investing').id, ref('account.account_tag_financing').id))][('pan_no_cash', '=', False)]</field>
         <field name="type">num</field>
         <field name="compare_method">pct</field>
         <field name="accumulation_method">sum</field>

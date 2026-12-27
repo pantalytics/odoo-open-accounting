@@ -86,7 +86,7 @@ class BudgetAep(Aep):
                         *dates,
                         ("account_id", "in", accounts.ids),
                         ("company_id", "in", self.companies.ids),
-                        *domain,
+                        *self._pan_domain(model, domain),
                         *more,
                     ],
                     ("account_id", "company_id"),

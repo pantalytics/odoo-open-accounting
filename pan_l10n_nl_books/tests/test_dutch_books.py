@@ -16,7 +16,7 @@ from freezegun import freeze_time
 from lxml import etree
 
 from odoo import Command
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, new_test_user, tagged
 from odoo.tools import file_path
 from odoo.tools.convert import convert_file
@@ -387,17 +387,99 @@ class TestDutchBooks(DutchBooksCommon):
             self.assertEqual((start, end), (date(2026, 1, 1), date(2026, 3, 31)))
             self.assertIn("2026-01-01 2026-03-31", name)
             for old, expected in (
-                (("2025-01-01", "2025-12-31"), ("2025-01-01", "2025-12-31")),
-                (("2026-01-01", "2026-03-31"), ("2026-01-01", "2026-03-31")),
-                (("2026-03-01", "2026-04-01"), ("2026-04-01", "2026-04-30")),
+                (("2024-01-01", "2024-12-31"), ("2025-01-01", "2025-12-31")),
+                (("2025-10-01", "2025-12-31"), ("2026-01-01", "2026-03-31")),
+                (("2026-01-01", "2026-01-31"), ("2026-02-01", "2026-02-28")),
             ):
                 made = Statement.create({"from_date": old[0], "to_date": old[1]})
                 self.assertIn(" ".join(old), made.name)
                 self.assertEqual(
-                    tuple(map(str, proposed()[:2])), expected, "as the one before"
+                    tuple(map(str, proposed()[:2])), expected, "after the last one"
                 )
-        with freeze_time("2027-01-01"):
-            self.assertEqual(proposed()[0], date(2026, 12, 1))
+                self.assertIn(" ".join(expected), proposed()[2])
+
+    def test_a_period_once(self):
+        self._book("out_invoice", self.customer_nl, 100, self.tax["btw_21"])
+        first = self._statement()
+        first.post()
+        for start, end in (
+            (date(2026, 1, 1), date(2026, 3, 31)),
+            (date(2026, 3, 1), date(2026, 3, 31)),
+            (date(2026, 3, 31), date(2026, 6, 30)),
+        ):
+            again = self.env["l10n.nl.vat.statement"].create(
+                {"from_date": start, "to_date": end}
+            )
+            for step in ("pan_confirm_post", "post"):
+                with self.assertRaisesRegex(UserError, "is posted for this period"):
+                    getattr(again, step)()
+            self.assertEqual(again.state, "draft")
+            again.unlink()
+        # The way to correct it
+        first.reset()
+        first.statement_update()
+        first.post()
+        after = self.env["l10n.nl.vat.statement"].create(
+            {"from_date": date(2026, 4, 1), "to_date": date(2026, 6, 30)}
+        )
+        after.post()
+        again = first.copy({"name": "Again"})
+        first.finalize()
+        with self.assertRaisesRegex(UserError, "is final for this period"):
+            again.post()
+        other = self._create_company(
+            name="Other", country_id=self.env.ref("base.nl").id
+        )
+        self.env.user.company_ids |= other
+        own = (
+            self.env["l10n.nl.vat.statement"]
+            .with_company(other)
+            .create(
+                {
+                    "company_id": other.id,
+                    "from_date": date(2026, 1, 1),
+                    "to_date": date(2026, 3, 31),
+                }
+            )
+        )
+        own.post()
+        self.assertEqual(own.state, "posted")
+
+    def test_a_period_once_in_a_fiscal_unit(self):
+        other = self._create_company(
+            name="Other", country_id=self.env.ref("base.nl").id
+        )
+        self.env.user.company_ids |= other
+        unit = self._statement()
+        unit.write(
+            {
+                "multicompany_fiscal_unit": True,
+                "fiscal_unit_company_ids": [Command.set((self.company | other).ids)],
+            }
+        )
+        unit.with_context(allowed_company_ids=(self.company | other).ids).post()
+        self.assertIn(other, unit.fiscal_unit_company_ids)
+        own = (
+            self.env["l10n.nl.vat.statement"]
+            .with_company(other)
+            .create(
+                {
+                    "company_id": other.id,
+                    "from_date": date(2026, 1, 1),
+                    "to_date": date(2026, 3, 31),
+                }
+            )
+        )
+        with self.assertRaisesRegex(UserError, "is posted for this period"):
+            own.post()
+
+    def test_title_with_a_period_given(self):
+        form = Form(
+            self.env["l10n.nl.vat.statement"].with_context(
+                default_from_date="2026-04-01", default_to_date="2026-06-30"
+            )
+        )
+        self.assertIn("2026-04-01 2026-06-30", form.name)
 
     def test_note_on_a_return_with_the_old_sign(self):
         """The upgrade says it, and does not touch a posted return"""

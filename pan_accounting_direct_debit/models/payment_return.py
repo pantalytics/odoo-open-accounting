@@ -86,6 +86,11 @@ class PaymentReturn(models.Model):
         self.ensure_one()
         if self.state not in ("draft", "imported"):
             raise UserError(self.env._("%s is confirmed already.", self.name))
+        currency = self.company_id.currency_id
+        if not self.line_ids or any(
+            currency.is_zero(ln.amount) for ln in self.line_ids
+        ):
+            raise UserError(self.env._("Add the collections with their amounts first."))
         payments = self.line_ids.move_line_ids.move_id.origin_payment_id
         ours = payments.filtered(
             lambda p: p.payment_method_id.code == "sepa_direct_debit"

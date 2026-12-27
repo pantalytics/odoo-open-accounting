@@ -187,6 +187,12 @@ class CreditControlRun(models.Model):
     def action_send_again(self):
         self.line_ids._pan_send_again()
 
+    def open_credit_lines(self):
+        """OCA's list filters on what is still to send, also after sending"""
+        action = super().open_credit_lines()
+        action["context"] = {"create": False}
+        return action
+
     def open_failed_lines(self):
         action = self.open_credit_lines()
         failed = self.line_ids.filtered(lambda line: line.state in FAILED)

@@ -14,7 +14,7 @@ that exists for 19.0 and works with this app, but is not installed by it.
 | Bank synchronization | there | `pan_accounting_bank_sync`: Ponto (Isabel Group), or GoCardless for who has an account there. Tested against a fake bank only |
 | Import CAMT, OFX, CSV, Excel | there | `pan_accounting` |
 | Import CODA (Belgium) | there | `account_statement_import_coda` and `pan_l10n_be_coda` |
-| Import QIF | partly | OCA, apart. Not tried with these apps |
+| Import QIF | there | `pan_accounting` |
 | Import MT940 | not doing | Refused with the advice to take CAMT.053, which the same banks give |
 | Reconcile, models, partner mapping, bank fees, write-off | there | `account_reconcile_oca` and `pan_accounting` |
 | Matching by itself | there | `pan_accounting`, on numbers and references, no guesses |
@@ -24,7 +24,9 @@ that exists for 19.0 and works with this app, but is not installed by it.
 | SEPA direct debit and mandates | there | `pan_accounting_direct_debit`, on OCA `account_payment_sepa_direct_debit`. A customer cannot sign a mandate online |
 | Payments returned by the bank | there | `pan_accounting_direct_debit`: by hand and from CAMT.053, with the reason |
 | Start payments from Odoo at the bank | not doing | Needs a contract with a payment provider. The SEPA file does the job |
-| Netting of a customer who is a vendor | partly | In the reconcile screen; apart: OCA `account_netting` |
+| Netting of a customer who is a vendor | there | In the reconcile screen, or with one entry: `pan_accounting_netting`, on OCA `account_netting`, also in a foreign currency |
+| Find duplicate bank transactions | there | Bank card > Possible Duplicates |
+| Find missing bank transactions | partly | The amount that is missing between two statements. The transactions come with an import, or by fetching the period again |
 | Print checks, ISR, Bacs, NACHA | not doing | Hardly used by small companies in the EU. Check layouts: OCA, apart |
 
 ## Customers and vendors
@@ -48,7 +50,7 @@ that exists for 19.0 and works with this app, but is not installed by it.
 |---|---|---|
 | Balance sheet, profit and loss, with columns to compare | there | `pan_accounting` |
 | Cash flow statement | there | `pan_accounting_statements`: the indirect method, by account type or by the tag of the account |
-| Executive summary | partly | `pan_accounting_statements`. Without the short-term cash forecast. The average days are over the balance at the end |
+| Executive summary | there | `pan_accounting_statements`. The cash forecast is what is open and due within 30 days. The average days are over the balance at the end |
 | General ledger, trial balance, journals, open items, aged balances | there | `account_financial_report` |
 | VAT report | there | `account_financial_report`, amounts per tax |
 | Tax return with grids, periods | partly | Netherlands: `pan_l10n_nl_books`. Belgium: `pan_l10n_be_books`. Other countries: amounts per tax and a closing entry, no form |
@@ -85,7 +87,7 @@ that exists for 19.0 and works with this app, but is not installed by it.
 | Automatic transfers between accounts | there | `pan_accounting_transfer` |
 | Accrued revenue and expense from orders | there | Community |
 | Unrealized currency gains and losses | there | `pan_accounting_currency_revaluation`: a report on a day, and an entry with its reversal the next day |
-| Automatic currency rates | partly | OCA, apart: `currency_rate_update`. Not tried with these apps |
+| Automatic currency rates | there | OCA, apart: `currency_rate_update`. Tried with these apps on made-up rates, up to the revaluation |
 | Analytic budgets | there | `account_budget_oca` and `pan_accounting_budget_analytic`: plans, committed amounts, revise, report |
 | Financial budgets beside the profit and loss | there | `pan_accounting_budget_financial`, on OCA `mis_builder_budget`. Opened from the budget, not from the profit and loss |
 | Analytic accounts, plans, distribution models | there | Community |
@@ -162,6 +164,8 @@ that exists for 19.0 and works with this app, but is not installed by it.
 
 | Module | What was wrong |
 |---|---|
+| `account_statement_import_qif` | 75,46 became 7,546, always the month first, no import on a journal without its own currency. `pan_accounting` reads QIF itself |
+| `account_netting` | Foreign invoices were netted at the rates of the invoices, so the wrong amount stayed open |
 | `account_asset_management` | An early removal counts the days an asset was on hold. The Excel report has the value before a change |
 | `partner_statement` | A contact person gets an empty statement, branches are left out, and the words are in the language of the user instead of the customer |
 | `intrastat_product` | Counts every credit note as a new delivery, crashes on an invalid VAT number, a customer in Great Britain or a missing transport mode, and cuts supplementary units to whole numbers |

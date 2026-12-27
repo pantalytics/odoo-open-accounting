@@ -3,14 +3,28 @@
 
 """What MIS Builder leaves out when it adds up accounts."""
 
+from collections import defaultdict
+
 from odoo import fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 
 from odoo.addons.mis_builder.models.aep import AccountingExpressionProcessor
 
+NO_CASH = "pan_no_cash"
+
 
 class Aep(AccountingExpressionProcessor):
+    def _pan_domain(self, model, domain):
+        """A budget has no entries, so none that only changes a value either: what asks
+        for those finds nothing there, and what leaves them out finds everything."""
+        domain = Domain(domain)
+        if NO_CASH in self.env[model]._fields:
+            return domain
+        return domain.map_conditions(
+            lambda part: part if part.field_expr != NO_CASH else Domain(not part.value)
+        )
+
     def done_parsing(self):
         """A branch books on the accounts of its parent company. MIS Builder looks for
         accounts of the branch itself, finds none, and shows an empty report."""
@@ -36,12 +50,27 @@ class Aep(AccountingExpressionProcessor):
         day = fields.Date.to_date(day)
         return self.companies[0].compute_fiscalyear_dates(day)["date_from"]
 
-    def do_queries(self, date_from, date_to, *args, **kwargs):
+    def do_queries(self, date_from, date_to, additional_filter=None, aml_model=None):
         # The short way (opening balance plus the period) is right only while the period
         # stays in one fiscal year.
         start, end = map(self._fiscal_year_start, (date_from, date_to))
         self.smart_end = start == end
-        return super().do_queries(date_from, date_to, *args, **kwargs)
+        asked, model = self._map_account_ids, aml_model or "account.move.line"
+        others = {
+            key: (tuple(self._pan_domain(model, key[0])), key[1])
+            for key in asked
+            if NO_CASH not in self.env[model]._fields
+        }
+        if others:
+            self._map_account_ids = defaultdict(list)
+            for key, accounts in asked.items():
+                self._map_account_ids[others[key]] += accounts
+        try:
+            super().do_queries(date_from, date_to, additional_filter, aml_model)
+        finally:
+            self._map_account_ids = asked
+        for key, other in others.items():
+            self._data[key] = self._data[other]
 
     def get_aml_domain_for_dates(self, date_from, date_to, mode):
         """A balance at the end of a period is about the fiscal year of that end."""
@@ -112,6 +141,7 @@ class MisReportInstance(models.Model):
             domain = aep.get_aml_domain_for_expr(
                 arg["expr"], period.date_from, period.date_to, arg.get("account_id")
             )
+            domain = aep._pan_domain(action["res_model"], domain)
             more = period._get_additional_move_line_filter()
             action["domain"] = Domain.AND([domain, more]) if more else domain
         return action
