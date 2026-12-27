@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="crossovered_budget_view_form" model="ir.ui.view">
+        <field name="name">crossovered.budget.form.analytic</field>
+        <field name="model">crossovered.budget</field>
+        <field name="inherit_id" ref="account_budget_oca.crossovered_budget_view_form" />
+        <field name="arch" type="xml">
+            <button name="action_budget_confirm" position="attributes">
+                <attribute name="string">Open</attribute>
+                <attribute name="groups">account.group_account_user</attribute>
+            </button>
+            <button name="action_budget_confirm" position="after">
+                <button name="action_pan_revise" type="object" string="Revise" class="btn-primary" invisible="state not in ('confirm', 'validate')" groups="account.group_account_user" />
+            </button>
+            <button name="action_budget_validate" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </button>
+            <button name="action_budget_done" position="attributes">
+                <attribute name="class" />
+                <attribute name="groups">account.group_account_user</attribute>
+            </button>
+            <button name="action_budget_draft" position="attributes">
+                <attribute name="invisible">not pan_can_draft</attribute>
+                <attribute name="groups">account.group_account_user</attribute>
+            </button>
+            <button name="action_budget_cancel" position="attributes">
+                <attribute name="string">Cancel</attribute>
+                <attribute name="invisible">state not in ('draft', 'confirm', 'validate')</attribute>
+                <attribute name="groups">account.group_account_user</attribute>
+            </button>
+            <button name="action_budget_report_xlsx" position="attributes">
+                <attribute name="string">Export</attribute>
+            </button>
+            <xpath expr="//sheet/div[hasclass('oe_title')]" position="before">
+                <field name="pan_can_draft" invisible="1" />
+                <div name="button_box" class="oe_button_box">
+                    <button name="action_pan_report" type="object" class="oe_stat_button" icon="fa-bar-chart" invisible="not id">
+                        <div class="o_stat_info">
+                            <span class="o_stat_text">Budget Report</span>
+                        </div>
+                    </button>
+                    <button name="action_pan_versions" type="object" class="oe_stat_button" icon="fa-history" invisible="pan_version_count &lt; 2">
+                        <field name="pan_version_count" widget="statinfo" string="Versions" />
+                    </button>
+                </div>
+            </xpath>
+            <field name="creating_user_id" position="before">
+                <field name="budget_type" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'" />
+            </field>
+            <field name="creating_user_id" position="after">
+                <field name="pan_revised_id" invisible="not pan_revised_id" />
+            </field>
+            <xpath expr="//field[@name='company_id']" position="attributes">
+                <attribute name="readonly">state != 'draft'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='crossovered_budget_line_ids']/list" position="replace">
+                <list editable="bottom" decoration-danger="over_budget and budget_state in ('confirm', 'validate')">
+                    <field name="company_id" column_invisible="1" />
+                    <field name="currency_id" column_invisible="1" />
+                    <field name="budget_state" column_invisible="1" />
+                    <field name="over_budget" column_invisible="1" />
+                    <field name="account_id" optional="show" options="{'no_create': True}" />
+                    <field name="general_budget_id" optional="hide" />
+                    <field name="date_from" optional="hide" />
+                    <field name="date_to" optional="hide" />
+                    <field name="planned_amount" widget="monetary" sum="Budgeted" />
+                    <field name="committed_amount" widget="monetary" sum="Committed" column_invisible="parent.state == 'draft'" />
+                    <field name="committed_percentage" widget="percentage" optional="hide" column_invisible="parent.state == 'draft'" />
+                    <field name="practical_amount" widget="monetary" sum="Achieved" column_invisible="parent.state == 'draft'" />
+                    <field name="achieved_percentage" widget="percentage" optional="show" column_invisible="parent.state == 'draft'" />
+                    <field name="theoretical_amount" widget="monetary" sum="Theoretical" optional="hide" />
+                    <field name="theoretical_percentage" widget="percentage" optional="hide" />
+                    <button name="action_pan_details" type="object" string="Details" icon="fa-arrow-circle-o-right" column_invisible="parent.state == 'draft'" />
+                </list>
+            </xpath>
+            <xpath expr="//field[@name='crossovered_budget_line_ids']/form" position="replace">
+                <form>
+                    <group>
+                        <group>
+                            <field name="company_id" invisible="1" />
+                            <field name="currency_id" invisible="1" />
+                            <field name="account_id" options="{'no_create': True}" />
+                            <field name="general_budget_id" />
+                            <field name="planned_amount" widget="monetary" />
+                        </group>
+                        <group>
+                            <field name="date_from" />
+                            <field name="date_to" />
+                            <field name="paid_date" groups="base.group_no_one" />
+                            <field name="committed_amount" widget="monetary" invisible="parent.state == 'draft'" />
+                            <field name="practical_amount" widget="monetary" invisible="parent.state == 'draft'" />
+                            <field name="theoretical_amount" widget="monetary" />
+                        </group>
+                    </group>
+                </form>
+            </xpath>
+        </field>
+    </record>
+    <record id="crossovered_budget_view_list" model="ir.ui.view">
+        <field name="name">crossovered.budget.list.analytic</field>
+        <field name="model">crossovered.budget</field>
+        <field name="inherit_id" ref="account_budget_oca.crossovered_budget_view_tree" />
+        <field name="arch" type="xml">
+            <list position="attributes">
+                <attribute name="decoration-muted">state in ('done', 'cancel', 'revised')</attribute>
+            </list>
+            <button name="action_budget_report_xlsx" position="before">
+                <button name="%(pan_budget_generate_action)d" type="action" string="Generate" display="always" groups="account.group_account_user" />
+                <button name="action_pan_lines" type="object" string="Budget Lines" />
+            </button>
+            <button name="action_budget_report_xlsx" position="attributes">
+                <attribute name="string">Export</attribute>
+            </button>
+            <field name="date_to" position="after">
+                <field name="budget_type" optional="show" />
+            </field>
+        </field>
+    </record>
+    <record id="crossovered_budget_view_search" model="ir.ui.view">
+        <field name="name">crossovered.budget.search.analytic</field>
+        <field name="model">crossovered.budget</field>
+        <field name="inherit_id" ref="account_budget_oca.view_crossovered_budget_search" />
+        <field name="arch" type="xml">
+            <filter name="to_approve" position="replace">
+                <filter name="open" string="Open" domain="[('state', 'in', ('confirm', 'validate'))]" />
+                <filter name="revised" string="Revised" domain="[('state', '=', 'revised')]" />
+                <separator />
+            </filter>
+            <field name="state" position="after">
+                <group>
+                    <filter name="group_type" string="Budget Type" context="{'group_by': 'budget_type'}" />
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}" />
+                </group>
+            </field>
+        </field>
+    </record>
+    <record id="crossovered_budget_lines_view_list" model="ir.ui.view">
+        <field name="name">crossovered.budget.lines.list.analytic</field>
+        <field name="model">crossovered.budget.lines</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" edit="0" action="action_pan_details" type="object" decoration-danger="over_budget and budget_state in ('confirm', 'validate')">
+                <field name="currency_id" column_invisible="1" />
+                <field name="over_budget" column_invisible="1" />
+                <field name="crossovered_budget_id" />
+                <field name="budget_state" optional="show" />
+                <field name="account_id" optional="show" />
+                <field name="general_budget_id" optional="hide" />
+                <field name="date_from" optional="show" />
+                <field name="date_to" optional="show" />
+                <field name="planned_amount" widget="monetary" sum="Budgeted" />
+                <field name="committed_amount" widget="monetary" sum="Committed" />
+                <field name="committed_percentage" widget="percentage" optional="hide" />
+                <field name="practical_amount" widget="monetary" sum="Achieved" />
+                <field name="achieved_percentage" widget="percentage" optional="show" />
+                <field name="theoretical_amount" widget="monetary" sum="Theoretical" optional="hide" />
+                <field name="theoretical_percentage" widget="percentage" optional="hide" />
+            </list>
+        </field>
+    </record>
+    <record id="pan_budget_action" model="ir.actions.act_window">
+        <field name="name">Analytic Budgets</field>
+        <field name="res_model">crossovered.budget</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'default_budget_type': 'expense'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a budget</p>
+        </field>
+    </record>
+    <record id="account_analytic_account_view_form" model="ir.ui.view">
+        <field name="name">account.analytic.account.form.budget</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="account_budget_oca.view_account_analytic_account_form_inherit_budget" />
+        <field name="arch" type="xml">
+            <field name="crossovered_budget_line_ids" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>

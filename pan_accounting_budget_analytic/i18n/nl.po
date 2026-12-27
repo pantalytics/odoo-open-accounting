@@ -1,0 +1,515 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_budget_analytic
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: pan_accounting_budget_analytic
+#. odoo-python
+#: code:addons/pan_accounting_budget_analytic/models/crossovered_budget.py:0
+msgid "%s (copy)"
+msgstr "%s (kopie)"
+
+#. module: pan_accounting_budget_analytic
+#. odoo-python
+#: code:addons/pan_accounting_budget_analytic/models/crossovered_budget.py:0
+msgid "%s has a newer version. Cancel that one first."
+msgstr "%s heeft een nieuwere versie. Annuleer die eerst."
+
+#. module: pan_accounting_budget_analytic
+#. odoo-python
+#: code:addons/pan_accounting_budget_analytic/wizards/pan_budget_generate.py:0
+msgid "%s has no analytic accounts."
+msgstr "%s heeft geen analytische rekeningen."
+
+#. module: pan_accounting_budget_analytic
+#. odoo-python
+#: code:addons/pan_accounting_budget_analytic/models/crossovered_budget.py:0
+msgid "%s: the start date is after the end date."
+msgstr "%s: de startdatum ligt na de einddatum."
+
+#. module: pan_accounting_budget_analytic
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_view_form
+msgid "<span class=\"o_stat_text\">Budget Report</span>"
+msgstr "<span class=\"o_stat_text\">Budgetrapport</span>"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__general_account_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_report_view_search
+msgid "Account"
+msgstr "Rekening"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__practical_amount
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__achieved
+#: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__pan_budget_report__source__achieved
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_lines_view_list
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_report_view_list
+msgid "Achieved"
+msgstr "Gerealiseerd"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__achieved_percentage
+msgid "Achieved %"
+msgstr "Gerealiseerd %"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__percentage
+msgid "Achieved / Theoretical"
+msgstr "Gerealiseerd / theoretisch"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model,name:pan_accounting_budget_analytic.model_account_analytic_account
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__auto_account_id
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__auto_account_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_report_view_search
+msgid "Analytic Account"
+msgstr "Analytische rekening"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.actions.act_window,name:pan_accounting_budget_analytic.pan_budget_report_action
+#: model:ir.ui.menu,name:pan_accounting_budget_analytic.menu_pan_budget_report
+msgid "Analytic Budget Report"
+msgstr "Analytisch budgetrapport"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.actions.act_window,name:pan_accounting_budget_analytic.pan_budget_action
+#: model:ir.ui.menu,name:pan_accounting_budget_analytic.menu_pan_budget
+msgid "Analytic Budgets"
+msgstr "Analytische budgetten"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_generate__plan_ids
+msgid "Analytic Plans"
+msgstr "Analytische plannen"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__crossovered_budget__budget_type__both
+#: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__pan_budget_generate__budget_type__both
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_report_view_search
+msgid "Both"
+msgstr "Beide"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,help:pan_accounting_budget_analytic.field_crossovered_budget__budget_type
+#: model:ir.model.fields,help:pan_accounting_budget_analytic.field_crossovered_budget_lines__budget_type
+msgid "Both: revenue is positive, costs are negative."
+msgstr "Beide: opbrengsten zijn positief, kosten negatief."
+
+#. module: pan_accounting_budget_analytic
+#. odoo-python
+#: code:addons/pan_accounting_budget_analytic/models/crossovered_budget.py:0
+#: code:addons/pan_accounting_budget_analytic/wizards/pan_budget_generate.py:0
+#: model:ir.model,name:pan_accounting_budget_analytic.model_crossovered_budget
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__budget_id
+#: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__pan_budget_report__source__budget
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_report_view_search
+msgid "Budget"
+msgstr "Budget"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model,name:pan_accounting_budget_analytic.model_crossovered_budget_lines
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__budget_line_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_report_view_search
+msgid "Budget Line"
+msgstr "Budgetregel"
+
+#. module: pan_accounting_budget_analytic
+#. odoo-python
+#: code:addons/pan_accounting_budget_analytic/models/crossovered_budget.py:0
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_view_list
+msgid "Budget Lines"
+msgstr "Budgetregels"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_generate__name
+msgid "Budget Name"
+msgstr "Budgetnaam"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model,name:pan_accounting_budget_analytic.model_pan_budget_report
+msgid "Budget Report"
+msgstr "Budgetrapport"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget__budget_type
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__budget_type
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_generate__budget_type
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__budget_type
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_view_search
+msgid "Budget Type"
+msgstr "Budgetsoort"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__general_budget_id
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__general_budget_id
+msgid "Budgetary Position"
+msgstr "Budgetpositie"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__planned_amount
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__budgeted
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_lines_view_list
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_report_view_list
+msgid "Budgeted"
+msgstr "Gebudgetteerd"
+
+#. module: pan_accounting_budget_analytic
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_view_form
+msgid "Cancel"
+msgstr "Annuleren"
+
+#. module: pan_accounting_budget_analytic
+#. odoo-python
+#: code:addons/pan_accounting_budget_analytic/models/crossovered_budget_lines.py:0
+msgid "Choose an analytic account on each budget line."
+msgstr "Kies op elke budgetregel een analytische rekening."
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__committed_amount
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__committed
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_lines_view_list
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_report_view_list
+msgid "Committed"
+msgstr "Verplicht"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__committed_percentage
+msgid "Committed %"
+msgstr "Verplicht %"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model,name:pan_accounting_budget_analytic.model_res_company
+msgid "Companies"
+msgstr "Bedrijven"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_generate__company_id
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__company_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_report_view_search
+msgid "Company"
+msgstr "Bedrijf"
+
+#. module: pan_accounting_budget_analytic
+#: model_terms:ir.actions.act_window,help:pan_accounting_budget_analytic.pan_budget_action
+msgid "Create a budget"
+msgstr "Maak een budget"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_generate__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_generate__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__currency_id
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__currency_id
+msgid "Currency"
+msgstr "Valuta"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__date
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_report_view_search
+msgid "Date"
+msgstr "Datum"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__name
+msgid "Description"
+msgstr "Omschrijving"
+
+#. module: pan_accounting_budget_analytic
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_view_form
+msgid "Details"
+msgstr "Details"
+
+#. module: pan_accounting_budget_analytic
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_generate_view_form
+msgid "Discard"
+msgstr "Negeren"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_account_analytic_account__display_name
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget__display_name
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__display_name
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_ir_module_module__display_name
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_generate__display_name
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__display_name
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_res_company__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_generate__date_to
+msgid "End Date"
+msgstr "Einddatum"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__crossovered_budget__budget_type__expense
+#: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__pan_budget_generate__budget_type__expense
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_report_view_search
+msgid "Expense"
+msgstr "Kosten"
+
+#. module: pan_accounting_budget_analytic
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_view_list
+msgid "Export"
+msgstr "Exporteren"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__analytic_account_id
+msgid "First Analytic Account"
+msgstr "Eerste analytische rekening"
+
+#. module: pan_accounting_budget_analytic
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_view_list
+msgid "Generate"
+msgstr "Genereren"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.actions.act_window,name:pan_accounting_budget_analytic.pan_budget_generate_action
+#: model:ir.model,name:pan_accounting_budget_analytic.model_pan_budget_generate
+msgid "Generate Budgets"
+msgstr "Budgetten genereren"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_account_analytic_account__id
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget__id
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__id
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_ir_module_module__id
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_generate__id
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__id
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_res_company__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_generate__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_generate__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model,name:pan_accounting_budget_analytic.model_ir_module_module
+msgid "Module"
+msgstr "Module"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__pan_budget_generate__period__month
+msgid "Month"
+msgstr "Maand"
+
+#. module: pan_accounting_budget_analytic
+#: model_terms:ir.actions.act_window,help:pan_accounting_budget_analytic.pan_budget_report_action
+msgid "No open budget"
+msgstr "Geen open budget"
+
+#. module: pan_accounting_budget_analytic
+#. odoo-python
+#: code:addons/pan_accounting_budget_analytic/models/crossovered_budget.py:0
+msgid ""
+"Only a budget in draft can be changed. Reset it to draft, or revise it."
+msgstr ""
+"Alleen een conceptbudget kan worden gewijzigd. Zet het terug naar concept, "
+"of herzie het."
+
+#. module: pan_accounting_budget_analytic
+#. odoo-python
+#: code:addons/pan_accounting_budget_analytic/models/crossovered_budget.py:0
+msgid "Only a budget in draft or a cancelled one can be deleted."
+msgstr ""
+"Alleen een conceptbudget of een geannuleerd budget kan worden verwijderd."
+
+#. module: pan_accounting_budget_analytic
+#. odoo-python
+#: code:addons/pan_accounting_budget_analytic/models/crossovered_budget.py:0
+msgid "Only an open budget can be revised."
+msgstr "Alleen een open budget kan worden herzien."
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__crossovered_budget__state__confirm
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_view_search
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_report_view_search
+msgid "Open"
+msgstr "Open"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__over_budget
+msgid "Over Budget"
+msgstr "Boven budget"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget__pan_can_draft
+msgid "Pan Can Draft"
+msgstr "Kan terug naar concept"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget__pan_revision_ids
+msgid "Pan Revision"
+msgstr "Revisies"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget__pan_version_count
+msgid "Pan Version Count"
+msgstr "Aantal versies"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__partner_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_report_view_search
+msgid "Partner"
+msgstr "Relatie"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_generate__period
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_generate_view_form
+msgid "Period"
+msgstr "Periode"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__account_id
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__account_id
+msgid "Project Account"
+msgstr "Projectrekening"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__pan_budget_generate__period__quarter
+msgid "Quarter"
+msgstr "Kwartaal"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__crossovered_budget__budget_type__revenue
+#: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__pan_budget_generate__budget_type__revenue
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_report_view_search
+msgid "Revenue"
+msgstr "Opbrengsten"
+
+#. module: pan_accounting_budget_analytic
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_view_form
+msgid "Revise"
+msgstr "Herzien"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__crossovered_budget__state__revised
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_view_search
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_report_view_search
+msgid "Revised"
+msgstr "Vervangen"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget__pan_revision
+msgid "Revision"
+msgstr "Revisie"
+
+#. module: pan_accounting_budget_analytic
+#. odoo-python
+#: code:addons/pan_accounting_budget_analytic/models/crossovered_budget.py:0
+msgid "Revision made: %s"
+msgstr "Revisie gemaakt: %s"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget__pan_revised_id
+msgid "Revision of"
+msgstr "Revisie van"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__source
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_report_view_search
+msgid "Source"
+msgstr "Bron"
+
+#. module: pan_accounting_budget_analytic
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_generate_view_form
+msgid "Split"
+msgstr "Splitsen"
+
+#. module: pan_accounting_budget_analytic
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.pan_budget_generate_view_form
+msgid "Split per"
+msgstr "Splitsen per"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_generate__date_from
+msgid "Start Date"
+msgstr "Startdatum"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget__state
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__budget_state
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_pan_budget_report__state
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_view_search
+msgid "Status"
+msgstr "Status"
+
+#. module: pan_accounting_budget_analytic
+#. odoo-python
+#: code:addons/pan_accounting_budget_analytic/wizards/pan_budget_generate.py:0
+msgid "The start date is after the end date."
+msgstr "De startdatum ligt na de einddatum."
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__theoretical_amount
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_lines_view_list
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_view_form
+msgid "Theoretical"
+msgstr "Theoretisch"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,field_description:pan_accounting_budget_analytic.field_crossovered_budget_lines__theoretical_percentage
+msgid "Theoretical %"
+msgstr "Theoretisch %"
+
+#. module: pan_accounting_budget_analytic
+#. odoo-python
+#: code:addons/pan_accounting_budget_analytic/models/account_analytic_account.py:0
+msgid "There are budget lines with an analytic account of both plans."
+msgstr "Er zijn budgetregels met een analytische rekening van beide plannen."
+
+#. module: pan_accounting_budget_analytic
+#. odoo-python
+#: code:addons/pan_accounting_budget_analytic/wizards/pan_budget_generate.py:0
+msgid ""
+"This makes %(count)s budget lines. Choose fewer plans or a shorter time: "
+"%(most)s at most."
+msgstr ""
+"Dit geeft %(count)s budgetregels. Kies minder plannen of een kortere "
+"periode: hoogstens %(most)s."
+
+#. module: pan_accounting_budget_analytic
+#. odoo-python
+#: code:addons/pan_accounting_budget_analytic/models/crossovered_budget.py:0
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_analytic.crossovered_budget_view_form
+msgid "Versions"
+msgstr "Versies"
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields,help:pan_accounting_budget_analytic.field_crossovered_budget_lines__committed_amount
+msgid "What is achieved, and what is ordered and not billed yet."
+msgstr "Wat gerealiseerd is, en wat besteld en nog niet gefactureerd is."
+
+#. module: pan_accounting_budget_analytic
+#: model:ir.model.fields.selection,name:pan_accounting_budget_analytic.selection__pan_budget_generate__period__year
+msgid "Year"
+msgstr "Jaar"
