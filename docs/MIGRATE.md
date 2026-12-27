@@ -68,6 +68,10 @@ A mandate that was taken over with `pan_collected` goes to the bank as RCUR in i
 - `account.tax.pan_oss_country_id` fills itself from the fiscal position. For a tax without one, write it. A tax is an OSS tax when its repartition lines have the tag `l10n_eu_oss.tag_oss`.
 - Enterprise, from its public documentation: the OSS return is a tax report with closing entries, so a backup holds the entries, and at most the state of the return, not our lines. Not proven on a backup. Without old returns: start with the first quarter that was not filed.
 
+## `pan_accounting_partner_statement`
+
+Nothing is stored but the email in the log of the contact. Enterprise computes its statement too. Nothing to take over.
+
 ## `pan_accounting_tax_closing`
 
 - `pan.tax.closing`: `company_id`, `company_ids`, `country_id`, `date_from`, `date_to`, `date_due`, `journal_id`, `partner_id`, `is_rounded`, `amount_filed`, `state` (`draft`, `posted`). Lines `pan.tax.closing.line`: `company_id`, `account_id`, `tax_group_id`, `partner_id`, `kind` (`vat`, `advance`, `rounding`, `member`, `due`), `balance` (for `vat` as it was on the account). `account.move.pan_tax_closing_id`.
@@ -81,6 +85,14 @@ A mandate that was taken over with `pan_collected` goes to the bank as RCUR in i
 - `account.move.pan_should_be_paid_manual`: same values, empty is Automatic. `pan_should_be_paid_user_id`, `pan_should_be_paid_date`: who and when. Written as a normal user these two are filled by the server; as superuser fill them yourself.
 - `res.company.pan_three_way_match` (switch), `pan_match_tolerance_percent`, `pan_match_tolerance_amount`.
 - An Enterprise backup may hold the setting and Should Be Paid with Yes, No or Exception per bill, by hand or not. I know them from the public documentation only, not their technical names. Take over the setting; take over an answer only if it is known to be set by hand, on open bills.
+
+## `pan_accounting_year_end`
+
+- `pan.closing`: `company_id`, `kind` (`month`, `quarter`, `year`), `day` (any day in it), `date_from`, `date_to` (computed), `state` (`open`, `review`, `closed`). One per company, kind and period.
+- `pan.closing.check`: `closing_id`, `template_id`, `code` (empty for an own check), `name`, `decision` (`reviewed`, `anomaly`, or empty), `note`, `decided_by_id`, `decided_on`; `kept_*` is the copy of the day of closing.
+- `pan.closing.template`: `name`, `code`, `for_month`, `for_quarter`, `for_year`, `company_id`, `active`, `sequence`.
+- `res.company._pan_returns(date_from, date_to)` is where a return app adds its rows. `pan.oss.return` and `pan.tax.closing` are known by name; their fields were compared on 2026-12-27.
+- Enterprise, from its public documentation: returns with checks that are to review, reviewed, or an anomaly. No backup was seen, so no names of tables here. Default: do not take the checks over; take the lock dates, and start with the first open period.
 
 ## `pan_l10n_nl_kor`
 
