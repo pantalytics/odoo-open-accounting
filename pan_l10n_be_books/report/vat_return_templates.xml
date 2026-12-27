@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <template id="report_vat_return_document">
+        <t t-call="web.external_layout">
+            <t t-set="o" t-value="o.with_context(lang=lang)" />
+            <t t-set="company" t-value="o.company_id" />
+            <div class="page">
+                <h2>
+                    <span>VAT Return</span>
+                    <span t-field="o.name" />
+                </h2>
+                <p>
+                    <span t-field="o.date_from" />
+                    -
+                    <span t-field="o.date_to" />,
+                    <span t-field="o.state" />
+                </p>
+                <table class="table table-sm o_main_table">
+                    <tbody>
+                        <tr
+                            t-foreach="o.line_ids"
+                            t-as="line"
+                            t-att-class="'' if line.grid else 'fw-bold'"
+                        >
+                            <td><span t-field="line.grid" /></td>
+                            <td><span t-field="line.name" /></td>
+                            <td class="text-end">
+                                <span t-if="line.grid" t-field="line.amount" />
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div t-if="o.blocking or o.warnings or o.open_when_closed">
+                    <strong>To check</strong>
+                    <div t-field="o.blocking" />
+                    <div t-field="o.warnings" />
+                    <div t-field="o.open_when_closed" />
+                </div>
+            </div>
+        </t>
+    </template>
+    <template id="report_vat_return">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="lang" t-value="env.lang" />
+                <t
+                    t-call="pan_l10n_be_books.report_vat_return_document"
+                    t-lang="lang"
+                />
+            </t>
+        </t>
+    </template>
+    <record id="action_report_vat_return" model="ir.actions.report">
+        <field name="name">VAT Return</field>
+        <field name="model">pan.l10n.be.vat.return</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pan_l10n_be_books.report_vat_return</field>
+        <field name="report_file">pan_l10n_be_books.report_vat_return</field>
+        <field
+            name="print_report_name"
+        >'VAT-BE-%s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_pan_l10n_be_vat_return" />
+    </record>
+</odoo>

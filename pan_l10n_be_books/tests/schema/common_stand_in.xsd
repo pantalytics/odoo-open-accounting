@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Stand-in for tests, not Intervat's schema: see README.md -->
+<xs:schema
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns="http://www.minfin.fgov.be/InputCommon"
+    targetNamespace="http://www.minfin.fgov.be/InputCommon"
+    elementFormDefault="qualified"
+>
+    <xs:complexType name="Declarant">
+        <xs:sequence>
+            <xs:element name="VATNumber">
+                <xs:simpleType>
+                    <xs:restriction base="xs:string">
+                        <xs:pattern value="[0-9]{10}" />
+                    </xs:restriction>
+                </xs:simpleType>
+            </xs:element>
+            <xs:element name="Name" type="Text" />
+            <xs:element name="Street" type="Text" />
+            <xs:element name="PostCode" type="Text" />
+            <xs:element name="City" type="Text" />
+            <xs:element name="CountryCode" type="Text" />
+            <xs:element name="EmailAddress" type="Text" />
+            <xs:element name="Phone" type="Text" />
+        </xs:sequence>
+    </xs:complexType>
+    <xs:simpleType name="Text">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="1" />
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="YesNo">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="YES" />
+            <xs:enumeration value="NO" />
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="Month">
+        <xs:restriction base="xs:integer">
+            <xs:minInclusive value="1" />
+            <xs:maxInclusive value="12" />
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="Quarter">
+        <xs:restriction base="xs:integer">
+            <xs:minInclusive value="1" />
+            <xs:maxInclusive value="4" />
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="Positive">
+        <xs:restriction base="xs:decimal">
+            <xs:minInclusive value="0" />
+            <xs:fractionDigits value="2" />
+        </xs:restriction>
+    </xs:simpleType>
+</xs:schema>

@@ -1,0 +1,158 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+"""What the return says before somebody closes it."""
+
+from odoo.exceptions import UserError
+from odoo.tests import tagged
+
+from ..models import intervat_rules
+from .common import FEBRUARY, SALE, BelgianBooksCommon
+
+
+@tagged("post_install", "-at_install")
+class TestWarnings(BelgianBooksCommon):
+    def _entry(self, *lines, day=FEBRUARY):
+        """lines: (account, debit less credit, grid or False)"""
+        tags = self.env["account.account.tag"].search([("country_id.code", "=", "BE")])
+        move = self.env["account.move"].create(
+            {
+                "date": day,
+                "journal_id": self.company_data["default_journal_misc"].id,
+                "line_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "account_id": account.id,
+                            "balance": balance,
+                            "tax_tag_ids": [
+                                (6, 0, tags.filtered(lambda t, g=grid: t.name == g).ids)
+                            ],
+                        },
+                    )
+                    for account, balance, grid in lines
+                ],
+            }
+        )
+        move.action_post()
+        return move
+
+    def test_clean(self):
+        self._quarter()
+        vat_return = self._make()
+        self.assertFalse(vat_return.blocking)
+        self.assertFalse(vat_return.warnings)
+
+    def test_vat_without_its_grid(self):
+        """Somebody took the grid off the VAT line: the accounts and the grids differ"""
+        self._quarter()
+        invoice = self._book("out_invoice", [(1000, SALE[21])])
+        invoice.line_ids.filtered("tax_line_id").tax_tag_ids = False
+        vat_return = self._make()
+        self.assertIn("differ by", vat_return.blocking)
+        self.assertIn(invoice.name, vat_return.blocking)
+        with self.assertRaises(UserError):
+            vat_return._close()
+
+    def test_negative_amount(self):
+        revenue = self.company_data["default_account_revenue"]
+        self._entry((revenue, 100, "03"), (revenue, -100, False))
+        self.assertIn("cannot be negative: 03", self._make().blocking)
+
+    def test_period_not_over(self):
+        self.assertIn("not over", self._make(year=2099).blocking)
+
+    def test_no_vat_number(self):
+        self.company.vat = False
+        self.assertIn("no valid Belgian VAT number", self._make().blocking)
+
+    def test_vat_account_without_a_grid(self):
+        account = self._tax("VAT-IN-V81-21").invoice_repartition_line_ids.account_id
+        revenue = self.company_data["default_account_revenue"]
+        entry = self._entry((account, 50, False), (revenue, -50, False))
+        self.assertIn(entry.name, self._make().warnings)
+
+    def test_customer_without_a_foreign_number(self):
+        self._book("out_invoice", [(100, "VAT-OUT-00-EU-L")])
+        self.assertIn(self.customer.name, self._make().warnings)
+
+    def test_draft_of_the_period(self):
+        self._book("out_invoice", [(100, SALE[21])], post=False)
+        self.assertRegex(self._make().warnings, "Bakkerij Peeters 02/10/2026 .*121.00")
+
+    def test_earlier_entries(self):
+        """Posted after the return of its period, by somebody whom the lock let through"""
+        self._make()._close()
+        self.company.tax_lock_date = False
+        late = self._book("out_invoice", [(100, SALE[21])])
+        second = self._make("2q")
+        self.assertIn(late.name, second.warnings)
+        self.assertFalse(self._amounts(second))
+        second.include_earlier = True
+        self.assertEqual(self._amounts(second), {"03": 100, "54": 21, "71": 21})
+        self.assertFalse(second.warnings)
+        second._close()
+        self.assertEqual(late.pan_be_vat_return_id, second)
+
+    def test_changed_after_closing(self):
+        invoice = self._book("out_invoice", [(100, SALE[21])])
+        first = self._make()
+        first._close()
+        self.company.tax_lock_date = False
+        invoice.button_draft()
+        first.invalidate_recordset()
+        self.assertIn("changed after closing", first.warnings)
+        self.assertIn(first.name, self._make("2q").warnings)
+
+    def test_earlier_return_open_or_missing(self):
+        first = self._make()
+        self.assertIn("Not closed yet: 2026/Q1", self._make("2q").warnings)
+        first._close()
+        self.assertIn("no return between", self._make("4q").warnings)
+
+    def test_rules(self):
+        def codes(**amounts):
+            amounts = {grid[1:]: amount for grid, amount in amounts.items()}
+            return [r.code for r, _left, _right in intervat_rules.broken(amounts)]
+
+        self.assertEqual(codes(g03=1000, g54=210), [])
+        self.assertEqual(codes(g03=1000, g54=271.99), [])
+        self.assertEqual(codes(g03=1000, g54=272), ["O"])
+        self.assertEqual(codes(g03=1000), ["O"])
+        self.assertEqual(codes(g86=1000, g55=272), ["P"])
+        self.assertEqual(codes(g87=1000, g56=200, g57=100), ["Q"])
+        self.assertEqual(codes(g81=1000, g59=272), ["S"])
+        self.assertEqual(codes(g63=62), ["T"])
+        self.assertEqual(codes(g64=62), ["U"])
+        self.assertEqual(codes(g00=500), ["00"])
+        self.assertEqual(
+            intervat_rules.without_vat({"87": 10, "88": 5, "55": 1}),
+            [(("87",), ("56", "57"))],
+        )
+
+    def test_rule_on_the_screen(self):
+        self._book("in_invoice", [(1000, "VAT-IN-V81-00-EU")], partner=self.vendor_de)
+        self.assertIn("grid 86 or 88, but no VAT in grid 55", self._make().warnings)
+
+    def test_vat_numbers(self):
+        for number in ("BE0477472701", "be 0477.472.701", "477472701"):
+            self.assertEqual(intervat_rules.belgian_number(number), "0477472701")
+        for number in (False, "", "BE0477472702", "NL123456789B01", "BE04774727"):
+            self.assertFalse(intervat_rules.belgian_number(number), number)
+        europe = ["DE", "GR", "BE"]
+        for number, country, expected in (
+            ("DE123456788", "DE", True),
+            ("EL123456783", "GR", True),
+            ("XI123456789", "GB", True),
+            ("DE123456788", "BE", True),
+            ("BE0477472701", "BE", False),
+            ("GB123456789", "GB", False),
+            (False, "DE", False),
+        ):
+            found = intervat_rules.foreign_eu_number(number, country, europe)
+            self.assertEqual(found, expected, number)
+
+    def test_closed_returns_that_nobody_touched(self):
+        for quarter in "1q", "2q", "3q":
+            self._make(quarter)._close()
+        self.assertFalse(any(self.Return.search([]).mapped("warnings")))

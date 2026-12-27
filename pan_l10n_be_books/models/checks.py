@@ -1,0 +1,366 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+"""What to look at before a return is closed. ``blocking`` stops it: such a return is
+wrong, or Intervat does not take it. ``warnings`` are for the person to judge."""
+
+from odoo import api, fields, models
+from odoo.fields import Domain
+from odoo.tools import SQL
+from odoo.tools.misc import format_date, formatLang
+
+from . import grids, intervat_rules
+
+
+class VatReturn(models.Model):
+    _inherit = "pan.l10n.be.vat.return"
+
+    blocking = fields.Text(string="To Solve", compute="_compute_checks")
+    warnings = fields.Text(string="To Check", compute="_compute_checks")
+    open_when_closed = fields.Text(readonly=True, copy=False)
+
+    @api.depends("line_ids.amount", "state", "include_earlier")
+    @api.depends_context("lang")
+    def _compute_checks(self):
+        for record in self:
+            blocking, warnings = [], []
+            if record.state == "draft" and record.date_from and record.id:
+                blocking = record._blocking()
+                warnings = record._warnings()
+            elif record.id and record in record._changed_after_closing():
+                warnings = [self.env._("Entries of this return changed after closing.")]
+            record.blocking = "\n".join(blocking)
+            record.warnings = "\n".join(warnings)
+
+    # Blocking ----------------------------------------------------------------
+
+    def _blocking(self):
+        self.ensure_one()
+        messages, company = [], self.company_id
+        if not intervat_rules.belgian_number(company.vat):
+            messages.append(
+                self.env._("%s has no valid Belgian VAT number.", company.display_name)
+            )
+        if self.currency_id.name != "EUR":
+            messages.append(self.env._("The return is in euros only."))
+        if self.date_to >= fields.Date.context_today(self):
+            messages.append(self.env._("The period is not over yet."))
+        if self.replaces_id and self._past_deadline():
+            messages.append(self._too_late())
+        amounts = self._amounts()
+        negative = [code for code, amount in amounts.items() if amount < 0]
+        if negative:
+            messages.append(
+                self.env._(
+                    "The amount cannot be negative: %s.",
+                    ", ".join(
+                        f"{code} {self._money(amounts[code])}" for code in negative
+                    ),
+                )
+            )
+        difference = self._closing_difference()
+        if not self.currency_id.is_zero(difference):
+            messages.append(
+                self.env._(
+                    "The VAT accounts and the grids differ by %(amount)s: %(entries)s.",
+                    amount=self._money(difference),
+                    entries=self._names(self._one_sided_moves()),
+                )
+            )
+        return messages
+
+    def _one_sided_moves(self):
+        """The entries of which the VAT and the grids are not the same amount"""
+        per_move = {}
+        Line = self.env["account.move.line"].sudo()
+        domain = self._entries_domain()
+        for move, balance in Line._read_group(
+            domain & self._vat_items_domain(), ["move_id"], ["balance:sum"]
+        ):
+            per_move[move] = per_move.get(move, 0.0) + balance
+        tags = self._tags()
+        for move, tag, balance in Line._read_group(
+            domain & Domain("tax_tag_ids", "in", list(tags)),
+            ["move_id", "tax_tag_ids"],
+            ["balance:sum"],
+        ):
+            if tag.id in tags and tags[tag.id].code in grids.TAX:
+                per_move[move] = per_move.get(move, 0.0) - balance
+        return (
+            self.env["account.move"]
+            .union(
+                *(
+                    m
+                    for m, left in per_move.items()
+                    if not self.currency_id.is_zero(left)
+                )
+            )
+            .sudo(False)
+        )
+
+    # To judge ----------------------------------------------------------------
+
+    def _warnings(self):
+        self.ensure_one()
+        messages = []
+        messages += self._check_drafts()
+        messages += self._check_earlier_returns()
+        messages += self._check_earlier_entries()
+        messages += self._check_without_grid()
+        messages += self._check_customers_abroad()
+        messages += self._check_rules()
+        messages += self._check_file()
+        return messages
+
+    def _money(self, amount):
+        return formatLang(self.env, amount, currency_obj=self.currency_id)
+
+    def _names(self, records):
+        records = records.sudo()
+        names = records[:10].mapped("display_name")
+        return ", ".join(names) + (", ..." if records[10:] else "")
+
+    def _check_drafts(self):
+        drafts = (
+            self.env["account.move"]
+            .sudo()
+            .search(
+                self._days_domain()
+                & Domain("company_id", "in", self.company_id._pan_be_vat_group().ids)
+                & Domain("state", "=", "draft")
+                & Domain("move_type", "!=", "entry")
+                & Domain("invoice_date", "!=", False)
+                & Domain("amount_total", "!=", 0),
+                order="date, id",
+            )
+        )
+        if not drafts:
+            return []
+        return [
+            self.env._(
+                "Draft invoices and bills of this period, not on the return: %s.",
+                self._draft_names(drafts),
+            )
+        ]
+
+    def _draft_names(self, drafts):
+        """Drafts have no number: say whose they are, of which day and how much"""
+        names = [
+            f"{move.partner_id.display_name or move.display_name} "
+            f"{format_date(self.env, move.invoice_date)} "
+            f"{formatLang(self.env, move.amount_total, currency_obj=move.currency_id)}"
+            for move in drafts[:10]
+        ]
+        return ", ".join(names) + (", ..." if drafts[10:] else "")
+
+    def _check_earlier_returns(self):
+        messages = []
+        others = self.search(
+            [
+                ("company_id", "=", self.company_id.id),
+                ("date_to", "<", self.date_from),
+                ("replaced_by_ids", "=", False),
+            ],
+            order="date_from",
+        )
+        drafts = others.filtered(lambda r: r.state == "draft")
+        if drafts:
+            messages.append(self.env._("Not closed yet: %s.", self._names(drafts)))
+        day_before = fields.Date.subtract(self.date_from, days=1)
+        if others and others[-1].date_to != day_before:
+            messages.append(
+                self.env._(
+                    "There is no return between %(last)s and %(this)s.",
+                    last=others[-1].name,
+                    this=self.name,
+                )
+            )
+        changed = (others - drafts)._changed_after_closing()
+        if changed:
+            messages.append(
+                self.env._(
+                    "Entries changed after closing: %s. Correct that return until its "
+                    "deadline. Later, book the difference here with grid 61 or 62.",
+                    self._names(changed),
+                )
+            )
+        return messages
+
+    def _changed_after_closing(self):
+        """The closed returns of which the entries give other amounts now. One query for
+        all of them."""
+        closed = self.filtered(lambda r: r.state != "draft" and not r.replaced_by_ids)
+        if not closed:
+            return closed
+        tags, found = closed._tags(), {}
+        Line = self.env["account.move.line"].sudo()
+        items = Line._search(
+            Domain("parent_state", "=", "posted")
+            & Domain(Line._get_tax_exigible_domain())
+            & Domain("move_id.pan_be_vat_return_id", "in", closed.ids)
+        )
+        self.env.flush_all()
+        rows = self.env.execute_query(
+            SQL(
+                """SELECT m.pan_be_vat_return_id, r.account_account_tag_id, SUM(l.balance)
+                     FROM account_move_line l
+                     JOIN account_move m ON m.id = l.move_id
+                     JOIN account_account_tag_account_move_line_rel r
+                       ON r.account_move_line_id = l.id
+                    WHERE l.id IN %s AND r.account_account_tag_id IN %s
+                 GROUP BY 1, 2""",
+                items.subselect(),
+                tuple(tags) or (0,),
+            )
+        )
+        for return_id, tag_id, total in rows:
+            grid = tags[tag_id]
+            key = return_id, grid.code
+            found[key] = found.get(key, 0.0) + grid.sign * float(total)
+        return closed.filtered(
+            lambda r: any(
+                abs(found.get((r.id, line.grid), 0.0) - line.amount_books) > 0.004
+                for line in r.sudo().line_ids
+                if line.grid in grids.GRIDS
+            )
+        )
+
+    def _check_earlier_entries(self):
+        if self.include_earlier:
+            return []
+        Line = self.env["account.move.line"].sudo()
+        items = Line.search(
+            self._base_domain()
+            & self._earlier_domain()
+            & Domain("move_id.pan_be_vat_return_id", "=", False)
+            & Domain("tax_tag_ids", "in", list(self._tags()))
+        )
+        if not items:
+            return []
+        return [
+            self.env._(
+                "Entries from before this period that are on no return: %s. Tick "
+                "Include Earlier Entries to add them.",
+                self._names(items.move_id.sorted(lambda m: (m.date, m.id))),
+            )
+        ]
+
+    def _check_without_grid(self):
+        """On a VAT account, without a tax and without a grid: closing leaves it there"""
+        accounts = (
+            self.env["account.tax.repartition.line"]
+            .sudo()
+            .search(
+                [
+                    ("company_id", "parent_of", self.company_id.id),
+                    ("tax_id.country_id.code", "=", "BE"),
+                    ("use_in_tax_closing", "=", True),
+                ]
+            )
+            .account_id
+        )
+        closing = (
+            self.search([("company_id", "=", self.company_id.id)])
+            .sudo()
+            .closing_move_id
+        )
+        items = (
+            self.env["account.move.line"]
+            .sudo()
+            .search(
+                self._base_domain()
+                & self._days_domain()
+                & Domain("account_id", "in", accounts.ids)
+                & Domain("tax_line_id", "=", False)
+                & Domain("tax_tag_ids", "=", False)
+                & Domain("balance", "!=", 0)
+                & Domain("move_id", "not in", closing.ids)
+            )
+        )
+        if not items:
+            return []
+        return [
+            self.env._(
+                "On a VAT account without a tax grid, so not on the return: %s.",
+                self._names(items.move_id),
+            )
+        ]
+
+    def _check_customers_abroad(self):
+        """44 and 46 are for customers with a VAT number of another EU country"""
+        items = self._items(("44", "46L", "46T")).sudo()
+        europe = self.env.ref("base.europe").country_ids.mapped("code")
+        wrong = items.partner_id.commercial_partner_id.filtered(
+            lambda p: (
+                not intervat_rules.foreign_eu_number(p.vat, p.country_id.code, europe)
+            )
+        )
+        messages = []
+        if wrong:
+            messages.append(
+                self.env._(
+                    "In grid 44 or 46, without a VAT number of another EU country: %s.",
+                    self._names(wrong),
+                )
+            )
+        nobody = items.filtered(lambda ln: not ln.partner_id).move_id
+        if nobody:
+            messages.append(
+                self.env._(
+                    "In grid 44 or 46, without a customer: %s.", self._names(nobody)
+                )
+            )
+        return messages
+
+    def _check_rules(self):
+        return [
+            self.env._(
+                "%(rule)s: %(left)s and %(right)s.",
+                rule=rule.text._translate(self.env.lang or "en_US"),
+                left=self._money(left),
+                right=self._money(right),
+            )
+            for rule, left, right in intervat_rules.broken(self._amounts())
+        ] + [
+            self.env._(
+                "An amount in grid %(bases)s, but no VAT in grid %(taxes)s.",
+                bases=self._codes(bases),
+                taxes=self._codes(taxes),
+            )
+            for bases, taxes in intervat_rules.without_vat(self._amounts())
+        ]
+
+    def _codes(self, codes):
+        return self.env._(" or ").join(codes)
+
+    def _check_file(self):
+        messages, company = [], self.company_id
+        labels = {
+            "Street": self.env._("street"),
+            "PostCode": self.env._("zip"),
+            "City": self.env._("city"),
+            "CountryCode": self.env._("country"),
+            "EmailAddress": self.env._("email"),
+            "Phone": self.env._("phone"),
+        }
+        missing = [
+            labels[name]
+            for name, value in self._declarant_values()
+            if not value and name in labels
+        ]
+        if missing:
+            messages.append(
+                self.env._(
+                    "Missing on %(company)s for the Intervat file: %(fields)s.",
+                    company=company.display_name,
+                    fields=", ".join(missing),
+                )
+            )
+        if self.replaces_id and not self.replaces_id.intervat_reference:
+            messages.append(
+                self.env._(
+                    "Return %s has no Intervat reference, so the file does not say "
+                    "which return it corrects.",
+                    self.replaces_id.name,
+                )
+            )
+        return messages

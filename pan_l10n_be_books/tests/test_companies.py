@@ -1,0 +1,130 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+"""Several companies, branches, and a Dutch company in the same database."""
+
+from datetime import date
+
+from odoo.exceptions import ValidationError
+from odoo.tests import tagged
+
+from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+
+from .common import FEBRUARY, SALE, BelgianBooksCommon
+
+
+@tagged("post_install", "-at_install")
+class TestCompanies(BelgianBooksCommon):
+    def test_two_belgian_companies(self):
+        other = self.setup_other_company(name="Second BV")["company"]
+        self._address(other, "BE0403170701")
+        self._book("out_invoice", [(100, SALE[21])])
+        self._book("out_invoice", [(900, SALE[21])], company=other)
+        self.assertEqual(self._amounts(self._make())["03"], 100)
+        theirs = self._make(company=other)
+        self.assertEqual(self._amounts(theirs)["03"], 900)
+        theirs._close()
+        self.assertEqual(theirs.closing_move_id.company_id, other)
+        self.assertFalse(self.company.tax_lock_date)
+
+    def test_dutch_company(self):
+        """Dutch grids have names of their own, and some names are in both countries.
+        Nothing of the one is on the return of the other."""
+        if not self.env.ref("l10n_nl.tax_report", raise_if_not_found=False):
+            # Without the Dutch chart: a Belgian name on a tag of another country
+            self._foreign_tag_with_a_belgian_name()
+            return
+        dutch = self._dutch_company()
+        self._book("out_invoice", [(1000, "btw_21")], company=dutch)
+        self._book("out_invoice", [(100, SALE[21])])
+        vat_return = self._make()
+        self.assertEqual(self._amounts(vat_return), {"03": 100, "54": 21, "71": 21})
+        with self.assertRaisesRegex(ValidationError, "files no Belgian VAT return"):
+            self._make(company=dutch)
+        vat_return._close()
+        self.assertFalse(dutch.tax_lock_date)
+        if "l10n.nl.vat.statement" not in self.env:
+            return
+        # The Dutch return, with our closing entry in the same database
+        statement = (
+            self.env["l10n.nl.vat.statement"]
+            .with_company(dutch)
+            .create(
+                {
+                    "company_id": dutch.id,
+                    "from_date": date(2026, 1, 1),
+                    "to_date": date(2026, 3, 31),
+                }
+            )
+        )
+        statement.statement_update()
+        self.assertEqual(statement.btw_total, 210)
+
+    def _dutch_company(self):
+        return AccountTestInvoicingCommon.collect_company_accounting_data.__func__(
+            type(self), self._create_dutch()
+        )["company"]
+
+    def _create_dutch(self):
+        company = self.env["res.company"].create(
+            {
+                "name": "Dutch B.V.",
+                "country_id": self.env.ref("base.nl").id,
+                "currency_id": self.env.ref("base.EUR").id,
+            }
+        )
+        self.env.user.company_ids |= company
+        self._use_chart_template(company, "nl")
+        return company
+
+    def _foreign_tag_with_a_belgian_name(self):
+        tag = self.env["account.account.tag"].create(
+            {
+                "name": "03",
+                "applicability": "taxes",
+                "country_id": self.env.ref("base.nl").id,
+            }
+        )
+        invoice = self._book("out_invoice", [(100, SALE[21])])
+        invoice.invoice_line_ids.tax_tag_ids |= tag
+        self.assertEqual(self._amounts(self._make())["03"], 100)
+
+    def test_branches(self):
+        """A branch is on the return of its company, unless it has its own number"""
+        self.company.child_ids = [
+            (0, 0, {"name": "Shop"}),
+            (0, 0, {"name": "Own number", "vat": "BE0403170701"}),
+        ]
+        shop, own = self.company.child_ids.sorted("id")
+        self.env.user.company_ids |= shop | own
+        self.cr.precommit.run()
+        for company, amount in ((self.company, 100), (shop, 20), (own, 3)):
+            self._book("out_invoice", [(amount, SALE[21])], company=company)
+        self.assertEqual(self._amounts(self._make())["03"], 120)
+        self.assertEqual(self._amounts(self._make(company=own))["03"], 3)
+        with self.assertRaises(ValidationError):
+            self._make(company=shop)
+
+    def test_periodicity_of_each_company(self):
+        other = self.setup_other_company(name="Monthly BV")["company"]
+        self._address(other, "BE0403170701")
+        other.pan_be_vat_periodicity = "month"
+        other.tax_lock_date = date(2026, 1, 31)
+        self.company.tax_lock_date = date(2025, 12, 31)
+        for company, period in ((other, "2m"), (self.company, "1q")):
+            vat_return = self.Return.with_context(default_company_id=company.id)
+            self.assertEqual(vat_return.create({}).period, period)
+
+    def test_periods_do_not_overlap(self):
+        self._make("1m")
+        self._make("2q")
+        with (
+            self.assertRaisesRegex(ValidationError, "2026/01"),
+            self.cr.savepoint(),
+        ):
+            self._make("1q")
+        with (
+            self.assertRaisesRegex(ValidationError, "2026/Q2"),
+            self.cr.savepoint(),
+        ):
+            self._make("5m")
+        self.assertEqual(self._make("2m").date_from.month, FEBRUARY.month)
