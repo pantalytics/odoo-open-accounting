@@ -9,7 +9,7 @@ status=0
 for module in pan_accounting_prepare pan_accounting pan_l10n_nl_books pan_l10n_nl_books_pos l10n_nl_xaf_auditfile_export \
   pan_accounting_deferral pan_accounting_loan pan_accounting_bank_sync \
   pan_accounting_transfer pan_accounting_fiscal_category pan_accounting_statements \
-  l10n_be_vat_reports pan_l10n_be_books; do
+  l10n_be_vat_reports pan_l10n_be_books account_statement_import_coda pan_l10n_be_coda; do
   git diff --quiet "$base" -- "$module" && { echo "$module unchanged."; continue; }
   new="$(ver < "$module/__manifest__.py")"
   old="$(git show "$base:$module/__manifest__.py" 2>/dev/null | ver 2>/dev/null || echo none)"
