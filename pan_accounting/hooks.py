@@ -52,7 +52,6 @@ def uninstall_hook(env):
             {"name": "Show Accounting Features - Readonly", "privilege_id": False}
         )
     if menu:
-        menu.name = "Invoicing"
         menu._pan_accounting_icon_back()
     env["res.company"]._pan_menus_back()
 

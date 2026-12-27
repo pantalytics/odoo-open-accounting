@@ -46,7 +46,8 @@
 
     <menuitem
         name="Intra-Community Listing"
-        parent="l10n_be.account_reports_be_statements_menu"
+        parent="account.account_reports_taxes_and_fiscal_menu"
+        sequence="12"
         action="action_vat_intra"
         id="l10_be_vat_intra"
         groups="account.group_account_user,account.group_account_manager"

@@ -49,7 +49,10 @@
         "views/bank_checks_views.xml",
     ],
     "assets": {
-        "web.assets_backend": ["pan_accounting/static/src/reconcile_phone.scss"],
+        "web.assets_backend": [
+            "pan_accounting/static/src/menu_columns.scss",
+            "pan_accounting/static/src/reconcile_phone.scss",
+        ],
     },
     "pre_init_hook": "pre_init_hook",
     "post_init_hook": "post_init_hook",
