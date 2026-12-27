@@ -6,12 +6,14 @@ from calendar import monthrange
 from contextlib import contextmanager
 from datetime import date, timedelta
 from decimal import Decimal
+from runpy import run_path
 
 from freezegun import freeze_time
 
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, tagged
+from odoo.tools.misc import file_path
 
 from odoo.addons.pan_accounting.tests.test_depreciation import AssetCommon
 
@@ -472,6 +474,76 @@ class TestAssetChange(AssetCommon):
         self.assertEqual(self.rows(more)[-1][0], date(2029, 12, 31))
         self.assertEqual([amount for _day, amount in self.rows(more)], [30.0] * 57)
         self.check(asset)
+
+    def test_no_cash_in_a_change(self):
+        """What changes the value is not in the cash flow, unless a bank account paid it"""
+        asset = self.running()
+        bank = self.company_data["default_journal_bank"].default_account_id
+        for month, value, account, no_cash in (
+            (2, 9000.0, self.reserve, True),
+            (3, 100.0, self.loss, True),
+            (4, 500.0, bank, False),
+        ):
+            change = self.modify(
+                asset, date(2025, month, 1), value=value, account_id=account
+            )
+            self.assertEqual(
+                change.move_id.line_ids.mapped("pan_no_cash"), [no_cash] * 2
+            )
+        report = self.env.ref(
+            "pan_accounting_statements.mis_report_cash_flow", raise_if_not_found=False
+        )
+        if not report:
+            return
+        instance = self.env["mis.report.instance"].create(
+            {
+                "name": "Cash",
+                "report_id": report.id,
+                "company_id": self.company.id,
+                "comparison_mode": True,
+                "period_ids": [
+                    Command.create(
+                        {
+                            "name": "Changes",
+                            "mode": "fix",
+                            "manual_date_from": "2025-01-02",
+                            "manual_date_to": "2025-12-31",
+                        }
+                    )
+                ],
+            }
+        )
+        flow = {
+            row.kpi.name: next(iter(row.iter_cells())).val or 0
+            for row in instance._compute_matrix().iter_rows()
+            if not row.account_id
+        }
+        paid = self.books(bank)
+        self.assertLess(paid, 0)
+        self.assertEqual(
+            [flow[name] for name in ("operating", "investing", "financing", "net")],
+            [0, paid, 0, paid],
+        )
+
+    def test_upgrade_marks_older_changes(self):
+        asset = self.running()
+        change = self.modify(
+            asset, date(2025, 2, 1), value=9000.0, account_id=self.reserve
+        )
+        items = change.move_id.line_ids
+        items.pan_no_cash = False
+        self.env.flush_all()
+        path = "pan_accounting_asset_change/migrations/19.0.1.1.0/post-migrate.py"
+        run_path(file_path(path))["migrate"](self.env.cr, "19.0.1.0.0")
+        self.env.invalidate_all()
+        marked = self.env["account.move.line"].search([("pan_no_cash", "=", True)])
+        self.assertEqual(
+            marked
+            & self.env["account.move.line"].search(
+                [("company_id", "=", self.company.id)]
+            ),
+            items,
+        )
 
     def test_degressive(self):
         """40% of what is left, each year from January"""

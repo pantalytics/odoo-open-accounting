@@ -684,6 +684,12 @@ msgstr "Boekingen op geen enkele aangifte: %s"
 
 #. module: pan_accounting_year_end
 #. odoo-python
+#: code:addons/pan_accounting_year_end/models/pan_closing_checks.py:0
+msgid "Entries reversed by hand: %s"
+msgstr "Met de hand teruggeboekte boekingen: %s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
 #: code:addons/pan_accounting_year_end/report/tables_assets.py:0
 msgid "Entries without an asset"
 msgstr "Boekingen zonder activum"
@@ -837,6 +843,18 @@ msgstr "In meer dan één rubriek"
 #: code:addons/pan_accounting_year_end/report/tables_balances.py:0
 msgid "Increase"
 msgstr "Toename"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/res_company.py:0
+msgid "Intrastat Arrivals"
+msgstr "Intrastat ontvangsten"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/models/res_company.py:0
+msgid "Intrastat Dispatches"
+msgstr "Intrastat verzendingen"
 
 #. module: pan_accounting_year_end
 #: model:ir.model.fields,field_description:pan_accounting_year_end.field_pan_closing__message_is_follower
@@ -1225,6 +1243,12 @@ msgstr "Op geen aangifte"
 #. module: pan_accounting_year_end
 #. odoo-python
 #: code:addons/pan_accounting_year_end/report/tables_vat.py:0
+msgid "On the return of %s"
+msgstr "Op de aangifte van %s"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
 msgid "On the return, not revenue: %s"
 msgstr "Op de aangifte, geen opbrengst: %s"
 
@@ -1487,6 +1511,12 @@ msgstr "Aangifte"
 #: code:addons/pan_accounting_year_end/report/tables_vat.py:0
 msgid "Returns"
 msgstr "Aangiften"
+
+#. module: pan_accounting_year_end
+#. odoo-python
+#: code:addons/pan_accounting_year_end/report/tables_assets.py:0
+msgid "Revaluation"
+msgstr "Herwaardering"
 
 #. module: pan_accounting_year_end
 #. odoo-python
@@ -1908,21 +1938,3 @@ msgstr "Jaarrapporten"
 #: model:ir.actions.report,print_report_name:pan_accounting_year_end.action_report_xlsx
 msgid "object.display_name"
 msgstr "object.display_name"
-
-#. module: pan_accounting_year_end
-#. odoo-python
-#: code:addons/pan_accounting_year_end/models/res_company.py:0
-msgid "Intrastat Arrivals"
-msgstr "Intrastat ontvangsten"
-
-#. module: pan_accounting_year_end
-#. odoo-python
-#: code:addons/pan_accounting_year_end/models/res_company.py:0
-msgid "Intrastat Dispatches"
-msgstr "Intrastat verzendingen"
-
-#. module: pan_accounting_year_end
-#. odoo-python
-#: code:addons/pan_accounting_year_end/report/tables_vat.py:0
-msgid "On the return of %s"
-msgstr "Op de aangifte van %s"

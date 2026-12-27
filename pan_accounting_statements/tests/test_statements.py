@@ -5,12 +5,14 @@
 
 from datetime import date
 from random import Random
+from runpy import run_path
 
 from freezegun import freeze_time
 
 from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import new_test_user, tagged
+from odoo.tools.misc import file_path
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.addons.pan_accounting_statements import hooks
@@ -122,6 +124,7 @@ class TestStatements(AccountTestInvoicingCommon):
             {
                 "result": 1800,
                 "depreciation": 500,
+                "value_changes": 0,
                 "receivables": -1200,
                 "payables": 500,
                 "current": 0,
@@ -175,6 +178,131 @@ class TestStatements(AccountTestInvoicingCommon):
             flow = self.column("cash_flow")
             self.assertEqual((flow[name], flow["net"]), (900, 900))
 
+    def value_only(self, day, *lines):
+        move = self.entry(day, *lines)
+        move.line_ids._pan_set_no_cash()
+        return move
+
+    def test_a_change_in_value_moves_no_cash(self):
+        """A building worth more, over the reserves and over the profit, and a machine
+        worth less: the cash of the month is that of the machine that was bought"""
+        of = self.accounts
+        self.entry("2026-05-01", (of["asset_fixed"], 300), (of["asset_cash"], -300))
+        self.value_only("2026-05-02", (of["asset_fixed"], 1000), (of["equity"], -1000))
+        self.value_only(
+            "2026-05-03", (of["asset_fixed"], 70), (of["income_other"], -70)
+        )
+        for kind, amount in (("expense", 50), ("expense_depreciation", 20)):
+            self.value_only(
+                "2026-05-04", (of[kind], amount), (of["asset_fixed"], -amount)
+            )
+        flow = self.column("cash_flow")
+        self.assertEqual(
+            {name: amount for name, amount in flow.items() if amount},
+            # 70 more, 70 less
+            {
+                "fixed": -300,
+                "investing": -300,
+                "net": -300,
+                "closing": -300,
+            },
+        )
+        self.value_only("2026-05-05", (of["expense"], 9), (of["asset_fixed"], -9))
+        # Paid after all: an entry as any other
+        paid = self.value_only(
+            "2026-05-06", (of["asset_fixed"], 40), (of["asset_cash"], -40)
+        )
+        self.assertFalse(any(paid.line_ids.mapped("pan_no_cash")))
+        flow = self.column("cash_flow")
+        self.assertEqual((flow["result"], flow["value_changes"]), (-9, 9))
+        self.assertEqual(
+            (flow["operating"], flow["investing"], flow["financing"]), (0, -340, 0)
+        )
+        # The profit is that of the profit and loss
+        self.assertEqual(self.column("summary")["net"], -9)
+
+    def test_a_change_in_value_reversed_or_copied(self):
+        of = self.accounts
+        move = self.value_only("2026-05-02", (of["asset_fixed"], 9), (of["equity"], -9))
+        back = move._reverse_moves([{"date": "2026-05-03"}], cancel=True)
+        self.assertEqual(back.line_ids.mapped("pan_no_cash"), [True, True])
+        self.assertFalse(any(move.copy().line_ids.mapped("pan_no_cash")))
+        self.assertFalse(any(self.column("cash_flow").values()))
+
+    def test_items_behind_an_amount(self):
+        of = self.accounts
+        self.entry("2026-05-01", (of["asset_fixed"], 300), (of["asset_cash"], -300))
+        self.value_only("2026-05-02", (of["asset_fixed"], 9), (of["equity"], -9))
+        report = self.env.ref(
+            "pan_accounting_statements.mis_instance_cash_flow"
+        ).with_context(allowed_company_ids=self.company.ids, mis_pivot_date=DAY)
+        row = report.report_id.kpi_ids.filtered(lambda kpi: kpi.name == "fixed")
+        action = report.drilldown(
+            {
+                "period_id": report.period_ids[0].id,
+                "expr": row.expression,
+                "kpi_id": row.id,
+            }
+        )
+        items = self.env["account.move.line"].search(action["domain"])
+        self.assertEqual(sum(items.mapped("balance")), 300)
+
+    # --- An upgrade ------------------------------------------------------------------
+
+    def before(self):
+        """The rows as the version before had them"""
+        report = self.env.ref("pan_accounting_statements.mis_report_cash_flow")
+        rows = {row.name: row for row in report.kpi_ids}
+        new = {name: row.expression for name, row in rows.items()}
+        rows.pop("value_changes").unlink()
+        for row in rows.values():
+            row.expression = row.expression.replace(
+                "[('pan_no_cash', '=', False)]", ""
+            ).replace(" + value_changes", "")
+        return report, rows, new
+
+    def migrate(self):
+        self.env.flush_all()
+        path = "pan_accounting_statements/migrations/19.0.1.1.0/post-migrate.py"
+        run_path(file_path(path))["migrate"](self.env.cr, "19.0.1.0.0")
+        self.env.invalidate_all()
+
+    def test_upgrade(self):
+        report, _rows, new = self.before()
+        self.migrate()
+        self.assertEqual({row.name: row.expression for row in report.kpi_ids}, new)
+        row = self.env.ref(
+            "pan_accounting_statements.mis_report_cash_flow_value_changes"
+        )
+        self.assertEqual((row.report_id, row.sequence), (report, 25))
+        # Twice does nothing
+        self.migrate()
+        self.assertEqual(len(report.kpi_ids), len(new))
+
+    def test_upgrade_leaves_what_somebody_changed(self):
+        report, rows, _new = self.before()
+        rows["fixed"].description = "Machines"
+        with self.cr.savepoint(flush=False) as savepoint:
+            self.migrate()
+            self.assertIn("pan_no_cash", rows["fixed"].expression)
+            self.assertEqual(rows["fixed"].description, "Machines")
+            savepoint.rollback()
+        self.env.invalidate_all()
+        for change in (
+            lambda: rows["current"].write({"expression": "-balp[1%]"}),
+            lambda: rows["loans"].unlink(),
+        ):
+            with self.cr.savepoint(flush=False) as savepoint:
+                change()
+                self.env.flush_all()
+                left = {row.id: row.expression for row in report.kpi_ids}
+                self.migrate()
+                self.assertEqual(
+                    {row.id: row.expression for row in report.kpi_ids}, left
+                )
+                savepoint.rollback()
+            self.env.invalidate_all()
+
     def test_random_books(self):
         """Whatever is booked: opening plus change is closing, in every column"""
         random, accounts = Random(3), list(self.accounts.values())
@@ -188,7 +316,9 @@ class TestStatements(AccountTestInvoicingCommon):
             debit, credit = random.sample(accounts, 2)
             amount = random.randint(1, 10**6) / 100
             day = date.fromordinal(DAY.toordinal() - random.randint(0, 900))
-            self.entry(day, (debit, amount), (credit, -amount))
+            move = self.entry(day, (debit, amount), (credit, -amount))
+            if random.random() < 0.3:
+                move.line_ids._pan_set_no_cash()
         first, profit = date(1900, 1, 1), " ".join(TYPES[12:])
         for number, since, until in (
             (0, date(2026, 5, 1), date(2026, 5, 31)),
