@@ -7,6 +7,8 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import format_amount, format_date
 
+ON_THE_WAY = ("draft", "open", "generated")
+
 
 class AccountPaymentLine(models.Model):
     _inherit = "account.payment.line"
@@ -53,7 +55,9 @@ class AccountPaymentLine(models.Model):
 
     def _compute_bill_changed(self):
         for line in self:
-            line.bill_changed = bool(line._pan_bill_changed())
+            line.bill_changed = line.order_id.state in ON_THE_WAY and bool(
+                line._pan_bill_changed()
+            )
 
     def _pan_open_now(self):
         """What is left of the bill, as an amount to pay (or to collect)"""
@@ -320,7 +324,7 @@ class AccountPaymentOrder(models.Model):
     def _compute_bill_changes(self):
         for order in self:
             changes = []
-            if order.state in ("draft", "open", "generated"):
+            if order.state in ON_THE_WAY:
                 for line in order.payment_line_ids:
                     changes += line._pan_bill_changed()
             order.bill_changes = "\n".join(changes)

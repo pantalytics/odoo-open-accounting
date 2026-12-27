@@ -175,6 +175,8 @@ class TestChangedBill(AccountTestInvoicingCommon):
                         [("NL20INGB0001234567", "EUR", self.open_now(bill))],
                     )
                     order.generated2uploaded()
+                    self.env.invalidate_all()
+                    self.assertFalse(order.payment_line_ids.bill_changed)
                     self.assertIn(bill.payment_state, ("in_payment", "paid"))
 
     def test_same_amount_again(self):
