@@ -12,6 +12,7 @@ from . import (
     test_depreciation,
     test_fiscal_years,
     test_menu_icon,
+    test_menu_name,
     test_odd_files,
     test_paid_once,
     test_payment_run,
