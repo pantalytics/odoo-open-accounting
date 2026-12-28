@@ -12,7 +12,7 @@ from lxml import etree
 
 from odoo import Command, fields
 from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
@@ -111,6 +111,35 @@ class TestPaymentRun(AccountTestInvoicingCommon):
                 "sequence": 99,
             }
         )
+
+    def test_nothing_found_is_said(self):
+        """A bill without a method, and the wizard looks for one with this method"""
+        bill = self.book(self.vendors[0], 100)
+        bill.preferred_payment_method_line_id = False
+        order = self.env["account.payment.order"].create(
+            {
+                "payment_type": "outbound",
+                "payment_method_line_id": self.bank.outbound_payment_method_line_ids[
+                    :1
+                ].id,
+            }
+        )
+        wizard = (
+            self.env["account.payment.line.create"]
+            .with_context(active_model=order._name, active_id=order.id)
+            .create(
+                {"date_type": "due", "due_date": self.today, "target_move": "posted"}
+            )
+        )
+        wizard.payment_mode = "same"
+        with self.assertRaisesRegex(UserError, "Same or Empty"):
+            wizard.populate()
+        wizard.payment_mode = "same_or_null"
+        wizard.populate()
+        self.assertIn(bill, wizard.move_line_ids.move_id)
+        wizard.partner_ids = self.vendors[1]
+        with self.assertRaisesRegex(UserError, "Nothing found"):
+            wizard.populate()
 
     def test_the_account_on_the_bill(self):
         """A vendor with two accounts: each bill is paid to its own"""
@@ -236,6 +265,81 @@ class TestPaymentRun(AccountTestInvoicingCommon):
         with self.assertRaises(UserError):
             self.run_order(bill)
 
+    def test_who_may_trust_an_account(self):
+        """In the words of the screen, and a bookkeeper hears who to ask"""
+        for lang in ("en_US", "nl_NL"):
+            self.env["res.lang"]._activate_lang(lang)
+        trust = self.env.ref("account.group_validate_bank_account")
+        trust.with_context(lang="nl_NL").name = "Bankrekening bevestigen"
+        users = {
+            login: new_test_user(
+                self.env,
+                login,
+                name=login,
+                groups=groups,
+                lang="nl_NL",
+                company_id=self.company.id,
+                company_ids=[Command.set(self.company.ids)],
+            )
+            for login, groups in (
+                ("boek_trust", "account.group_account_user"),
+                (
+                    "baas_trust",
+                    "account.group_account_user,account.group_validate_bank_account",
+                ),
+            )
+        }
+        vendor = self.vendors[0]
+        bill = self.book(vendor, 100)
+        order = self.env["account.payment.order"].browse(
+            bill.create_account_payment_line()["res_id"]
+        )
+        vendor.bank_ids.allow_out_payment = False
+        name = vendor.bank_ids._fields["allow_out_payment"]._description_string(
+            self.env(context={"lang": "nl_NL"})
+        )
+        for login, user in users.items():
+            order = order.with_user(user).with_context(lang="nl_NL")
+            with self.assertRaises(UserError) as error, self.env.cr.savepoint():
+                order.draft2open()
+            text = str(error.exception)
+            self.assertIn(name, text, login)
+            self.assertNotIn("Geld versturen", text)
+            number = text.replace(" ", "").count("NL20INGB0001234567")
+            self.assertEqual(number, 1, text)
+            for word in (trust.with_context(lang="nl_NL").name, "baas_trust"):
+                (self.assertIn if login == "boek_trust" else self.assertNotIn)(
+                    word, text
+                )
+
+    def test_no_iban_on_the_journal(self):
+        """Without one there is no payment method: a bookkeeper hears who fills it in"""
+        bill = self.book(self.vendors[0], 100)
+        self.env["account.payment.method.line"].search(
+            [("company_id", "=", self.company.id), ("payment_order_ok", "=", True)]
+        ).unlink()
+        users = [
+            new_test_user(
+                self.env,
+                login,
+                f"account.group_account_{role}",
+                company_id=self.company.id,
+                company_ids=[Command.set(self.company.ids)],
+            )
+            for login, role in (("boek_iban", "user"), ("baas_iban", "manager"))
+        ]
+        for user in users:
+            Order = self.env["account.payment.order"].with_user(user)
+            order = Order.new(
+                {"payment_type": "outbound", "company_id": self.company.id}
+            )
+            text = order._onchange_pan_no_method()["warning"]["message"]
+            self.assertIn("IBAN on the bank journal", text)
+            is_boek = user.login == "boek_iban"
+            self.assertEqual("administrator of Accounting" in text, is_boek)
+            with self.assertRaisesRegex(UserError, "IBAN on the bank journal"):
+                bill.with_user(user).create_account_payment_line()
+
     def test_undo_a_run(self):
         """Cancel after the file was made: the bill can be paid again, once"""
         bill = self.book(self.vendors[2], 100, ref="B3")
@@ -244,3 +348,27 @@ class TestPaymentRun(AccountTestInvoicingCommon):
         self.assertEqual(bill.amount_residual, 100)
         _order, _xml, paid = self.run_order(bill)
         self.assertEqual(list(paid.values()), [100.0])
+
+    def test_old_screens(self):
+        """A button on a screen that is old does nothing: no second file"""
+        order, _xml, _paid = self.run_order(self.book(self.vendors[1], 100))
+        file = order.payment_file_id
+        for step in ("draft2open", "open2generated", "cancel2draft"):
+            with self.assertRaisesRegex(UserError, "in status .* already"):
+                getattr(order, step)()
+        order.generated2uploaded()
+        entries = order.payment_ids.move_id
+        for step in ("open2generated", "generated2uploaded", "cancel2draft"):
+            with self.assertRaisesRegex(UserError, "in status .* already"):
+                getattr(order, step)()
+        self.assertEqual(order.state, "uploaded")
+        self.assertEqual(order.payment_file_id, file)
+        self.assertEqual(order.payment_ids.move_id, entries)
+        # The bank refused the file: that way back stays
+        order.action_cancel()
+        with self.assertRaisesRegex(UserError, "in status .* already"):
+            order.action_cancel()
+        order.cancel2draft()
+        order.draft2open()
+        order.open2generated()
+        self.assertEqual(order.state, "generated")

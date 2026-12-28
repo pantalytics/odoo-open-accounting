@@ -7,9 +7,11 @@ import random
 from calendar import monthrange
 from datetime import date, timedelta
 
+from lxml import etree
+
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
-from odoo.tests import new_test_user, tagged
+from odoo.tests import Form, new_test_user, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
@@ -209,6 +211,101 @@ class TestDepreciation(AssetCommon):
                 act(self.lines[0].with_user(self.stranger))
         self.assertTrue(self.lines[0].with_user(self.bookkeeper).read(["amount"]))
 
+    def test_branch_with_the_profile_of_its_parent(self):
+        """The entries of an asset of a branch are of the branch"""
+        branch = self.env["res.company"].create(
+            {"name": "Branch", "parent_id": self.company.id}
+        )
+        self.cr.precommit.run()
+        self.bookkeeper.company_ids |= branch
+        profile = self.profile.copy({"account_plus_value_id": self.expense_copy().id})
+        profile.account_min_value_id = profile.account_plus_value_id
+        # Whichever of the two is on top of the company menu
+        for companies in (branch + self.company, self.company + branch):
+            Asset = (
+                self.env["account.asset"]
+                .with_user(self.bookkeeper)
+                .with_context(allowed_company_ids=companies.ids)
+            )
+            asset = Asset.create(
+                {
+                    "name": f"Of the branch {companies[0].name}",
+                    "company_id": branch.id,
+                    "profile_id": profile.id,
+                    "purchase_value": 1200.0,
+                    "date_start": date(2025, 1, 1),
+                }
+            )
+            asset.compute_depreciation_board()
+            asset.validate()
+            lines = asset.depreciation_line_ids.filtered(
+                lambda line: line.type == "depreciate"
+            ).sorted("line_date")
+            moves = self.env["account.move"].browse(lines[0].create_move())
+            # At night, and by hand in the menu
+            _made, errors = asset._compute_entries(date(2025, 3, 31))
+            self.assertFalse(errors)
+            moves |= lines.move_id
+            self.assertEqual(len(moves), 3)
+            # Taken back, and booked again
+            self.env["wiz.asset.move.reverse"].with_user(self.bookkeeper).with_context(
+                allowed_company_ids=companies.ids
+            ).create(
+                {"line_id": lines[2].id, "date_reversal": "2025-03-31"}
+            ).reverse_move()
+            moves |= lines[2].browse(lines[2].id).move_id | moves.reversal_move_ids
+            moves |= self.env["account.move"].browse(lines[2].create_move())
+            # Sold
+            removal = (
+                self.env["account.asset.remove"]
+                .with_user(self.bookkeeper)
+                .with_context(
+                    allowed_company_ids=companies.ids,
+                    active_id=asset.id,
+                    active_ids=asset.ids,
+                    early_removal=True,
+                )
+                .create({"date_remove": "2025-04-01"})
+            )
+            sale = self.env["account.move"].search(removal.remove()["domain"])
+            self.assertTrue(sale)
+            sale.action_post()
+            moves |= sale | asset.depreciation_line_ids.move_id
+            self.assertEqual(moves.company_id, branch)
+            self.assertEqual(moves.journal_id, profile.journal_id)
+            self.env.flush_all()
+            self.cr.execute(
+                """SELECT account_id, company_id, SUM(balance) FROM account_move_line
+                    WHERE move_id IN %s AND parent_state = 'posted'
+                 GROUP BY account_id, company_id ORDER BY 3""",
+                (tuple(moves.ids),),
+            )
+            # Three months of 100 written off, and 900 lost at the sale
+            self.assertEqual(
+                [(row[1], float(row[2])) for row in self.cr.fetchall()],
+                [
+                    (branch.id, -1200.0),
+                    (branch.id, 0.0),
+                    (branch.id, 300.0),
+                    (branch.id, 900.0),
+                ],
+            )
+
+    def expense_copy(self):
+        return self.company_data["default_account_expense"].copy()
+
+    def test_an_unrelated_company_is_still_refused(self):
+        asset = self.asset.copy({"name": "Not ours"})
+        self.env.user.company_ids |= self.other
+        with self.assertRaisesRegex(UserError, "company inconsistencies"):
+            asset.company_id = self.other
+            asset.depreciation_line_ids[:1].create_move()
+        journal = self.env["account.journal"].search(
+            [("company_id", "=", self.other.id), ("type", "=", "general")], limit=1
+        )
+        with self.assertRaisesRegex(UserError, "company inconsistencies"):
+            self.profile.journal_id = journal
+
     def test_invoicing_reads_only(self):
         line = self.lines[0].with_user(self.invoicing)
         self.assertTrue(line.read(["amount"]))
@@ -396,3 +493,98 @@ class TestDepreciation(AssetCommon):
         self.company.fiscalyear_lock_date = date(2025, 10, 31)
         self.lines[0].with_user(self.bookkeeper).create_move()
         self.assertGreater(self.lines[0].move_id.date, date(2025, 10, 31))
+
+
+@tagged("post_install", "-at_install")
+class TestFirstProfile(AssetCommon):
+    """Somebody who does the books alone starts with nothing"""
+
+    def values(self, **vals):
+        return {
+            "name": "Computers",
+            "account_asset_id": self.fixed.copy().id,
+            "account_depreciation_id": self.fixed.copy().id,
+            "account_expense_depreciation_id": self.company_data[
+                "default_account_expense"
+            ].id,
+            "journal_id": self.company_data["default_journal_misc"].id,
+            **vals,
+        }
+
+    def test_a_bookkeeper_makes_one(self):
+        user = self.bookkeeper
+        Profile = self.env["account.asset.profile"].with_user(user)
+        profile = Profile.create(self.values())
+        account = profile.account_asset_id
+        self.assertEqual(account.asset_profile_id, profile)
+        profile.method_number = 3
+        other = self.fixed.copy()
+        profile.account_asset_id = other
+        self.assertEqual(other.asset_profile_id, profile)
+        asset = (
+            self.env["account.asset"]
+            .with_user(user)
+            .create(
+                {
+                    "name": "Laptop",
+                    "profile_id": profile.id,
+                    "purchase_value": 900,
+                    "date_start": "2025-01-01",
+                }
+            )
+        )
+        self.assertEqual(asset.method_number, 3)
+        with self.assertRaises(AccessError):
+            account.with_user(user).name = "Mine"
+        with self.assertRaises(AccessError):
+            account.with_user(user).write({"asset_profile_id": False, "name": "Mine"})
+        for other in (self.invoicing, self.user_of(self.company, "readonly")):
+            with self.assertRaises(AccessError):
+                Profile.with_user(other).create(self.values())
+
+    def test_of_another_company(self):
+        user = self.stranger
+        profile = self.profile.with_user(user)
+        self.assertFalse(profile.search([("company_id", "=", self.company.id)]))
+        with self.assertRaises(AccessError):
+            profile.name = "Mine"
+        with self.assertRaises(AccessError):
+            profile.create(self.values(company_id=self.company.id))
+        with self.assertRaises(AccessError):
+            self.fixed.with_user(user).asset_profile_id = False
+
+    def test_where_it_is(self):
+        user = self.bookkeeper
+        menu = self.env.ref("account_asset_management.account_asset_profile_menu")
+        self.assertIn(
+            menu.id, self.env["ir.ui.menu"].with_user(user)._visible_menu_ids()
+        )
+        action = self.env.ref("account_asset_management.account_asset_profile_action")
+        help_text = action.with_user(user)._get_action_dict()["help"]
+        self.assertIn('data-method="action_pan_new"', help_text)
+        new = self.env["account.asset.profile"].with_user(user).action_pan_new()
+        self.assertEqual(new["views"], [(False, "form")])
+        help_text = action.with_user(self.invoicing)._get_action_dict()["help"]
+        self.assertNotIn("action_pan_new", help_text or "")
+
+    def test_column_on_the_bill(self):
+        arch = etree.fromstring(
+            self.env["account.move"].get_view(view_type="form")["arch"]
+        )
+        hidden, shown = arch.findall(
+            ".//field[@name='invoice_line_ids']/list/field[@name='asset_profile_id']"
+        )
+        self.assertEqual(hidden.get("optional"), "hide")
+        self.assertFalse(shown.get("optional"))
+        self.assertIn("not parent.pan_has_asset_profile", shown.get("column_invisible"))
+        bill = self.init_invoice("in_invoice", self.partner_a, amounts=[100])
+        self.assertFalse(bill.pan_has_asset_profile)
+        bill.invoice_line_ids.asset_profile_id = self.profile
+        self.assertTrue(bill.pan_has_asset_profile)
+        # Not while somebody types: that takes the cursor away
+        bill.invoice_line_ids.asset_profile_id = False
+        with Form(bill) as form:
+            with form.invoice_line_ids.edit(0) as line:
+                line.asset_profile_id = self.profile
+            self.assertFalse(form.pan_has_asset_profile)
+        self.assertTrue(bill.pan_has_asset_profile)

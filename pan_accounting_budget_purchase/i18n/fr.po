@@ -1,0 +1,95 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_budget_purchase
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: pan_accounting_budget_purchase
+#: model_terms:ir.ui.view,arch_db:pan_accounting_budget_purchase.purchase_order_form
+msgid "<span class=\"o_stat_text\">Budget</span>"
+msgstr "<span class=\"o_stat_text\">Budget</span>"
+
+#. module: pan_accounting_budget_purchase
+#: model:ir.model,name:pan_accounting_budget_purchase.model_crossovered_budget_lines
+msgid "Budget Line"
+msgstr "Ligne de budget"
+
+#. module: pan_accounting_budget_purchase
+#: model:ir.model,name:pan_accounting_budget_purchase.model_pan_budget_report
+msgid "Budget Report"
+msgstr "Rapport budgétaire"
+
+#. module: pan_accounting_budget_purchase
+#: model:ir.model.fields,field_description:pan_accounting_budget_purchase.field_purchase_order_line__pan_budget_cost
+msgid "Cost in a Budget"
+msgstr "Coût dans un budget"
+
+#. module: pan_accounting_budget_purchase
+#: model:ir.model.fields,field_description:pan_accounting_budget_purchase.field_crossovered_budget_lines__display_name
+#: model:ir.model.fields,field_description:pan_accounting_budget_purchase.field_pan_budget_report__display_name
+#: model:ir.model.fields,field_description:pan_accounting_budget_purchase.field_purchase_order__display_name
+#: model:ir.model.fields,field_description:pan_accounting_budget_purchase.field_purchase_order_line__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: pan_accounting_budget_purchase
+#: model:ir.model.fields,field_description:pan_accounting_budget_purchase.field_purchase_order_line__pan_budget_account_id
+msgid "Expense Account"
+msgstr "Compte de charges"
+
+#. module: pan_accounting_budget_purchase
+#: model:ir.model.fields,field_description:pan_accounting_budget_purchase.field_crossovered_budget_lines__id
+#: model:ir.model.fields,field_description:pan_accounting_budget_purchase.field_pan_budget_report__id
+#: model:ir.model.fields,field_description:pan_accounting_budget_purchase.field_purchase_order__id
+#: model:ir.model.fields,field_description:pan_accounting_budget_purchase.field_purchase_order_line__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_accounting_budget_purchase
+#: model:ir.model.fields.selection,name:pan_accounting_budget_purchase.selection__pan_budget_report__source__ordered
+msgid "Ordered, not billed"
+msgstr "Commandé, non facturé"
+
+#. module: pan_accounting_budget_purchase
+#: model:ir.model.fields,field_description:pan_accounting_budget_purchase.field_purchase_order_line__pan_over_budget
+msgid "Over Budget"
+msgstr "Hors budget"
+
+#. module: pan_accounting_budget_purchase
+#: model:ir.model.fields,field_description:pan_accounting_budget_purchase.field_purchase_order__pan_has_budget
+msgid "Pan Has Budget"
+msgstr ""
+
+#. module: pan_accounting_budget_purchase
+#: model:ir.model,name:pan_accounting_budget_purchase.model_purchase_order
+msgid "Purchase Order"
+msgstr "Bon de commande fournisseur"
+
+#. module: pan_accounting_budget_purchase
+#: model:ir.model,name:pan_accounting_budget_purchase.model_purchase_order_line
+msgid "Purchase Order Line"
+msgstr "Ligne de bon de commande"
+
+#. module: pan_accounting_budget_purchase
+#: model:ir.model.fields,field_description:pan_accounting_budget_purchase.field_pan_budget_report__source
+msgid "Source"
+msgstr "Source"
+
+#. module: pan_accounting_budget_purchase
+#: model:ir.model.fields,help:pan_accounting_budget_purchase.field_purchase_order_line__pan_budget_cost
+msgid ""
+"The whole line in the currency of the company, with the tax that is not "
+"recovered: what a bill of this line books as costs."
+msgstr ""
+"La ligne entière dans la devise de la société, avec la taxe non récupérée : "
+"ce qu'une facture de cette ligne enregistre en charges."

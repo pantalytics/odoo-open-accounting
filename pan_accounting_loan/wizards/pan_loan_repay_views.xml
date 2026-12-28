@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="pan_loan_repay_view_form" model="ir.ui.view">
+        <field name="name">pan.loan.repay.form</field>
+        <field name="model">pan.loan.repay</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="date" />
+                    <field name="principal" />
+                    <field name="interest" />
+                </group>
+                <footer>
+                    <button name="action_repay" type="object" string="Repay" class="btn-primary" data-hotkey="q" />
+                    <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="pan_loan_repay_action" model="ir.actions.act_window">
+        <field name="name">Repay Early</field>
+        <field name="res_model">pan.loan.repay</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_loan_id': active_id}</field>
+    </record>
+</odoo>

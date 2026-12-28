@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="provider_view_form" model="ir.ui.view">
+        <field name="name">online.bank.statement.provider.form.pan</field>
+        <field name="model">online.bank.statement.provider</field>
+        <field name="inherit_id" ref="account_statement_import_online.online_bank_statement_provider_form" />
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='service']" position="after">
+                <field name="pan_date_from" />
+                <field name="last_successful_run" readonly="1" />
+                <field name="pan_error" invisible="not pan_error" class="text-danger" />
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <button name="action_select_gocardless_bank" type="object" string="Renew Consent" class="btn-primary" invisible="service != 'gocardless' or not active" groups="account.group_account_manager" />
+            </xpath>
+        </field>
+    </record>
+    <record id="provider_view_form_ponto" model="ir.ui.view">
+        <field name="name">online.bank.statement.provider.form.pan.ponto</field>
+        <field name="model">online.bank.statement.provider</field>
+        <field name="inherit_id" ref="account_statement_import_online_ponto.online_bank_statement_provider_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='ponto']" position="attributes">
+                <attribute name="groups">account.group_account_manager</attribute>
+            </xpath>
+            <xpath expr="//group[@name='ponto']//field[@name='password']" position="attributes">
+                <attribute name="password">True</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record id="provider_view_form_gocardless" model="ir.ui.view">
+        <field name="name">online.bank.statement.provider.form.pan.gocardless</field>
+        <field name="model">online.bank.statement.provider</field>
+        <field name="inherit_id" ref="account_statement_import_online_gocardless.online_bank_statement_provider_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='gocardless']" position="attributes">
+                <attribute name="groups">account.group_account_manager</attribute>
+            </xpath>
+            <xpath expr="//group[@name='gocardless']//field[@name='password']" position="attributes">
+                <attribute name="password">True</attribute>
+            </xpath>
+            <xpath expr="//group[@name='gocardless']//button[@name='action_select_gocardless_bank']" position="replace" />
+        </field>
+    </record>
+    <record id="account_statement_import_online.online_bank_statement_provider_action" model="ir.actions.act_window">
+        <field name="name">Bank Connections</field>
+    </record>
+    <record id="account_statement_import_online.online_bank_statement_provider_menu" model="ir.ui.menu">
+        <field name="name">Bank Connections</field>
+    </record>
+</odoo>

@@ -1,6 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
+import codecs
 import hashlib
 import re
 import zipfile
@@ -8,12 +9,21 @@ from collections import Counter, defaultdict
 from io import BytesIO
 from os.path import splitext
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.http import request
-from odoo.tools import config, html2plaintext
+from odoo.tools import (
+    config,
+    escape_psql,
+    format_amount,
+    format_date,
+    format_list,
+    html2plaintext,
+)
+from odoo.tools.translate import get_translation
 
 from ..models.account_bank_statement_line import MATCH_AT_ONCE
+from .account_number import clean_number, is_same_account, without_currency
 
 # What banks write when there is no reference.
 NO_REFERENCE = ("", "/", "NOTPROVIDED", "NONREF")
@@ -27,6 +37,26 @@ NO_STATEMENT = (".pdf", ".png", ".jpg", ".jpeg", ".html", ".txt")
 
 # The first fields of the old SWIFT format. Banks are replacing it by CAMT.053.
 MT940 = re.compile(rb":20:.{0,60}?\r?\n(?:.{0,80}\r?\n)??:25:")
+
+# These are a sheet, and need a mapping. A bank can also call a sheet .txt or .tab.
+SHEETS = (".csv", ".xlsx")
+MAYBE_SHEETS = (".txt", ".tab", ".tsv")
+
+# How files start that are no statement: a PDF, pictures, a letter
+NO_FILE = (
+    b"%PDF",
+    b"\x89PNG",
+    b"\xff\xd8\xff",
+    b"GIF8",
+    b"RIFF",
+    b"II*\0",
+    b"MM\0*",
+    b"{\\rtf",
+)
+# XML and OFX say what they are, also with a mapping on the journal
+NO_SHEET = re.compile(
+    rb"\s*(<|OFXHEADER|!(type|account|option|clear)\b)", re.IGNORECASE
+)
 
 
 def _text(value):
@@ -46,24 +76,46 @@ def _names(texts):
 class AccountStatementImport(models.TransientModel):
     _inherit = "account.statement.import"
 
+    pan_can_have_mapping = fields.Boolean(compute="_compute_pan_mapping")
+    pan_needs_mapping = fields.Boolean(compute="_compute_pan_mapping")
+
+    @api.depends("statement_filename")
+    def _compute_pan_mapping(self):
+        for wizard in self:
+            kind = splitext(wizard.statement_filename or "")[1].lower()
+            wizard.pan_needs_mapping = kind in SHEETS
+            wizard.pan_can_have_mapping = kind in SHEETS + MAYBE_SHEETS
+
+    @api.onchange("statement_filename")
+    def _onchange_statement_filename(self):
+        """The browser sends the name of an empty file without the file, and does not say
+        what is wrong"""
+        if self.statement_filename and not self.statement_file:
+            self.statement_filename = False
+            return {
+                "warning": {
+                    "title": self.env._("Empty file"),
+                    "message": self._pan_empty(),
+                }
+            }
+        return None
+
+    def _pan_formats(self):
+        formats = ["CAMT.053", "OFX", "QIF", "CSV", "Excel (XLSX)"]
+        # Of the module for CODA, when that is installed
+        if hasattr(self, "_check_coda"):
+            formats.insert(0, "CODA")
+        return format_list(self.env, formats, "or")
+
     def import_single_file(self, file_data, result):
         """A sheet does not say which bank account it is of."""
-        if self.sheet_mapping_id and not self.env.context.get("journal_id"):
-            Journal = self.env["account.journal"]
-            banks = Journal.search(
-                [
-                    *Journal._check_company_domain(self.env.company),
-                    ("type", "=", "bank"),
-                ]
-            )
-            if len(banks) != 1:
-                raise UserError(
-                    self.env._(
-                        "This file does not say which bank account it is of. Go to the "
-                        "dashboard and click Import Statement on the right bank journal."
-                    )
+        if self.sheet_mapping_id and not self._pan_chosen_journal():
+            raise UserError(
+                self.env._(
+                    "This file does not say which bank account it is of. Go to the "
+                    "dashboard and click Import Statement on the right bank journal."
                 )
-            self = self.with_context(journal_id=banks.id)
+            )
         res = super().import_single_file(file_data, result)
         if not result["statement_ids"] and result.get("pan_ignored"):
             raise UserError(
@@ -76,7 +128,14 @@ class AccountStatementImport(models.TransientModel):
 
     def _parse_file(self, data_file):
         kind = splitext(self.statement_filename or "")[1].lower()
-        if kind in (".csv", ".xlsx") and not self.sheet_mapping_id:
+        content = data_file.removeprefix(codecs.BOM_UTF8).strip()
+        if not content.strip(b"\0"):
+            raise UserError(self._pan_empty())
+        if content.startswith(NO_FILE):
+            raise UserError(self._pan_no_statement())
+        if self.sheet_mapping_id and kind not in SHEETS and NO_SHEET.match(content):
+            self.sheet_mapping_id = False
+        if kind in SHEETS and not self.sheet_mapping_id:
             raise UserError(
                 self.env._(
                     "Choose the mapping of this file: which column is the date, the "
@@ -90,9 +149,158 @@ class AccountStatementImport(models.TransientModel):
                     "CAMT.053 instead."
                 )
             )
-        if kind not in (".csv", ".xlsx") and zipfile.is_zipfile(BytesIO(data_file)):
+        if kind not in SHEETS and zipfile.is_zipfile(BytesIO(data_file)):
             return self._pan_parse_zip(data_file)
-        return super()._parse_file(data_file)
+        try:
+            found = super()._parse_file(data_file)
+        except UserError as error:
+            if str(error) == self._pan_oca_unknown():
+                raise UserError(self._pan_no_statement()) from error
+            raise
+        self._pan_refuse_mixed(found if isinstance(found, list) else [found])
+        return found
+
+    def _pan_empty(self):
+        return self.env._(
+            "This file is empty. Download the statement from your bank again, as %s.",
+            self._pan_formats(),
+        )
+
+    def _pan_no_statement(self):
+        return self.env._(
+            "This is not a bank statement. Download the statement from your bank as %s.",
+            self._pan_formats(),
+        )
+
+    def _pan_oca_unknown(self):
+        """What OCA says when no format fits. It asks a bookkeeper for a module."""
+        return get_translation(
+            "account_statement_import_file",
+            self.env.lang or "en_US",
+            "This bank statement file format is not supported.\n"
+            "Did you install the Odoo module to support this format?",
+            (),
+        )
+
+    def _pan_refuse_mixed(self, found):
+        """One statement without an account number between others that have one: nobody
+        knows of which account it is, also not when a journal was chosen."""
+        filled = [one for one in found if self._check_parsed_data(one[2])]
+        bare = [one for one in filled if not clean_number(one[1])]
+        if bare and len(bare) < len(filled):
+            raise UserError(
+                self.env._(
+                    "Nothing was imported: a statement in this file has no account "
+                    "number, and the others have one: %s. Download it separately, and "
+                    "import it from the right bank journal on the dashboard.",
+                    _names(
+                        [str(st.get("name") or "/") for one in bare for st in one[2]]
+                    ),
+                )
+            )
+
+    # Which journal ---------------------------------------------------------------
+
+    def _pan_chosen_journal(self):
+        """The journal of the card that the user started from"""
+        chosen = self.env.context.get("journal_id")
+        return self.env["account.journal"].browse(chosen or []).filtered("active")
+
+    def _pan_currency(self, journal):
+        # A branch can use a journal of its parent without access to that company
+        return journal.currency_id or journal.sudo().company_id.currency_id
+
+    def _pan_journals(self, account_number, currency_code):
+        """The bank journals with this account number, and those of them in this currency.
+        Only of the company of the chosen journal, or else of the current one."""
+        Journal = self.env["account.journal"]
+        code = (currency_code or "").upper()
+        number = without_currency(clean_number(account_number), code)
+        company = self._pan_chosen_journal().company_id or self.env.company
+        journals = Journal.search(
+            [
+                *Journal._check_company_domain(company),
+                ("type", "=", "bank"),
+                ("bank_account_id", "!=", False),
+            ]
+        )
+
+        def has_number(journal):
+            own = clean_number(journal.sudo().bank_account_id.acc_number)
+            own = without_currency(own, self._pan_currency(journal).name)
+            return bool(number) and is_same_account(number, own)
+
+        journals = journals.filtered(has_number)
+        return journals, journals.filtered(
+            lambda journal: self._pan_currency(journal).name.upper() == code
+        )
+
+    def _match_currency(self, currency_code):
+        """OCA searches without looking at capitals, and then E_R is EUR too"""
+        return super()._match_currency(escape_psql(currency_code))
+
+    def _match_journal(self, account_number, currency):
+        """A file is never placed on a guess. OCA takes the first journal of any company
+        of which the number contains the one in the file, in whatever currency."""
+        chosen = self._pan_chosen_journal()
+        if clean_number(account_number):
+            journals, right = self._pan_journals(account_number, currency.name)
+        elif chosen:
+            journals, right = chosen, chosen
+        else:
+            raise UserError(
+                self.env._(
+                    "This file has no bank account number. Go to the dashboard and click "
+                    "Import Statement on the right bank journal."
+                )
+            )
+        if not journals:
+            raise UserError(
+                self.env._(
+                    "There is no bank journal with account number %(number)s in "
+                    "%(company)s. Fill it in on the right bank journal, or make one.",
+                    number=account_number,
+                    company=(chosen.company_id or self.env.company).sudo().display_name,
+                )
+            )
+        if chosen in right:
+            right = chosen
+        elif (
+            chosen
+            and not (chosen in journals and not right)
+            and not self.env.context.get("pan_more_accounts")
+        ):
+            raise UserError(
+                self.env._(
+                    "The journal found for the file (%(found)s) is different from the "
+                    "selected journal (%(chosen)s).",
+                    found=", ".join((right or journals).mapped("display_name")),
+                    chosen=chosen.display_name,
+                )
+            )
+        if len(right) > 1:
+            raise UserError(
+                self.env._(
+                    "More than one bank journal has account number %(number)s: "
+                    "%(journals)s. Go to the dashboard and click Import Statement on the "
+                    "right one.",
+                    number=account_number,
+                    journals=", ".join(right.mapped("display_name")),
+                )
+            )
+        if not right or self._pan_currency(right) != currency:
+            raise UserError(
+                self.env._(
+                    "This statement is in %(currency)s, and that is not the currency of "
+                    "the journal: %(journals)s.",
+                    currency=currency.name,
+                    journals=", ".join(
+                        f"{journal.display_name} ({self._pan_currency(journal).name})"
+                        for journal in right or journals
+                    ),
+                )
+            )
+        return right
 
     def _pan_parse_zip(self, data_file):
         """Every file of a zip under its own bank account: OCA keeps only the last one.
@@ -350,12 +558,14 @@ class AccountStatementImport(models.TransientModel):
                 if id(line) not in same and id(line) not in twins:
                     take(line, others[id(line)], test)
         doubtful, ignored = [], []
+        journal = self.env["account.journal"].browse(st_vals["journal_id"])
+        currency = self._pan_currency(journal)
         for line in lines:
             words = " ".join(
                 str(x)
                 for x in (
-                    days[id(line)],
-                    line["amount"],
+                    format_date(self.env, days[id(line)]),
+                    format_amount(self.env, float(line["amount"]), currency),
                     line.get("partner_name"),
                     line["payment_ref"],
                 )

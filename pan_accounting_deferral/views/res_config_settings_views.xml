@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.deferral</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='account']" position="inside">
+                <block title="Deferred Revenue and Expenses" name="pan_deferral">
+                    <setting string="Deferral Entries" company_dependent="1">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="pan_deferral_journal_id" string="Journal" class="col-lg-4 o_light_label" />
+                                <field name="pan_deferral_journal_id" />
+                            </div>
+                            <div class="row">
+                                <label for="pan_deferred_expense_account_id" string="Deferred Expense" class="col-lg-4 o_light_label" />
+                                <field name="pan_deferred_expense_account_id" />
+                            </div>
+                            <div class="row">
+                                <label for="pan_deferred_revenue_account_id" string="Deferred Revenue" class="col-lg-4 o_light_label" />
+                                <field name="pan_deferred_revenue_account_id" />
+                            </div>
+                            <div class="row">
+                                <label for="pan_deferral_generate" string="Generate Entries" class="col-lg-4 o_light_label" />
+                                <field name="pan_deferral_generate" />
+                            </div>
+                            <div class="row">
+                                <label for="pan_deferral_method" string="Based On" class="col-lg-4 o_light_label" />
+                                <field name="pan_deferral_method" />
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

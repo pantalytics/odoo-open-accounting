@@ -11,6 +11,8 @@ from odoo.tools import html2plaintext
 
 from odoo.addons.account_asset_management.models.account_asset import DummyFy
 
+from ..locking import CONFLICT, take_free, try_again, wait_for
+
 
 class AccountAsset(models.Model):
     _inherit = "account.asset"
@@ -85,20 +87,28 @@ class AccountAsset(models.Model):
         """Post Depreciation, by hand or at night, leaves a locked period alone and says so.
         Odoo would book the entry on the first open day, and nobody would know."""
         self = self.with_context(pan_skip_locked=True)
+        # Before the savepoint that OCA has for each line: in there, that somebody else
+        # posted one at the same moment would be an error in the log
+        self.env["account.asset.line"].search(
+            self._pan_waiting_domain(date_end)
+        )._pan_to_post()
         moves, errors = super()._compute_entries(date_end, check_triggers)
         waiting = self.env["account.asset.line"].search(
-            [
-                ("asset_id", "in", self.ids),
-                ("type", "=", "depreciate"),
-                ("init_entry", "=", False),
-                ("line_date", "<=", date_end),
-                ("move_check", "=", False),
-            ]
+            self._pan_waiting_domain(date_end)
         )
         locked = waiting.filtered(lambda line: line._pan_locked())
         for text in locked._pan_tell_locked():
             errors += "\n" + text
         return moves, errors
+
+    def _pan_waiting_domain(self, date_end):
+        return [
+            ("asset_id", "in", self.ids),
+            ("type", "=", "depreciate"),
+            ("init_entry", "=", False),
+            ("line_date", "<=", date_end),
+            ("move_check", "=", False),
+        ]
 
 
 class AccountAssetLine(models.Model):
@@ -110,10 +120,40 @@ class AccountAssetLine(models.Model):
             self.company_id._get_violated_lock_dates(self.line_date, False, journal)
         )
 
+    def _setup_move_data(self, depreciation_date):
+        """The entry of an asset of a branch is of the branch. It is in the journal of the
+        profile, which is mostly one of the parent, and got the company of that."""
+        return {
+            **super()._setup_move_data(depreciation_date),
+            "company_id": self.asset_id.company_id.id,
+        }
+
+    def _pan_to_post(self):
+        """Two at once, or a screen that is old: the second one waits here, starts again
+        when the first one is done, and then finds the entry of it. The night run does not
+        wait: it would start all over, tomorrow. It comes back for what somebody has."""
+        if self.env.context.get("cron_id"):
+            free = take_free(self)
+            if free != self:
+                try_again(self.env)
+            self = free
+        else:
+            wait_for(self)
+        return self.filtered(lambda line: not line.move_id)
+
     def create_move(self):
+        self = self.exists()._pan_to_post()
         if self.env.context.get("pan_skip_locked"):
             self = self.filtered(lambda line: not line._pan_locked())
-        return super().create_move()
+        if not self.env.context.get("cron_id"):
+            return super().create_move()
+        try:
+            with self.env.cr.savepoint():
+                return super().create_move()
+        except CONFLICT:  # not the line, but its asset or the numbers of the journal
+            self.env.invalidate_all()
+            try_again(self.env)
+            return []
 
     def unlink_move(self):
         """Take an entry back. A draft is deleted, OCA set it to draft first and failed.
@@ -175,6 +215,16 @@ class AccountAssetLine(models.Model):
             texts.append(text)
             journal.sudo()._pan_locked_activity(text, assets)
         return texts
+
+
+class AccountAssetRemove(models.TransientModel):
+    _inherit = "account.asset.remove"
+
+    def remove(self):
+        """OCA leaves the company of the entry to its journal, as with depreciation"""
+        asset = self.env["account.asset"].browse(self.env.context.get("active_id"))
+        self = self.with_context(default_company_id=asset.company_id.id)
+        return super().remove()
 
 
 class AccountJournal(models.Model):

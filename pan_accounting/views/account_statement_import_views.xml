@@ -24,4 +24,22 @@
             </field>
         </field>
     </record>
+    <!-- OCA has the field without a label, as a line in the list of formats -->
+    <record id="account_statement_import_mapping_form" model="ir.ui.view">
+        <field name="name">account.statement.import.form.mapping</field>
+        <field name="model">account.statement.import</field>
+        <field name="inherit_id" ref="account_statement_import_sheet_file.account_statement_import_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//li[field[@name='sheet_mapping_id']]" position="replace">
+                <li>CSV and Excel (XLSX)</li>
+            </xpath>
+            <field name="statement_file" position="after">
+                <field name="pan_can_have_mapping" invisible="1" />
+                <field name="pan_needs_mapping" invisible="1" />
+                <group invisible="not pan_can_have_mapping">
+                    <field name="sheet_mapping_id" string="Mapping" required="pan_needs_mapping" />
+                </group>
+            </field>
+        </field>
+    </record>
 </odoo>

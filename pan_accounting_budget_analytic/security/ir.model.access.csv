@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_crossovered_budget_readonly,Budget: read-only,account_budget_oca.model_crossovered_budget,account.group_account_readonly,1,0,0,0
+access_account_budget_post_readonly,Budgetary position: read-only,account_budget_oca.model_account_budget_post,account.group_account_readonly,1,0,0,0
+access_pan_budget_report,Budget report: read-only,model_pan_budget_report,account.group_account_readonly,1,0,0,0
+access_pan_budget_generate,Generate budgets: bookkeeper,model_pan_budget_generate,account.group_account_user,1,1,1,1

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="account_payment_line_tree" model="ir.ui.view">
+        <field name="name">account.payment.line.list: should be paid</field>
+        <field name="model">account.payment.line</field>
+        <field name="inherit_id" ref="account_payment_batch_oca.account_payment_line_tree" />
+        <field name="arch" type="xml">
+            <field name="amount_currency" position="after">
+                <field
+                    name="pan_should_be_paid"
+                    widget="badge"
+                    optional="show"
+                    column_invisible="context.get('default_payment_type') == 'inbound'"
+                    decoration-success="pan_should_be_paid == 'yes'"
+                    decoration-danger="pan_should_be_paid == 'no'"
+                    decoration-warning="pan_should_be_paid == 'exception'"
+                />
+            </field>
+        </field>
+    </record>
+</odoo>

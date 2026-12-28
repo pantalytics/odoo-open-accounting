@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="outstanding" model="ir.actions.act_window">
+        <field name="name">Statement of Open Items</field>
+        <field name="res_model">outstanding.statement.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="base.model_res_partner" />
+        <field name="group_ids" eval="[Command.link(ref('partner_statement.group_outstanding_statement'))]" />
+    </record>
+    <record id="activity" model="ir.actions.act_window">
+        <field name="name">Statement of Transactions</field>
+        <field name="res_model">activity.statement.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="base.model_res_partner" />
+        <field name="group_ids" eval="[Command.link(ref('partner_statement.group_activity_statement'))]" />
+    </record>
+    <record id="detailed" model="ir.actions.act_window">
+        <field name="name">Detailed Statement</field>
+        <field name="res_model">detailed.activity.statement.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="base.model_res_partner" />
+        <field name="group_ids" eval="[Command.link(ref('partner_statement.group_activity_statement'))]" />
+    </record>
+    <record id="outstanding_statement_form" model="ir.ui.view">
+        <field name="model">outstanding.statement.wizard</field>
+        <field name="inherit_id" ref="partner_statement.outstanding_statement_wizard_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='info']" position="replace" />
+            <xpath expr="//hr" position="replace" />
+            <xpath expr="//group[@name='main_info']" position="inside">
+                <field name="partner_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Everybody with open items" />
+                <field name="partner_count" invisible="1" />
+            </xpath>
+            <xpath expr="//field[@name='filter_partners_non_due']" position="attributes">
+                <attribute name="invisible">partner_count == 1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='filter_negative_balances']" position="attributes">
+                <attribute name="invisible">partner_count == 1</attribute>
+            </xpath>
+            <xpath expr="//footer" position="replace">
+                <footer>
+                    <button name="action_send" string="Send" type="object" class="btn-primary" invisible="partner_count != 1 or account_type != 'asset_receivable'" groups="account.group_account_invoice" />
+                    <button name="action_ask_send" string="Send" type="object" class="btn-primary" invisible="partner_count == 1 or account_type != 'asset_receivable'" groups="account.group_account_invoice" />
+                    <button name="button_export_html" string="View" type="object" groups="account.group_account_invoice" />
+                    <button name="button_export_html" string="View" type="object" class="btn-primary" groups="!account.group_account_invoice" />
+                    <button name="button_export_pdf" string="Print PDF" type="object" />
+                    <button name="button_export_xlsx" string="Export XLSX" type="object" />
+                    <button string="Discard" special="cancel" />
+                </footer>
+            </xpath>
+        </field>
+    </record>
+    <record id="activity_statement_form" model="ir.ui.view">
+        <field name="model">activity.statement.wizard</field>
+        <field name="inherit_id" ref="partner_statement.activity_statement_wizard_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='info']" position="replace" />
+            <xpath expr="//hr" position="replace" />
+            <xpath expr="//group[@name='main_info']" position="inside">
+                <field name="partner_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Everybody with open items" />
+                <field name="partner_count" invisible="1" />
+            </xpath>
+            <xpath expr="//field[@name='filter_partners_non_due']" position="attributes">
+                <attribute name="invisible">partner_count == 1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='filter_negative_balances']" position="attributes">
+                <attribute name="invisible">partner_count == 1</attribute>
+            </xpath>
+            <xpath expr="//footer" position="replace">
+                <footer>
+                    <button name="action_send" string="Send" type="object" class="btn-primary" invisible="partner_count != 1 or account_type != 'asset_receivable'" groups="account.group_account_invoice" />
+                    <button name="action_ask_send" string="Send" type="object" class="btn-primary" invisible="partner_count == 1 or account_type != 'asset_receivable'" groups="account.group_account_invoice" />
+                    <button name="button_export_html" string="View" type="object" groups="account.group_account_invoice" />
+                    <button name="button_export_html" string="View" type="object" class="btn-primary" groups="!account.group_account_invoice" />
+                    <button name="button_export_pdf" string="Print PDF" type="object" />
+                    <button name="button_export_xlsx" string="Export XLSX" type="object" />
+                    <button string="Discard" special="cancel" />
+                </footer>
+            </xpath>
+        </field>
+    </record>
+    <record id="detailed_activity_statement_form" model="ir.ui.view">
+        <field name="model">detailed.activity.statement.wizard</field>
+        <field name="inherit_id" ref="partner_statement.detailed_activity_statement_wizard_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='info']" position="replace" />
+            <xpath expr="//hr" position="replace" />
+            <xpath expr="//group[@name='main_info']" position="inside">
+                <field name="partner_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Everybody with open items" />
+                <field name="partner_count" invisible="1" />
+            </xpath>
+            <xpath expr="//field[@name='filter_partners_non_due']" position="attributes">
+                <attribute name="invisible">partner_count == 1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='filter_negative_balances']" position="attributes">
+                <attribute name="invisible">partner_count == 1</attribute>
+            </xpath>
+            <xpath expr="//footer" position="replace">
+                <footer>
+                    <button name="action_send" string="Send" type="object" class="btn-primary" invisible="partner_count != 1 or account_type != 'asset_receivable'" groups="account.group_account_invoice" />
+                    <button name="action_ask_send" string="Send" type="object" class="btn-primary" invisible="partner_count == 1 or account_type != 'asset_receivable'" groups="account.group_account_invoice" />
+                    <button name="button_export_html" string="View" type="object" groups="account.group_account_invoice" />
+                    <button name="button_export_html" string="View" type="object" class="btn-primary" groups="!account.group_account_invoice" />
+                    <button name="button_export_pdf" string="Print PDF" type="object" />
+                    <button name="button_export_xlsx" string="Export XLSX" type="object" />
+                    <button string="Discard" special="cancel" />
+                </footer>
+            </xpath>
+        </field>
+    </record>
+    <record id="partner_ledger" model="ir.actions.act_window">
+        <field name="name">Partner Ledger</field>
+        <field name="res_model">general.ledger.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="account_financial_report.general_ledger_wizard" />
+        <field name="target">new</field>
+        <field name="context">{'default_receivable_accounts_only': True, 'default_payable_accounts_only': True, 'default_grouped_by': 'partners'}</field>
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
+    </record>
+
+    <!-- Under Print they would be there twice. Here and not in the hook: an update of
+         the module of the OCA sets it again. -->
+    <record
+        id="partner_statement.outstanding_statement_wizard_action"
+        model="ir.actions.act_window"
+    >
+        <field name="binding_model_id" eval="False" />
+    </record>
+    <record
+        id="partner_statement.activity_statement_wizard_action"
+        model="ir.actions.act_window"
+    >
+        <field name="binding_model_id" eval="False" />
+    </record>
+    <record
+        id="partner_statement.detailed_activity_statement_wizard_action"
+        model="ir.actions.act_window"
+    >
+        <field name="binding_model_id" eval="False" />
+    </record>
+</odoo>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="bank_statement_line_search_duplicate" model="ir.ui.view">
+        <field name="name">account.bank.statement.line.search.duplicate</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="inherit_id" ref="account_statement_base.account_bank_statement_line_search" />
+        <field name="arch" type="xml">
+            <filter name="to_check" position="after">
+                <separator />
+                <filter
+                    name="possible_duplicate"
+                    string="Possible Duplicates"
+                    domain="[('pan_possible_duplicate', '=', True)]"
+                />
+            </filter>
+        </field>
+    </record>
+    <!-- Two that look the same stand below each other -->
+    <record id="bank_statement_line_duplicate_tree" model="ir.ui.view">
+        <field name="name">account.bank.statement.line.list.duplicate</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list default_order="date desc, amount, id" create="0" decoration-muted="is_reconciled">
+                <field name="date" />
+                <field name="payment_ref" />
+                <field name="amount" />
+                <field name="partner_id" />
+                <field name="account_number" optional="hide" />
+                <field name="statement_id" optional="show" />
+                <field name="journal_id" optional="hide" />
+                <field name="is_reconciled" string="Reconciled" />
+                <field name="create_date" optional="hide" />
+                <field name="currency_id" column_invisible="True" />
+            </list>
+        </field>
+    </record>
+    <record id="bank_statement_tree_gap" model="ir.ui.view">
+        <field name="name">account.bank.statement.list.gap</field>
+        <field name="model">account.bank.statement</field>
+        <field name="inherit_id" ref="account.view_bank_statement_tree" />
+        <field name="arch" type="xml">
+            <field name="balance_start" position="before">
+                <field name="pan_gap" optional="show" invisible="not pan_gap" />
+            </field>
+        </field>
+    </record>
+    <record id="account_journal_dashboard_duplicates" model="ir.ui.view">
+        <field name="name">account.journal.dashboard.duplicates</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.account_journal_dashboard_kanban_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='action_card_statements']" position="after">
+                <div groups="account.group_account_user">
+                    <a role="menuitem" type="object" name="pan_open_duplicates">Possible Duplicates</a>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="account_statement_import_form_qif" model="ir.ui.view">
+        <field name="name">account.statement.import.form.qif</field>
+        <field name="model">account.statement.import</field>
+        <field name="inherit_id" ref="account_statement_import_file.account_statement_import_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//ul[@id='statement_format']" position="inside">
+                <li>QIF</li>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -15,4 +15,32 @@
             </xpath>
         </field>
     </record>
+    <!-- Hidden until a line has one: with every column the amount fell off the screen -->
+    <record id="view_move_form_asset_profile" model="ir.ui.view">
+        <field name="name">account.move.form: asset profile</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account_asset_management.view_move_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='invoice_line_ids']" position="before">
+                <field name="pan_has_asset_profile" invisible="1" />
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='asset_profile_id']" position="attributes">
+                <attribute name="optional">hide</attribute>
+                <attribute
+                    name="column_invisible"
+                >parent.move_type not in ('in_invoice', 'in_refund') or parent.pan_has_asset_profile</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='asset_profile_id']" position="after">
+                <field
+                    name="asset_profile_id"
+                    column_invisible="parent.move_type not in ('in_invoice', 'in_refund') or not parent.pan_has_asset_profile"
+                    groups="account.group_account_invoice"
+                />
+            </xpath>
+            <!-- The names of accounts are long, and took the room of the description -->
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='account_id']" position="attributes">
+                <attribute name="width">140px</attribute>
+            </xpath>
+        </field>
+    </record>
 </odoo>

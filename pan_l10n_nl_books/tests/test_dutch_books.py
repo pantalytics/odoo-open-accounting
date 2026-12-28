@@ -16,11 +16,12 @@ from freezegun import freeze_time
 from lxml import etree
 
 from odoo import Command
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, new_test_user, tagged
 from odoo.tools import file_path
 from odoo.tools.convert import convert_file
 from odoo.tools.misc import formatLang
+from odoo.tools.translate import code_translations
 
 from ..models import filing
 from .common import DutchBooksCommon
@@ -224,6 +225,7 @@ class TestDutchBooks(DutchBooksCommon):
         self.assertEqual(told.l10n_nl_vat_statement_id, first)
         turnover = first.line_ids.filtered(lambda ln: ln.code == "1a").omzet
         self.assertEqual(turnover, 100.0)
+        self.company.tax_lock_date = False  # set by pan_l10n_nl_tax_closing, when there
         late = self._by_hand(date(2026, 3, 2), **grid)
 
         def following(quarter):
@@ -258,6 +260,7 @@ class TestDutchBooks(DutchBooksCommon):
         self.assertIsNone(fine.pan_confirm_post())
         self.assertEqual(fine.state, "posted")
         fine.reset()
+        self.company.tax_lock_date = False  # set by pan_l10n_nl_tax_closing, when there
         entry = self._by_hand(date(2026, 3, 1), **{"1a (BTW)": -300.0})
         fine.statement_update()
         fine.invalidate_recordset()
@@ -292,7 +295,9 @@ class TestDutchBooks(DutchBooksCommon):
         """The open points of a return are for who may read the return"""
         self._by_hand(date(2026, 3, 1), **{"1a (BTW)": -300.0})
         statement = self._statement()
-        other = self.env["res.company"].create({"name": "Another company"})
+        other = self.env["res.company"].create(
+            {"name": "Another company", "country_id": self.env.ref("base.nl").id}
+        )
         user = new_test_user(
             self.env,
             login="pan_vat_other",
@@ -327,8 +332,8 @@ class TestDutchBooks(DutchBooksCommon):
         self.assertEqual(statement.state, "draft")
 
     def test_what_each_role_can_do(self):
-        """Filing is the work of the bookkeeper. Who makes invoices or only reads does
-        not have the menu."""
+        """Filing is the work of the bookkeeper. Who only reads has the menu, and who makes
+        invoices does not."""
         self._book_quarter()
         self._by_hand(date(2026, 3, 1), **{"1a (BTW)": -300.0})
         for role, can in (
@@ -345,9 +350,11 @@ class TestDutchBooks(DutchBooksCommon):
                 company_ids=self.company.ids,
             )
             seen = self.env["ir.ui.menu"].with_user(user).load_menus(False)
-            for menu in ("dutch_bookkeeping", "dutch_vat_return", "dutch_audit_file"):
+            for menu in ("dutch_vat_return", "dutch_audit_file"):
                 menu = self.env.ref(f"pan_l10n_nl_books.menu_{menu}")
-                self.assertEqual(menu.id in seen, can, (role, menu.name))
+                self.assertEqual(
+                    menu.id in seen, can or role == "readonly", (role, menu.name)
+                )
             env = self.env(user=user)
             if not can:
                 with self.assertRaises(AccessError):
@@ -385,17 +392,99 @@ class TestDutchBooks(DutchBooksCommon):
             self.assertEqual((start, end), (date(2026, 1, 1), date(2026, 3, 31)))
             self.assertIn("2026-01-01 2026-03-31", name)
             for old, expected in (
-                (("2025-01-01", "2025-12-31"), ("2025-01-01", "2025-12-31")),
-                (("2026-01-01", "2026-03-31"), ("2026-01-01", "2026-03-31")),
-                (("2026-03-01", "2026-04-01"), ("2026-04-01", "2026-04-30")),
+                (("2024-01-01", "2024-12-31"), ("2025-01-01", "2025-12-31")),
+                (("2025-10-01", "2025-12-31"), ("2026-01-01", "2026-03-31")),
+                (("2026-01-01", "2026-01-31"), ("2026-02-01", "2026-02-28")),
             ):
                 made = Statement.create({"from_date": old[0], "to_date": old[1]})
                 self.assertIn(" ".join(old), made.name)
                 self.assertEqual(
-                    tuple(map(str, proposed()[:2])), expected, "as the one before"
+                    tuple(map(str, proposed()[:2])), expected, "after the last one"
                 )
-        with freeze_time("2027-01-01"):
-            self.assertEqual(proposed()[0], date(2026, 12, 1))
+                self.assertIn(" ".join(expected), proposed()[2])
+
+    def test_a_period_once(self):
+        self._book("out_invoice", self.customer_nl, 100, self.tax["btw_21"])
+        first = self._statement()
+        first.post()
+        for start, end in (
+            (date(2026, 1, 1), date(2026, 3, 31)),
+            (date(2026, 3, 1), date(2026, 3, 31)),
+            (date(2026, 3, 31), date(2026, 6, 30)),
+        ):
+            again = self.env["l10n.nl.vat.statement"].create(
+                {"from_date": start, "to_date": end}
+            )
+            for step in ("pan_confirm_post", "post"):
+                with self.assertRaisesRegex(UserError, "is posted for this period"):
+                    getattr(again, step)()
+            self.assertEqual(again.state, "draft")
+            again.unlink()
+        # The way to correct it
+        first.reset()
+        first.statement_update()
+        first.post()
+        after = self.env["l10n.nl.vat.statement"].create(
+            {"from_date": date(2026, 4, 1), "to_date": date(2026, 6, 30)}
+        )
+        after.post()
+        again = first.copy({"name": "Again"})
+        first.finalize()
+        with self.assertRaisesRegex(UserError, "is final for this period"):
+            again.post()
+        other = self._create_company(
+            name="Other", country_id=self.env.ref("base.nl").id
+        )
+        self.env.user.company_ids |= other
+        own = (
+            self.env["l10n.nl.vat.statement"]
+            .with_company(other)
+            .create(
+                {
+                    "company_id": other.id,
+                    "from_date": date(2026, 1, 1),
+                    "to_date": date(2026, 3, 31),
+                }
+            )
+        )
+        own.post()
+        self.assertEqual(own.state, "posted")
+
+    def test_a_period_once_in_a_fiscal_unit(self):
+        other = self._create_company(
+            name="Other", country_id=self.env.ref("base.nl").id
+        )
+        self.env.user.company_ids |= other
+        unit = self._statement()
+        unit.write(
+            {
+                "multicompany_fiscal_unit": True,
+                "fiscal_unit_company_ids": [Command.set((self.company | other).ids)],
+            }
+        )
+        unit.with_context(allowed_company_ids=(self.company | other).ids).post()
+        self.assertIn(other, unit.fiscal_unit_company_ids)
+        own = (
+            self.env["l10n.nl.vat.statement"]
+            .with_company(other)
+            .create(
+                {
+                    "company_id": other.id,
+                    "from_date": date(2026, 1, 1),
+                    "to_date": date(2026, 3, 31),
+                }
+            )
+        )
+        with self.assertRaisesRegex(UserError, "is posted for this period"):
+            own.post()
+
+    def test_title_with_a_period_given(self):
+        form = Form(
+            self.env["l10n.nl.vat.statement"].with_context(
+                default_from_date="2026-04-01", default_to_date="2026-06-30"
+            )
+        )
+        self.assertIn("2026-04-01 2026-06-30", form.name)
 
     def test_note_on_a_return_with_the_old_sign(self):
         """The upgrade says it, and does not touch a posted return"""
@@ -533,15 +622,132 @@ class TestDutchBooks(DutchBooksCommon):
 
     def test_upgrade_after_a_menu_was_deleted(self):
         name = "pan_l10n_nl_books"
-        for menu in ("menu_dutch_audit_file", "menu_dutch_bookkeeping"):
+        for menu in ("menu_dutch_audit_file", "menu_dutch_vat_return"):
             self.env.ref(f"{name}.{menu}").unlink()
         self.env.ref("account_financial_report.action_trial_balance_wizard").unlink()
         for path in self.env["ir.module.module"].get_module_info(name)["data"]:
             convert_file(self.env, name, path, {}, mode="update")
-        for menu in ("menu_dutch_audit_file", "menu_dutch_bookkeeping"):
+        for menu in ("menu_dutch_audit_file", "menu_dutch_vat_return"):
             self.assertFalse(
                 self.env.ref(f"{name}.{menu}", raise_if_not_found=False), menu
             )
+
+    def _old_menus(self):
+        """As 19.0.1.6 had them: a heading of our own, and the ledgers again"""
+        Menu = self.env["ir.ui.menu"]
+        heading = Menu.create(
+            {
+                "name": "Netherlands",
+                "parent_id": self.env.ref("account.menu_finance_reports").id,
+            }
+        )
+        copies = Menu.create(
+            [{"name": name, "parent_id": heading.id} for name in ("Ledger", "Trial")]
+        )
+        for name, menu in zip(
+            ("bookkeeping", "general_ledger", "trial_balance"),
+            heading + copies,
+            strict=True,
+        ):
+            self.env["ir.model.data"]._update_xmlids(
+                [{"xml_id": f"pan_l10n_nl_books.menu_dutch_{name}", "record": menu}]
+            )
+        returns = self.env.ref("pan_l10n_nl_books.menu_dutch_vat_return")
+        files = self.env.ref("pan_l10n_nl_books.menu_dutch_audit_file")
+        for menu, sequence in ((returns, 10), (files, 20)):
+            menu.write(
+                {
+                    "parent_id": heading.id,
+                    "sequence": sequence,
+                    "group_ids": [Command.clear()],
+                }
+            )
+        return heading, copies, returns, files
+
+    def _migrate_menus(self):
+        path = "pan_l10n_nl_books/migrations/19.0.1.7.0/post-migrate.py"
+        runpy.run_path(file_path(path))["_menus_to_taxes"](self.env)
+
+    def test_upgrade_puts_the_returns_together(self):
+        heading, copies, returns, files = self._old_menus()
+        self._migrate_menus()
+        self.assertFalse((heading + copies).exists())
+        taxes = self.env.ref("account.account_reports_taxes_and_fiscal_menu")
+        self.assertEqual((returns + files).parent_id, taxes)
+        self.assertEqual((returns.sequence, files.sequence), (10, 50))
+        user = new_test_user(
+            self.env,
+            login="pan_invoices_only",
+            groups="base.group_user,account.group_account_invoice",
+        )
+        seen = self.env["ir.ui.menu"].with_user(user).load_menus(False)
+        self.assertFalse({returns.id, files.id} & set(seen))
+
+    def test_upgrade_leaves_what_was_moved(self):
+        heading, _copies, returns, files = self._old_menus()
+        above = self.env.ref("account.menu_finance")
+        returns.parent_id = above
+        own = self.env["ir.ui.menu"].create({"name": "Own", "parent_id": heading.id})
+        self._migrate_menus()
+        self.assertEqual(returns.parent_id, above)
+        self.assertNotEqual(files.parent_id, heading)
+        self.assertEqual(own.parent_id, heading)
+        self.assertTrue(heading.exists())
+
+    def test_upgrade_after_the_heading_was_moved_or_deleted(self):
+        heading, copies, returns, _files = self._old_menus()
+        heading.parent_id = self.env.ref("account.menu_finance")
+        self._migrate_menus()
+        self.assertEqual(returns.parent_id, heading)
+        self.assertEqual(copies.exists(), copies)
+        heading.unlink()
+        self._migrate_menus()
+
+    def test_words(self):
+        """Nothing was sent when a return is posted"""
+        self.env["base.language.install"].create(
+            {"lang_ids": self.env.ref("base.lang_nl").ids}
+        ).lang_install()
+        field = self.env["l10n.nl.vat.statement"].with_context(lang="nl_NL")
+        states = dict(field.fields_get(["state"])["state"]["selection"])
+        self.assertEqual(states["posted"], "Geboekt")
+        self.assertEqual(states["final"], "Ingediend")
+        menu = self.env.ref("pan_l10n_nl_books.menu_dutch_vat_return")
+        self.assertEqual(menu.with_context(lang="nl_NL").name, "Btw-aangiften en ICP")
+        said = code_translations.get_python_translations(
+            "l10n_nl_tax_statement", "nl_NL"
+        )
+        self.assertFalse([text for text in said.values() if "ingezonden" in text])
+
+    def test_a_late_one_stop_shop_sale(self):
+        """Is on the OSS return, so nothing is left out here"""
+        if not self.env.ref("l10n_eu_oss.tag_oss", raise_if_not_found=False):
+            self.skipTest("Needs l10n_eu_oss")
+        self.company._map_eu_taxes()
+        abroad = self.env["account.fiscal.position"].search(
+            [
+                ("company_id", "=", self.company.id),
+                ("country_id", "=", self.env.ref("base.de").id),
+                ("tax_ids.repartition_line_ids.tag_ids.name", "=", "OSS"),
+            ],
+            limit=1,
+        )
+        tax = abroad.map_tax(self.tax["btw_21"])
+        self.assertNotEqual(tax, self.tax["btw_21"])
+        self._book("out_invoice", self.customer_nl, 100, self.tax["btw_21"])
+        self._statement().post()
+        self.company.tax_lock_date = False  # set by pan_l10n_nl_tax_closing, when there
+        self._book("out_invoice", self.customer_de, 50, tax, date(2026, 3, 1))
+
+        second = self.env["l10n.nl.vat.statement"].create(
+            {"from_date": date(2026, 4, 1), "to_date": date(2026, 6, 30)}
+        )
+        second.statement_update()
+        self.assertNotIn("on no return", second.pan_check_messages or "")
+        home = self._book("out_invoice", self.customer_nl, 70, self.tax["btw_21"])
+        second.invalidate_recordset()
+        self.assertIn("1 entries", second.pan_check_messages)
+        self.assertIn(home.name, second.pan_check_messages)
 
     def test_left_out_of_every_return(self):
         """History from before the first return is reported elsewhere. What was posted

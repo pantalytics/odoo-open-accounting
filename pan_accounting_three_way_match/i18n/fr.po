@@ -1,0 +1,336 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_three_way_match
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_payment_line.py:0
+msgid ""
+"%(bill)s: Should Be Paid is %(answer)s. %(reason)s\n"
+"Remove payment line %(line)s, or set the bill to Yes."
+msgstr ""
+"%(bill)s : À payer est %(answer)s. %(reason)s\n"
+"Supprimez la ligne de paiement %(line)s, ou mettez la facture sur Oui."
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "%(line)s, %(order)s: %(problems)s. %(facts)s%(unit)s."
+msgstr "%(line)s, %(order)s : %(problems)s. %(facts)s%(unit)s."
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/wizards/account_payment_register.py:0
+msgid "%(names)s and %(count)s more"
+msgstr "%(names)s et encore %(count)s"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "%(order)s: billed %(amount)s more than ordered, with the down payment."
+msgstr "%(order)s : facturé %(amount)s de plus que commandé, acompte compris."
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "%s: not on a purchase order."
+msgstr "%s : pas sur un bon de commande."
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_bank_statement_line__pan_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_move__pan_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_company__pan_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_config_settings__pan_three_way_match
+msgid "3-Way Matching"
+msgstr "Rapprochement à trois voies"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.constraint,message:pan_accounting_three_way_match.constraint_res_company_pan_match_tolerance
+msgid "A price tolerance cannot be negative."
+msgstr "Une tolérance de prix ne peut pas être négative."
+
+#. module: pan_accounting_three_way_match
+#: model_terms:ir.ui.view,arch_db:pan_accounting_three_way_match.view_move_form
+msgid "Automatic"
+msgstr "Automatique"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "Billed %s"
+msgstr "Facturé %s"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_payment_register__pan_held_bills
+msgid "Bills Not to Be Paid"
+msgstr "Factures à ne pas payer"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model,name:pan_accounting_three_way_match.model_res_company
+msgid "Companies"
+msgstr "Sociétés"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model,name:pan_accounting_three_way_match.model_res_config_settings
+msgid "Config Settings"
+msgstr "Paramètres de configuration"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_payment_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_payment_order__display_name
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_payment_register__display_name
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_purchase_order_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_company__display_name
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields.selection,name:pan_accounting_three_way_match.selection__account_move__pan_should_be_paid__exception
+#: model:ir.model.fields.selection,name:pan_accounting_three_way_match.selection__account_move__pan_should_be_paid_manual__exception
+msgid "Exception"
+msgstr "Exception"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,help:pan_accounting_three_way_match.field_res_company__pan_match_tolerance_amount
+#: model:ir.model.fields,help:pan_accounting_three_way_match.field_res_config_settings__pan_match_tolerance_amount
+msgid ""
+"How far the amount of a bill line may be from what was ordered. With a "
+"percentage filled in too, both limits count."
+msgstr ""
+"De combien le montant d'une ligne de facture peut s'écarter de ce qui a été "
+"commandé. Si un pourcentage est aussi rempli, les deux limites comptent."
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,help:pan_accounting_three_way_match.field_res_company__pan_match_tolerance_percent
+#: model:ir.model.fields,help:pan_accounting_three_way_match.field_res_config_settings__pan_match_tolerance_percent
+msgid ""
+"How far the price on a bill may be from the price on the order. With an "
+"amount filled in too, both limits count. Without either, no difference "
+"passes."
+msgstr ""
+"De combien le prix d'une facture peut s'écarter du prix de la commande. Si "
+"un montant est aussi rempli, les deux limites comptent. Sans aucun des deux,"
+" aucun écart ne passe."
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_move__id
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_payment_line__id
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_payment_order__id
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_payment_register__id
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_purchase_order_line__id
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_company__id
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_config_settings__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model,name:pan_accounting_three_way_match.model_account_move
+msgid "Journal Entry"
+msgstr "Pièce comptable"
+
+#. module: pan_accounting_three_way_match
+#: model_terms:ir.ui.view,arch_db:pan_accounting_three_way_match.res_config_settings_view_form
+msgid ""
+"Make sure you only pay bills for which you received the goods you ordered"
+msgstr ""
+"S'assurer de payer uniquement les factures des marchandises commandées et "
+"reçues"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields.selection,name:pan_accounting_three_way_match.selection__account_move__pan_should_be_paid__no
+#: model:ir.model.fields.selection,name:pan_accounting_three_way_match.selection__account_move__pan_should_be_paid_manual__no
+msgid "No"
+msgstr "Non"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "Ordered %s"
+msgstr "Commandé %s"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "Paid, or a payment is on its way."
+msgstr "Payée, ou un paiement est en route."
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model,name:pan_accounting_three_way_match.model_account_payment_register
+msgid "Pay"
+msgstr "Payer"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model,name:pan_accounting_three_way_match.model_account_payment_line
+msgid "Payment Lines"
+msgstr "Lignes de paiement"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model,name:pan_accounting_three_way_match.model_account_payment_order
+msgid "Payment/Debit Order"
+msgstr "Ordre de paiement/d'encaissement"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_company__pan_match_tolerance_percent
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_config_settings__pan_match_tolerance_percent
+msgid "Price Tolerance (%)"
+msgstr "Tolérance de prix (%)"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_company__pan_match_tolerance_amount
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_res_config_settings__pan_match_tolerance_amount
+msgid "Price Tolerance (Amount)"
+msgstr "Tolérance de prix (montant)"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model,name:pan_accounting_three_way_match.model_purchase_order_line
+msgid "Purchase Order Line"
+msgstr "Ligne de bon de commande"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_bank_statement_line__pan_should_be_paid_reason
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_move__pan_should_be_paid_reason
+msgid "Reason"
+msgstr "Motif"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_bank_statement_line__pan_should_be_paid_user_id
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_move__pan_should_be_paid_user_id
+msgid "Set by"
+msgstr "Défini par"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_bank_statement_line__pan_should_be_paid_date
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_move__pan_should_be_paid_date
+msgid "Set on"
+msgstr "Défini le"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_bank_statement_line__pan_should_be_paid
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_move__pan_should_be_paid
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_payment_line__pan_should_be_paid
+#: model_terms:ir.ui.view,arch_db:pan_accounting_three_way_match.view_account_bill_filter
+msgid "Should Be Paid"
+msgstr "À payer"
+
+#. module: pan_accounting_three_way_match
+#: model_terms:ir.ui.view,arch_db:pan_accounting_three_way_match.view_account_payment_register_form
+msgid "Should Be Paid is No or Exception:"
+msgstr "À payer est Non ou Exception :"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_bank_statement_line__pan_should_be_paid_manual
+#: model:ir.model.fields,field_description:pan_accounting_three_way_match.field_account_move__pan_should_be_paid_manual
+msgid "Should Be Paid, by Hand"
+msgstr "À payer, à la main"
+
+#. module: pan_accounting_three_way_match
+#: model_terms:ir.ui.view,arch_db:pan_accounting_three_way_match.view_move_form
+msgid "Should Be Paid:"
+msgstr "À payer :"
+
+#. module: pan_accounting_three_way_match
+#: model_terms:ir.ui.view,arch_db:pan_accounting_three_way_match.view_account_bill_filter
+msgid "Should Be Paid: Exception"
+msgstr "À payer : Exception"
+
+#. module: pan_accounting_three_way_match
+#: model_terms:ir.ui.view,arch_db:pan_accounting_three_way_match.view_account_bill_filter
+msgid "Should Be Paid: No"
+msgstr "À payer : Non"
+
+#. module: pan_accounting_three_way_match
+#: model_terms:ir.ui.view,arch_db:pan_accounting_three_way_match.view_account_bill_filter
+msgid "Should Be Paid: Yes"
+msgstr "À payer : Oui"
+
+#. module: pan_accounting_three_way_match
+#: model:ir.model.fields.selection,name:pan_accounting_three_way_match.selection__account_move__pan_should_be_paid__yes
+#: model:ir.model.fields.selection,name:pan_accounting_three_way_match.selection__account_move__pan_should_be_paid_manual__yes
+msgid "Yes"
+msgstr "Oui"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "You need the access right Invoicing to set Should Be Paid."
+msgstr "Vous avez besoin du droit d'accès Facturation pour définir À payer."
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "another price than ordered"
+msgstr "autre prix que commandé"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "another product than ordered"
+msgstr "autre produit que commandé"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "billed %s"
+msgstr "facturé %s"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "billed more than ordered"
+msgstr "facturé plus que commandé"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "not received"
+msgstr "pas reçu"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "on other bills and credit notes %s"
+msgstr "sur d'autres factures et notes de crédit %s"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "price %(price)s, ordered at %(ordered)s"
+msgstr "prix %(price)s, commandé à %(ordered)s"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "received %s"
+msgstr "reçu %s"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "received less than billed"
+msgstr "reçu moins que facturé"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "the order is not confirmed"
+msgstr "la commande n'est pas confirmée"
+
+#. module: pan_accounting_three_way_match
+#. odoo-python
+#: code:addons/pan_accounting_three_way_match/models/account_move.py:0
+msgid "this down payment was billed before"
+msgstr "cet acompte a déjà été facturé"

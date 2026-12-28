@@ -5,6 +5,7 @@ from . import (
     compare,
     filing,
     icp_line,
+    ir_module,
     ir_ui_menu,
     l10n_nl_vat_statement,
     l10n_nl_vat_statement_line,
@@ -13,4 +14,6 @@ from . import (
     service_or_goods,
     untaxed,
     up_to_date,
+    vat_branches,
+    with_all_companies,
 )

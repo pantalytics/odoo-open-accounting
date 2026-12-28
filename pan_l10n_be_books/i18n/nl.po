@@ -1,0 +1,1338 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_l10n_be_books
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid " or "
+msgstr " of "
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "%(rule)s: %(left)s and %(right)s."
+msgstr "%(rule)s: %(left)s en %(right)s."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/vat_return.py:0
+msgid "%s files no Belgian VAT return."
+msgstr "%s doet geen Belgische btw-aangifte."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+msgid "%s has no journal of the type Miscellaneous."
+msgstr "%s heeft geen dagboek van het type Diversen."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "%s has no valid Belgian VAT number."
+msgstr "%s heeft geen geldig Belgisch btw-nummer."
+
+#. module: pan_l10n_be_books
+#: model:ir.actions.report,print_report_name:pan_l10n_be_books.action_report_vat_return
+msgid "'VAT-BE-%s' % object.name.replace('/', '-')"
+msgstr "'Btw-aangifte-%s' % object.name.replace('/', '-')"
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.report_vat_return_document
+msgid "<span>VAT Return</span>"
+msgstr "<span>Btw-aangifte</span>"
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.report_vat_return_document
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "<strong>To check</strong>"
+msgstr "<strong>Na te kijken</strong>"
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.report_vat_return_document
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "<strong>To solve</strong>"
+msgstr "<strong>Op te lossen</strong>"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/vat_return.py:0
+msgid "A correction has the period of the return it corrects."
+msgstr "Een verbetering heeft de periode van de aangifte die ze verbetert."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/vat_return.py:0
+msgid "A period has one return."
+msgstr "Een periode heeft één aangifte."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+msgid ""
+"A return can be replaced until its deadline, %s. After that, corrections go "
+"on the next return."
+msgstr ""
+"Een aangifte kan vervangen worden tot de uiterste indieningsdatum, %s. "
+"Daarna komen verbeteringen in de volgende aangifte."
+
+#. module: pan_l10n_be_books
+#: model:ir.model,name:pan_l10n_be_books.model_account_lock_exception
+msgid "Account Lock Exception"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__amount
+msgid "Amount"
+msgstr "Bedrag"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__amount_to_receive
+msgid "Amount Due by the State"
+msgstr "Sommen verschuldigd door de Staat"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "Amount due by the State"
+msgstr "Sommen verschuldigd door de Staat"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "An amount in grid %(bases)s, but no VAT in grid %(taxes)s."
+msgstr "Een bedrag in rooster %(bases)s, maar geen btw in rooster %(taxes)s."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/ir_ui_menu.py:0
+msgid "Annual Client Listing (BE)"
+msgstr "Jaarlijkse klantenlisting (BE)"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__ask_payment
+msgid "Ask for Payment Forms"
+msgstr "Aanvraag betaalformulieren"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__ask_restitution
+msgid "Ask for a Refund"
+msgstr "Aanvraag tot terugbetaling"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__balance
+msgid "Balance"
+msgstr "Saldo"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+msgid "Before You Close"
+msgstr "Voor u afsluit"
+
+#. module: pan_l10n_be_books
+#: model:ir.model,name:pan_l10n_be_books.model_pan_l10n_be_vat_return
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_bank_statement_line__pan_be_vat_return_id
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_move__pan_be_vat_return_id
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.res_config_settings_view_form
+msgid "Belgian VAT Return"
+msgstr "Belgische btw-aangifte"
+
+#. module: pan_l10n_be_books
+#: model:ir.model,name:pan_l10n_be_books.model_pan_l10n_be_vat_return_line
+msgid "Belgian VAT Return Line"
+msgstr "Regel Belgische btw-aangifte"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__can_correct
+msgid "Can Correct"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__changes_seen
+msgid "Changes Seen"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "Check Again"
+msgstr "Opnieuw controleren"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/vat_return.py:0
+msgid "Choose a year from 2000 to 2100."
+msgstr "Kies een jaar van 2000 tot 2100."
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "Clear the filing date of this return?"
+msgstr "De indieningsdatum van deze aangifte wissen?"
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.vat_confirm_view_form
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "Close Return"
+msgstr "Aangifte afsluiten"
+
+#. module: pan_l10n_be_books
+#: model:ir.model,name:pan_l10n_be_books.model_pan_l10n_be_vat_confirm
+msgid "Close a Belgian VAT Return with Open Points"
+msgstr "Belgische btw-aangifte met open punten afsluiten"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "Close or delete first: %s."
+msgstr "Eerst afsluiten of verwijderen: %s."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+msgid "Close the return first."
+msgstr "Sluit de aangifte eerst af."
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields.selection,name:pan_l10n_be_books.selection__pan_l10n_be_vat_return__state__closed
+msgid "Closed"
+msgstr "Afgesloten"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__closed_on
+msgid "Closed On"
+msgstr "Afgesloten op"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__closing_move_id
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "Closing Entry"
+msgstr "Afsluitboeking"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+msgid "Closing entry %s is matched with a payment. Unreconcile it first."
+msgstr ""
+"Afsluitboeking %s is afgepunt met een betaling. Maak dat eerst ongedaan."
+
+#. module: pan_l10n_be_books
+#: model:ir.model,name:pan_l10n_be_books.model_res_company
+msgid "Companies"
+msgstr "Bedrijven"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__company_id
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__company_id
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_search
+msgid "Company"
+msgstr "Bedrijf"
+
+#. module: pan_l10n_be_books
+#: model:ir.model,name:pan_l10n_be_books.model_res_config_settings
+msgid "Config Settings"
+msgstr "Configuratie-instellingen"
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "Correct"
+msgstr "Verbeteren"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_lock_exception__pan_be_vat_return_id
+msgid "Corrected Belgian VAT Return"
+msgstr "Verbeterde Belgische btw-aangifte"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__replaced_by_ids
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "Corrected by"
+msgstr "Verbeterd door"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+msgid "Correction of VAT return %s"
+msgstr "Verbetering van btw-aangifte %s"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__replaces_id
+msgid "Corrects"
+msgstr "Verbetert"
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.actions.act_window,help:pan_l10n_be_books.action_vat_return
+msgid "Create a VAT return"
+msgstr "Maak een btw-aangifte"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__create_uid
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__create_uid
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__create_date
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__create_date
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "Credit notes issued, relating to grids 44 and 46"
+msgstr ""
+"Uitgereikte creditnota's en negatieve verbeteringen met betrekking tot de "
+"handelingen in de roosters 44 en 46"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "Credit notes issued, relating to the other operations of frame II"
+msgstr ""
+"Uitgereikte creditnota's en negatieve verbeteringen met betrekking tot "
+"andere handelingen van kader II"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "Credit notes received, relating to grids 86 and 88"
+msgstr ""
+"Ontvangen creditnota's en negatieve verbeteringen met betrekking tot de "
+"handelingen in de roosters 86 en 88"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "Credit notes received, relating to the other operations of frame III"
+msgstr ""
+"Ontvangen creditnota's en negatieve verbeteringen met betrekking tot de "
+"andere handelingen van kader III"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__currency_id
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__currency_id
+msgid "Currency"
+msgstr "Valuta"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__date_from
+msgid "Date From"
+msgstr "Begindatum"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__date_to
+msgid "Date To"
+msgstr "Einddatum"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__deadline
+msgid "Deadline"
+msgstr "Uiterste datum"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "Deductible VAT"
+msgstr "Aftrekbare btw"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__name
+msgid "Description"
+msgstr "Omschrijving"
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.vat_confirm_view_form
+msgid "Discard"
+msgstr "Negeren"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_lock_exception__display_name
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_ir_ui_menu__display_name
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__display_name
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__display_name
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__display_name
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_partner_vat_intra__display_name
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_res_company__display_name
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields.selection,name:pan_l10n_be_books.selection__pan_l10n_be_vat_return__xml_check__invalid
+msgid "Does not follow the schema"
+msgstr "Volgt het schema niet"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields.selection,name:pan_l10n_be_books.selection__pan_l10n_be_vat_return__state__draft
+msgid "Draft"
+msgstr "Concept"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "Draft invoices and bills of this period, not on the return: %s."
+msgstr "Conceptfacturen van deze periode, niet in de aangifte: %s."
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__amount_books
+msgid "Entries"
+msgstr "Boekingen"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
+"Entries changed after closing: %s. Correct that return until its deadline. "
+"Later, book the difference here with grid 61 or 62."
+msgstr ""
+"Boekingen gewijzigd na het afsluiten: %s. Verbeter die aangifte tot de "
+"uiterste indieningsdatum. Boek het verschil daarna hier met rooster 61 of "
+"62."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+msgid "Entries changed. Press Update."
+msgstr "Er zijn boekingen gewijzigd. Klik op Bijwerken."
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,help:pan_l10n_be_books.field_pan_l10n_be_vat_return__include_earlier
+msgid "Entries from before this period that are on no return."
+msgstr "Boekingen van voor deze periode die in geen enkele aangifte staan."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
+"Entries from before this period that are on no return: %s. Tick Include "
+"Earlier Entries to add them."
+msgstr ""
+"Boekingen van voor deze periode die in geen enkele aangifte staan: %s. Vink "
+"Eerdere boekingen meenemen aan om ze toe te voegen."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "Entries of this return changed after closing."
+msgstr "Boekingen van deze aangifte zijn na het afsluiten gewijzigd."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "Exempt intra-Community supplies carried out in Belgium and ABC sales"
+msgstr ""
+"Vrijgestelde intracommunautaire leveringen verricht in België en ABC-"
+"verkopen"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields.selection,name:pan_l10n_be_books.selection__pan_l10n_be_vat_return__state__filed
+msgid "Filed"
+msgstr "Ingediend"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__filed_on
+msgid "Filed On"
+msgstr "Ingediend op"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/vat_return.py:0
+msgid "Filed On cannot be in the future."
+msgstr "De indieningsdatum kan niet in de toekomst liggen."
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields.selection,name:pan_l10n_be_books.selection__pan_l10n_be_vat_return__xml_check__valid
+msgid "Follows the schema"
+msgstr "Volgt het schema"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,help:pan_l10n_be_books.field_pan_l10n_be_vat_return__intervat_reference
+msgid "From the receipt of Intervat. A correction names it."
+msgstr "Van het ontvangstbewijs van Intervat. Een verbetering vermeldt ze."
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__grid
+msgid "Grid"
+msgstr "Rooster"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/intervat_rules.py:0
+msgid "Grid 00 is more than grids 81 to 85"
+msgstr "Rooster 00 is hoger dan de roosters 81 tot 85"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/intervat_rules.py:0
+msgid "Grid 54 is not the VAT on grids 01, 02 and 03"
+msgstr "Rooster 54 is niet de btw op de roosters 01, 02 en 03"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/intervat_rules.py:0
+msgid "Grid 55 is more than 21% of grids 84, 86 and 88"
+msgstr "Rooster 55 is hoger dan 21% van de roosters 84, 86 en 88"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/intervat_rules.py:0
+msgid "Grid 59 is more than 21% of grids 81 to 85"
+msgstr "Rooster 59 is hoger dan 21% van de roosters 81 tot 85"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/intervat_rules.py:0
+msgid "Grid 63 is more than 21% of grid 85"
+msgstr "Rooster 63 is hoger dan 21% van rooster 85"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/intervat_rules.py:0
+msgid "Grid 64 is more than 21% of grid 49"
+msgstr "Rooster 64 is hoger dan 21% van rooster 49"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/intervat_rules.py:0
+msgid "Grids 56 and 57 are more than 21% of grids 85 and 87"
+msgstr "De roosters 56 en 57 zijn hoger dan 21% van de roosters 85 en 87"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__has_entries
+msgid "Has Entries"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__has_listing
+msgid "Has Listing"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_lock_exception__id
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_account_move__id
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_ir_ui_menu__id
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__id
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__id
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__id
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_partner_vat_intra__id
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_res_company__id
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_res_config_settings__id
+msgid "ID"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "II. Outgoing operations"
+msgstr "II. Uitgaande handelingen"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "III. Incoming operations"
+msgstr "III. Inkomende handelingen"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "IV. Tax due"
+msgstr "IV. Verschuldigde belasting"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,help:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,help:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_has_error
+#: model:ir.model.fields,help:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__include_earlier
+msgid "Include Earlier Entries"
+msgstr "Eerdere boekingen meenemen"
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "Intervat"
+msgstr "Intervat"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__xml_file
+msgid "Intervat File"
+msgstr "Intervat-bestand"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__intervat_reference
+msgid "Intervat Reference"
+msgstr "Intervat-referentie"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+msgid "Intervat has this return: %s."
+msgstr "Intervat heeft deze aangifte: %s."
+
+#. module: pan_l10n_be_books
+#: model:ir.model,name:pan_l10n_be_books.model_partner_vat_intra
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "Intra-Community Listing"
+msgstr "Opgave van de intracommunautaire handelingen"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/ir_ui_menu.py:0
+msgid "Intra-Community Listing (BE)"
+msgstr "Intracommunautaire opgave (BE)"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "Intra-Community acquisitions carried out in Belgium and ABC sales"
+msgstr "Intracommunautaire verwervingen verricht in België en ABC-verkopen"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "Intra-Community services with reverse charge"
+msgstr "Intracommunautaire diensten met verlegging van heffing"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "Investment goods"
+msgstr "Bedrijfsmiddelen"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model,name:pan_l10n_be_books.model_account_move
+msgid "Journal Entry"
+msgstr "Boeking"
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "Journal Items"
+msgstr "Boekingsregels"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__write_uid
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__write_uid
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__write_date
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__write_date
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__line_ids
+msgid "Line"
+msgstr "Regel"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__lock_date_before
+msgid "Lock Date Before"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "Mark as Filed"
+msgstr "Markeren als ingediend"
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "Mark this return as filed at Intervat?"
+msgstr "Deze aangifte als ingediend bij Intervat markeren?"
+
+#. module: pan_l10n_be_books
+#: model:ir.model,name:pan_l10n_be_books.model_ir_ui_menu
+msgid "Menu"
+msgstr "Menu"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__messages
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "Missing on %(company)s for the Intervat file: %(fields)s."
+msgstr "Ontbreekt bij %(company)s voor het Intervat-bestand: %(fields)s."
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields.selection,name:pan_l10n_be_books.selection__res_company__pan_be_vat_periodicity__month
+msgid "Monthly"
+msgstr "Maandelijks"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__name
+msgid "Name"
+msgstr "Naam"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__amount_carried
+msgid "Next Return"
+msgstr "Volgende aangifte"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__client_listing_nihil
+msgid "Nil Customer Listing"
+msgstr "Nihil klantenlisting"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,help:pan_l10n_be_books.field_pan_l10n_be_vat_return__client_listing_nihil
+msgid ""
+"No customers to report on the annual listing. For the last return of the "
+"year, or the last one of the business."
+msgstr ""
+"Geen klanten voor de jaarlijkse klantenlisting. Voor de laatste aangifte van"
+" het jaar, of de laatste bij stopzetting."
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_search
+msgid "Not Filed"
+msgstr "Niet ingediend"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields.selection,name:pan_l10n_be_books.selection__pan_l10n_be_vat_return__xml_check__not_checked
+msgid "Not checked against the schema"
+msgstr "Niet gecontroleerd met het schema"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,help:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,help:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "On a VAT account without a tax grid, so not on the return: %s."
+msgstr "Op een btw-rekening zonder btw-rooster, dus niet in de aangifte: %s."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
+"On this return, but on the intra-Community listing of their own period: %s. "
+"File that listing again."
+msgstr ""
+"Op deze aangifte, maar op de intracommunautaire opgave van hun eigen "
+"periode: %s. Dien die opgave opnieuw in."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+msgid "Only a closed return that is not filed goes back to draft."
+msgstr ""
+"Alleen een afgesloten aangifte die niet ingediend is, gaat terug naar "
+"concept."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+msgid "Only a filed return can be corrected."
+msgstr "Alleen een ingediende aangifte kan verbeterd worden."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+msgid "Only the last filed return can be set back."
+msgstr "Alleen de laatste ingediende aangifte kan terug."
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "Open Points"
+msgstr "Open punten"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__open_when_closed
+msgid "Open When Closed"
+msgstr "Open bij het afsluiten"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/wizards/vat_confirm.py:0
+msgid "Open the return again."
+msgstr "Open de aangifte opnieuw."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "Operations for which VAT is due by the co-contractor"
+msgstr "Handelingen waarvoor de btw verschuldigd is door de medecontractant"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "Operations subject to a special regulation"
+msgstr "Handelingen onderworpen aan een bijzondere regeling"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "Other exempt operations and operations carried out abroad"
+msgstr ""
+"Andere vrijgestelde handelingen en andere handelingen verricht in het "
+"buitenland"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "Other incoming operations for which VAT is due by the declarant"
+msgstr ""
+"Andere inkomende handelingen waarvoor de btw verschuldigd is door de "
+"aangever"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__period
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_partner_vat_intra__period
+msgid "Period"
+msgstr "Periode"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__amount_before
+msgid "Previous Return"
+msgstr "Vorige aangifte"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/vat_return.py:0
+msgid "Quarter %s"
+msgstr "Kwartaal %s"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields.selection,name:pan_l10n_be_books.selection__res_company__pan_be_vat_periodicity__quarter
+msgid "Quarterly"
+msgstr "Driemaandelijks"
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "Reset to Draft"
+msgstr "Terugzetten naar concept"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_confirm__return_id
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__return_id
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "Return"
+msgstr "Aangifte"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/vat_return.py:0
+msgid "Return %s has days of this period already."
+msgstr "Aangifte %s bevat al dagen van deze periode."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
+"Return %s has no Intervat reference, so the file does not say which return "
+"it corrects."
+msgstr ""
+"Aangifte %s heeft geen Intervat-referentie. Het bestand zegt dus niet welke "
+"aangifte het verbetert."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+msgid "Return %s is closed already."
+msgstr "Aangifte %s is al afgesloten."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+#: code:addons/pan_l10n_be_books/models/vat_return.py:0
+msgid "Return %s is closed."
+msgstr "Aangifte %s is afgesloten."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/vat_return.py:0
+msgid "Return %s is closed. Set it to draft first."
+msgstr "Aangifte %s is afgesloten. Zet ze eerst terug naar concept."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+msgid "Reversal of %s"
+msgstr "Terugboeking van %s"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__taken_back_ids
+msgid "Reversed Closing Entries"
+msgstr "Teruggedraaide afsluitboekingen"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__xml_check
+msgid "Schema Check"
+msgstr "Schemacontrole"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__xml_errors
+msgid "Schema Errors"
+msgstr "Schemafouten"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "Services and miscellaneous goods"
+msgstr "Diensten en diverse goederen"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "Services for which foreign VAT is due by the co-contractor"
+msgstr ""
+"Diensten waarvoor de buitenlandse btw verschuldigd is door de "
+"medecontractant"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+msgid ""
+"Set the Tax Payable Account and the Tax Receivable Account on the tax groups"
+" of Belgium."
+msgstr ""
+"Stel op de Belgische belastinggroepen de rekening voor te betalen en voor te"
+" ontvangen belasting in."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/intervat.py:0
+#: code:addons/pan_l10n_be_books/models/vat_return.py:0
+msgid "Set the return to draft first."
+msgstr "Zet de aangifte eerst terug naar concept."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/wizards/vat_confirm.py:0
+msgid "Something changed. Close this window and look again."
+msgstr "Er is iets gewijzigd. Sluit dit venster en kijk opnieuw."
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__state
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return_line__state
+msgid "Status"
+msgstr "Status"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "The VAT accounts and the grids differ by %(amount)s: %(entries)s."
+msgstr "De btw-rekeningen en de roosters verschillen %(amount)s: %(entries)s."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "The VAT is moved already by %s. Reset that to draft first."
+msgstr "De btw is al overgeboekt door %s. Zet die eerst terug naar concept."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
+"The amount cannot be negative: %(amounts)s. Correct the entry, or put the "
+"deduction on a credit note: %(entries)s."
+msgstr ""
+"Het bedrag kan niet negatief zijn: %(amounts)s. Verbeter de boeking, of zet "
+"de aftrek op een creditnota: %(entries)s."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/vat_return_line.py:0
+msgid "The amounts come from the journal entries."
+msgstr "De bedragen komen uit de boekingen."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
+"The books are locked until %s, so the closing entry is dated after that."
+msgstr ""
+"De boeken zijn vergrendeld tot %s, dus de afsluitboeking krijgt een latere "
+"datum."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
+"The intra-Community listing has %(listed)s, grids 44 and 46 less 48 have "
+"%(on_return)s."
+msgstr ""
+"De intracommunautaire opgave heeft %(listed)s, de roosters 44 en 46 min 48 "
+"hebben %(on_return)s."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "The period is not over yet."
+msgstr "De periode is nog niet voorbij."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "The return is in euros only."
+msgstr "De aangifte is alleen in euro."
+
+#. module: pan_l10n_be_books
+#: model:ir.model.constraint,message:pan_l10n_be_books.constraint_pan_l10n_be_vat_return_one_per_period
+msgid "There is a return for this period already."
+msgstr "Er is al een aangifte voor deze periode."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "There is no return between %(last)s and %(this)s."
+msgstr "Er ontbreekt een aangifte tussen %(last)s en %(this)s."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
+"This also locks the period of %s, with a return of its own that is not "
+"closed."
+msgstr ""
+"Dit vergrendelt ook de periode van %s, met een eigen aangifte die nog niet "
+"is afgesloten."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/account_move.py:0
+msgid ""
+"This is the closing entry of VAT return %s. Set that return to draft "
+"instead."
+msgstr ""
+"Dit is de afsluitboeking van btw-aangifte %s. Zet die aangifte terug naar "
+"concept."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid ""
+"This is the first return here, and there are entries from %s on. Make the "
+"returns of before first, unless they were filed elsewhere."
+msgstr ""
+"Dit is de eerste aangifte hier, en er zijn boekingen vanaf %s. Maak eerst de"
+" eerdere aangiften, tenzij ze elders zijn ingediend."
+
+#. module: pan_l10n_be_books
+#: model:ir.model.constraint,message:pan_l10n_be_books.constraint_pan_l10n_be_vat_return_one_correction
+msgid "This return is being corrected already."
+msgstr "Deze aangifte wordt al verbeterd."
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__warnings
+msgid "To Check"
+msgstr "Na te kijken"
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_list
+msgid "To Pay"
+msgstr "Te betalen"
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_list
+msgid "To Receive"
+msgstr "Te ontvangen"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__blocking
+msgid "To Solve"
+msgstr "Op te lossen"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "To correct for the intra-Community listing: %s."
+msgstr "Te verbeteren voor de intracommunautaire opgave: %s."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "Trade goods, raw materials and consumables"
+msgstr "Handelsgoederen, grond- en hulpstoffen"
+
+#. module: pan_l10n_be_books
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_form
+msgid "Update"
+msgstr "Bijwerken"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/account_move.py:0
+#: code:addons/pan_l10n_be_books/models/vat_return.py:0
+msgid "Use the buttons of the return."
+msgstr "Gebruik de knoppen van de aangifte."
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "V. Deductible tax"
+msgstr "V. Aftrekbare belasting"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__current_item_ids
+msgid "VAT Current Account"
+msgstr "Rekening-courant btw"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__amount_to_pay
+msgid "VAT Due to the State"
+msgstr "Aan de Staat verschuldigde belasting"
+
+#. module: pan_l10n_be_books
+#: model:ir.actions.report,name:pan_l10n_be_books.action_report_vat_return
+msgid "VAT Return"
+msgstr "Btw-aangifte"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_res_company__pan_be_vat_periodicity
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_res_config_settings__pan_be_vat_periodicity
+msgid "VAT Return Periodicity"
+msgstr "Periodiciteit btw-aangifte"
+
+#. module: pan_l10n_be_books
+#: model:ir.actions.act_window,name:pan_l10n_be_books.action_vat_return
+#: model:ir.ui.menu,name:pan_l10n_be_books.menu_vat_return
+msgid "VAT Returns"
+msgstr "Btw-aangiften"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/ir_ui_menu.py:0
+msgid "VAT Returns (BE)"
+msgstr "Btw-aangiften (BE)"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "VAT due by the declarant, at the rate of 12%"
+msgstr ""
+"Handelingen waarvoor de btw verschuldigd is door de aangever aan het tarief "
+"van 12%"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "VAT due by the declarant, at the rate of 21%"
+msgstr ""
+"Handelingen waarvoor de btw verschuldigd is door de aangever aan het tarief "
+"van 21%"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "VAT due by the declarant, at the rate of 6%"
+msgstr ""
+"Handelingen waarvoor de btw verschuldigd is door de aangever aan het tarief "
+"van 6%"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "VAT due to the State"
+msgstr "Aan de Staat verschuldigde belasting"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "VAT on imports with reverse charge"
+msgstr "Btw op invoeren met verlegging van heffing"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "VAT on the operations in grid 87, except imports with reverse charge"
+msgstr ""
+"Btw op handelingen aangegeven in rooster 87, met uitzondering van invoeren "
+"met verlegging van heffing"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "VAT on the operations in grids 01, 02 and 03"
+msgstr "Btw op handelingen aangegeven in de roosters 01, 02 en 03"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "VAT on the operations in grids 86 and 88"
+msgstr "Btw op handelingen aangegeven in de roosters 86 en 88"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/closing.py:0
+msgid "VAT return %s"
+msgstr "Btw-aangifte %s"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "VAT to be paid back on credit notes received"
+msgstr "Terug te storten btw vermeld op ontvangen creditnota's"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "VAT to be recovered on credit notes issued"
+msgstr "Te recupereren btw vermeld op uitgereikte creditnota's"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "VI. Balance"
+msgstr "VI. Saldo"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "Various VAT regularizations in favour of the State"
+msgstr "Diverse btw-regularisaties in het voordeel van de Staat"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/grids.py:0
+msgid "Various VAT regularizations in favour of the declarant"
+msgstr "Diverse btw-regularisaties in het voordeel van de aangever"
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,help:pan_l10n_be_books.field_pan_l10n_be_vat_return__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__xml_name
+msgid "Xml Name"
+msgstr ""
+
+#. module: pan_l10n_be_books
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_pan_l10n_be_vat_return__year
+#: model:ir.model.fields,field_description:pan_l10n_be_books.field_partner_vat_intra__year
+#: model_terms:ir.ui.view,arch_db:pan_l10n_be_books.view_vat_return_search
+msgid "Year"
+msgstr "Jaar"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "city"
+msgstr "plaats"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "country"
+msgstr "land"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "email"
+msgstr "e-mail"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "phone"
+msgstr "telefoon"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "street"
+msgstr "straat"
+
+#. module: pan_l10n_be_books
+#. odoo-python
+#: code:addons/pan_l10n_be_books/models/checks.py:0
+msgid "zip"
+msgstr "postcode"

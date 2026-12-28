@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="account_update_lock_date_form_view" model="ir.ui.view">
+        <field name="name">account.update.lock_date.form.exceptions</field>
+        <field name="model">account.update.lock_date</field>
+        <field name="inherit_id" ref="account_lock_date_update.account_update_lock_date_form_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@id='hard_lock_dates']" position="after">
+                <group id="exceptions" string="Exceptions">
+                    <field name="exception_ids" nolabel="1" colspan="2" invisible="not exception_ids">
+                        <list create="0" edit="0" delete="0" no_open="1">
+                            <field name="lock_date_field" string="Exception to" />
+                            <field name="valid_for" string="For" />
+                            <field name="lock_date" string="Lock Date" />
+                            <field name="end_datetime" string="Until" />
+                            <field name="reason" />
+                            <button
+                                name="action_pan_revoke"
+                                type="object"
+                                string="Revoke"
+                                class="btn-link"
+                                context="{'lock_wizard_id': parent.id}"
+                                groups="account.group_account_manager"
+                            />
+                        </list>
+                    </field>
+                    <div colspan="2">
+                        <button
+                            name="action_add_exception"
+                            type="object"
+                            string="Add Exception"
+                            class="btn-secondary"
+                            groups="account.group_account_manager"
+                        />
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="pan_lock_exception_form" model="ir.ui.view">
+        <field name="name">pan.lock.exception.form</field>
+        <field name="model">pan.lock.exception</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="company_id" invisible="1" />
+                        <field name="lock_date_field" />
+                        <field name="company_lock_date" invisible="not lock_date_field" />
+                        <field name="lock_date" placeholder="No lock date" />
+                    </group>
+                    <group>
+                        <field name="scope" widget="radio" options="{'horizontal': true}" />
+                        <field
+                            name="user_id"
+                            invisible="scope != 'user'"
+                            required="scope == 'user'"
+                            options="{'no_create': True}"
+                        />
+                        <field name="duration" />
+                        <field
+                            name="end_datetime"
+                            invisible="duration != 'until'"
+                            required="duration == 'until'"
+                        />
+                        <field name="reason" />
+                    </group>
+                </group>
+                <footer>
+                    <button
+                        name="action_add"
+                        type="object"
+                        string="Add Exception"
+                        class="btn-primary"
+                    />
+                    <button special="cancel" string="Cancel" class="btn-secondary" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,798 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_intrastat
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 07:21+0000\n"
+"PO-Revision-Date: 2026-12-27 07:21+0000\n"
+"Last-Translator: \n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "%(month)s changed by %(amount)s after it was declared"
+msgstr "%(month)s is na de aangifte met %(amount)s gewijzigd"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "%(name)s, correction %(number)s"
+msgstr "%(name)s, correctie %(number)s"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "%s is not a draft. Set it back to draft, or make a correction."
+msgstr ""
+"%s is geen concept. Zet de opgave terug naar concept of maak een correctie."
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields.selection,name:pan_accounting_intrastat.selection__pan_intrastat_year_threshold__state__above
+msgid "Above"
+msgstr "Erboven"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_declaration__action
+msgid "Action"
+msgstr "Actie"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_threshold__amount
+msgid "Amount"
+msgstr "Bedrag"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_line__arrivals
+#: model:ir.model.fields.selection,name:pan_accounting_intrastat.selection__pan_intrastat_threshold__declaration_type__arrivals
+#: model:ir.model.fields.selection,name:pan_accounting_intrastat.selection__pan_intrastat_year_threshold__declaration_type__arrivals
+msgid "Arrivals"
+msgstr "Verwervingen"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_line__arrivals_total
+msgid "Arrivals This Year"
+msgstr "Verwervingen dit jaar"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields.selection,name:pan_accounting_intrastat.selection__pan_intrastat_year_threshold__state__below
+msgid "Below"
+msgstr "Eronder"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_computation_line__pan_manual
+msgid "By Hand"
+msgstr "Handmatig"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields.selection,name:pan_accounting_intrastat.selection__pan_intrastat_year_threshold__state__letter
+msgid "By Letter"
+msgstr "Per brief"
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.report_declaration
+msgid "Code"
+msgstr "Code"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "Commodity code is not 8 digits"
+msgstr "Goederencode heeft geen 8 cijfers"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model,name:pan_accounting_intrastat.model_res_company
+msgid "Companies"
+msgstr "Bedrijven"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_declaration__company_id
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_check__company_id
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year__company_id
+msgid "Company"
+msgstr "Bedrijf"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "Confirm the declaration first."
+msgstr "Bevestig de opgave eerst."
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields.selection,name:pan_accounting_intrastat.selection__pan_intrastat_check__record__res_partner
+msgid "Contact"
+msgstr "Contact"
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.intrastat_product_declaration_view_form
+msgid "Correct"
+msgstr "Corrigeren"
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.report_declaration
+msgid "Correction"
+msgstr "Correctie"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_threshold__country_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.report_declaration
+msgid "Country"
+msgstr "Land"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_check__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_threshold__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_line__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_threshold__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_check__create_date
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_threshold__create_date
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year__create_date
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_line__create_date
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_threshold__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "Credit note: were the goods returned, or is it the price?"
+msgstr "Creditnota: zijn de goederen terug, of gaat het om de prijs?"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_threshold__currency_id
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year__currency_id
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_line__currency_id
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_threshold__currency_id
+msgid "Currency"
+msgstr "Valuta"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_check__declaration_id
+#: model:ir.model.fields.selection,name:pan_accounting_intrastat.selection__pan_intrastat_check__record__intrastat_product_declaration
+msgid "Declaration"
+msgstr "Opgave"
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.product_template_form_view
+msgid "Delivery Costs"
+msgstr "Verzendkosten"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_declaration__pan_change
+msgid "Difference"
+msgstr "Verschil"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_line__dispatches
+#: model:ir.model.fields.selection,name:pan_accounting_intrastat.selection__pan_intrastat_threshold__declaration_type__dispatches
+#: model:ir.model.fields.selection,name:pan_accounting_intrastat.selection__pan_intrastat_year_threshold__declaration_type__dispatches
+msgid "Dispatches"
+msgstr "Leveringen"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_line__dispatches_total
+msgid "Dispatches This Year"
+msgstr "Leveringen dit jaar"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_computation_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_declaration__display_name
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_declaration_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_check__display_name
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_threshold__display_name
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year__display_name
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_threshold__display_name
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_res_company__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_declaration__pan_date_done
+msgid "Done On"
+msgstr "Gereed op"
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.intrastat_product_declaration_view_form
+msgid "File"
+msgstr "Bestand"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_line__month
+msgid "First Day"
+msgstr "Eerste dag"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "Free goods: add them with their value"
+msgstr "Gratis goederen: voeg ze toe met hun waarde"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_threshold__threshold_id
+msgid "From the List"
+msgstr "Uit de lijst"
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.intrastat_product_declaration_view_form
+msgid "Generate Lines"
+msgstr "Regels aanmaken"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "Generate the lines first."
+msgstr "Maak eerst de regels aan."
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields.selection,name:pan_accounting_intrastat.selection__account_move__pan_intrastat_refund__return
+msgid "Goods Returned"
+msgstr "Goederen retour"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,help:pan_accounting_intrastat.field_account_bank_statement_line__pan_intrastat_refund
+#: model:ir.model.fields,help:pan_accounting_intrastat.field_account_move__pan_intrastat_refund
+msgid ""
+"Goods Returned: goes on the declaration the other way, in the month of the credit note.\n"
+"Lower Price: takes the amount off the month of the invoice.\n"
+"Not Delivered: takes amount and weight off the month of the invoice.\n"
+"Empty: read from the receipts and deliveries of the order."
+msgstr ""
+"Goederen retour: komt op de opgave van de andere stroom, in de maand van de creditnota.\n"
+"Lagere prijs: gaat van het bedrag in de maand van de factuur af.\n"
+"Niet geleverd: gaat van bedrag en gewicht in de maand van de factuur af.\n"
+"Leeg: volgt uit de ontvangsten en leveringen van de order."
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields.selection,name:pan_accounting_intrastat.selection__pan_intrastat_check__record__hs_code
+msgid "H.S. Code"
+msgstr "Goederencode"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_account_move__id
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_account_move_line__id
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_computation_line__id
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_declaration__id
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_declaration_line__id
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_check__id
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_threshold__id
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year__id
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_line__id
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_threshold__id
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_res_company__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.report_declaration
+msgid "Incoterm"
+msgstr "Incoterm"
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.report_declaration
+msgid "Intrastat"
+msgstr "Intrastat"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/pan_intrastat_year.py:0
+msgid "Intrastat %s"
+msgstr "Intrastat %s"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model,name:pan_accounting_intrastat.model_pan_intrastat_check
+msgid "Intrastat Check"
+msgstr "Intrastat-controle"
+
+#. module: pan_accounting_intrastat
+#: model:ir.actions.report,name:pan_accounting_intrastat.action_report_declaration
+msgid "Intrastat Declaration"
+msgstr "Intrastat-opgave"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model,name:pan_accounting_intrastat.model_intrastat_product_computation_line
+msgid "Intrastat Product Computation Lines"
+msgstr "Intrastat-transacties"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model,name:pan_accounting_intrastat.model_intrastat_product_declaration
+msgid "Intrastat Product Declaration"
+msgstr "Intrastat-opgave"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model,name:pan_accounting_intrastat.model_intrastat_product_declaration_line
+msgid "Intrastat Product Declaration Lines"
+msgstr "Regels van de Intrastat-opgave"
+
+#. module: pan_accounting_intrastat
+#: model:ir.actions.act_window,name:pan_accounting_intrastat.pan_intrastat_year_action
+#: model:ir.model,name:pan_accounting_intrastat.model_pan_intrastat_year
+#: model:ir.ui.menu,name:pan_accounting_intrastat.menu_pan_intrastat_year
+msgid "Intrastat Running Total"
+msgstr "Intrastat lopend totaal"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model,name:pan_accounting_intrastat.model_pan_intrastat_year_line
+msgid "Intrastat Running Total Month"
+msgstr "Intrastat lopend totaal, maand"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model,name:pan_accounting_intrastat.model_pan_intrastat_year_threshold
+msgid "Intrastat Running Total Threshold"
+msgstr "Intrastat lopend totaal, drempel"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model,name:pan_accounting_intrastat.model_pan_intrastat_threshold
+msgid "Intrastat Threshold"
+msgstr "Intrastat-drempel"
+
+#. module: pan_accounting_intrastat
+#: model:ir.actions.act_window,name:pan_accounting_intrastat.pan_intrastat_threshold_action
+msgid "Intrastat Thresholds"
+msgstr "Intrastat-drempels"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields.selection,name:pan_accounting_intrastat.selection__pan_intrastat_check__record__account_move
+msgid "Invoice"
+msgstr "Factuur"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_check__move_ids
+msgid "Invoices"
+msgstr "Facturen"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model,name:pan_accounting_intrastat.model_account_move
+msgid "Journal Entry"
+msgstr "Boeking"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model,name:pan_accounting_intrastat.model_account_move_line
+msgid "Journal Item"
+msgstr "Boekingsregel"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_check__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_threshold__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_line__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_threshold__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_check__write_date
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_threshold__write_date
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year__write_date
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_line__write_date
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_threshold__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_threshold__last_year
+msgid "Last Year"
+msgstr "Vorig jaar"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "Less than zero after the credit note"
+msgstr "Minder dan nul na de creditnota"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year__line_ids
+msgid "Line"
+msgstr "Regel"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "Line without a product: are these goods?"
+msgstr "Regel zonder product: zijn dit goederen?"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields.selection,name:pan_accounting_intrastat.selection__account_move__pan_intrastat_refund__price
+msgid "Lower Price"
+msgstr "Lagere prijs"
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.intrastat_product_declaration_view_form
+msgid "Mark as Done"
+msgstr "Markeer als gereed"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_line__name
+msgid "Month"
+msgstr "Maand"
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.report_declaration
+msgid "Nature"
+msgstr "Transactie"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "No VAT number in %s"
+msgstr "Geen btw-nummer in %s"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "No VAT number of the vendor"
+msgstr "Geen btw-nummer van de leverancier"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "No commodity code"
+msgstr "Geen goederencode"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "No country"
+msgstr "Geen land"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "No country of origin"
+msgstr "Geen land van oorsprong"
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.report_declaration
+msgid "No goods in this month."
+msgstr "Geen goederen in deze maand."
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "No nature of transaction"
+msgstr "Geen aard van de transactie"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "No quantity in %s: is it linked to a unit of measure?"
+msgstr "Geen aantal in %s: is er een maateenheid aan gekoppeld?"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "No region, also not in the settings"
+msgstr "Geen regio, ook niet in de instellingen"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "No transport mode, also not in the settings"
+msgstr "Geen vervoerswijze, ook niet in de instellingen"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "No value"
+msgstr "Geen waarde"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "No weight"
+msgstr "Geen gewicht"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields.selection,name:pan_accounting_intrastat.selection__account_move__pan_intrastat_refund__cancel
+msgid "Not Delivered"
+msgstr "Niet geleverd"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields.selection,name:pan_accounting_intrastat.selection__pan_intrastat_year_threshold__state__unknown
+msgid "Not Filled In"
+msgstr "Niet ingevuld"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_account_bank_statement_line__pan_intrastat_skip
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_account_move__pan_intrastat_skip
+msgid "Not in Intrastat"
+msgstr "Niet in Intrastat"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "Not in the transactions"
+msgstr "Niet bij de transacties"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "Only the last declaration of a month is corrected."
+msgstr "Alleen de laatste opgave van een maand is te corrigeren."
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.intrastat_product_declaration_view_form
+msgid "Open"
+msgstr "Openen"
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.report_declaration
+msgid "Origin"
+msgstr "Oorsprong"
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.view_move_form
+msgid "Origin/Destination Country"
+msgstr "Land van herkomst/bestemming"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_declaration__pan_changed
+msgid "Pan Changed"
+msgstr "Gewijzigd"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_declaration__pan_check_count
+msgid "Pan Check Count"
+msgstr "Aantal controles"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_declaration__pan_filed
+msgid "Pan Filed"
+msgstr "Opgegeven"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_account_bank_statement_line__pan_intrastat_abroad
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_account_move__pan_intrastat_abroad
+msgid "Pan Intrastat Abroad"
+msgstr "Buitenland"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_declaration__pan_is_last
+msgid "Pan Is Last"
+msgstr "Laatste"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,help:pan_accounting_intrastat.field_pan_intrastat_threshold__amount
+#: model:ir.model.fields,help:pan_accounting_intrastat.field_pan_intrastat_year_threshold__amount
+msgid ""
+"Per calendar year. Zero: this country has no amount, its statistics office "
+"tells who has to declare."
+msgstr ""
+"Per kalenderjaar. Nul: dit land kent geen bedrag, het statistiekbureau laat "
+"weten wie opgave moet doen."
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields.selection,name:pan_accounting_intrastat.selection__pan_intrastat_check__record__product_product
+msgid "Product"
+msgstr "Product"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_account_bank_statement_line__pan_intrastat_refund
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_account_move__pan_intrastat_refund
+msgid "Reason for Intrastat"
+msgstr "Reden voor Intrastat"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_check__blocking
+msgid "Required"
+msgstr "Verplicht"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_check__sequence
+msgid "Sequence"
+msgstr "Volgorde"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_threshold__source
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_threshold__source
+msgid "Source"
+msgstr "Bron"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_computation_line__pan_statistical_value
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_declaration_line__pan_statistical_value
+msgid "Statistical Value"
+msgstr "Statistische waarde"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_threshold__state
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.report_declaration
+msgid "Status"
+msgstr "Status"
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.report_declaration
+msgid "Suppl. units"
+msgstr "Bijz. maatstaf"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,help:pan_accounting_intrastat.field_pan_intrastat_check__blocking
+msgid "The declaration cannot be confirmed without this."
+msgstr "Zonder dit kan de opgave niet worden bevestigd."
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,help:pan_accounting_intrastat.field_account_bank_statement_line__pan_intrastat_skip
+#: model:ir.model.fields,help:pan_accounting_intrastat.field_account_move__pan_intrastat_skip
+msgid ""
+"The goods did not cross the border of the country of the company, as in a "
+"triangular sale where the vendor delivers to the customer."
+msgstr ""
+"De goederen zijn de grens van het land van het bedrijf niet over gegaan, "
+"zoals bij een ABC-levering waarbij de leverancier rechtstreeks aan de klant "
+"levert."
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.intrastat_product_declaration_view_form
+msgid ""
+"The invoices of this month have changed since it was declared. Difference:"
+msgstr "De facturen van deze maand zijn na de opgave gewijzigd. Verschil:"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,help:pan_accounting_intrastat.field_intrastat_product_computation_line__pan_statistical_value
+msgid "The value with the delivery costs that are on the invoice."
+msgstr "De waarde met de verzendkosten die op de factuur staan."
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "There is a later correction of this declaration."
+msgstr "Er is een latere correctie van deze opgave."
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.constraint,message:pan_accounting_intrastat.constraint_pan_intrastat_threshold_once
+msgid "There is a threshold from this date already."
+msgstr "Er is al een drempel vanaf deze datum."
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_threshold__this_year
+msgid "This Year"
+msgstr "Dit jaar"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "This declaration is also for %s, and you have no access to it."
+msgstr "Deze opgave is ook voor %s, en daar heb je geen toegang toe."
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_line.py:0
+msgid "This declaration is done. Make a correction."
+msgstr "Deze opgave is gereed. Maak een correctie."
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid ""
+"This is still missing:\n"
+"%s"
+msgstr ""
+"Dit ontbreekt nog:\n"
+"%s"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year__threshold_ids
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_threshold__amount
+msgid "Threshold"
+msgstr "Drempel"
+
+#. module: pan_accounting_intrastat
+#: model:ir.ui.menu,name:pan_accounting_intrastat.menu_pan_intrastat_threshold
+msgid "Thresholds"
+msgstr "Drempels"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_declaration__pan_check_ids
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.intrastat_product_declaration_view_form
+msgid "To Check"
+msgstr "Te controleren"
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.report_declaration
+msgid "Total"
+msgstr "Totaal"
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.report_declaration
+msgid "Transport"
+msgstr "Vervoer"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_threshold__declaration_type
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_threshold__declaration_type
+msgid "Type"
+msgstr "Soort"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_intrastat_product_declaration__pan_date_update
+msgid "Updated On"
+msgstr "Bijgewerkt op"
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.report_declaration
+msgid "VAT number"
+msgstr "Btw-nummer"
+
+#. module: pan_accounting_intrastat
+#. odoo-python
+#: code:addons/pan_accounting_intrastat/models/intrastat_product_declaration.py:0
+msgid "VAT number is not valid"
+msgstr "Btw-nummer is niet geldig"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_threshold__date_from
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_threshold__date_from
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.pan_intrastat_year_view_form
+msgid "Valid From"
+msgstr "Geldig vanaf"
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.report_declaration
+msgid "Value"
+msgstr "Waarde"
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.intrastat_product_declaration_view_form
+msgid "Was it sent already? Then make a correction instead."
+msgstr "Is de opgave al verzonden? Maak dan een correctie."
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.report_declaration
+msgid "Weight (kg)"
+msgstr "Gewicht (kg)"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_check__message
+msgid "What Is Missing"
+msgstr "Wat ontbreekt"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,help:pan_accounting_intrastat.field_intrastat_product_declaration__pan_change
+msgid "What the invoices of this month come to now, less what was declared."
+msgstr "Waar de facturen van deze maand nu op uitkomen, min wat is opgegeven."
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_check__record
+msgid "Where"
+msgstr "Waar"
+
+#. module: pan_accounting_intrastat
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year__year
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_line__year_id
+#: model:ir.model.fields,field_description:pan_accounting_intrastat.field_pan_intrastat_year_threshold__year_id
+msgid "Year"
+msgstr "Jaar"
+
+#. module: pan_accounting_intrastat
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.intrastat_product_computation_line_view_kanban
+#: model_terms:ir.ui.view,arch_db:pan_accounting_intrastat.intrastat_product_declaration_line_view_kanban
+msgid "kg"
+msgstr "kg"
+
+#. module: pan_accounting_intrastat
+#: model:ir.actions.report,print_report_name:pan_accounting_intrastat.action_report_declaration
+msgid "object._get_xlsx_report_filename()"
+msgstr "object._get_xlsx_report_filename()"

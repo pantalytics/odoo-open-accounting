@@ -4,6 +4,7 @@
 from markupsafe import Markup
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 
 class CreditControlRun(models.Model):
@@ -24,7 +25,24 @@ class CreditControlRun(models.Model):
 
     def run_channel_action(self):
         """Between approving and sending a customer can have paid."""
+        states = self.line_ids.mapped("state")
+        if "to_be_sent" not in states:
+            raise UserError(
+                self.env._("Approve the reminders first.")
+                if "draft" in states
+                else self.env._("There is nothing to send.")
+            )
         self.line_ids._pan_drop_settled()
+        if "to_be_sent" not in self.line_ids.mapped("state"):
+            return {
+                "type": "ir.actions.client",
+                "tag": "display_notification",
+                "params": {
+                    "message": self.env._("These are paid. There is nothing to send."),
+                    "type": "warning",
+                    "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+                },
+            }
         return super().run_channel_action()
 
     def _generate_credit_lines(self):
@@ -45,6 +63,9 @@ class CreditControlRun(models.Model):
 
 class CreditControlPolicy(models.Model):
     _inherit = "credit.control.policy"
+
+    # OCA makes three policies with an English name, on the customer and in the settings
+    name = fields.Char(translate=True)
 
     def _move_lines_domain(self, credit_control_run):
         """Nobody gets a reminder for an item with No Follow-Up on it, for a customer who is

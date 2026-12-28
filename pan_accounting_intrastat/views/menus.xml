@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="intrastat_product.intrastat_product_intrastat_product_declaration_menu" model="ir.ui.menu">
+        <field name="name">Intrastat Declarations</field>
+        <field name="parent_id" ref="account.account_reports_taxes_and_fiscal_menu" />
+        <field name="sequence">30</field>
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
+    </record>
+    <data noupdate="1">
+        <record id="menu_pan_intrastat_year" model="ir.ui.menu" forcecreate="0">
+            <field name="name">Intrastat Running Total</field>
+            <field name="parent_id" ref="account.account_reports_taxes_and_fiscal_menu" />
+            <field name="action" ref="pan_intrastat_year_action" />
+            <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
+            <field name="sequence">31</field>
+        </record>
+        <record id="menu_pan_intrastat_threshold" model="ir.ui.menu" forcecreate="0">
+            <field name="name">Thresholds</field>
+            <field name="parent_id" ref="intrastat_base.menu_intrastat_config_root" />
+            <field name="action" ref="pan_intrastat_threshold_action" />
+            <field name="group_ids" eval="[Command.link(ref('account.group_account_manager'))]" />
+            <field name="sequence">60</field>
+        </record>
+    </data>
+    <!-- An advert for Enterprise, beside what is here already -->
+    <record id="res_config_settings_no_advert" model="ir.ui.view">
+        <field name="name">res.config.settings.form.no.adverts</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='intrastat_statistics']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

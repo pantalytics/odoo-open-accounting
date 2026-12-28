@@ -1,0 +1,451 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_consolidation
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model,name:pan_accounting_consolidation.model_account_account
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation_line__account_id
+msgid "Account"
+msgstr "Rekening"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model,name:pan_accounting_consolidation.model_pan_consolidation_line
+msgid "Account in Consolidated Reports"
+msgstr "Rekening in geconsolideerde rapporten"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+#: model_terms:ir.ui.view,arch_db:pan_accounting_consolidation.pan_consolidation_view_form
+msgid "Accounts"
+msgstr "Rekeningen"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,help:pan_accounting_consolidation.field_account_account__pan_eliminate
+msgid ""
+"All that is booked on this account is left out of the consolidated reports, "
+"for example a loan to another company of the group, or a participation and "
+"the capital it paid for."
+msgstr ""
+"Alles wat op deze rekening is geboekt blijft buiten de geconsolideerde "
+"rapporten, bijvoorbeeld een lening aan een ander bedrijf van de groep, of "
+"een deelneming en het kapitaal dat daarmee is gestort."
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation_line__amount
+msgid "Balance"
+msgstr "Saldo"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Balance Sheet"
+msgstr "Balans"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation_line__balance
+msgid "Balance in Company Currency"
+msgstr "Saldo in bedrijfsvaluta"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Bank and Cash"
+msgstr "Liquide middelen"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model,name:pan_accounting_consolidation.model_res_company
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation__company_ids
+msgid "Companies"
+msgstr "Bedrijven"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation_line__company_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_consolidation.pan_consolidation_line_view_search
+msgid "Company"
+msgstr "Bedrijf"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation_line__company_currency_id
+msgid "Company Currency"
+msgstr "Bedrijfsvaluta"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+#: model:ir.actions.report,name:pan_accounting_consolidation.action_report_pdf
+#: model:ir.actions.server,name:pan_accounting_consolidation.pan_consolidation_action
+#: model:ir.model,name:pan_accounting_consolidation.model_pan_consolidation
+#: model:ir.ui.menu,name:pan_accounting_consolidation.menu_pan_consolidation
+msgid "Consolidated Reports"
+msgstr "Geconsolideerde rapporten"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Consolidated Reports %s"
+msgstr "Geconsolideerde rapporten %s"
+
+#. module: pan_accounting_consolidation
+#: model:ir.actions.report,name:pan_accounting_consolidation.action_report_xlsx
+#: model:ir.model,name:pan_accounting_consolidation.model_report_pan_accounting_consolidation_xlsx
+msgid "Consolidated Reports (XLSX)"
+msgstr "Geconsolideerde rapporten (XLSX)"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Cost of Revenue"
+msgstr "Kostprijs van de omzet"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation_line__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation__create_date
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation_line__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Credit Cards"
+msgstr "Creditcards"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation__currency_id
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation_line__currency_id
+msgid "Currency"
+msgstr "Valuta"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Depreciation"
+msgstr "Afschrijvingen"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_account_account__display_name
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation__display_name
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_report_pan_accounting_consolidation_xlsx__display_name
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_res_company__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation_line__earlier
+msgid "Earlier Period"
+msgstr "Eerdere periode"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation__eliminate_partners
+msgid "Eliminate Between Companies"
+msgstr "Onderling elimineren"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_account_account__pan_eliminate
+msgid "Eliminate in Consolidation"
+msgstr "Elimineren bij consolidatie"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation_line__eliminated
+#: model_terms:ir.ui.view,arch_db:pan_accounting_consolidation.pan_consolidation_line_view_search
+msgid "Eliminated"
+msgstr "Geëlimineerd"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Elimination Difference"
+msgstr "Eliminatieverschil"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Eliminations"
+msgstr "Eliminaties"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Equity"
+msgstr "Eigen vermogen"
+
+#. module: pan_accounting_consolidation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_consolidation.pan_consolidation_view_form
+msgid "Export XLSX"
+msgstr "Exporteren naar XLSX"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Fill in the period, the currency and the companies."
+msgstr "Vul de periode, de valuta en de bedrijven in."
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Fixed Assets"
+msgstr "Vaste activa"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation__date_from
+msgid "From"
+msgstr "Van"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Gross Profit"
+msgstr "Brutowinst"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Group"
+msgstr "Groep"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation__html
+msgid "Html"
+msgstr "Html"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_account_account__id
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation__id
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation_line__id
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_report_pan_accounting_consolidation_xlsx__id
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_res_company__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_accounting_consolidation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_consolidation.pan_consolidation_line_view_list
+msgid "Journal Items"
+msgstr "Boekingsregels"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation_line__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation__write_date
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation_line__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation__line_ids
+msgid "Line"
+msgstr "Regel"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Net Profit"
+msgstr "Nettowinst"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Non-current Assets"
+msgstr "Langlopende activa"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Non-current Liabilities"
+msgstr "Langlopende schulden"
+
+#. module: pan_accounting_consolidation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_consolidation.pan_consolidation_line_view_search
+msgid "Not Eliminated"
+msgstr "Niet geëlimineerd"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Operating Expenses"
+msgstr "Bedrijfskosten"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Operating Income"
+msgstr "Bedrijfsresultaat"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Other Current Assets"
+msgstr "Overige vlottende activa"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Other Current Liabilities"
+msgstr "Overige kortlopende schulden"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Other Expenses"
+msgstr "Overige lasten"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Other Income"
+msgstr "Overige baten"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Payables"
+msgstr "Crediteuren"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Prepayments"
+msgstr "Vooruitbetalingen"
+
+#. module: pan_accounting_consolidation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_consolidation.pan_consolidation_view_form
+msgid "Print"
+msgstr "Afdrukken"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Profit and Loss"
+msgstr "Winst-en-verliesrekening"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation__company_id
+msgid "Rates Of"
+msgstr "Koersen van"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Receivables"
+msgstr "Debiteuren"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation_line__report_id
+msgid "Report"
+msgstr "Rapport"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Result of the Period"
+msgstr "Resultaat van de periode"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Results of Earlier Periods"
+msgstr "Resultaten van eerdere perioden"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Revenue"
+msgstr "Omzet"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Select %s in the company menu too."
+msgstr "Kies %s ook in het bedrijvenmenu."
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "The first day is after the last day."
+msgstr "De eerste dag ligt na de laatste dag."
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "There is no rate of %(currency)s on %(date)s."
+msgstr "Er is geen koers van %(currency)s op %(date)s."
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation__date_to
+msgid "To"
+msgstr "Tot en met"
+
+#. module: pan_accounting_consolidation
+#: model_terms:ir.ui.view,arch_db:pan_accounting_consolidation.pan_consolidation_line_view_list
+msgid "Total"
+msgstr "Totaal"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Total Assets"
+msgstr "Totaal activa"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Total Equity"
+msgstr "Totaal eigen vermogen"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Total Liabilities"
+msgstr "Totaal schulden"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Total Liabilities and Equity"
+msgstr "Totaal passiva"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "Translation Difference"
+msgstr "Omrekeningsverschil"
+
+#. module: pan_accounting_consolidation
+#: model:ir.model.fields,field_description:pan_accounting_consolidation.field_pan_consolidation_line__kind
+#: model_terms:ir.ui.view,arch_db:pan_accounting_consolidation.pan_consolidation_line_view_search
+msgid "Type"
+msgstr "Soort"
+
+#. module: pan_accounting_consolidation
+#. odoo-python
+#: code:addons/pan_accounting_consolidation/wizards/pan_consolidation.py:0
+msgid "You have no access to %s."
+msgstr "Je hebt geen toegang tot %s."
+
+#. module: pan_accounting_consolidation
+#: model:ir.actions.report,print_report_name:pan_accounting_consolidation.action_report_pdf
+#: model:ir.actions.report,print_report_name:pan_accounting_consolidation.action_report_xlsx
+msgid "object.display_name"
+msgstr "object.display_name"

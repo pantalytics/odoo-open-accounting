@@ -7,6 +7,7 @@ deadline, and the checks to run before filing. Sources in ``filing.py``."""
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import float_compare
 from odoo.tools.misc import format_date, formatLang
@@ -24,6 +25,7 @@ ICP_FIELD = {
 class VatStatement(models.Model):
     _inherit = "l10n.nl.vat.statement"
 
+    company_id = fields.Many2one(default=lambda self: self._pan_default_company())
     pan_icp_line_ids = fields.One2many(
         "pan.l10n.nl.icp.line", "statement_id", string="ICP lines", readonly=True
     )
@@ -47,31 +49,58 @@ class VatStatement(models.Model):
     pan_open_when_posted = fields.Text(readonly=True, copy=False)
 
     @api.model
+    def _pan_default_company(self):
+        """Of the selected companies the first one with a Dutch return"""
+        companies = self.env.company | self.env.companies
+        found = companies.filtered(lambda c: c._pan_files_btw())[:1]
+        if not found:
+            raise UserError(self._pan_no_dutch_return(self.env.company))
+        return found
+
+    @api.model
+    def _pan_no_dutch_return(self, company):
+        return self.env._("%s files no Dutch VAT return.", company.sudo().name)
+
+    @api.constrains("company_id")
+    def _check_pan_company(self):
+        for company in self.company_id:
+            if not company._pan_files_btw():
+                raise ValidationError(self._pan_no_dutch_return(company))
+
+    @api.model
     def default_get(self, fields_list):
-        """The last month, quarter or year that is over, as long as the return before it.
-        OCA proposes the fiscal year. Without a return yet it is the quarter, which is
-        what the Belastingdienst gives most entrepreneurs."""
+        """The month, quarter or year after the last return, as long as that one. OCA
+        proposes the fiscal year. Without a return yet it is the last quarter that is
+        over, which is what the Belastingdienst gives most entrepreneurs."""
         values = super().default_get(fields_list)
         if "from_date" not in fields_list or "to_date" not in fields_list:
             return values
-        if {"default_from_date", "default_to_date"} & set(self.env.context):
-            return values
+        company = self.env.company
+        if own := values.get("company_id"):
+            company = company.browse(own)
+        if not {"default_from_date", "default_to_date"} & set(self.env.context):
+            values["from_date"], values["to_date"] = self._pan_next_period(company)
+        if "name" in values and not self.env.context.get("default_name"):
+            values["name"] = self._statement_display_name(
+                company.name,
+                fields.Date.to_date(values["from_date"]),
+                fields.Date.to_date(values["to_date"]),
+            )
+        return values
+
+    def _pan_next_period(self, company):
         last = self.search(
-            [("company_id", "=", self.env.company.id)], order="to_date desc", limit=1
+            [("company_id", "=", company.id)], order="to_date desc", limit=1
         )
-        months = 3
         if last:
             days = (last.to_date - last.from_date).days
             months = 1 if days < 45 else 3 if days < 150 else 12
-        today = fields.Date.context_today(self)
-        start = today + relativedelta(months=-((today.month - 1) % months), day=1)
-        values["from_date"] = start - relativedelta(months=months)
-        values["to_date"] = start - relativedelta(days=1)
-        if "name" in values and not self.env.context.get("default_name"):
-            values["name"] = self._statement_display_name(
-                self.env.company.name, values["from_date"], values["to_date"]
-            )
-        return values
+            start = last.to_date + relativedelta(days=1)
+        else:
+            months = 3
+            today = fields.Date.context_today(self)
+            start = today + relativedelta(months=-((today.month - 1) % 3) - 3, day=1)
+        return start, start + relativedelta(months=months, day=1, days=-1)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -116,7 +145,7 @@ class VatStatement(models.Model):
     )
     def _compute_pan_check_messages(self):
         for statement in self:
-            messages = statement._pan_checks()
+            messages = statement._pan_checks_for_all()
             text = "\n".join(f"- {m}" for m in messages)
             if statement.state != "draft" and statement.pan_open_when_posted:
                 text = statement.pan_open_when_posted
@@ -126,11 +155,11 @@ class VatStatement(models.Model):
     # ICP ---------------------------------------------------------------------
 
     def _pan_icp_values(self):
-        """Group the statement's 3b journal items per customer."""
+        """Group the statement's 3b journal items per customer, and per company of a
+        fiscal unit: that has one return, but each company its own ICP declaration."""
         self.ensure_one()
         per_partner = {}
-        move_lines = self._get_all_statement_move_lines().sudo()
-        for line in move_lines.filtered(lambda ml: ml.company_id == self.company_id):
+        for line in self._get_all_statement_move_lines().sudo():
             kinds = {filing.icp_kind(tag.name) for tag in line.tax_tag_ids} - {None}
             if not kinds:
                 continue
@@ -142,10 +171,12 @@ class VatStatement(models.Model):
                 amount = line.company_currency_id._convert(
                     amount, self.currency_id, self.company_id, line.date
                 )
+            company = self._pan_vat_number_company(line.company_id)
             vals = per_partner.setdefault(
-                partner.id,
+                (company, partner.id),
                 {
                     "statement_id": self.id,
+                    "company_id": company.id,
                     "partner_id": partner.id or False,
                     "country_code": partner.country_id.code or False,
                     "vat": filing.vat_number(partner),
@@ -216,6 +247,7 @@ class VatStatement(models.Model):
         """What was open is kept, for the PDF and for who looks back. An entry with only
         a tax grid that was named here is on this return: the next one is silent."""
         self.ensure_one()
+        self._pan_check_period_once()
         by_hand = self._pan_tagged_by_hand() | self._pan_tagged_by_hand(earlier=True)
         self.pan_open_when_posted = self.pan_check_messages
         res = super().post()
@@ -224,7 +256,44 @@ class VatStatement(models.Model):
         )
         return res
 
+    def _pan_posted_for(self):
+        """Returns that were posted for a day of this one, of this company or of a unit
+        it is in"""
+        self.ensure_one()
+        return self.sudo().search(
+            Domain("id", "!=", self.id)
+            & Domain("state", "in", ("posted", "final"))
+            & Domain("from_date", "<=", self.to_date)
+            & Domain("to_date", ">=", self.from_date)
+            & (
+                Domain("company_id", "=", self.company_id.id)
+                | (
+                    Domain("multicompany_fiscal_unit", "=", True)
+                    & Domain("fiscal_unit_company_ids", "in", self.company_id.ids)
+                )
+            )
+        )
+
+    def _pan_check_period_once(self):
+        """A second return of a period would be empty, and close it twice. A correction
+        is on the return itself, back to draft, or on the next one."""
+        for other in self._pan_posted_for():
+            if other.state == "posted":
+                raise UserError(
+                    self.env._(
+                        "%s is posted for this period. Reset it to draft to correct it.",
+                        other.name,
+                    )
+                )
+            raise UserError(
+                self.env._(
+                    "%s is final for this period. Put corrections on the next return.",
+                    other.name,
+                )
+            )
+
     def pan_confirm_post(self):
+        self._pan_check_period_once()
         return self._pan_confirm("post")
 
     def pan_confirm_finalize(self):
@@ -277,6 +346,7 @@ class VatStatement(models.Model):
         if not self.line_ids:
             return [self.env._("Press Update to compute the return.")]
         messages += self._pan_check_complete()
+        messages += self._pan_check_branches()
         line_3b = self.line_ids.filtered(lambda ln: ln.code == "3b")[:1]
         # [ICP] "Het totaalbedrag van rubriek 3 van de opgaaf ... moet gelijk
         # zijn aan het totaal van vraag 3b van de btw-aangifte(n)".
@@ -289,6 +359,13 @@ class VatStatement(models.Model):
                     r3b=formatLang(self.env, line_3b.omzet),
                 )
             )
+        for company in self.pan_icp_line_ids.company_id.sudo():
+            if not company.vat:
+                messages.append(
+                    self.env._(
+                        "%s has no VAT number for its ICP declaration.", company.name
+                    )
+                )
         europe = self.env.ref("base.europe").country_ids.mapped("code")
         for icp in self.pan_icp_line_ids:
             name = icp.partner_id.display_name or self.env._("(no customer)")
@@ -366,14 +443,13 @@ class VatStatement(models.Model):
         if not at_customs or not customs:
             return []
         items = self._get_all_statement_move_lines()
+        # By tax group: the small businesses scheme has a customs tax of its own
+        taxes = items.tax_line_id | items.tax_ids
+        came = customs in taxes or customs.tax_group_id in taxes.tax_group_id
         unknown = items.filtered(
             lambda ml: (
                 at_customs in ml.tax_ids
-                and (
-                    ml.product_id.type == "service"
-                    or not ml.product_id
-                    and customs not in items.tax_line_id
-                )
+                and (ml.product_id.type == "service" or not ml.product_id and not came)
             )
         )
         if not unknown:
@@ -464,7 +540,7 @@ class VatStatement(models.Model):
             )
         return items.search(
             period
-            & Domain("company_id", "in", self._get_company_ids_full_list())
+            & self._pan_company_domain()
             & Domain("parent_state", "=", "posted")
             & Domain("l10n_nl_vat_statement_id", "in", [False, *self.ids])
             & Domain("tax_ids", "=", False)
@@ -518,6 +594,9 @@ class VatStatement(models.Model):
             & since
             & Domain(self.env["account.move.line"]._get_tax_exigible_domain())
         )
+        # Sales with only VAT of the One Stop Shop go on the OSS return.
+        if oss := self.env.ref("l10n_eu_oss.tag_oss", raise_if_not_found=False):
+            items = items.filtered(lambda ml: oss not in ml.tax_tag_ids)
         # Ticked on the tab, so this return has them.
         added = self.unreported_move_ids.filtered("l10n_nl_vat_statement_include")
         items = items.filtered(lambda ml: ml.move_id not in added)

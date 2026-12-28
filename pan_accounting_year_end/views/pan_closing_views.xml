@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="pan_closing_form" model="ir.ui.view">
+        <field name="model">pan.closing</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_review" string="Start Review" type="object" class="btn-primary" invisible="state != 'open' or not id" groups="account.group_account_user" />
+                    <button name="action_close" string="Close" type="object" class="btn-primary" invisible="state != 'review'" groups="account.group_account_manager" />
+                    <button name="action_refresh" string="Show Checks" type="object" class="btn-primary" invisible="id" groups="account.group_account_user" />
+                    <button name="action_refresh" string="Refresh" type="object" invisible="state == 'closed' or not id" groups="account.group_account_user" />
+                    <button name="action_year_file" string="Year-End File" type="object" invisible="kind != 'year' or not id" />
+                    <button name="action_open" string="Back to Open" type="object" invisible="state != 'review'" groups="account.group_account_user" />
+                    <button name="action_reopen" string="Reopen" type="object" invisible="state != 'closed'" groups="account.group_account_manager" />
+                    <field name="state" widget="statusbar" />
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="display_name" /></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="kind" readonly="state != 'open'" />
+                            <field name="day" readonly="state != 'open'" />
+                            <label for="date_from" string="Dates" />
+                            <div class="o_row">
+                                <field name="date_from" class="oe_inline" /> - <field name="date_to" class="oe_inline" />
+                            </div>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'open'" />
+                            <field name="open_count" />
+                            <field name="waits_for" invisible="state != 'review'" groups="!account.group_account_manager" />
+                            <field name="anomaly_count" invisible="not anomaly_count" />
+                            <field name="closed_by_id" invisible="state != 'closed'" />
+                            <field name="closed_on" invisible="state != 'closed'" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="checks" string="Checks" invisible="not id">
+                            <field name="check_ids" readonly="state == 'closed'" nolabel="1">
+                                <list editable="bottom" limit="60" delete="0" decoration-muted="status == 'passed'" decoration-danger="status == 'anomaly'">
+                                    <field name="template_id" column_invisible="1" />
+                                    <field name="currency_id" column_invisible="1" />
+                                    <field name="decision" column_invisible="1" />
+                                    <field name="can_open" column_invisible="1" />
+                                    <field name="closing_state" column_invisible="1" />
+                                    <field name="sequence" widget="handle" />
+                                    <field name="name" readonly="template_id" width="280px" />
+                                    <field name="result" readonly="1" width="190px" />
+                                    <field name="amount" readonly="1" optional="hide" invisible="not amount" />
+                                    <field name="status" widget="badge" readonly="1" width="90px" decoration-success="status in ('passed', 'reviewed')" decoration-warning="status == 'todo'" decoration-danger="status == 'anomaly'" />
+                                    <field name="note" />
+                                    <field name="decided_by_id" widget="many2one_avatar_user" readonly="1" optional="hide" />
+                                    <field name="decided_on" readonly="1" optional="hide" />
+                                    <button name="action_open_items" type="object" icon="fa-list" title="View" class="btn-link" invisible="not can_open" />
+                                    <button name="action_reviewed" type="object" icon="fa-check" title="Reviewed" class="btn-link" invisible="closing_state == 'closed' or status in ('passed', 'reviewed') or not id" groups="account.group_account_user" />
+                                    <button name="action_anomaly" type="object" icon="fa-exclamation-triangle" title="Anomaly" class="btn-link" invisible="closing_state == 'closed' or status == 'anomaly' or not id" groups="account.group_account_user" />
+                                    <button name="action_reset" type="object" icon="fa-undo" title="To Review" class="btn-link" invisible="closing_state == 'closed' or not decision" groups="account.group_account_user" />
+                                    <button name="action_delete" type="object" icon="fa-trash-o" title="Delete" class="btn-link" invisible="closing_state == 'closed' or template_id or not id" groups="account.group_account_user" />
+                                </list>
+                                <form>
+                                    <header>
+                                        <button name="action_reviewed" type="object" string="Reviewed" class="btn-primary" invisible="closing_state == 'closed' or status in ('passed', 'reviewed') or not id" groups="account.group_account_user" />
+                                        <button name="action_anomaly" type="object" string="Anomaly" invisible="closing_state == 'closed' or status == 'anomaly' or not id" groups="account.group_account_user" />
+                                        <button name="action_open_items" type="object" string="View" invisible="not can_open" />
+                                        <button name="action_reset" type="object" string="To Review" invisible="closing_state == 'closed' or not decision" groups="account.group_account_user" />
+                                    </header>
+                                    <group>
+                                        <field name="template_id" invisible="1" />
+                                        <field name="currency_id" invisible="1" />
+                                        <field name="decision" invisible="1" />
+                                        <field name="can_open" invisible="1" />
+                                        <field name="closing_state" invisible="1" />
+                                        <field name="name" readonly="template_id" />
+                                        <field name="status" widget="badge" />
+                                        <field name="result" />
+                                        <field name="amount" invisible="not amount" />
+                                        <field name="note" />
+                                        <field name="decided_by_id" />
+                                        <field name="decided_on" />
+                                    </group>
+                                </form>
+                                <kanban>
+                                    <field name="status" />
+                                    <templates>
+                                        <t t-name="card">
+                                            <div class="d-flex justify-content-between">
+                                                <field name="name" class="fw-bold" />
+                                                <field name="status" widget="badge" decoration-success="status in ('passed', 'reviewed')" decoration-warning="status == 'todo'" decoration-danger="status == 'anomaly'" />
+                                            </div>
+                                            <field name="result" class="text-muted" />
+                                            <field name="note" />
+                                        </t>
+                                    </templates>
+                                </kanban>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+    <record id="pan_closing_list" model="ir.ui.view">
+        <field name="model">pan.closing</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="display_name" string="Period" />
+                <field name="company_id" groups="base.group_multi_company" />
+                <field name="kind" string="Kind" />
+                <field name="date_from" />
+                <field name="date_to" />
+                <field name="closed_by_id" widget="many2one_avatar_user" optional="show" />
+                <field name="closed_on" optional="show" />
+                <field name="state" widget="badge" decoration-success="state == 'closed'" decoration-info="state == 'review'" />
+            </list>
+        </field>
+    </record>
+    <record id="pan_closing_kanban" model="ir.ui.view">
+        <field name="model">pan.closing</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="display_name" class="fw-bold" />
+                            <field name="state" widget="badge" decoration-success="state == 'closed'" decoration-info="state == 'review'" />
+                        </div>
+                        <field name="company_id" groups="base.group_multi_company" />
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="pan_closing_search" model="ir.ui.view">
+        <field name="model">pan.closing</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="company_id" groups="base.group_multi_company" />
+                <filter name="not_closed" string="Not Closed" domain="[('state', '!=', 'closed')]" />
+                <filter name="closed" string="Closed" domain="[('state', '=', 'closed')]" />
+                <separator />
+                <filter name="year" string="Fiscal Years" domain="[('kind', '=', 'year')]" />
+                <filter name="date_to" string="Date" date="date_to" />
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}" />
+                    <filter name="group_by_company" string="Company" context="{'group_by': 'company_id'}" groups="base.group_multi_company" />
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="pan_closing_action" model="ir.actions.act_window">
+        <field name="name">Closing Checklist</field>
+        <field name="res_model">pan.closing</field>
+        <field name="view_mode">list,kanban,form</field>
+    </record>
+</odoo>

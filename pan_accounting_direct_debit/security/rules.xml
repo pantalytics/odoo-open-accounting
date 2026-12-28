@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <!-- OCA's rule on mandates leaves out writing, and return lines have none -->
+    <record id="account_banking_mandate_write_rule" model="ir.rule">
+        <field name="name">Banking Mandate multi-company: write</field>
+        <field name="model_id" ref="account_payment_mandate.model_account_banking_mandate" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="payment_return_line_company_rule" model="ir.rule">
+        <field name="name">Payment return line multi-company</field>
+        <field name="model_id" ref="account_payment_return.model_payment_return_line" />
+        <field name="domain_force">[('return_id.company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

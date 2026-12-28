@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pan_intrastat_check_readonly,pan.intrastat.check read-only,model_pan_intrastat_check,account.group_account_readonly,1,0,0,0
+access_pan_intrastat_check_user,pan.intrastat.check bookkeeper,model_pan_intrastat_check,account.group_account_user,1,1,1,1
+access_pan_intrastat_threshold_readonly,pan.intrastat.threshold read-only,model_pan_intrastat_threshold,account.group_account_readonly,1,0,0,0
+access_pan_intrastat_threshold_manager,pan.intrastat.threshold administrator,model_pan_intrastat_threshold,account.group_account_manager,1,1,1,1
+access_pan_intrastat_year,pan.intrastat.year,model_pan_intrastat_year,account.group_account_readonly,1,1,1,1
+access_pan_intrastat_year_line,pan.intrastat.year.line,model_pan_intrastat_year_line,account.group_account_readonly,1,1,1,1
+access_pan_intrastat_year_threshold,pan.intrastat.year.threshold,model_pan_intrastat_year_threshold,account.group_account_readonly,1,1,1,1
+access_hs_code_bookkeeper,hs.code bookkeeper,product_harmonized_system.model_hs_code,account.group_account_user,1,1,1,0

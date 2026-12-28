@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="pan_revaluation_view_form" model="ir.ui.view">
+        <field name="name">pan.revaluation.form</field>
+        <field name="model">pan.revaluation</field>
+        <field name="arch" type="xml">
+            <form js_class="pan_revaluation_form" create="0" delete="0" duplicate="0">
+                <header>
+                    <button name="action_book" type="object" string="Create Entry" class="btn-primary" groups="account.group_account_user" data-hotkey="q" />
+                    <button name="action_print" type="object" string="Print" />
+                    <button name="action_export" type="object" string="Export XLSX" />
+                    <button name="action_view_entries" type="object" string="Entries" />
+                </header>
+                <sheet>
+                    <field name="company_currency_id" invisible="1" />
+                    <group>
+                        <group>
+                            <field name="date" />
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" />
+                            <field name="difference" />
+                        </group>
+                        <group groups="account.group_account_user">
+                            <field name="journal_id" options="{'no_create': True}" />
+                            <field name="income_account_id" options="{'no_create': True}" />
+                            <field name="expense_account_id" options="{'no_create': True}" />
+                        </group>
+                    </group>
+                    <field name="rate_ids">
+                        <list editable="bottom" create="0" delete="0" decoration-danger="not rate">
+                            <field name="currency_id" readonly="1" force_save="1" />
+                            <field name="rate" digits="[12, 6]" />
+                            <field name="company_currency_id" />
+                            <field name="date" readonly="1" force_save="1" />
+                        </list>
+                    </field>
+                    <field name="line_ids" readonly="1">
+                        <list decoration-muted="excluded" no_open="1">
+                            <field name="excluded" column_invisible="1" />
+                            <field name="company_currency_id" column_invisible="1" />
+                            <field name="currency_id" />
+                            <field name="company_id" groups="base.group_multi_company" optional="show" />
+                            <field name="account_id" />
+                            <field name="amount_currency" string="In Currency" />
+                            <field name="booked" sum="Total" />
+                            <field name="value" string="Closing Value" sum="Total" />
+                            <field name="difference" sum="Total" decoration-success="difference &gt; 0" decoration-danger="difference &lt; 0" />
+                            <button name="action_items" type="object" string="Journal Items" class="btn-link" />
+                            <button name="action_exclude" type="object" string="Exclude" class="btn-link" invisible="excluded" groups="account.group_account_user" />
+                            <button name="action_include" type="object" string="Include" class="btn-link" invisible="not excluded" groups="account.group_account_user" />
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="pan_revaluation_action" model="ir.actions.server">
+        <field name="name">Unrealized Currency Gains/Losses</field>
+        <field name="model_id" ref="model_pan_revaluation" />
+        <field name="state">code</field>
+        <field name="code">action = model.action_open()</field>
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
+    </record>
+    <menuitem
+        id="menu_pan_revaluation"
+        action="pan_revaluation_action"
+        parent="account.account_reports_management_menu"
+        groups="account.group_account_readonly"
+        sequence="60"
+    />
+</odoo>

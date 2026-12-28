@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="kor_overview_view_form" model="ir.ui.view">
+        <field name="name">pan.kor.overview.form</field>
+        <field name="model">pan.kor.overview</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <div class="alert alert-warning mb-0" role="alert" invisible="not messages"><field name="messages" /></div>
+                <sheet>
+                    <div name="button_box" class="oe_button_box">
+                        <button name="action_view_items" type="object" class="oe_stat_button" icon="fa-bars" string="Journal Items" />
+                        <button name="action_view_untaxed" type="object" class="oe_stat_button text-danger" icon="fa-exclamation-triangle" invisible="not untaxed">
+                            <field name="untaxed" widget="statinfo" string="Without a Tax" />
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="year" options="{'enable_formatting': false}" />
+                            <field name="turnover" class="fw-bold" />
+                            <field name="limit" />
+                            <field name="left" />
+                            <field name="percentage" widget="progressbar" />
+                        </group>
+                        <group>
+                            <field name="start" />
+                            <field name="end" />
+                            <field name="last_turnover" />
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_open': True}" />
+                            <field name="currency_id" invisible="1" />
+                        </group>
+                    </group>
+                </sheet>
+                <footer />
+            </form>
+        </field>
+    </record>
+    <record id="kor_overview_action" model="ir.actions.act_window">
+        <field name="name">Small Businesses Scheme (KOR)</field>
+        <field name="res_model">pan.kor.overview</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

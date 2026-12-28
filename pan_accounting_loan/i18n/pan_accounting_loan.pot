@@ -1,0 +1,822 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_loan
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
+msgid ""
+"%(loan)s has entries up to %(day)s in a locked period. Use Compute Schedule "
+"or Repay Early, or make a new loan."
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
+msgid "%(loan)s has entries. Set it back to draft to change %(field)s."
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
+msgid "%s (copy)"
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
+msgid "%s has no schedule."
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/wizards/pan_loan_compute.py:0
+msgid "%s is closed."
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
+msgid "%s is not a draft any more."
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/wizards/pan_loan_repay.py:0
+msgid "%s is not running."
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.view_move_form
+msgid "<span class=\"o_stat_text\">Loan</span>"
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
+msgid "A payment on %s is before the start of the loan."
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__active
+msgid "Active"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+msgid "All entries of this loan are taken back."
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__amount
+msgid "Amount Borrowed"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__amount
+msgid "Amount to Repay"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_search
+msgid "Archived"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+msgid "Cancel"
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
+msgid "Cancel %s before you delete it."
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__state__cancel
+msgid "Cancelled"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__state__closed
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_search
+msgid "Closed"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model,name:pan_accounting_loan.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__company_id
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__company_id
+msgid "Company"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_compute_view_form
+msgid "Compute"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.actions.act_window,name:pan_accounting_loan.pan_loan_compute_action
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+msgid "Compute Schedule"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model,name:pan_accounting_loan.model_pan_loan_compute
+msgid "Compute the schedule of a loan"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+msgid "Confirm"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model_terms:ir.actions.act_window,help:pan_accounting_loan.pan_loan_action
+msgid "Create a loan"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_repay__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__create_date
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__create_date
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__create_date
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_repay__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__currency_id
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__currency_id
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__currency_id
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_repay__currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__date
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_repay__date
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_line_view_search
+msgid "Date"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__difference
+msgid "Difference"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_compute_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_repay_view_form
+msgid "Discard"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__display_name
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__display_name
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_repay__display_name
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_res_company__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__state__draft
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_search
+msgid "Draft"
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
+msgid "Due within a year"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__end_date
+msgid "End Date"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__end_of_month
+msgid "End Of Month"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__end_of_month
+msgid "End of Month"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__move_ids
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+msgid "Entries"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__entries_from
+msgid "Entries From"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__move_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_line_view_list
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+msgid "Entry"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__method__annuity
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__method__annuity
+msgid "Equal Payments"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__method__linear
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__method__linear
+msgid "Equal Principal"
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
+msgid "Fill in first: %s"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__first_date
+msgid "First Payment"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,help:pan_accounting_loan.field_pan_loan__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__months__6
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__months__6
+msgid "Half-Yearly"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__has_missing_entries
+msgid "Has Missing Entries"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_account_move__id
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__id
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__id
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__id
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_repay__id
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_res_company__id
+msgid "ID"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,help:pan_accounting_loan.field_pan_loan__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,help:pan_accounting_loan.field_pan_loan__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,help:pan_accounting_loan.field_pan_loan__message_has_error
+#: model:ir.model.fields,help:pan_accounting_loan.field_pan_loan__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__interest
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+msgid "Interest"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__interest_account_id
+msgid "Interest Account"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_repay__interest
+msgid "Interest and Costs"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__is_booked
+msgid "Is Booked"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__journal_id
+msgid "Journal"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model,name:pan_accounting_loan.model_account_move
+msgid "Journal Entry"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_repay__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__write_date
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__write_date
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__write_date
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_repay__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__partner_id
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__partner_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_line_view_search
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_search
+msgid "Lender"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model,name:pan_accounting_loan.model_pan_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_account_bank_statement_line__pan_loan_id
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_account_move__pan_loan_id
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__loan_id
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__loan_id
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_repay__loan_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_line_view_search
+msgid "Loan"
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
+msgid "Loan Entries"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model,name:pan_accounting_loan.model_pan_loan_line
+msgid "Loan Payment"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.actions.act_window,name:pan_accounting_loan.pan_loan_action
+#: model:ir.ui.menu,name:pan_accounting_loan.menu_pan_loan
+#: model:ir.ui.menu,name:pan_accounting_loan.menu_pan_loan_line
+msgid "Loans"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.actions.act_window,name:pan_accounting_loan.pan_loan_line_action
+msgid "Loans Analysis"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__long_term_account_id
+msgid "Long-Term Account"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+msgid "Make Missing Entries"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__method
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__method
+msgid "Method"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__months__1
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__months__1
+msgid "Monthly"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__move_count
+msgid "Move Count"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__name
+msgid "Name"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,help:pan_accounting_loan.field_pan_loan__entries_from
+msgid ""
+"No entries before this day. For a loan that was in the books already: all "
+"that is owed on this day stands on the long-term account."
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__count
+msgid "Number of Payments"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,help:pan_accounting_loan.field_pan_loan__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,help:pan_accounting_loan.field_pan_loan__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+msgid "Open the entry"
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__payment
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+msgid "Payment"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__payment_item_id
+msgid "Payment Item"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__months
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__months
+msgid "Payments"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__plan
+msgid "Plan"
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__principal
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_repay__principal
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+msgid "Principal"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__principal_total
+msgid "Principal Total"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.constraint,message:pan_accounting_loan.constraint_pan_loan_line_not_negative
+msgid "Principal and interest cannot be less than zero."
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__method__bullet
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__method__bullet
+msgid "Principal at the End"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__months__3
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__months__3
+msgid "Quarterly"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_repay_view_form
+msgid "Repay"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.actions.act_window,name:pan_accounting_loan.pan_loan_repay_action
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+msgid "Repay Early"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model,name:pan_accounting_loan.model_pan_loan_repay
+msgid "Repay a loan early"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+msgid "Reset to Draft"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__state__running
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_line_view_search
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_search
+msgid "Running"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__line_ids
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+msgid "Schedule"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__short_term_account_id
+msgid "Short-Term Account"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+msgid "Some payments have no posted entry."
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__date
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+msgid "Start Date"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__state
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__loan_state
+msgid "State"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__move_state
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_search
+msgid "Status"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,help:pan_accounting_loan.field_pan_loan__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__outstanding
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_line__remaining
+msgid "Still Owed"
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/wizards/pan_loan_compute.py:0
+msgid "Take an interest between 0 and 100%."
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/wizards/pan_loan_compute.py:0
+msgid "Take between 1 and 1200 payments."
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.constraint,message:pan_accounting_loan.constraint_pan_loan_amount_positive
+msgid "The amount borrowed must be more than zero."
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
+msgid ""
+"The books are locked up to %(lock)s. Let the entries start on %(day)s or "
+"later."
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/wizards/pan_loan_compute.py:0
+msgid "The first payment must be after what is there already."
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
+msgid ""
+"The payment of %(day)s is in a locked period. The first open day is "
+"%(first)s."
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan_line.py:0
+msgid "The payment of %s is posted. Set its entry back to draft first."
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
+msgid "The principal of the schedule must be %(amount)s. It is %(total)s."
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/wizards/pan_loan_compute.py:0
+msgid "The schedule has interest. Fill in the yearly interest."
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/wizards/pan_loan_repay.py:0
+msgid ""
+"These payments are matched with the bank or in a closed period: %s. Take a "
+"later day."
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_line_view_search
+msgid "To Pay"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_line_view_list
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_list
+msgid "Total"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__interest_total
+msgid "Total Interest"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,help:pan_accounting_loan.field_pan_loan__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: pan_accounting_loan
+#. odoo-python
+#: code:addons/pan_accounting_loan/models/pan_loan.py:0
+msgid "Unreconcile these payments first: %s"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,help:pan_accounting_loan.field_pan_loan__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan__months__12
+#: model:ir.model.fields.selection,name:pan_accounting_loan.selection__pan_loan_compute__months__12
+msgid "Yearly"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan__interest_rate
+#: model:ir.model.fields,field_description:pan_accounting_loan.field_pan_loan_compute__interest_rate
+msgid "Yearly Interest"
+msgstr ""
+
+#. module: pan_accounting_loan
+#: model_terms:ir.ui.view,arch_db:pan_accounting_loan.pan_loan_view_form
+msgid "e.g. Bank loan for the van"
+msgstr ""

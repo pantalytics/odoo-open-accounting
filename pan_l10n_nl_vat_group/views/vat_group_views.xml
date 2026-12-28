@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="view_vat_group_form" model="ir.ui.view">
+        <field name="name">pan.l10n.nl.vat.group.form</field>
+        <field name="model">pan.l10n.nl.vat.group</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active" />
+                    <field name="active" invisible="1" />
+                    <div class="oe_title">
+                        <label for="name" />
+                        <h1><field name="name" /></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" options="{'no_create': True}" />
+                            <field name="vat" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Members" name="members">
+                            <field name="member_ids">
+                                <list editable="bottom">
+                                    <field name="company_id" options="{'no_create': True}" />
+                                    <field name="vat" optional="show" />
+                                    <field name="date_from" />
+                                    <field name="date_to" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_vat_group_list" model="ir.ui.view">
+        <field name="name">pan.l10n.nl.vat.group.list</field>
+        <field name="model">pan.l10n.nl.vat.group</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" />
+                <field name="vat" />
+                <field name="company_id" />
+            </list>
+        </field>
+    </record>
+    <record id="action_vat_group" model="ir.actions.act_window">
+        <field name="name">VAT Groups</field>
+        <field name="res_model">pan.l10n.nl.vat.group</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a VAT group</p>
+        </field>
+    </record>
+    <menuitem id="menu_vat_group" name="VAT Groups" parent="account.account_reports_taxes_and_fiscal_menu" action="action_vat_group" groups="account.group_account_manager,account.group_account_readonly" sequence="45" />
+</odoo>

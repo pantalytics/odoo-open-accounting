@@ -1,0 +1,453 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_l10n_nl_kor
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 06:11+0000\n"
+"PO-Revision-Date: 2026-12-27 06:11+0000\n"
+"Last-Translator: \n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model,name:pan_l10n_nl_kor.model_account_chart_template
+msgid "Account Chart Template"
+msgstr "Sjabloon grootboekschema"
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/res_company.py:0
+msgid ""
+"Article 23 Permit is on. The tax office withdraws it for the scheme, so VAT "
+"on imports is paid at customs."
+msgstr ""
+"De vergunning artikel 23 staat aan. De Belastingdienst trekt die in bij de "
+"regeling, dus btw bij invoer betaalt u bij de douane."
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/res_company.py:0
+msgid ""
+"Check if VAT on goods that are still in use can be deducted now "
+"(herziening)."
+msgstr ""
+"Controleer of btw op goederen die nog in gebruik zijn nu aftrekbaar is "
+"(herziening)."
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model,name:pan_l10n_nl_kor.model_res_company
+msgid "Companies"
+msgstr "Bedrijven"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__company_id
+msgid "Company"
+msgstr "Bedrijf"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model,name:pan_l10n_nl_kor.model_res_config_settings
+msgid "Config Settings"
+msgstr "Configuratie-instellingen"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_tax__pan_kor_turnover
+msgid "Counts for the KOR"
+msgstr "Telt mee voor de KOR"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__currency_id
+msgid "Currency"
+msgstr "Valuta"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_chart_template__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_fiscal_position__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_tax__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_ir_ui_menu__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_l10n_nl_vat_statement__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_res_company__display_name
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/res_company.py:0
+msgid "Entries with VAT in the time of the scheme: %s."
+msgstr "Boekingen met btw tijdens de regeling: %s."
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/l10n_nl_vat_statement.py:0
+msgid "Entries with VAT in the time of the small businesses scheme (KOR): %s."
+msgstr "Boekingen met btw tijdens de kleineondernemersregeling (KOR): %s."
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__start
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_kor.res_config_settings_view_form
+msgid "First Day"
+msgstr "Eerste dag"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model,name:pan_l10n_nl_kor.model_account_fiscal_position
+msgid "Fiscal Position"
+msgstr "Fiscale positie"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_chart_template__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_fiscal_position__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_move__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_move_line__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_tax__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_ir_ui_menu__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_l10n_nl_vat_statement__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_res_company__id
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_res_config_settings__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model,name:pan_l10n_nl_kor.model_account_move
+msgid "Journal Entry"
+msgstr "Boeking"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model,name:pan_l10n_nl_kor.model_account_move_line
+msgid "Journal Item"
+msgstr "Boekingsregel"
+
+#. module: pan_l10n_nl_kor
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_kor.kor_overview_view_form
+msgid "Journal Items"
+msgstr "Boekingsregels"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_bank_statement_line__pan_kor_message
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_move__pan_kor_message
+msgid "KOR"
+msgstr "KOR"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_res_company__pan_kor_start
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_res_config_settings__pan_kor_start
+msgid "KOR First Day"
+msgstr "Eerste dag KOR"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_res_company__pan_kor_end
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_res_config_settings__pan_kor_end
+msgid "KOR Last Day"
+msgstr "Laatste dag KOR"
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/res_company.py:0
+msgid "KOR: turnover of %s above the limit"
+msgstr "KOR: omzet van %s boven de grens"
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/res_company.py:0
+msgid "KOR: turnover of %s near the limit"
+msgstr "KOR: omzet van %s dicht bij de grens"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__end
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_kor.res_config_settings_view_form
+msgid "Last Day"
+msgstr "Laatste dag"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__left
+msgid "Left"
+msgstr "Nog over"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__limit
+msgid "Limit"
+msgstr "Grens"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model,name:pan_l10n_nl_kor.model_ir_ui_menu
+msgid "Menu"
+msgstr "Menu"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__messages
+msgid "Messages"
+msgstr "Meldingen"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model,name:pan_l10n_nl_kor.model_l10n_nl_vat_statement
+msgid "Netherlands Vat Statement"
+msgstr "Nederlandse btw-aangifte"
+
+#. module: pan_l10n_nl_kor
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_kor.res_config_settings_view_form
+msgid ""
+"No VAT on sales and VAT as cost, up to a turnover of 20,000 euros a year."
+msgstr ""
+"Geen btw op verkopen en btw als kosten, tot een omzet van 20.000 euro per "
+"jaar."
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_bank_statement_line__pan_kor_wrong
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_account_move__pan_kor_wrong
+msgid "Other KOR Taxes"
+msgstr "Andere btw voor KOR"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__percentage
+msgid "Part of the Limit"
+msgstr "Deel van de grens"
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/account_move.py:0
+msgid "Press Update KOR Taxes on the invoice."
+msgstr "Druk op Btw voor KOR bijwerken op de factuur."
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,help:pan_l10n_nl_kor.field_account_tax__pan_kor_turnover
+msgid ""
+"Sales with this tax count for the limit of 20,000 euros of the small "
+"businesses scheme. Of the exempt sales only real estate, payments, financial"
+" services and insurance count."
+msgstr ""
+"Verkopen met deze btw tellen mee voor de grens van 20.000 euro van de "
+"kleineondernemersregeling. Van de vrijgestelde verkopen tellen alleen "
+"onroerende zaken, betalingen, financiële diensten en verzekeringen mee."
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/res_company.py:0
+msgid "Sales without a tax, not in the turnover: %(moves)s (%(amount)s)."
+msgstr "Verkopen zonder btw-code, niet in de omzet: %(moves)s (%(amount)s)."
+
+#. module: pan_l10n_nl_kor
+#: model:ir.actions.act_window,name:pan_l10n_nl_kor.kor_overview_action
+#: model:ir.model,name:pan_l10n_nl_kor.model_pan_kor_overview
+#: model:ir.ui.menu,name:pan_l10n_nl_kor.menu_kor_overview
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_kor.res_config_settings_view_form
+msgid "Small Businesses Scheme (KOR)"
+msgstr "Kleineondernemersregeling (KOR)"
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/account_move.py:0
+msgid "Small businesses scheme (KOR): VAT is not deducted on a bill of %s."
+msgstr ""
+"Kleineondernemersregeling (KOR): btw is niet aftrekbaar op een inkoopfactuur"
+" van %s."
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/account_move.py:0
+msgid ""
+"Small businesses scheme (KOR): a line without a tax. An exempt sale has an "
+"exempt tax."
+msgstr ""
+"Kleineondernemersregeling (KOR): een regel zonder btw-code. Een vrijgestelde"
+" verkoop heeft de btw-code voor vrijgesteld."
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/l10n_nl_vat_statement.py:0
+msgid ""
+"Small businesses scheme (KOR): ask the tax office in writing for a VAT "
+"return (incidentele btw-aangifte) and copy this one."
+msgstr ""
+"Kleineondernemersregeling (KOR): vraag de Belastingdienst schriftelijk om "
+"een incidentele btw-aangifte en neem deze over."
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/account_move.py:0
+msgid "Small businesses scheme (KOR): no VAT on an invoice of %s."
+msgstr "Kleineondernemersregeling (KOR): geen btw op een factuur van %s."
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/l10n_nl_vat_statement.py:0
+msgid "Small businesses scheme (KOR): no VAT return to file."
+msgstr "Kleineondernemersregeling (KOR): geen btw-aangifte in te dienen."
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model,name:pan_l10n_nl_kor.model_account_tax
+msgid "Tax"
+msgstr "Btw"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,help:pan_l10n_nl_kor.field_res_company__pan_kor_start
+#: model:ir.model.fields,help:pan_l10n_nl_kor.field_res_config_settings__pan_kor_start
+msgid ""
+"The first day of the small businesses scheme (kleineondernemersregeling)."
+msgstr "De eerste dag van de kleineondernemersregeling."
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/res_company.py:0
+msgid "The last day of the KOR is not before its first day."
+msgstr "De laatste dag van de KOR ligt niet voor de eerste dag."
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,help:pan_l10n_nl_kor.field_res_company__pan_kor_end
+#: model:ir.model.fields,help:pan_l10n_nl_kor.field_res_config_settings__pan_kor_end
+msgid ""
+"The last day without VAT. The sale that goes over 20,000 euros has VAT "
+"itself, so the last day is the day before it."
+msgstr ""
+"De laatste dag zonder btw. De verkoop die boven 20.000 euro uitkomt heeft "
+"zelf btw, dus de laatste dag is de dag ervoor."
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/wizards/kor_overview.py:0
+msgid "The overview is for who has access to the main company."
+msgstr "Het overzicht is voor wie toegang heeft tot het hoofdbedrijf."
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/res_company.py:0
+msgid "The scheme can start again on %s at the earliest."
+msgstr "De regeling kan op zijn vroegst op %s weer ingaan."
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/res_company.py:0
+msgid ""
+"The scheme ended on %(end)s. From %(next)s there is VAT on sales, it is "
+"deducted on purchases, and there is a VAT return again."
+msgstr ""
+"De regeling is op %(end)s gestopt. Vanaf %(next)s is er btw op verkopen, is "
+"btw op inkopen aftrekbaar en is er weer een btw-aangifte."
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/res_company.py:0
+msgid ""
+"The scheme starts on %s. Sign up in Mijn Belastingdienst Zakelijk at least "
+"four weeks before."
+msgstr ""
+"De regeling gaat in op %s. Meld u minstens vier weken eerder aan in Mijn "
+"Belastingdienst Zakelijk."
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/account_move.py:0
+msgid "The small businesses scheme (KOR) does not apply on %s."
+msgstr "De kleineondernemersregeling (KOR) geldt niet op %s."
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/res_company.py:0
+msgid ""
+"The turnover of %(year)s is %(amount)s, above %(limit)s. Leave the scheme at"
+" once: the sale that went over has VAT itself. Fill in the day before that "
+"sale as KOR Last Day, and sign off in Mijn Belastingdienst Zakelijk."
+msgstr ""
+"De omzet van %(year)s is %(amount)s, boven %(limit)s. Stop direct met de "
+"regeling: de verkoop die erboven uitkwam heeft zelf btw. Vul de dag voor die"
+" verkoop in als Laatste dag KOR en meld u af in Mijn Belastingdienst "
+"Zakelijk."
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/res_company.py:0
+msgid ""
+"The turnover of %(year)s is %(amount)s. At %(limit)s the scheme ends: "
+"%(left)s left."
+msgstr ""
+"De omzet van %(year)s is %(amount)s. Boven %(limit)s stopt de regeling: nog "
+"%(left)s over."
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/res_company.py:0
+msgid ""
+"The turnover of %(year)s was %(amount)s. Above %(limit)s the scheme cannot "
+"start this year."
+msgstr ""
+"De omzet van %(year)s was %(amount)s. Boven %(limit)s kan de regeling dit "
+"jaar niet ingaan."
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__turnover
+msgid "Turnover"
+msgstr "Omzet"
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/wizards/kor_overview.py:0
+msgid "Turnover %s"
+msgstr "Omzet %s"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__last_turnover
+msgid "Turnover Year Before"
+msgstr "Omzet jaar ervoor"
+
+#. module: pan_l10n_nl_kor
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_kor.view_move_form
+msgid "Update KOR Taxes"
+msgstr "Btw voor KOR bijwerken"
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/models/account_move.py:0
+msgid ""
+"With this invoice the turnover of %(year)s is %(amount)s, above %(limit)s: "
+"the small businesses scheme (KOR) ends and this invoice has VAT. Fill in "
+"%(day)s as KOR Last Day in the Settings."
+msgstr ""
+"Met deze factuur is de omzet van %(year)s %(amount)s, boven %(limit)s: de "
+"kleineondernemersregeling (KOR) stopt en deze factuur heeft btw. Vul %(day)s"
+" in als Laatste dag KOR bij de Instellingen."
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__untaxed
+#: model_terms:ir.ui.view,arch_db:pan_l10n_nl_kor.kor_overview_view_form
+msgid "Without a Tax"
+msgstr "Zonder btw-code"
+
+#. module: pan_l10n_nl_kor
+#. odoo-python
+#: code:addons/pan_l10n_nl_kor/wizards/kor_overview.py:0
+msgid "Without a Tax %s"
+msgstr "Zonder btw-code %s"
+
+#. module: pan_l10n_nl_kor
+#: model:ir.model.fields,field_description:pan_l10n_nl_kor.field_pan_kor_overview__year
+msgid "Year"
+msgstr "Jaar"

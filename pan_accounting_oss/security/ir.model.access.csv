@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pan_oss_return_readonly,OSS return: read-only,model_pan_oss_return,account.group_account_readonly,1,0,0,0
+access_pan_oss_return_user,OSS return: bookkeeper,model_pan_oss_return,account.group_account_user,1,1,1,1
+access_pan_oss_return_line_readonly,OSS return line: read-only,model_pan_oss_return_line,account.group_account_readonly,1,0,0,0
+access_pan_oss_return_line_user,OSS return line: bookkeeper,model_pan_oss_return_line,account.group_account_user,1,1,1,1
+access_pan_oss_return_country_readonly,OSS return country: read-only,model_pan_oss_return_country,account.group_account_readonly,1,0,0,0
+access_pan_oss_return_country_user,OSS return country: bookkeeper,model_pan_oss_return_country,account.group_account_user,1,1,1,1
+access_pan_oss_return_rate_readonly,OSS exchange rate: read-only,model_pan_oss_return_rate,account.group_account_readonly,1,0,0,0
+access_pan_oss_return_rate_user,OSS exchange rate: bookkeeper,model_pan_oss_return_rate,account.group_account_user,1,1,1,1

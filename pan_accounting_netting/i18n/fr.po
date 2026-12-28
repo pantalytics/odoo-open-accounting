@@ -1,0 +1,121 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * pan_accounting_netting
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: pan_accounting_netting
+#: model:ir.model.fields,field_description:pan_accounting_netting.field_account_move_make_netting__balance
+msgid "Balance"
+msgstr "Solde"
+
+#. module: pan_accounting_netting
+#: model_terms:ir.ui.view,arch_db:pan_accounting_netting.view_netting_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: pan_accounting_netting
+#: model_terms:ir.ui.view,arch_db:pan_accounting_netting.view_netting_form
+msgid "Contact"
+msgstr "Contact"
+
+#. module: pan_accounting_netting
+#: model_terms:ir.ui.view,arch_db:pan_accounting_netting.view_netting_form
+msgid "Date"
+msgstr "Date"
+
+#. module: pan_accounting_netting
+#: model:ir.model.fields,field_description:pan_accounting_netting.field_account_move_make_netting__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: pan_accounting_netting
+#: model:ir.model.fields,field_description:pan_accounting_netting.field_account_move_make_netting__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_accounting_netting
+#: model_terms:ir.ui.view,arch_db:pan_accounting_netting.view_netting_form
+msgid "Journal"
+msgstr "Journal"
+
+#. module: pan_accounting_netting
+#: model_terms:ir.ui.view,arch_db:pan_accounting_netting.view_netting_form
+msgid "Left to Pay"
+msgstr "Reste à payer"
+
+#. module: pan_accounting_netting
+#: model_terms:ir.ui.view,arch_db:pan_accounting_netting.view_netting_form
+msgid "Left to Receive"
+msgstr "Reste à recevoir"
+
+#. module: pan_accounting_netting
+#: model:ir.actions.act_window,name:account_netting.act_account_move_make_netting
+#: model_terms:ir.ui.view,arch_db:pan_accounting_netting.view_netting_form
+msgid "Net Receivables and Payables"
+msgstr "Compenser créances et dettes"
+
+#. module: pan_accounting_netting
+#: model:ir.model.fields,field_description:pan_accounting_netting.field_account_move_make_netting__pan_amount
+msgid "Netted Amount"
+msgstr "Montant compensé"
+
+#. module: pan_accounting_netting
+#. odoo-python
+#: code:addons/pan_accounting_netting/wizards/account_move_make_netting.py:0
+msgid "Netting"
+msgstr "Compensation"
+
+#. module: pan_accounting_netting
+#: model:ir.model.fields,field_description:pan_accounting_netting.field_account_move_make_netting__pan_currency_id
+msgid "Pan Currency"
+msgstr ""
+
+#. module: pan_accounting_netting
+#: model_terms:ir.ui.view,arch_db:pan_accounting_netting.view_netting_form
+msgid "Post"
+msgstr "Comptabiliser"
+
+#. module: pan_accounting_netting
+#: model_terms:ir.ui.view,arch_db:pan_accounting_netting.view_netting_form
+msgid "Reference"
+msgstr "Référence"
+
+#. module: pan_accounting_netting
+#. odoo-python
+#: code:addons/pan_accounting_netting/wizards/account_move_make_netting.py:0
+msgid "Select items in one currency."
+msgstr "Sélectionnez des écritures dans une seule devise."
+
+#. module: pan_accounting_netting
+#. odoo-python
+#: code:addons/pan_accounting_netting/wizards/account_move_make_netting.py:0
+msgid "Select items of one company."
+msgstr "Sélectionnez des écritures d'une seule société."
+
+#. module: pan_accounting_netting
+#. odoo-python
+#: code:addons/pan_accounting_netting/wizards/account_move_make_netting.py:0
+msgid ""
+"Select posted items of one contact that are still open, on its receivable "
+"and its payable account."
+msgstr ""
+"Sélectionnez des écritures comptabilisées et encore ouvertes d'un seul "
+"contact, sur son compte client et son compte fournisseur."
+
+#. module: pan_accounting_netting
+#. odoo-python
+#: code:addons/pan_accounting_netting/wizards/account_move_make_netting.py:0
+msgid "There is nothing to net: all items are on one side."
+msgstr "Il n'y a rien à compenser : toutes les écritures sont du même côté."
+
+#. module: pan_accounting_netting
+#: model:ir.model,name:pan_accounting_netting.model_account_move_make_netting
+msgid "Wizard to generate account moves for netting"
+msgstr "Assistant pour générer des écritures comptables de compensation"

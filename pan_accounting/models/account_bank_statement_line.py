@@ -3,11 +3,13 @@
 
 import logging
 from collections import defaultdict
+from copy import deepcopy
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import SQL, float_compare, split_every
+from odoo.tools import SQL, float_compare, float_round, split_every
 
+from ..locking import CONFLICT, take_free, try_again
 from .bank_text import (
     LOWER,
     MIN_NUMBER,
@@ -88,7 +90,7 @@ class AccountBankStatementLine(models.Model):
                 line["account_id"][0] and line["account_id"][0] != suspense
                 for line in res["data"]
             )
-        return res
+        return self._pan_mark_on_account(res)
 
     # Which contact -------------------------------------------------------------
 
@@ -219,10 +221,7 @@ class AccountBankStatementLine(models.Model):
             }
             for line in self
         }
-        amounts = {
-            line: line.amount_currency if line.foreign_currency_id else line.amount
-            for line in self
-        }
+        amounts = {line: line._pan_amount() for line in self}
         texts = set().union(*named.values())
         if not texts:
             return {}
@@ -394,6 +393,231 @@ class AccountBankStatementLine(models.Model):
                 done |= line
         return self - done, done
 
+    # On the screen -------------------------------------------------------------
+
+    def _do_auto_reconcile(self, reconcile_if_possible=True):
+        """What nothing is found for is marked. As long as nobody touches such a line, the
+        screen looks at what is open now, and not on the day of the import."""
+        super()._do_auto_reconcile(reconcile_if_possible)
+        on_screen = not (
+            reconcile_if_possible or self.env.context.get("pan_auto_reconcile")
+        )
+        for line in self.filtered(lambda line: not line.is_reconciled):
+            info = line.reconcile_data_info or {}
+            if {row["kind"] for row in info.get("data", [])} == {
+                "liquidity",
+                "suspense",
+            }:
+                line._pan_propose(on_screen)
+
+    @api.depends("reconcile_data", "is_reconciled")
+    def _compute_reconcile_data_info(self):
+        result = super()._compute_reconcile_data_info()
+        on_screen = not self.env.context.get("pan_auto_reconcile")
+        for line in self.filtered(
+            lambda line: line.reconcile_data and not line.is_reconciled
+        ):
+            info = line.reconcile_data_info
+            if info.get("pan_untouched"):
+                line._pan_propose(on_screen)
+                line.can_reconcile = line.reconcile_data_info["can_reconcile"]
+            else:
+                line.reconcile_data_info = line._pan_mark_on_account(info)
+        return result
+
+    def _pan_propose(self, on_screen):
+        """The one open item of this contact for exactly this amount. The bank's text does
+        not name it, so that is for a person to say: it is never booked in the
+        background."""
+        self.ensure_one()
+        self.reconcile_data_info = self._default_reconcile_data()
+        if on_screen:
+            money = self._get_reconcile_currency()
+            amount = self._pan_amount()
+            same = self._pan_open_items().filtered(
+                lambda item: (
+                    item.currency_id == money
+                    and money.compare_amounts(item.amount_residual_currency, amount)
+                    == 0
+                )
+            )
+            if len(same) == 1:
+                self._add_account_move_line(same)
+        self.reconcile_data_info = {**self.reconcile_data_info, "pan_untouched": True}
+
+    def _add_account_move_line(self, move_line, keep_current=False):
+        """What is only proposed makes way for what somebody picks, and picking the same is
+        a yes. On the screen a click on it takes it off, as OCA has it."""
+        info = self.reconcile_data_info
+        if info.get("pan_untouched"):
+            if move_line.id not in info["counterparts"]:
+                self.reconcile_data_info = self._default_reconcile_data()
+            elif not self.env.context.get("pan_click"):
+                self.reconcile_data_info = {**info, "pan_untouched": False}
+                self.can_reconcile = info["can_reconcile"]
+                return None
+        return super()._add_account_move_line(move_line, keep_current=keep_current)
+
+    @api.onchange("add_account_move_line_id")
+    def _onchange_add_account_move_line_id(self):
+        clicked = self.with_context(pan_click=True)
+        return super(
+            AccountBankStatementLine, clicked
+        )._onchange_add_account_move_line_id()
+
+    @api.onchange("manual_model_id")
+    def _onchange_manual_model_id(self):
+        """A model on a line that nobody touched is for all of it"""
+        if self.manual_model_id and self.reconcile_data_info.get("pan_untouched"):
+            self.reconcile_data_info = self._default_reconcile_data()
+        return super()._onchange_manual_model_id()
+
+    @api.onchange("manual_reference", "manual_delete")
+    def _onchange_manual_reconcile_reference(self):
+        """A click on a row only shows it. Taking a row off is a choice."""
+        before = deepcopy(self.reconcile_data_info)
+        only_looks = before.get("pan_untouched") and not self.manual_delete
+        result = super()._onchange_manual_reconcile_reference()
+        if only_looks:
+            self._pan_still_untouched(before)
+        return result
+
+    @api.onchange(
+        "manual_account_id",
+        "manual_partner_id",
+        "manual_name",
+        "manual_amount",
+        "analytic_distribution",
+        "manual_amount_in_currency",
+    )
+    def _onchange_manual_reconcile_vals(self):
+        """Another contact on a line for which nobody chose anything: what is proposed is
+        of that contact, not of the old one."""
+        before = deepcopy(self.reconcile_data_info)
+        contact = self.partner_id
+        result = super()._onchange_manual_reconcile_vals()
+        if not before.get("pan_untouched"):
+            return result
+        if self.partner_id != contact:
+            self._pan_propose(True)
+            name = self.partner_id.display_name
+            data = [
+                {**row, "partner_id": [self.partner_id.id, name]}
+                if row["kind"] == "liquidity"
+                else row
+                for row in self.reconcile_data_info["data"]
+            ]
+            self.reconcile_data_info = {**self.reconcile_data_info, "data": data}
+            self.can_reconcile = self.reconcile_data_info["can_reconcile"]
+        elif self._pan_choices(before) == self._pan_choices(self.reconcile_data_info):
+            self._pan_still_untouched(before)
+        return result
+
+    @api.model
+    def _pan_choices(self, info):
+        """What a person can fill in on the rows"""
+        return [
+            (
+                row["reference"],
+                row["account_id"][0],
+                (row.get("partner_id") or [False])[0],
+                row["name"],
+                float_round(row["amount"], precision_digits=6),
+                row.get("analytic_distribution") or {},
+            )
+            for row in info["data"]
+        ]
+
+    def _pan_still_untouched(self, info):
+        self.reconcile_data_info = {**info, "manual_reference": self.manual_reference}
+        self.can_reconcile = info["can_reconcile"]
+
+    def _pan_amount(self):
+        return self.amount_currency if self.foreign_currency_id else self.amount
+
+    def _pan_open_items(self, contact=None):
+        """What this money can be for: what is open of the contact, on the same side"""
+        self.ensure_one()
+        Item = self.env["account.move.line"]
+        line = self._origin or self
+        contact = (contact or self.partner_id).commercial_partner_id
+        if not contact or not self.amount:
+            return Item
+        waiting = self.env["account.journal"].search(
+            [("suspense_account_id", "!=", False)]
+        )
+        return Item.search(
+            [
+                ("partner_id.commercial_partner_id", "=", contact._origin.id),
+                ("company_id", "=", line.company_id.id),
+                ("parent_state", "=", "posted"),
+                ("reconciled", "=", False),
+                ("account_id.reconcile", "=", True),
+                ("account_id", "not in", waiting.suspense_account_id.ids),
+                ("move_id", "!=", line.move_id.id),
+                ("amount_residual", ">" if self.amount > 0 else "<", 0),
+            ]
+        )
+
+    @api.model
+    def _pan_mark_on_account(self, info):
+        """Money on the account of a contact without an invoice looked as if it was
+        matched"""
+        accounts = self.env["account.account"].browse(
+            {row["account_id"][0] for row in info["data"] if row["account_id"][0]}
+        )
+        owed = accounts.filtered(
+            lambda account: (
+                account.account_type in ("asset_receivable", "liability_payable")
+            )
+        ).ids
+        data = [
+            {
+                **row,
+                "pan_on_account": row["account_id"][0] in owed
+                and row["kind"] != "liquidity"
+                and not row.get("counterpart_line_ids")
+                and not row.get("move_id"),
+            }
+            for row in info["data"]
+        ]
+        return {**info, "data": data}
+
+    def _pan_left_open(self):
+        """The open items of the contact, when Reconcile would book all of the money on
+        its account. With an invoice, a write-off or a model it is a choice."""
+        contact = self._pan_on_account_of()
+        if not contact:
+            return self.env["account.move.line"]
+        return self._pan_open_items(contact)
+
+    def _pan_on_account_of(self):
+        """The contact on the row that is booked, that can be another one than on the
+        bank line"""
+        self.ensure_one()
+        rows = [
+            row
+            for row in self.reconcile_data_info.get("data", [])
+            if row["kind"] != "liquidity"
+        ]
+        if (
+            self.is_reconciled
+            or len(rows) != 1
+            or not rows[0].get("pan_on_account")
+            or rows[0].get("reconcile_model_id")
+        ):
+            return self.env["res.partner"]
+        contact = (rows[0].get("partner_id") or [False])[0]
+        return self.env["res.partner"].browse(contact or [])
+
+    def action_to_check(self):
+        """This books the line as well. Not on account by itself: it is to be checked."""
+        self.ensure_one()
+        if self._pan_left_open():
+            self.move_id.checked = False
+            return None
+        return super().action_to_check()
+
     def _auto_reconcile(self):
         """What is not certain enough to book is ready for the user to validate"""
         if self._pan_is_for_later():
@@ -406,7 +630,7 @@ class AccountBankStatementLine(models.Model):
         waiting = self.filtered(
             lambda line: (
                 not line.is_reconciled
-                and not line.reconcile_data_info.get("counterparts")
+                and not (line.reconcile_data or {}).get("counterparts")
             )
         )
         waiting._do_auto_reconcile_invoices()
@@ -415,9 +639,16 @@ class AccountBankStatementLine(models.Model):
     @api.model
     def _pan_cron_match(self):
         """The bank lines of a big import, a few at a time. A line that somebody works on
-        already is left alone, and one that fails waits for the user."""
-        waiting = [("pan_to_match", "=", True)]
-        while lines := self.search(waiting, limit=MATCH_PER_BATCH, order="id"):
+        already is left alone, and one that fails waits for the user. One that somebody
+        saves at this moment comes a few minutes later."""
+        later = self.browse()
+
+        def waiting():
+            return [("pan_to_match", "=", True), ("id", "not in", later.ids)]
+
+        while found := self.search(waiting(), limit=MATCH_PER_BATCH, order="id"):
+            lines = take_free(found)
+            later |= found - lines
             lines.write({"pan_to_match": False})
             for some in lines.grouped("company_id").values():
                 try:
@@ -430,11 +661,17 @@ class AccountBankStatementLine(models.Model):
                         try:
                             with self.env.cr.savepoint():
                                 line._pan_match_now()
+                        except CONFLICT:  # an invoice of it is changed right now
+                            self.env.invalidate_all()
+                            later |= line
+                            line.pan_to_match = True
                         except Exception:
                             _logger.exception("Bank line %s is not matched", line.id)
                             self.env.invalidate_all()
+            if later:
+                try_again(self.env)
             if not self.env["ir.cron"]._commit_progress(
-                len(lines), remaining=self.search_count(waiting)
+                len(lines), remaining=self.search_count(waiting())
             ):
                 break
 
@@ -454,10 +691,21 @@ class AccountBankStatementLine(models.Model):
 
         The screen hides Reconcile when there is nothing to book. A call from outside was
         told that it had worked, and the line stayed open. On a line that is reconciled
-        already there is nothing left to do."""
+        already there is nothing left to do.
+
+        The button asks first when this books on account while invoices are open."""
         self.ensure_one()
         if self.is_reconciled:
             return None
+        if self.env.context.get("pan_ask_first") and self._pan_left_open():
+            return {
+                "type": "ir.actions.act_window",
+                "name": self.env._("Book on Account"),
+                "res_model": "pan.book.on.account",
+                "view_mode": "form",
+                "target": "new",
+                "context": {"default_line_id": self.id},
+            }
         if self.env.context.get("pan_auto_reconcile") and self._pan_is_outdated():
             self.clean_reconcile()
             info = self.reconcile_data_info

@@ -1,0 +1,901 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_direct_debit
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: \n"
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_payment_method_line.py:0
+msgid ""
+"%(account)s cannot be used for collections: it does not allow "
+"reconciliation."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_payment_line.py:0
+msgid "%(account)s of %(customer)s is not a SEPA account."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_move.py:0
+#: code:addons/pan_accounting_direct_debit/models/account_payment_line.py:0
+msgid "%(customer)s has no valid mandate, so %(invoice)s cannot be collected."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_payment_line.py:0
+msgid ""
+"%(invoice)s changed: %(left)s is open now, and line %(line)s collects "
+"%(asked)s. Correct the amount, or remove the line and add the invoice again."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_payment_line.py:0
+msgid ""
+"%(invoice)s is collected already with order %(orders)s. Remove line "
+"%(line)s."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_payment_line.py:0
+msgid "%(invoice)s is due on %(due)s, after the collection on %(day)s."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_move.py:0
+#: code:addons/pan_accounting_direct_debit/models/account_payment_line.py:0
+msgid "%(invoice)s is in %(currency)s. SEPA direct debit is in euro only."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_payment_line.py:0
+msgid "%(invoice)s is not posted. Remove line %(line)s, or post the invoice."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_payment_line.py:0
+msgid ""
+"%(invoice)s is of %(owner)s, but line %(line)s collects from %(customer)s. "
+"Remove the line and add the invoice again."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_payment_line.py:0
+msgid ""
+"%(invoice)s is paid already, or has a payment on its way. Remove line "
+"%(line)s."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_move.py:0
+msgid "%(why)s This is collected with mandate %(mandate)s."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/payment_return.py:0
+msgid "%s is confirmed already."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/payment_return.py:0
+msgid "%s is matched with the bank statement. Undo that first."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/wizards/pan_collection_return.py:0
+msgid "%s was not sent to the bank, or was returned already."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_payment.py:0
+msgid "%s was returned by the bank. Cancel the return first."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model,name:pan_accounting_direct_debit.model_account_banking_mandate
+msgid "A generic banking mandate"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model,name:pan_accounting_direct_debit.model_account_statement_import_camt_parser
+msgid "Account Bank Statement Import CAMT parser"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model,name:pan_accounting_direct_debit.model_account_payment_lot
+msgid "Account Payment Lot"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/payment_return.py:0
+msgid "Add the collections with their amounts first."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model_terms:ir.ui.view,arch_db:pan_accounting_direct_debit.view_move_form
+msgid "Add to Collection Order"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model_terms:ir.ui.view,arch_db:pan_accounting_direct_debit.view_invoice_tree
+msgid "Add to Payment or Collection Order"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_pan_collection_return__amount
+msgid "Amount"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_banking_mandate__pan_account_changed
+msgid "Bank Account Changed"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_pan_collection_return__fee
+msgid "Bank Charges"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_method_line__pan_lead_days
+msgid "Bank Days Before Collection"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model,name:pan_accounting_direct_debit.model_account_bank_statement_line
+msgid "Bank Statement Line"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_pan_collection_return__bank_line_id
+msgid "Bank Transaction"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_sl01
+msgid "Blocked by the customer at the bank"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_pan_collection_return__fee_account_id
+msgid "Charges Account"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_am05
+msgid "Collected twice"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_bank_statement_line__pan_collection_date
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_move__pan_collection_date
+msgid "Collection Date"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/arrange.py:0
+msgid "Collection Orders"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model_terms:ir.ui.view,arch_db:pan_accounting_direct_debit.view_move_form_returned
+msgid "Collection Returned"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model,name:pan_accounting_direct_debit.model_pan_collection_return
+msgid "Collection Returned by the Bank"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model,name:pan_accounting_direct_debit.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_pan_collection_return__company_id
+msgid "Company"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model,name:pan_accounting_direct_debit.model_res_partner
+msgid "Contact"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_banking_mandate.py:0
+msgid "Could be used until %s."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_pan_collection_return__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_pan_collection_return__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_pan_collection_return__currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model_terms:ir.ui.view,arch_db:pan_accounting_direct_debit.pan_collection_return_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_direct_debit.view_mandate_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_direct_debit.view_mandate_tree
+msgid "Customer"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_pan_collection_return__partner_id
+msgid "Customer/Vendor"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_md02
+msgid "Data of the mandate is missing or wrong"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.ui.menu,name:pan_accounting_direct_debit.menu_direct_debit
+msgid "Direct Debits"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_ag01
+msgid "Direct debit is not allowed on this account"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model_terms:ir.ui.view,arch_db:pan_accounting_direct_debit.pan_collection_return_form
+msgid "Discard"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_bank_statement_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_banking_mandate__display_name
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_journal__display_name
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment__display_name
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_line_create__display_name
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_lot__display_name
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_method_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_order__display_name
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_statement_import_camt_parser__display_name
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_pan_collection_return__display_name
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_payment_return__display_name
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_payment_return_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_payment_return_reason__display_name
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_res_company__display_name
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_res_partner__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_banking_mandate__pan_end_date
+msgid "End Date"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_bank_statement_line__pan_end_to_end
+msgid "End-to-End Reference"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/payment_return.py:0
+msgid "Fill in the Default Charges Account on bank journal %s first."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_payment_method_line.py:0
+msgid ""
+"Fill in the SEPA creditor identifier of %s first. Your bank gives it to you "
+"with the direct debit contract."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields.selection,name:pan_accounting_direct_debit.selection__account_payment_line__pan_sequence_type__fnal
+msgid "Final"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields.selection,name:pan_accounting_direct_debit.selection__account_payment_line__pan_sequence_type__frst
+#: model:ir.model.fields.selection,name:pan_accounting_direct_debit.selection__account_payment_lot__sequence_type__frst
+msgid "First"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_banking_mandate__pan_collected
+msgid "First Collection Done"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_payment_method_line.py:0
+msgid "Go to Settings"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,help:pan_accounting_direct_debit.field_account_payment_method_line__pan_lead_days
+msgid "How many bank days before the collection date the bank wants the file."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_bank_statement_line__id
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_banking_mandate__id
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_journal__id
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_move__id
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment__id
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_line__id
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_line_create__id
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_lot__id
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_method_line__id
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_order__id
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_statement_import_camt_parser__id
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_pan_collection_return__id
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_payment_return__id
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_payment_return_line__id
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_payment_return_reason__id
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_res_company__id
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_res_partner__id
+msgid "ID"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_payment_order.py:0
+msgid ""
+"It is too late for the collection date of order %s. Cancel it, set it back "
+"to draft and confirm it again for a new date."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model,name:pan_accounting_direct_debit.model_account_journal
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_pan_collection_return__journal_id
+msgid "Journal"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model,name:pan_accounting_direct_debit.model_account_move
+msgid "Journal Entry"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_pan_collection_return__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_pan_collection_return__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_banking_mandate.py:0
+msgid ""
+"Mandate %(mandate)s is in collection order %(orders)s. Finish or cancel that"
+" first."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_banking_mandate.py:0
+msgid "Mandate %(mandate)s of %(customer)s can be used until %(day)s."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_payment_line.py:0
+msgid ""
+"Mandate %(mandate)s of %(customer)s has another bank account now. Set the "
+"order back to draft."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_banking_mandate.py:0
+msgid "Mandate %(mandate)s of %(customer)s has expired."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_payment_line.py:0
+msgid ""
+"Mandate %(mandate)s of %(customer)s is for one collection only, so "
+"%(invoice)s needs another mandate or another order."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_banking_mandate.py:0
+msgid "Mandate %(mandate)s of %(customer)s is not validated."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_banking_mandate.py:0
+msgid "Mandate %(mandate)s of %(customer)s is revoked."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_banking_mandate.py:0
+msgid ""
+"Mandate %(mandate)s of %(customer)s was for one collection, and that is "
+"done."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_banking_mandate.py:0
+msgid "Mandate %s was used for a collection. Revoke it instead."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_banking_mandate.py:0
+msgid "Mandate reference %(reference)s is longer than %(size)s characters."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/arrange.py:0
+msgid "Mandates"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model_terms:ir.ui.view,arch_db:pan_accounting_direct_debit.view_mandate_form
+msgid "New"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_am04
+msgid "Not enough money on the account"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model_terms:ir.ui.view,arch_db:pan_accounting_direct_debit.view_mandate_form
+msgid "Nothing more is collected with this mandate. Do you want to revoke it?"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_method_line__pan_notice_days
+msgid "Notice to the Customer (Days)"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields.selection,name:pan_accounting_direct_debit.selection__account_payment_line__pan_sequence_type__ooff
+msgid "One-Off"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/payment_return.py:0
+msgid "Paid or collected again since: %s."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment__pan_can_return
+msgid "Pan Can Return"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_method_line__pan_is_direct_debit
+msgid "Pan Is Direct Debit"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_order__pan_mandates_before
+msgid "Pan Mandates Before"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_pan_collection_return__payment_id
+msgid "Payment"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_bank_statement_line__pan_file_reference
+msgid "Payment File Reference"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model,name:pan_accounting_direct_debit.model_account_payment_line
+msgid "Payment Lines"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model,name:pan_accounting_direct_debit.model_account_payment_method_line
+msgid "Payment Methods"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model,name:pan_accounting_direct_debit.model_payment_return
+msgid "Payment return"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model,name:pan_accounting_direct_debit.model_payment_return_line
+msgid "Payment return lines"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model,name:pan_accounting_direct_debit.model_payment_return_reason
+msgid "Payment return reason"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model,name:pan_accounting_direct_debit.model_account_payment_order
+msgid "Payment/Debit Order"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model,name:pan_accounting_direct_debit.model_account_payment
+msgid "Payments"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_banking_mandate__pan_reason
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_pan_collection_return__reason_id
+msgid "Reason"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields.selection,name:pan_accounting_direct_debit.selection__account_payment_line__pan_sequence_type__rcur
+msgid "Recurring"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_ms03
+msgid "Refused by the bank, no reason given"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_ms02
+msgid "Refused by the customer, no reason given"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_rr04
+msgid "Refused for legal reasons"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model_terms:ir.ui.view,arch_db:pan_accounting_direct_debit.pan_collection_return_form
+msgid "Register Return"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/payment_return.py:0
+msgid "Register the returns of each payment method on its own."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_bank_statement_line__pan_return_charges
+msgid "Return Charges"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_bank_statement_line__pan_return_code
+msgid "Return Code"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_pan_collection_return__date
+msgid "Return Date"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.actions.act_window,name:pan_accounting_direct_debit.payment_return_reason_action
+#: model:ir.ui.menu,name:pan_accounting_direct_debit.menu_payment_return_reason
+msgid "Return Reasons"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/arrange.py:0
+msgid "Returned Collections"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/payment_return.py:0
+msgid "Returned already: %s."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_payment.py:0
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment__pan_return_id
+#: model_terms:ir.ui.view,arch_db:pan_accounting_direct_debit.view_account_payment_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_direct_debit.view_account_payment_tree_payment_order
+msgid "Returned by the Bank"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model_terms:ir.ui.view,arch_db:pan_accounting_direct_debit.view_mandate_form
+msgid "Revoke"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_pan_collection_return__pan_ends_mandate
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_payment_return_reason__pan_ends_mandate
+msgid "Revokes the Mandate"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_payment_method_line.py:0
+msgid "SEPA direct debit is in euro only. %s is not."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model_terms:ir.ui.view,arch_db:pan_accounting_direct_debit.view_mandate_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_direct_debit.view_mandate_tree
+msgid "Scheme"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_line__pan_sequence_type
+msgid "Sequence"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_lot__sequence_type
+msgid "Sequence Type"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_rc01
+msgid "The BIC is wrong"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_payment_method_line.py:0
+msgid ""
+"The SEPA creditor identifier of %s is not filled in. Your bank gives it to "
+"you with the direct debit contract. Ask an administrator to fill it in in "
+"the settings of Accounting."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_ac06
+msgid "The account is blocked"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_ac04
+msgid "The account is closed"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_ac13
+msgid "The account is of a consumer, and the mandate is B2B"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_ac01
+msgid "The account number is wrong or does not exist"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_rr01
+msgid "The account or identification of the customer is missing"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_banking_mandate.py:0
+msgid "The bank account of mandate %(mandate)s of %(customer)s is archived."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/wizards/pan_collection_return.py:0
+msgid "The bank charges cannot be negative."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_be05
+msgid "The bank does not know the creditor identifier"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_ag02
+msgid "The bank does not know this kind of transaction"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_cnor
+msgid "The bank of the creditor does not take part"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_dnor
+msgid "The bank of the customer does not take part"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_payment_order.py:0
+msgid "The bank returned collections of order %s. Cancel those returns first."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/payment_return.py:0
+msgid "The bank returned the collection: %s"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/payment_return.py:0
+msgid ""
+"The bank returns a collection as a whole: %(payment)s was %(amount).2f. Fill"
+" in what is on top of that as charges."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,help:pan_accounting_direct_debit.field_pan_collection_return__pan_ends_mandate
+#: model:ir.model.fields,help:pan_accounting_direct_debit.field_payment_return_reason__pan_ends_mandate
+msgid ""
+"The bank says that the mandate or the bank account is gone, so nothing more "
+"is collected with it."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/wizards/pan_collection_return.py:0
+msgid ""
+"The bank transaction is not the amount of the collection and the charges, or"
+" is reconciled already."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/payment_return.py:0
+msgid "The collection is of another company."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_md06
+msgid "The customer asked for the money back"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_md07
+msgid "The customer is deceased"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_ff01
+msgid "The file is not in the right format"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,help:pan_accounting_direct_debit.field_account_payment_method_line__pan_notice_days
+msgid ""
+"The invoice tells the customer when the amount is collected. That is 14 days"
+" before the collection, unless you agreed on fewer days."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_rr03
+msgid "The name or address of the creditor is missing"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_rr02
+msgid "The name or address of the customer is missing"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,help:pan_accounting_direct_debit.field_account_banking_mandate__pan_collected
+msgid ""
+"The next collection is sent to the bank as a recurring one, not as the "
+"first."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,help:pan_accounting_direct_debit.field_account_banking_mandate__pan_account_changed
+msgid ""
+"The next collection tells the bank that the mandate has another bank account"
+" now."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.constraint,message:pan_accounting_direct_debit.constraint_account_payment_method_line_pan_days_positive
+msgid "The number of days cannot be negative."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,help:pan_accounting_direct_debit.field_pan_collection_return__currency_id
+msgid "The payment's currency."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/payment_return.py:0
+msgid "The return date is in the future."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:payment.return.reason,name:pan_accounting_direct_debit.reason_md01
+msgid "There is no mandate, or it was revoked"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_banking_mandate.py:0
+msgid ""
+"There was a collection with mandate %s already. Its reference, scheme, type "
+"and customer cannot change any more: make a new mandate."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,field_description:pan_accounting_direct_debit.field_account_payment_line__pan_open_amount
+msgid "To Collect When Added"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/account_move.py:0
+msgid ""
+"We will collect %(amount)s on %(day)s from your bank account %(account)s, "
+"with mandate %(mandate)s and creditor identifier %(creditor)s."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model.fields,help:pan_accounting_direct_debit.field_account_bank_statement_line__pan_collection_date
+#: model:ir.model.fields,help:pan_accounting_direct_debit.field_account_move__pan_collection_date
+msgid ""
+"When the amount is collected from the customer's bank account. The invoice "
+"tells the customer."
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#: model:ir.model,name:pan_accounting_direct_debit.model_account_payment_line_create
+msgid "Wizard to create payment lines"
+msgstr ""
+
+#. module: pan_accounting_direct_debit
+#. odoo-python
+#: code:addons/pan_accounting_direct_debit/models/payment_return.py:0
+msgid "no reason given"
+msgstr ""

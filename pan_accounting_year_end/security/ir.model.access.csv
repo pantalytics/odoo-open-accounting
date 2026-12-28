@@ -1,0 +1,12 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pan_closing_readonly,Closing: read-only,model_pan_closing,account.group_account_readonly,1,0,0,0
+access_pan_closing_user,Closing: bookkeeper,model_pan_closing,account.group_account_user,1,1,1,1
+access_pan_closing_check_readonly,Closing check: read-only,model_pan_closing_check,account.group_account_readonly,1,0,0,0
+access_pan_closing_check_user,Closing check: bookkeeper,model_pan_closing_check,account.group_account_user,1,1,1,1
+access_pan_closing_template_readonly,Closing checks: read-only,model_pan_closing_template,account.group_account_readonly,1,0,0,0
+access_pan_closing_template_manager,Closing checks: administrator,model_pan_closing_template,account.group_account_manager,1,1,1,1
+access_pan_closing_close_manager,Close period: administrator,model_pan_closing_close,account.group_account_manager,1,1,1,1
+access_pan_closing_reopen_manager,Reopen period: administrator,model_pan_closing_reopen,account.group_account_manager,1,1,1,1
+access_pan_year_report_readonly,Year-end report,model_pan_year_report,account.group_account_readonly,1,1,1,1
+access_pan_return_due_readonly,Tax return due,model_pan_return_due,account.group_account_readonly,1,0,0,0
+access_pan_return_filed_readonly,Filed return,model_pan_return_filed,account.group_account_readonly,1,0,0,0

@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pan_deferral_line_readonly,Deferred amount: read-only,model_pan_deferral_line,account.group_account_readonly,1,0,0,0
+access_pan_deferral_line_invoice,Deferred amount: invoicing,model_pan_deferral_line,account.group_account_invoice,1,0,0,0
+access_pan_deferral_cutoff_user,Deferral cutoff: bookkeeper,model_pan_deferral_cutoff,account.group_account_user,1,1,1,1

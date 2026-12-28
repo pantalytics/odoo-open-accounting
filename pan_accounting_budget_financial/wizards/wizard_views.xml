@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="financial_budget_copy_view_form" model="ir.ui.view">
+        <field name="model">pan.financial.budget.copy.actuals</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="budget_id" invisible="1" />
+                        <field name="years" />
+                        <label for="date_from" string="Actuals" />
+                        <div>
+                            <field name="date_from" class="oe_inline" /> - <field name="date_to" class="oe_inline" />
+                        </div>
+                    </group>
+                    <group>
+                        <field name="percentage" />
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_copy" type="object" string="Copy" class="btn-primary" data-hotkey="q" />
+                    <button string="Discard" special="cancel" class="btn-secondary" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="financial_budget_copy_action" model="ir.actions.act_window">
+        <field name="name">Copy Actuals</field>
+        <field name="res_model">pan.financial.budget.copy.actuals</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="financial_budget_import_view_form" model="ir.ui.view">
+        <field name="model">pan.financial.budget.import</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="budget_id" invisible="1" />
+                    <field name="file_name" invisible="1" />
+                    <field name="file" filename="file_name" options="{'accepted_file_extensions': '.xlsx'}" />
+                </group>
+                <footer>
+                    <button name="action_import" type="object" string="Import" class="btn-primary" data-hotkey="q" />
+                    <button string="Discard" special="cancel" class="btn-secondary" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="financial_budget_import_action" model="ir.actions.act_window">
+        <field name="name">Import from Excel</field>
+        <field name="res_model">pan.financial.budget.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="financial_budget_compare_view_form" model="ir.ui.view">
+        <field name="model">pan.financial.budget.compare</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="report_id" options="{'no_create': True, 'no_open': True}" />
+                        <field name="budget_ids" widget="many2many_tags" options="{'no_create': True}" />
+                    </group>
+                    <group>
+                        <field name="date_from" string="Period" widget="daterange" options="{'end_date_field': 'date_to'}" />
+                        <field name="date_to" invisible="1" />
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_open" type="object" string="View" class="btn-primary" data-hotkey="q" />
+                    <button string="Discard" special="cancel" class="btn-secondary" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="financial_budget_compare_action" model="ir.actions.act_window">
+        <field name="name">Financial Budget Report</field>
+        <field name="res_model">pan.financial.budget.compare</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

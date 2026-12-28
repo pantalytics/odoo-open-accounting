@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_financial_budget_readonly,Financial budget: read-only,mis_builder_budget.model_mis_budget_by_account,account.group_account_readonly,1,0,0,0
+access_financial_budget_user,Financial budget: bookkeeper,mis_builder_budget.model_mis_budget_by_account,account.group_account_user,1,1,1,1
+access_financial_item_readonly,Financial budget: read-only,mis_builder_budget.model_mis_budget_by_account_item,account.group_account_readonly,1,0,0,0
+access_financial_item_user,Financial budget: bookkeeper,mis_builder_budget.model_mis_budget_by_account_item,account.group_account_user,1,1,1,1
+access_financial_line_readonly,Financial budget: read-only,model_pan_financial_budget_line,account.group_account_readonly,1,0,0,0
+access_financial_line_user,Financial budget: bookkeeper,model_pan_financial_budget_line,account.group_account_user,1,1,1,1
+access_financial_compare,Financial budget report,model_pan_financial_budget_compare,account.group_account_readonly,1,1,1,1
+access_financial_import,Financial budget: Excel,model_pan_financial_budget_import,account.group_account_readonly,1,1,1,1
+access_financial_copy,Financial budget: copy actuals,model_pan_financial_budget_copy_actuals,account.group_account_user,1,1,1,1

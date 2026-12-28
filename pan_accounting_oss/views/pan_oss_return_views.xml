@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="pan_oss_return_view_form" model="ir.ui.view">
+        <field name="name">pan.oss.return.form</field>
+        <field name="model">pan.oss.return</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_file" type="object" string="Mark as Filed" class="btn-primary" invisible="state != 'draft' or not date_update or problems" groups="account.group_account_user" confirm="The return does not change after this. Did the tax office get it?" confirm-label="Mark as Filed" />
+                    <button name="action_get_rates" type="object" string="Get Exchange Rates" class="btn-primary" invisible="state != 'draft' or not has_rates_to_get" groups="account.group_account_user" />
+                    <button name="action_update" type="object" string="Update" class="btn-primary" invisible="state != 'draft' or date_update" groups="account.group_account_user" />
+                    <button name="action_update" type="object" string="Update" invisible="state != 'draft' or not date_update" groups="account.group_account_user" />
+                    <button name="action_draft" type="object" string="Reset to Draft" invisible="state != 'filed'" groups="account.group_account_user" confirm="The entry of this return is taken back." />
+                    <field name="state" widget="statusbar" />
+                </header>
+                <div class="alert alert-danger mb-0" role="alert" invisible="not problems"><field name="problems" /></div>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not warnings"><field name="warnings" /></div>
+                <sheet>
+                    <div name="button_box" class="oe_button_box">
+                        <button name="action_view_moves" type="object" class="oe_stat_button" icon="fa-pencil-square-o" string="Invoices" invisible="not date_update" />
+                        <button name="action_view_entry" type="object" class="oe_stat_button" icon="fa-bars" string="Entry" invisible="not move_id" />
+                    </div>
+                    <widget name="web_ribbon" title="Paid" invisible="payment_state != 'paid'" />
+                    <div class="oe_title">
+                        <h1><field name="name" /></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <label for="quarter" string="Quarter" />
+                            <div class="d-flex gap-2">
+                                <field name="quarter" readonly="state != 'draft'" />
+                                <field name="year" options="{'enable_formatting': false}" readonly="state != 'draft'" />
+                            </div>
+                            <field name="date_due" />
+                            <field name="amount_due" class="fw-bold" />
+                            <field name="amount_refund" invisible="not amount_refund" />
+                            <field name="payment_state" invisible="not payment_state" />
+                        </group>
+                        <group>
+                            <field name="reference" readonly="state != 'draft'" />
+                            <field name="partner_id" readonly="state != 'draft'" />
+                            <field name="journal_id" readonly="state != 'draft'" />
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'" />
+                            <field name="threshold_year" invisible="not date_update" />
+                            <field name="threshold_last_year" invisible="not date_update" />
+                        </group>
+                    </group>
+                    <field name="euro_id" invisible="1" />
+                    <field name="move_id" invisible="1" />
+                    <field name="date_update" invisible="1" />
+                    <field name="has_rates_to_get" invisible="1" />
+                    <notebook>
+                        <page name="supplies" string="Supplies">
+                            <field name="line_ids">
+                                <list limit="200">
+                                    <field name="euro_id" column_invisible="1" />
+                                    <field name="country_id" />
+                                    <field name="supply" />
+                                    <field name="dispatch_country_id" optional="show" />
+                                    <field name="dispatch_vat" optional="hide" />
+                                    <field name="rate_type" optional="show" />
+                                    <field name="rate" />
+                                    <field name="base" sum="Total" />
+                                    <field name="vat" sum="Total" />
+                                    <button name="action_view_moves" type="object" icon="fa-external-link" title="Open the invoices" />
+                                </list>
+                            </field>
+                        </page>
+                        <page name="corrections" string="Corrections" invisible="not correction_ids">
+                            <field name="correction_ids">
+                                <list limit="200">
+                                    <field name="euro_id" column_invisible="1" />
+                                    <field name="quarter_name" />
+                                    <field name="country_id" />
+                                    <field name="vat" sum="Total" />
+                                    <button name="action_view_moves" type="object" icon="fa-external-link" title="Open the invoices" />
+                                </list>
+                            </field>
+                        </page>
+                        <page name="countries" string="Per Country">
+                            <field name="country_ids">
+                                <list limit="30">
+                                    <field name="euro_id" column_invisible="1" />
+                                    <field name="country_id" />
+                                    <field name="supply_vat" sum="Total" />
+                                    <field name="correction_vat" sum="Total" />
+                                    <field name="balance" decoration-danger="balance &lt; 0" />
+                                </list>
+                            </field>
+                        </page>
+                        <page name="rates" string="Exchange Rates" invisible="not rate_ids">
+                            <field name="rate_ids" readonly="state != 'draft'">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="currency_id" readonly="1" force_save="1" />
+                                    <field name="day" readonly="1" force_save="1" />
+                                    <field name="rate" />
+                                    <field name="published" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+    <record id="pan_oss_return_view_list" model="ir.ui.view">
+        <field name="name">pan.oss.return.list</field>
+        <field name="model">pan.oss.return</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" />
+                <field name="company_id" groups="base.group_multi_company" optional="hide" />
+                <field name="date_due" widget="remaining_days" invisible="state == 'filed' and payment_state not in ('not_paid', 'partial')" />
+                <field name="euro_id" column_invisible="1" />
+                <field name="amount_due" sum="Total" />
+                <field name="amount_refund" sum="Total" optional="hide" />
+                <field name="payment_state" widget="badge" decoration-success="payment_state == 'paid'" decoration-warning="payment_state == 'partial'" decoration-danger="payment_state == 'not_paid'" />
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'filed'" />
+            </list>
+        </field>
+    </record>
+    <record id="pan_oss_return_view_kanban" model="ir.ui.view">
+        <field name="name">pan.oss.return.kanban</field>
+        <field name="model">pan.oss.return</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="euro_id" />
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="fw-bold" />
+                            <field name="state" widget="label_selection" options="{'classes': {'draft': 'info', 'filed': 'success'}}" />
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <field name="date_due" />
+                            <field name="amount_due" />
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="pan_oss_return_view_search" model="ir.ui.view">
+        <field name="name">pan.oss.return.search</field>
+        <field name="model">pan.oss.return</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]" />
+                <filter name="filed" string="Filed" domain="[('state', '=', 'filed')]" />
+                <group>
+                    <filter name="group_year" string="Year" context="{'group_by': 'date_from:year'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="pan_oss_return_action" model="ir.actions.act_window">
+        <field name="name">OSS Returns</field>
+        <field name="res_model">pan.oss.return</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a return</p>
+        </field>
+    </record>
+</odoo>

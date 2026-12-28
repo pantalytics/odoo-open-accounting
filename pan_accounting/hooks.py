@@ -52,6 +52,77 @@ def uninstall_hook(env):
             {"name": "Show Accounting Features - Readonly", "privilege_id": False}
         )
     if menu:
-        menu.name = "Invoicing"
         menu._pan_accounting_icon_back()
     env["res.company"]._pan_menus_back()
+
+
+def keep_bill_terms(cr):
+    """What the bills of open payment orders say, kept with their lines. A line of less than
+    what is open can be a part payment, or a bill that went up since: nobody can tell, so
+    it is left empty and the order asks. Orders that are done stay as they are."""
+    cr.execute(
+        """
+        ALTER TABLE account_payment_line
+            ADD COLUMN IF NOT EXISTS bill_currency_id integer,
+            ADD COLUMN IF NOT EXISTS bill_open_amount numeric,
+            ADD COLUMN IF NOT EXISTS bill_bank_id integer,
+            ADD COLUMN IF NOT EXISTS bill_date_due date
+        """
+    )
+    cr.execute(
+        """
+        UPDATE account_payment_line line
+           SET bill_currency_id = item.currency_id,
+               bill_open_amount = line.amount_currency,
+               bill_bank_id = move.partner_bank_id,
+               bill_date_due = item.date_maturity
+          FROM account_move_line item, account_move move, account_payment_order ord
+         WHERE item.id = line.move_line_id
+           AND move.id = item.move_id
+           AND ord.id = line.order_id
+           AND ord.state IN ('draft', 'open')
+           AND line.currency_id = item.currency_id
+           AND ROUND(line.amount_currency, 6) = ROUND(
+                 item.amount_residual_currency
+                 * CASE WHEN ord.payment_type = 'outbound' THEN -1 ELSE 1 END, 6)
+        """
+    )
+
+
+def pre_init_hook(env):
+    """A first install in books with payment orders is the same as an upgrade"""
+    keep_bill_terms(env.cr)
+    mark_untouched_lines(env.cr)
+
+
+def mark_untouched_lines(cr):
+    """A bank line that nothing was found for kept what the screen shows from the day of
+    the import. Nobody chose anything on it, so the screen can look for an invoice."""
+    cr.execute(
+        """
+        UPDATE account_bank_statement_line line
+           SET reconcile_data = reconcile_data || '{"pan_untouched": true}'
+         WHERE NOT COALESCE(is_reconciled, FALSE)
+           AND jsonb_typeof(reconcile_data) = 'object'
+           AND NOT EXISTS (
+                   SELECT 1
+                     FROM jsonb_array_elements(reconcile_data -> 'data') row
+                    WHERE row ->> 'kind' NOT IN ('liquidity', 'suspense')
+               )
+        """
+    )
+
+
+def repair_date_formats(cr):
+    """The screen showed DD-MM-JJJJ as the example in Dutch, and only DD and MM were
+    understood"""
+    cr.execute(
+        """
+        UPDATE account_statement_import_sheet_mapping
+           SET timestamp_format = REGEXP_REPLACE(
+                   REGEXP_REPLACE(timestamp_format, '(jjjj|aaaa)', '%Y', 'i'),
+                   '(jj|aa)', '%y', 'i')
+         WHERE timestamp_format ~* '%d.*%m|%m.*%d'
+           AND timestamp_format ~* 'jj|aa'
+        """
+    )

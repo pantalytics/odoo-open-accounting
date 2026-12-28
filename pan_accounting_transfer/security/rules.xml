@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="pan_transfer_company_rule" model="ir.rule">
+        <field name="name">Automatic Transfer multi-company</field>
+        <field name="model_id" ref="model_pan_transfer" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="pan_transfer_line_company_rule" model="ir.rule">
+        <field name="name">Automatic Transfer Line multi-company</field>
+        <field name="model_id" ref="model_pan_transfer_line" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

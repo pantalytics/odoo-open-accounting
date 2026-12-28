@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="pan_deferral_cutoff_view_form" model="ir.ui.view">
+        <field name="name">pan.deferral.cutoff.form</field>
+        <field name="model">pan.deferral.cutoff</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="date" />
+                    <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" />
+                </group>
+                <footer>
+                    <button name="generate" type="object" string="Generate Entries" class="btn-primary" data-hotkey="q" />
+                    <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="pan_deferral_cutoff_action" model="ir.actions.act_window">
+        <field name="name">Generate Deferral Entries</field>
+        <field name="res_model">pan.deferral.cutoff</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <menuitem
+        id="menu_pan_deferral_cutoff"
+        action="pan_deferral_cutoff_action"
+        parent="account.account_closing_menu"
+        groups="account.group_account_user"
+        sequence="15"
+    />
+</odoo>

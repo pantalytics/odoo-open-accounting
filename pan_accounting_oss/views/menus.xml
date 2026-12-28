@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <data noupdate="1">
+        <record id="menu_pan_oss_return" model="ir.ui.menu" forcecreate="0">
+            <field name="name">OSS Returns</field>
+            <field name="parent_id" ref="account.account_reports_taxes_and_fiscal_menu" />
+            <field name="action" ref="pan_oss_return_action" />
+            <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
+            <field name="sequence">20</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <data noupdate="1">
+        <record id="menu_pan_closing" model="ir.ui.menu" forcecreate="0">
+            <field name="name">Closing Checklist</field>
+            <field name="parent_id" ref="account.account_closing_menu" />
+            <field name="action" ref="pan_closing_action" />
+            <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
+            <field name="sequence">1</field>
+        </record>
+        <record id="menu_pan_return_due" model="ir.ui.menu" forcecreate="0">
+            <field name="name">Tax Returns Due</field>
+            <field name="parent_id" ref="account.account_reports_taxes_and_fiscal_menu" />
+            <field name="action" ref="pan_return_due_action" />
+            <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
+            <field name="sequence">5</field>
+        </record>
+        <record id="menu_pan_year_report" model="ir.ui.menu" forcecreate="0">
+            <field name="name">Year-End Reports</field>
+            <field name="parent_id" ref="account.account_reports_legal_statements_menu" />
+            <field name="action" ref="pan_year_report_action" />
+            <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
+            <field name="sequence">90</field>
+        </record>
+        <record id="menu_pan_closing_template" model="ir.ui.menu" forcecreate="0">
+            <field name="name">Closing Checks</field>
+            <field name="parent_id" ref="account.account_account_menu" />
+            <field name="action" ref="pan_closing_template_action" />
+            <field name="group_ids" eval="[Command.link(ref('account.group_account_manager'))]" />
+            <field name="sequence">90</field>
+        </record>
+    </data>
+</odoo>

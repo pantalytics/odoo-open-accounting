@@ -1,0 +1,8 @@
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+This addon is l10n_be_vat_reports from
+https://github.com/OCA/l10n-belgium (branch 18.0), by its authors in
+__manifest__.py and the Odoo Community Association (OCA), ported to 19.0 by
+Pantalytics B.V. It is licensed under the GNU Affero General Public License,
+version 3 or later:
+https://www.gnu.org/licenses/agpl-3.0.txt

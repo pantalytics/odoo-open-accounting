@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.pan.l10n.nl.kor</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="pan_l10n_nl_books.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='pan_article_23']" position="after">
+                <setting id="pan_kor" string="Small Businesses Scheme (KOR)" company_dependent="1" help="No VAT on sales and VAT as cost, up to a turnover of 20,000 euros a year." invisible="chart_template != 'nl'">
+                    <div class="row mt-2">
+                        <label for="pan_kor_start" string="First Day" class="col-4" />
+                        <field name="pan_kor_start" class="col-8" />
+                    </div>
+                    <div class="row">
+                        <label for="pan_kor_end" string="Last Day" class="col-4" />
+                        <field name="pan_kor_end" class="col-8" />
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

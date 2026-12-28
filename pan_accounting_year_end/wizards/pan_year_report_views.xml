@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="pan_year_report_form" model="ir.ui.view">
+        <field name="model">pan.year.report</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="report" />
+                        <field name="date_to" />
+                        <field name="date_from" />
+                    </group>
+                    <group>
+                        <field name="company_ids" widget="many2many_tags" options="{'no_create': True}" groups="base.group_multi_company" />
+                        <field name="account_ids" widget="many2many_tags" options="{'no_create': True}" invisible="report not in ('all', 'specification')" placeholder="Balance sheet accounts with a balance" />
+                        <field name="show_items" invisible="report in ('trial_balance', 'vat', 'specification')" />
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_xlsx" type="object" string="Export XLSX" class="btn-primary" data-hotkey="q" />
+                    <button name="action_pdf" type="object" string="Print PDF" />
+                    <button name="action_view" type="object" string="View" />
+                    <button string="Discard" special="cancel" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="pan_year_report_action" model="ir.actions.act_window">
+        <field name="name">Year-End Reports</field>
+        <field name="res_model">pan.year.report</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

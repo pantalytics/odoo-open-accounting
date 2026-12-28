@@ -1,0 +1,508 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_accounting_asset_change
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "%(asset)s starts on %(date)s. Choose a later date."
+msgstr "%(asset)s begint op %(date)s. Kies een latere datum."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "%(asset)s was changed on %(date)s. Choose a later date."
+msgstr "%(asset)s is op %(date)s gewijzigd. Kies een latere datum."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_move.py:0
+msgid ""
+"%(entry)s belongs to a change of the asset %(asset)s. Undo the change on the"
+" asset."
+msgstr "%(entry)s hoort bij een wijziging van het activum %(asset)s. Maak de wijziging op het activum ongedaan."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "%s is in a locked period. Choose a later date."
+msgstr "%s valt in een afgesloten periode. Kies een latere datum."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "%s is not on hold."
+msgstr "%s is niet gepauzeerd."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+msgid "%s is not running anymore."
+msgstr "%s is niet meer actief."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "%s is not running."
+msgstr "%s is niet actief."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "%s is on hold. Resume it first."
+msgstr "%s is gepauzeerd. Hervat het eerst."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+msgid "%s was changed again after this. Undo that first."
+msgstr "%s is hierna nog eens gewijzigd. Maak dat eerst ongedaan."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/wizards/pan_asset_modify.py:0
+msgid "%s was changed in the meantime. Open this window again."
+msgstr "%s is intussen gewijzigd. Open dit venster opnieuw."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "%s was modified. Undo that first, or modify it again."
+msgstr "%s is gewijzigd. Maak dat eerst ongedaan, of wijzig het opnieuw."
+
+#. module: pan_accounting_asset_change
+#: model:ir.model,name:pan_accounting_asset_change.model_account_asset
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__asset_id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__asset_id
+msgid "Asset"
+msgstr "Activum"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model,name:pan_accounting_asset_change.model_pan_asset_change
+msgid "Asset Change"
+msgstr "Wijziging van activum"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model,name:pan_accounting_asset_change.model_account_asset_line
+msgid "Asset depreciation table line"
+msgstr "Regel afschrijvingstabel"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__before
+msgid "Before"
+msgstr "Vooraf"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+msgid "Book Value"
+msgstr "Boekwaarde"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__value_after
+msgid "Book Value After"
+msgstr "Boekwaarde na"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__value_before
+msgid "Book Value Before"
+msgstr "Boekwaarde voor"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__can_undo
+msgid "Can Undo"
+msgstr "Kan ongedaan worden gemaakt"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__change_type
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__change_type
+msgid "Change"
+msgstr "Wijziging"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset__pan_change_ids
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+msgid "Changes"
+msgstr "Wijzigingen"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__child_ids
+msgid "Child"
+msgstr "Onderliggend"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "Choose an ending date after %s."
+msgstr "Kies een einddatum na %s."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "Choose the counterpart account."
+msgstr "Kies de tegenrekening."
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__company_id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__company_id
+msgid "Company"
+msgstr "Bedrijf"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__account_id
+msgid "Counterpart Account"
+msgstr "Tegenrekening"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__create_uid
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__create_date
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__currency_id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__currency_id
+msgid "Currency"
+msgstr "Valuta"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__book_value
+msgid "Current Book Value"
+msgstr "Huidige boekwaarde"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__date
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__date
+msgid "Date"
+msgstr "Datum"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+msgid ""
+"Depreciation of %(asset)s is posted from %(date)s on. Take that back first."
+msgstr "De afschrijving van %(asset)s is vanaf %(date)s geboekt. Draai die eerst terug."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid ""
+"Depreciation of %(asset)s is posted up to %(date)s. Choose a later date."
+msgstr "De afschrijving van %(asset)s is geboekt tot en met %(date)s. Kies een latere datum."
+
+#. module: pan_accounting_asset_change
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.pan_asset_modify_view_form
+msgid "Discard"
+msgstr "Negeren"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset__display_name
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset_line__display_name
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset_remove__display_name
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_move__display_name
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__display_name
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields.selection,name:pan_accounting_asset_change.selection__pan_asset_change__state__done
+msgid "Done"
+msgstr "Uitgevoerd"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__date_end
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+msgid "Ending Date"
+msgstr "Einddatum"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__end_after
+msgid "Ending Date After"
+msgstr "Einddatum na"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__end_before
+msgid "Ending Date Before"
+msgstr "Einddatum voor"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.pan_asset_modify_view_form
+msgid "From"
+msgstr "Vanaf"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset__id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset_line__id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset_remove__id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_move__id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset__pan_increase_of_id
+msgid "Increase Of"
+msgstr "Opwaardering van"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+#: model:ir.model,name:pan_accounting_asset_change.model_account_move
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__move_id
+msgid "Journal Entry"
+msgstr "Boeking"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__write_uid
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__write_date
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+msgid "Modify"
+msgstr "Wijzigen"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model,name:pan_accounting_asset_change.model_pan_asset_modify
+msgid "Modify an Asset"
+msgstr "Een activum wijzigen"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__value
+msgid "New Book Value"
+msgstr "Nieuwe boekwaarde"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__note
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__note
+msgid "Note"
+msgstr "Notitie"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "Nothing changes."
+msgstr "Er verandert niets."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "Nothing is left to depreciate of %(asset)s on %(date)s."
+msgstr "Van %(asset)s is op %(date)s niets meer af te schrijven."
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset__pan_on_hold
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__on_hold
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_search
+msgid "On Hold"
+msgstr "Gepauzeerd"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset__pan_increase_count
+msgid "Pan Increase Count"
+msgstr "Aantal opwaarderingen"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset__pan_modified
+msgid "Pan Modified"
+msgstr "Gewijzigd"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset__pan_schedule
+msgid "Pan Schedule"
+msgstr "Schema"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__parent_id
+msgid "Parent"
+msgstr "Bovenliggend"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields.selection,name:pan_accounting_asset_change.selection__pan_asset_change__change_type__pause
+#: model:ir.model.fields.selection,name:pan_accounting_asset_change.selection__pan_asset_modify__change_type__pause
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.pan_asset_modify_view_form
+msgid "Pause"
+msgstr "Pauzeren"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset_line__pan_date_to
+msgid "Period End"
+msgstr "Einde periode"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset_line__pan_date_from
+msgid "Period Start"
+msgstr "Begin periode"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/wizards/account_asset_remove.py:0
+msgid "Post the depreciation up to %s first."
+msgstr "Boek eerst de afschrijving tot en met %s."
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields.selection,name:pan_accounting_asset_change.selection__pan_asset_change__change_type__reevaluate
+#: model:ir.model.fields.selection,name:pan_accounting_asset_change.selection__pan_asset_modify__change_type__reevaluate
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.pan_asset_modify_view_form
+msgid "Re-evaluate"
+msgstr "Herwaarderen"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__months
+msgid "Remaining Months"
+msgstr "Resterende maanden"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model,name:pan_accounting_asset_change.model_account_asset_remove
+msgid "Remove Asset"
+msgstr "Activum afvoeren"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields.selection,name:pan_accounting_asset_change.selection__pan_asset_change__change_type__resume
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.pan_asset_modify_view_form
+msgid "Resume"
+msgstr "Hervatten"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__date_resume
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__date_resume
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.pan_asset_modify_view_form
+msgid "Resume From"
+msgstr "Hervatten vanaf"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid "Resume after %s."
+msgstr "Hervat na %s."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__salvage_value
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+msgid "Salvage Value"
+msgstr "Restwaarde"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__salvage_after
+msgid "Salvage Value After"
+msgstr "Restwaarde na"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__salvage_before
+msgid "Salvage Value Before"
+msgstr "Restwaarde voor"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__seen_change_id
+msgid "Seen Change"
+msgstr "Geziene wijziging"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__state
+msgid "Status"
+msgstr "Status"
+
+#. module: pan_accounting_asset_change
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+msgid "The change is taken back, with its journal entry."
+msgstr "De wijziging wordt teruggedraaid, met de boeking."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+msgid ""
+"The salvage value is between zero and the value of the asset itself, %s."
+msgstr "De restwaarde ligt tussen nul en de waarde van het activum zelf, %s."
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+msgid "This change was made on %s. Undo it there."
+msgstr "Deze wijziging is op %s gemaakt. Maak die daar ongedaan."
+
+#. module: pan_accounting_asset_change
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+msgid "Undo"
+msgstr "Ongedaan maken"
+
+#. module: pan_accounting_asset_change
+#: model:ir.model.fields.selection,name:pan_accounting_asset_change.selection__pan_asset_change__state__undone
+msgid "Undone"
+msgstr "Ongedaan gemaakt"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+msgid "Undone: %(change)s from %(date)s"
+msgstr "Ongedaan gemaakt: %(change)s vanaf %(date)s"
+
+#. module: pan_accounting_asset_change
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+msgid "User"
+msgstr "Gebruiker"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset_line__pan_change_id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__decrease
+msgid "Value Decrease"
+msgstr "Afwaardering"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+#: code:addons/pan_accounting_asset_change/models/pan_asset_change.py:0
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_change__increase_asset_id
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_pan_asset_modify__increase
+msgid "Value Increase"
+msgstr "Opwaardering"
+
+#. module: pan_accounting_asset_change
+#. odoo-python
+#: code:addons/pan_accounting_asset_change/models/account_asset.py:0
+#: model:ir.model.fields,field_description:pan_accounting_asset_change.field_account_asset__pan_increase_ids
+#: model_terms:ir.ui.view,arch_db:pan_accounting_asset_change.account_asset_view_form
+msgid "Value Increases"
+msgstr "Opwaarderingen"

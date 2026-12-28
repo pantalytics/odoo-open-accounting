@@ -5,6 +5,8 @@
 
 from unittest.mock import patch
 
+from psycopg2.errors import SerializationFailure
+
 from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import tagged
@@ -529,6 +531,40 @@ class TestAutoReconcile(AccountTestInvoicingCommon, CronMixinCase):
         self.assertEqual(
             lines.mapped("is_reconciled"), [False, False, True, True, True]
         )
+
+    def test_a_job_goes_on_without_what_somebody_has(self):
+        """One transaction is open on a screen, the invoice of another is changed"""
+        invoices = [self.invoice(100.0 + n, f"INV/2026/0020{n}") for n in range(4)]
+        cron = self.env.ref("pan_accounting.ir_cron_match_bank_lines")
+        where = "odoo.addons.pan_accounting.models.account_bank_statement_line"
+        with patch(f"{where}.MATCH_AT_ONCE", 3):
+            lines = self.imported(
+                *((move.name, move.amount_total) for move in invoices)
+            )
+        self.env["ir.cron.trigger"].search([]).unlink()
+        call, held, changed = type(lines)._pan_match_now, lines[0], lines[1]
+
+        def match(record):
+            if changed in record:
+                raise SerializationFailure("changed by somebody else")
+            call(record)
+
+        with (
+            self.enter_registry_test_mode(),
+            patch(f"{where}.take_free", lambda records: records - held),
+            patch.object(type(lines), "_pan_match_now", match),
+        ):
+            cron.method_direct_trigger()
+        self.env.invalidate_all()
+        self.assertEqual(lines.mapped("is_reconciled"), [False, False, True, True])
+        self.assertEqual(lines.mapped("pan_to_match"), [True, True, False, False])
+        later = self.env["ir.cron.trigger"].search([("cron_id", "=", cron.id)])
+        self.assertEqual(len(later), 1)
+        self.assertGreater(later.call_at, fields.Datetime.now())
+        with self.enter_registry_test_mode():
+            cron.method_direct_trigger()
+        self.env.invalidate_all()
+        self.assertEqual(set(lines.mapped("is_reconciled")), {True})
 
     def test_a_part_of_the_amount(self):
         invoice = self.invoice(100.0, "INV/2026/00012")

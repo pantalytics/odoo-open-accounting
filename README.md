@@ -1,11 +1,100 @@
 # Open Accounting
 
-Two apps for Odoo 19 Community, one on top of the other:
+Apps for Odoo 19 Community, one on top of the other:
 
 - **Accounting** (`pan_accounting`): what a bookkeeper needs besides
   Community's invoices and journal entries, for any country.
 - **Dutch Bookkeeping** (`pan_l10n_nl_books`): VAT return, ICP declaration and
   XAF audit file for a Dutch company. It installs with or without the first.
+- **Belgian Bookkeeping** (`pan_l10n_be_books`): VAT return with its closing entry and
+  Intervat file, and the intra-Community and annual client listings.
+  It installs with or without the others. See [docs/BELGIUM.md](docs/BELGIUM.md), also for
+  what is not proven yet.
+- **CODA** (`account_statement_import_coda` from the OCA, with `pan_l10n_be_coda` for the
+  import screen of `pan_accounting`): bank files of Belgian banks. Needs the Python library
+  in `requirements.txt`; the other apps do without.
+- **Small modules** for one job each: the table below.
+
+# Install
+
+1. Odoo 19 Community, with PostgreSQL. No Enterprise addons in the path.
+2. The 15 OCA repositories of [tools/oca.txt](tools/oca.txt), next to this one, at the commits there:
+
+   ```bash
+   grep -v '^#' tools/oca.txt | while read -r repo branch commit; do
+     git clone --branch "$branch" "https://github.com/OCA/$repo.git" "../oca/$repo"
+     git -C "../oca/$repo" checkout "$commit"
+   done
+   ```
+
+3. In `addons_path`: Odoo's own addons, each folder in `../oca`, and this folder. Restart Odoo.
+4. Only for CODA: `pip install -r requirements.txt`, for the Python that runs Odoo (with
+   `--break-system-packages` for the one of Debian or Ubuntu).
+5. In a new database, first set the country of the company (Settings > Users & Companies > Companies): the
+   chart of accounts follows it. Then Apps > Update Apps List, as administrator in developer mode.
+
+| Company | Install first | Then, when needed |
+|---|---|---|
+| Dutch | `pan_accounting`, `pan_l10n_nl_books` | `pan_accounting_tax_closing` (closing entry of the return), `pan_l10n_nl_kor`, `pan_l10n_nl_vat_group`, `pan_l10n_nl_intrastat` |
+| Belgian | `pan_accounting`, `pan_l10n_be_books` | `account_statement_import_coda` |
+| Another | Odoo's module for that country (`l10n_de` and so on), `pan_accounting` | `pan_accounting_tax_closing` |
+
+For all of them: `pan_accounting_year_end`, and what the table below calls "apart".
+
+Give the access rights on the user (Settings > Users & Companies > Users):
+
+- **Accounting: Bookkeeper** for who does the books, **Read-only** for an accountant who looks,
+  **Invoicing** for who only makes invoices.
+- **Accounting: Administrator** for who closes and opens periods, sets lock dates, and sets up accounts.
+- **Bank: Validate bank account** for who may trust the bank account of a vendor. Without that trust
+  nothing is paid to it. Give it to somebody else than who enters the bills.
+
+# Which module does what
+
+Menus are inside the app Accounting; Settings is Configuration > Settings there, for administrators. What
+is Dutch or Belgian only shows when a selected company files there, or still has returns there. With both
+selected the name has the country: VAT Returns (BE). The modules need `pan_accounting`, or what the table says.
+"By itself": a new install brings it along. The others you install yourself, and after an update
+of an older install all of them.
+
+| Module | Job | Menu | Comes |
+|---|---|---|---|
+| **Bank and payments** | | | |
+| `pan_accounting_bank_sync` | Transactions straight from the bank, through Ponto or GoCardless | Connect, on the dashboard | apart |
+| `pan_accounting_direct_debit` | Collect from customers with SEPA direct debit: mandates, notice, file, returned collections | Customers > Direct Debits | apart |
+| `pan_accounting_netting` | Net what a customer owes with what you owe the same company | Review > Control > Journal Items, Actions | apart |
+| `pan_accounting_loan` | A loan with its schedule, an entry per payment, and the part due within a year on its own account | Accounting > Management > Loans | by itself |
+| **Customers and vendors** | | | |
+| `pan_accounting_partner_statement` | Customer statements by email, and a partner ledger | Customers > Customer Statements | apart |
+| `pan_accounting_three_way_match` | Pay a bill only for what was ordered and came in | Purchase > Configuration > Settings | apart |
+| `pan_accounting_deferral` | Spread an invoice or bill line over the months between two dates | Reporting > Management > Deferred Revenue and Expenses | apart |
+| **Assets and budgets** | | | |
+| `pan_accounting_asset_change` | Pause an asset that runs, or change its value or its end | Accounting > Management > Assets, Modify | apart |
+| `pan_accounting_budget_analytic` | Budgets per project, department or any analytic account | Accounting > Management > Analytic Budgets | apart |
+| `pan_accounting_budget_purchase` | Counts purchase orders in those budgets | Budget, on a purchase order | with the one above and Purchase |
+| `pan_accounting_budget_financial` | Budgets per account, next to the profit and loss | Accounting > Management > Financial Budgets | apart |
+| **Period and reports** | | | |
+| `pan_accounting_transfer` | Move what is booked on accounts to other accounts, by percentage, every month, quarter or year | Accounting > Management > Automatic Transfers | by itself |
+| `pan_accounting_currency_revaluation` | Unrealized currency gains and losses at the end of a period | Reporting > Management > Unrealized Currency Gains/Losses | apart |
+| `pan_accounting_statements` | Cash flow statement and executive summary | Reporting > Statement Reports | by itself |
+| `pan_accounting_consolidation` | Balance sheet and profit and loss of companies with different currencies in one | Reporting > Statement Reports > Consolidated Reports | apart |
+| `pan_accounting_fiscal_category` | Which part of the costs is not deductible, with percentages from a date | Reporting > Management > Fiscal Categories | by itself |
+| `pan_accounting_year_end` | Closing checklist, tax returns that are due, year-end file for the accountant | Accounting > Closing > Closing Checklist | apart |
+| **Tax, any country** | | | |
+| `pan_accounting_tax_closing` | Closing entry of a VAT period, for a country without a return here | Reporting > Taxes & Fiscal > Tax Closings | apart |
+| `pan_accounting_oss` | Quarterly One Stop Shop return (Union scheme) | Reporting > Taxes & Fiscal > OSS Returns | apart |
+| `pan_accounting_intrastat` | Goods to and from other EU countries. Brings Sales, Purchase and Inventory | Reporting > Taxes & Fiscal > Intrastat Declarations | apart |
+| **Netherlands** (need `pan_l10n_nl_books`, but for Intrastat) | | | |
+| `pan_l10n_nl_tax_closing` | Books what is to be paid when the VAT return is posted | on the VAT return | with `pan_accounting_tax_closing` |
+| `pan_l10n_nl_vat_group` | One VAT return for several companies (fiscale eenheid) | Reporting > Taxes & Fiscal > VAT Groups | apart |
+| `pan_l10n_nl_kor` | The small businesses scheme (KOR) | Reporting > Taxes & Fiscal > Small Businesses Scheme (KOR) | apart |
+| `pan_l10n_nl_intrastat` | File for the CBS, comparison with 3b and 4b. Needs `pan_accounting_intrastat` | Reporting > Taxes & Fiscal > Intrastat Declarations | apart |
+
+More documents: what Enterprise does and what is here, line by line
+([PARITY](docs/PARITY.md)); what was tested and how ([SCENARIOS](docs/SCENARIOS.md)); moving from
+Enterprise ([MIGRATE](docs/MIGRATE.md)); our Dutch return next to Odoo's
+([shadow-run](docs/shadow-run.md)); a return for another country
+([COUNTRY-RETURNS](docs/COUNTRY-RETURNS.md)).
 
 # Accounting (`pan_accounting`)
 
@@ -15,153 +104,356 @@ work through a month:
 
 | Work | Menu | Module (OCA, 19.0) |
 |---|---|---|
-| Import a bank statement: CAMT.053, OFX, CSV and Excel | Accounting > Import Bank Statement | `account_statement_import_camt`, `_ofx`, `_sheet_file` (bank-statement-import) |
-| Match it with invoices and bills | Accounting > Bank Transactions, Reconcile | `account_reconcile_oca` (account-reconcile) |
+| Import a bank statement: CAMT.053, OFX, CSV and Excel | Accounting > Transactions > Import Bank Statement | `account_statement_import_camt`, `_ofx`, `_sheet_file` (bank-statement-import); QIF is ours |
+| Match it with invoices and bills | Accounting > Transactions > Bank Transactions, Reconcile | `account_reconcile_oca` (account-reconcile) |
 | Remind customers who pay late | Follow-up | `account_credit_control` (credit-control) |
 | Pay vendors with one SEPA file | Vendors > Payment Orders | `account_payment_sepa_credit_transfer` (bank-payment-alternative) |
-| Assets and their depreciation | Accounting > Assets, Post Depreciation | `account_asset_management` (account-financial-tools) |
-| Budgets | Accounting > Budgets | `account_budget_oca` (account-budgeting) |
-| Balance sheet, profit and loss | Reporting | `mis_builder` (mis-builder), the reports are ours |
-| General ledger, trial balance, journal ledger, open items, aged balance, VAT report | Reporting | `account_financial_report` (account-financial-reporting) |
-| Fiscal years and lock dates | Accounting > Lock Dates | `account_fiscal_year`, `account_lock_date_update` (account-financial-tools) |
+| Assets and their depreciation | Accounting > Management > Assets; Closing > Post Depreciation | `account_asset_management` (account-financial-tools) |
+| Budgets | Accounting > Management > Budgets | `account_budget_oca` (account-budgeting) |
+| Balance sheet, profit and loss | Reporting > Statement Reports | `mis_builder` (mis-builder), the reports are ours |
+| General ledger, trial balance, journal ledger | Reporting > Ledgers | `account_financial_report` (account-financial-reporting) |
+| Open items, aged balance | Reporting > Partner Reports | the same |
+| VAT report | Reporting > Taxes & Fiscal | the same |
+| Fiscal years, lock dates, and exceptions to them for a person and a time | Accounting > Closing > Lock Dates | `account_fiscal_year`, `account_lock_date_update` (account-financial-tools) |
 
 What this module adds itself:
 
-- The balance sheet and the profit and loss, built on account types, so they
-  work on any chart of accounts, with columns for a fiscal year that does not
-  start in January. With several companies selected they add them up. The fiscal
-  year is then that of the first company, and companies that keep their books in
-  different currencies are refused.
-- The access rights Read-only and Bookkeeper on the user form. Community has
-  the groups but hides them.
-- Follow-up works at once: the default reminder levels get the company's
-  receivable accounts. A bank journal with an IBAN in euros gets the SEPA
-  credit transfer, and a bill without a payment method uses it.
-- The scheduled action that posts due depreciation is switched on, unless the books
-  have depreciation waiting from before the install: then Accounting > Post
-  Depreciation does it when you are ready.
+**Bank files**
+
+- In the background only numbers and references match. On the reconcile screen a payment that
+  names no bill gets the one open item of the same contact and amount as a proposal. One that
+  fits nothing is marked On Account, and Reconcile asks first.
+- A file that is no bank statement is refused, with the formats to download.
+- A file goes to the bank journal with exactly its account number (the IBAN, or the whole
+  national number), in its currency, in the current company. A branch uses the journals of its
+  parent too, for who has access to that parent. When the number is on more than one journal,
+  start from the card of the right one on the dashboard.
+- A file without an account number goes to the journal of the card it was started from. From
+  the menu it is refused. One statement without a number between others that have one: the
+  whole file is refused.
+- A CSV or Excel sheet says nothing about the bank account, so its import always starts from
+  the journal on the dashboard, also when there is only one bank journal. A bookkeeper makes
+  the mapping (which column is what), with a date format as `DD-MM-YYYY`. A number or a word
+  for debit or credit that does not fit the mapping is refused.
+- A QIF file names no account and no currency either: start from the card. The order of day
+  and month is decided once for the whole file: a number above 12, else `-` or `.` means day
+  first, else the date format of your language.
+- A CAMT file, or a zip of them, with several bank accounts: each statement goes to the
+  journal of its own account. A statement of which the transactions do not add up to its
+  closing balance is refused. A batch of which the payments have no amounts of their own
+  is booked as one transaction, and the import says so.
+- A file that is cut off, damaged, empty or of another kind is refused with what to do
+  about it. An MT940 file is refused too: download CAMT.053 instead.
+- An import of more than 200 transactions is matched in the background. One that takes longer
+  than the server allows for a page is refused, with how many transactions fit.
+
+**The same transaction twice**
+
 - The same bank transaction again is ignored, and the import names it. It is the same when
   all that the bank wrote is: day, amount, reference, description, name, account and the
   bank's own numbers. A CAMT transaction without a reference is only ignored in the same
   statement, a row of a sheet in a later download too. An OFX transaction is the same when
-  its bank id is. Two equal transactions in one file both stay. Everything else is
-  booked. Is there a transaction of the same day and amount in that journal from before,
-  whatever its description, then the import warns: it names a few, and says it in one
-  sentence when that goes for three or more and for over half of what it booked, as when a
-  period comes in as CSV first and as CAMT later. A repeat with another date or amount
-  gives no warning.
-- A CAMT file, or a zip of them, with several bank accounts: each statement goes to the
-  journal of its own account. A statement of which the transactions do not add up to its
-  closing balance is refused. A batch of which the payments have no amounts of their own
-  is booked as one transaction, and the import says so. PDFs and macOS leftovers in a zip
-  are skipped by name.
-- CSV and Excel: a bookkeeper makes the mapping (which column is what), with a
-  date format as `DD-MM-YYYY`. A sheet says nothing about the bank account, so
-  with more than one bank journal the import starts from the journal on the
-  dashboard.
-- A file that is cut off, damaged, empty or of another kind is refused with what to do
-  about it. An MT940 file is refused too: download CAMT.053 instead. A sheet is read in
-  the encoding it has; a number that does not fit the separators of the mapping, or a word
-  for debit or credit that the mapping does not know, is refused.
-- Imported transactions are matched with what the bank's text names, as whole words.
-  - Without a known contact, a transaction is booked only on our own invoice number, or
-    on a structured reference with a right check number (Belgian, RF, Dutch
-    betalingskenmerk), and only for exactly the open amount.
-  - A contact is known by the bank account, or because somebody filled it in. One that is
-    found by a name that looks like it is not known.
-  - With a known contact, a number, a reference or the last four or more digits of it is
-    enough for exactly the open amount, and so are several invoices that add up to the
-    payment.
-  - A part payment is booked only with a known contact, on our own invoice number with
-    letters in it, or on our own payment reference with a check number. A part of a bill
-    is a suggestion.
-  - All else, and every choice between two, is left to you.
-- An import of more than 200 transactions is matched in the background, by a scheduled
-  action. An import that takes longer than the server allows for a page
-  (`limit_time_real`, `limit_time_cpu`) is refused, with how many transactions fit.
-- A credit note of a vendor goes on a payment order with the bills, and is taken off what
-  the vendor gets.
+  its bank id is. Two equal transactions in one file both stay.
+- Is there a transaction of the same day and amount in that journal from before, then the
+  new one is booked, and the import warns. A repeat with another date or amount gives no
+  warning.
+- **Possible Duplicates**, in the menu of the bank card, shows pairs with the same account, day
+  and amount, and the same text, contact or account number. Deleting one follows Odoo's rules.
+- **Missing Before**, in the list of statements, is the amount that is missing between a
+  statement and the one before it.
+
+**Matching.** Imported transactions are matched with what the bank's text names, as whole words.
+
+- Without a known contact, a transaction is booked only on our own invoice number, or
+  on a structured reference with a right check number (Belgian, RF, Dutch
+  betalingskenmerk), and only for exactly the open amount.
+- A contact is known by the bank account, or because somebody filled it in. One that is
+  found by a name that looks like it is not known.
+- With a known contact, a number, a reference or the last four or more digits of it is
+  enough for exactly the open amount, and so are several invoices that add up to the
+  payment.
+- A part payment is booked only with a known contact, on our own invoice number with
+  letters in it, or on our own payment reference with a check number. A part of a bill
+  is a suggestion.
+- All else, and every choice between two, is left to you.
+
+**Paying vendors**
+
+- A bank journal with an IBAN in euros gets the SEPA credit transfer, and a bill without a
+  payment method uses it. A credit note goes on a payment order with the bills, and is taken
+  off what the vendor gets.
 - A bill is paid once. A payment order refuses a bill that is paid, or on its way to the
   bank by another order or by Register Payment, and says so again when the file is made.
   Of a partly paid bill it takes what is left.
-- Follow-up passes over an invoice with No Follow-Up on it, a customer with manual
-  reminders, and an invoice that is covered by registered payments not matched with the
-  bank yet, with the credit notes that were paid along. Is less registered, or did less
-  arrive, then it reminds of the rest. When it cannot tell which payment arrived, it does
-  not remind. The run says how many invoices it passed over because of a payment. When the reminders are sent
-  it looks again, and asks for what is due that day.
-- Fiscal years of another length, long or short, step by fiscal year in the reports. A
-  branch has the fiscal year of its parent.
-- Post Depreciation, by hand or at night, leaves a locked period alone and puts an
-  activity on the journal of the assets. Posted from the asset itself, the entry goes on
-  the first open day.
-- A bill for a machine makes its asset however it is posted: with the button, from the
-  list, or on its date. A credit note for the whole bill takes a draft asset away.
-- Assets belong to their company. A user with the access right Invoicing reads them, and
-  still posts the bill that makes one.
-- Budgets are read by accounting users only.
-- The button Bank Fees books on the account for bank fees, charges or costs, when the
-  chart has one. Community takes the first expense account, on the Dutch chart Gross
-  wages.
-- One set of names: Follow-up instead of Credit Control.
+- A bill that changes while it is on an order (amount, credit note, bank account) is named on
+  the order with both amounts. Confirm and the file are refused until you press Take Open
+  Amounts, or type the amount of the line. A confirmed order goes back to draft with that button.
+- An order moves only from the status it is in: Draft, Confirmed, File Generated, File Uploaded.
+  A second click on an old screen makes no second file. After a refusal by the bank: Cancel,
+  Reset to Draft, Confirm. An order that is matched with the bank statement cannot be cancelled.
 
-Closing a year needs no closing entry: the balance sheet shows the result of
-earlier years on its own line. Book the allocation of the result as a journal
-entry, and set the lock dates. That menu is for the access right Accounting:
-Administrator, which needs no right on Settings.
+**Follow-up**
 
-**Opening balances and reminders.** Community marks every item of a journal entry as No
-Follow-Up, also an open invoice that came in with the opening balance. That is kept: an
-entry has no invoice to send along, and often no due date either. To remind for one, untick
-No Follow-Up on the item (Journal Items, optional column). Open invoices brought in as
-invoices are reminded like any other.
+- It works at once: the default reminder levels get the company's receivable accounts.
+- It passes over an invoice with No Follow-Up on it, a customer with manual reminders, and an
+  invoice that is covered by registered payments not matched with the bank yet. Is less
+  registered, or did less arrive, then it reminds of the rest. When it cannot tell which
+  payment arrived, it does not remind. When the reminders are sent it looks again, and asks for
+  what is due that day.
+- A reminder counts when its email went out, or its letter was printed. An email that failed,
+  was cancelled or came back is Failed, with the reason, and its invoice stays at its level. The
+  next run does not make it again. Send Failed Again sends it once.
+- **Opening balances.** Community marks every item of a journal entry as No Follow-Up, also an
+  open invoice that came in with the opening balance. To remind for one, untick No Follow-Up on
+  the item (Review > Control > Journal Items, optional column). Open invoices brought in as invoices are reminded
+  like any other.
 
-An upgrade leaves the two reports as you changed them, and does not bring back one you
-deleted.
+**Assets, reports and closing**
+
+- The first asset needs an asset profile: a bookkeeper makes it from the empty list.
+- The balance sheet and the profit and loss are built on account types, so they work on any
+  chart of accounts, with columns for a fiscal year that does not start in January. With several
+  companies selected they add them up, by the fiscal year of the first one. Companies that keep
+  their books in different currencies are refused: that is for `pan_accounting_consolidation`.
+- Closing a year needs no closing entry: the balance sheet shows the result of earlier years on
+  its own line. Book the allocation of the result as a journal entry, and set the lock dates.
+  Lock Dates is for the access right Accounting: Administrator.
+- **Add Exception**, on Lock Dates: which lock date, one user or everybody, for how long, and
+  why. The exceptions in force are listed there, with Revoke. The hard lock date has none.
+- A bill for a machine makes its asset however it is posted. A credit note for the whole bill
+  takes a draft asset away. A branch may use the asset profile and journal of its parent; the
+  entries are those of the branch.
+- The scheduled action that posts due depreciation is switched on, unless the books have
+  depreciation waiting from before the install: then Accounting > Closing > Post Depreciation does it when
+  you are ready. A locked period is left alone, with an activity on the journal of the assets.
+  Posted from the asset itself, the entry goes on the first open day.
+- Fiscal years of another length, long or short, step by fiscal year in the reports. A branch has
+  the fiscal year of its parent.
+- The access rights Read-only and Bookkeeper are on the user form. Community has the groups but
+  hides them. Budgets are read by accounting users only.
+- An upgrade leaves the two reports as you changed them, and does not bring back one you deleted.
 
 `pan_accounting_prepare` comes along by itself. It is there for a database where a
 payment method was once removed from a bank journal: OCA's payment module does not
 install there.
 
-Worked around here, to report to the OCA:
+**Currency rates** are not fetched by Community. OCA's `currency_rate_update` gets those of the
+European Central Bank every day. Install it apart; a system administrator then sets up a provider in
+Configuration > Accounting > Currency Rates Providers. Until then type the rates.
 
-| Module | What was wrong |
-|---|---|
-| `mis_builder` | A branch (a company with a parent) got an empty report. A column over a fiscal year's end left out part of the earlier results. The journal items behind a figure did not add up to it. "Last fiscal year" stepped by calendar years |
-| `account_fiscal_year` | Read-only and invoicing users got an error on the reports, and a branch did not see its parent's fiscal years |
-| `account_financial_report` | The trial balance of a branch had no opening balances, and its open items were empty. The VAT report left out taxes without a tag. The ledgers asked for both dates |
-| `account_budget_oca` | A budget on an analytic account outside the first plan stayed at zero, and drafts showed in the details |
-| `account_statement_import_sheet_file` | With dot for thousands, 1234.56 became 123456. A file with the newest transaction first got the wrong opening and closing balance. A UTF-8 file with one € in it was read as Windows-1252. "(12,00)" became plus 12. Without a thousands separator 1234.56 became 123456, and 1234.5 in an Excel cell 12345. The column names were read as a transaction. The columns Debit and Credit had their names the wrong way round for a bank statement |
-| `account_statement_import_camt` | With two bank accounts in one file, everything went to the last one. A batch of which the payments have no amounts was booked once per payment, for the whole amount each. Of half a file it booked the half |
-| `account_statement_import_file` | The key against double imports held the statement's name and a translated text, so another download or another language booked the same transactions again |
-| `account_payment_batch_oca` | Add to Payment Order took a bill that was already in payment, was not on a bill without a payment method, and put our own bank account on a vendor's credit note. It also paid a bill that was back in draft or cancelled, and the first vendor of a bill that got another one |
-| `account_credit_control` | It ignored No Follow-Up, customers with manual reminders and payments not matched yet. A reminder asked for the amount of the day it was made, not of the day it was sent. A reminder also went out for an invoice that was back in draft |
-| `account_asset_management` | Depreciation of a locked period moved to the first open day without a word. A bill posted from the list made no asset, and a credit note left the draft one. With pro rata the first month from the 1st was another amount than the others. Removing an asset left its salvage value on the asset account, and could be done twice. Delete/Reverse Move failed on a draft, with the audit trail, and in the dialog itself |
-| `account_reconcile_oca` | A customer who pays more than the invoice: Reconcile stayed grey. Dropping an invoice in a foreign currency left its exchange difference behind. A text like "1" paid the invoice with that digit in its number. An invoice paid twice in one file stopped the import. Rules for amounts between two values, and for a percentage of the bank line, booked the wrong amount. A call to Reconcile with nothing to match said nothing; it is refused now, and `pan_book_on_account(account_id, label)` books a line on an account |
-| `account_payment_base_oca` | Not installable once a used payment method had lost its journal |
+## Good to know per module
 
-Repositories and commits: `tools/oca.txt`. No Python packages beyond Odoo's own
-are needed.
+**Bank connections** (`pan_accounting_bank_sync`)
+
+- They need an account at Ponto (paid). GoCardless takes no new customers for
+  bank data. Tested with a fake bank only.
+- Only an accounting administrator sees the secret. A bank that fails shows on the dashboard, and
+  gives a to-do after a day. The opening balance of the bank is entered by hand.
+
+**Direct debit** (`pan_accounting_direct_debit`)
+
+- A bank journal with an IBAN in euros gets the method. Fill in the creditor identifier in
+  Settings first: without it an order cannot be confirmed.
+- A mandate that is validated sets direct debit on the customer, unless another method is there.
+  It expires 36 months after its last collection, or after its signature when there was none.
+- The collection date is the due date, or the first day the bank can do it: 14 days after the
+  invoice date and 2 bank days ahead. Both numbers are on the payment method.
+- The invoice says when, how much and from which account is collected. That is the notice the
+  rules ask for, so send the invoice in time.
+- The bank's one amount is matched by the name of the lot or the order. Without a name it is
+  proposed, not booked.
+- A returned collection in a CAMT.053 file books itself: the invoice is open again and the bank's
+  fee is on Bank Charges. By hand: Returned by the Bank, on the payment. Some reasons also revoke the
+  mandate (Configuration > Invoicing > Return Reasons).
+- Not proven: no file went to a real bank, and no real file with returns was read.
+
+**Netting** (`pan_accounting_netting`)
+
+- Items of one contact, one company and one currency. For mixed currencies use the reconcile screen.
+
+**Loans** (`pan_accounting_loan`)
+
+- Only for money that is borrowed, in the currency of the company. Equal payments, equal principal,
+  or all at the end. The bank payment is matched with the entry. Early repayment is there.
+- Interest is booked at each payment. For a year that ends between two payments the interest up
+  to that day is an entry by hand.
+
+**Customer statements** (`pan_accounting_partner_statement`)
+
+- Three kinds: open items, transactions between two dates, and detailed. View, PDF, XLSX or Send, in
+  the language of the customer. The labels in the XLSX are mostly English.
+- For one customer Send opens the email first. For more, a window shows how many get an email and who
+  has no address, before anything is sent. Read-only users have no Send.
+- Follow-up reminds of what is overdue; a statement only shows where a customer stands.
+- The partner ledger is in Reporting > Partner Reports, and on the contact.
+
+**3-way matching** (`pan_accounting_three_way_match`)
+
+- Off after installing. Switch it on per company, with a price tolerance in percent, in amount or
+  both. Neither filled in: no price difference passes.
+- Should Be Paid on a vendor bill is Yes, No or Exception, with the reason. By hand is possible, on
+  the tab Other Info: that answer stays until it is set back to Automatic.
+- A payment order with a bill on No or Exception is not confirmed. Pay on the bill only warns.
+- Without Inventory, type the received quantity on the purchase order line. A bill without a purchase
+  order has no answer and is not stopped.
+
+**Deferrals** (`pan_accounting_deferral`)
+
+- Put a start and an end date on the line. The amount is spread by **months** (the default: the first and
+  the last month by their days), by days, or by full months. The choice is in Configuration > Settings.
+- An entry per line on posting (the default), or "Manually and grouped": one entry per month with
+  Accounting > Closing > Generate Deferral Entries. Generate that month again and it books only what changed.
+- When a bill of such a month comes late, the entry gets a to-do.
+
+**Assets that change** (`pan_accounting_asset_change`)
+
+- Modify works from the first day that is not posted. What is posted stays.
+- Pause: with a day to resume, or without one until you press Resume. The rest of the schedule moves
+  on by the time of the pause, for the same amounts.
+- A lower value is one entry, and counts as depreciation. A higher value is an asset of its own, linked,
+  that ends with the first one.
+- Undo takes back the last change, as long as no depreciation from that date on is posted.
+
+**Analytic budgets** (`pan_accounting_budget_analytic`, `pan_accounting_budget_purchase`)
+
+- Installing it switches analytic accounting on for every user. Its menu takes the place of Budgets.
+- Expense and Revenue budgets have positive amounts. In the type Both, costs are negative. Budgets from
+  before are Both, so their amounts stay.
+- Achieved is what is posted. Committed is that plus confirmed purchase orders that are not billed yet.
+- An open budget is locked. Revise makes a new version; the old one stays to look at.
+- An order line that goes over its budget is red. It is a warning. Timesheets do not count.
+
+**Financial budgets** (`pan_accounting_budget_financial`)
+
+- Type an amount per account, costs and revenue both positive. It is spread evenly over the months;
+  Per Month lets you change each one.
+- Copy Actuals takes the same months of an earlier year, with a percentage. Export and Import go by
+  Excel: one mistake in the file and nothing is imported.
+- The report has Actual, the budget, the difference and its percentage. A month that is cut by the
+  period counts by its days.
+- For a balance sheet account, type the change in the month, not the balance.
+
+**Automatic transfers** (`pan_accounting_transfer`)
+
+- Use one for each account. Of an account that two of them move, or of a circle, the second one does
+  not start.
+
+**Unrealized currency gains and losses** (`pan_accounting_currency_revaluation`)
+
+- Choose a day, check the rates (or type another one), and press Create Entry. The entry is taken back
+  on the next day. Again for the same day books only what changed.
+- Receivables, payables, bank, and balance sheet accounts with a foreign currency of their own count.
+  Fixed assets, prepayments, equity, and VAT or stock bought in another currency do not. Exclude on the
+  report leaves out an account, for all its currencies.
+- On a bank account in a foreign currency Community books no realized difference when money leaves it.
+  The report keeps showing that; a definite correction is an entry by hand.
+
+**Cash flow statement and executive summary** (`pan_accounting_statements`)
+
+- The cash flow goes by account type. A tag Operating, Investing or Financing Activities on an account
+  goes before its type. A change in the value of an asset without a payment is not in it.
+- Short-Term Cash Forecast: what customers owe less what you owe vendors, overdue or due within 30
+  days. The bank balance is not in it.
+
+**Consolidation** (`pan_accounting_consolidation`)
+
+- Choose from every company you have access to, ticked in the company menu or not. Each has a column,
+  with one for eliminations and one for the group.
+- Results and equity go at the rate of the day of each entry, other balances at that of the last day.
+  Enterprise uses an average rate, so figures differ a little from it.
+- Eliminate Between Companies takes out receivables, payables, income and expenses with a company of
+  the group as contact. For loans between companies, participations and capital: tick Eliminate in
+  Consolidation on the account.
+- Run the currency revaluation first. A debt in a foreign currency gives an elimination difference
+  otherwise.
+- Not there: a share below 100%, profit on stock sold within the group, goodwill, posting.
+
+**Closing and year end** (`pan_accounting_year_end`)
+
+- Make a closing for a month, quarter or year, press Start Review, and go down the list. A check that
+  finds nothing is Passed. View shows the items of the others; then Reviewed, or Anomaly with a note.
+- Close shows what is still open and sets the lock dates. Close and Reopen are for the administrator.
+- Add checks of your own in Configuration > Accounting > Closing Checks.
+- Tax Returns Due (Reporting > Taxes & Fiscal) has the VAT returns, ICP, listings, OSS and Intrastat, as
+  far as installed. A Dutch return counts as filed when it is final, not when it is posted.
+- For a Belgian listing press Mark as Filed: nothing else records it. An Intrastat month without a
+  declaration is not named, because nothing here knows who must declare.
+- Year-End Reports gives a PDF, or one XLSX with a sheet per report. The PDF shows 200 rows of a list at
+  most, the XLSX has them all. Turnover against the VAT returns is for Dutch companies only.
+
+**Tax closing** (`pan_accounting_tax_closing`)
+
+- It decides per company. A company with the Dutch or the Belgian return closes with that return: there
+  is no Tax Closings for it, and the server refuses one. It does get one for another country where it has
+  a foreign VAT number.
+- Post brings the VAT accounts to one amount to pay or reclaim, on the accounts of the tax group, and sets
+  the tax lock date. Choose the tax office in Configuration > Settings first. A period can be closed from the
+  day after it.
+- Close in order, without a gap. What is entered late goes in the next closing, or in the same one with
+  Post Changes.
+- One Stop Shop VAT and VAT that waits for payment stay on their account. So does an entry without a tax
+  or a tax grid, such as an opening balance.
+- Reset to Draft takes the entry back, but the tax lock date stays: use an exception.
+
+**One Stop Shop** (`pan_accounting_oss`)
+
+- One return per quarter: Update, look at the messages, type it over at your tax office, press Mark as
+  Filed. That books the debt. A quarter without sales is filed too. There is no upload file, and nobody
+  has typed one over at a tax office yet.
+- What is filed does not change. A late invoice or a credit note is a correction of its own quarter on the
+  next return, up to three years back. On a credit note without its invoice, fill in OSS Supply Date.
+- Rates are those of the European Central Bank on the last day of the quarter: Get Exchange Rates.
+- Without OSS it warns when distance sales go over 10,000 euros. Sales in the Point of Sale
+  without an invoice are not seen.
+- Not in it: the import scheme, the non-Union scheme, a fixed establishment in another member state.
+
+**Intrastat** (`pan_accounting_intrastat`)
+
+- First set the transport mode in Configuration > Settings, and on each product the commodity code (8 digits),
+  weight and country of origin.
+- One declaration a month for arrivals and one for dispatches: Generate Lines, look at To Check, Confirm,
+  Mark as Done.
+- Lines come from posted invoices and bills. Goods without an invoice are added by hand, and stay.
+- A credit note is goods returned, a lower price, or not delivered (Other Info > Reason for Intrastat).
+  The first goes on the other declaration, the others come off the month of the invoice.
+- An invoice that changes a month that is done gives a warning. Correct makes the whole month again.
+- Thresholds are filled in for Belgium and Germany; add those of another country in Configuration >
+  Intrastat > Thresholds. There is a file for the Dutch office only.
+
+**Intrastat for the CBS** (`pan_l10n_nl_intrastat`)
+
+- Confirm makes the Excel file for IDEP+ (button File for CBS). Import it there with the templates "Intra
+  Excel ICL" (dispatches) or "Intra Excel ICV" (arrivals), send it, then Mark as Done. An empty month has
+  no file.
+- The CBS has no threshold: it sends a letter to who has to declare.
+- Compare with VAT Return puts 3b or 4b next to Intrastat and names each difference.
+- Not proven: the file was compared with the public templates, not imported in the real IDEP+.
+
+## Worked around, to report to the OCA
+
+Bugs in OCA modules that we found and worked around, module by module, are in
+[docs/PARITY.md](docs/PARITY.md#worked-around-to-report-to-the-oca). Of use to a developer:
+`account.bank.statement.line.pan_book_on_account(account_id, label)` books a line on an account, and a call to
+Reconcile with nothing to match is refused.
 
 ## Not there yet
 
-- Bank feeds that fetch transactions from the bank by themselves.
-- SEPA direct debit (collecting from customers) and its mandates. OCA has it
-  for 19.0 (`account_payment_sepa_direct_debit`); it is not part of this set.
-- Deferred revenue and expenses: the spread entries are made by hand.
-- Loans, and automatic transfers between accounts.
-- A cash flow statement.
-- Tax returns outside the Netherlands; the VAT report shows the amounts.
+- Filing a return from Odoo, and tax return forms for countries other than the Netherlands and Belgium.
+  There the VAT report has the amounts and the tax closing the entry.
+- A Dutch correction return (suppletie), the scheme for small businesses in other EU countries (EU-KOR),
+  and the RGS chart mapping.
 - Reading bills with OCR, and cheque printing beyond Community's own.
-- Pausing an asset, and changing its value while it runs.
-- Budget amounts beside the actuals in the profit and loss.
+- A customer who signs a direct debit mandate online, and starting payments at the bank from Odoo.
+
+The full list, with the reasons: [docs/PARITY.md](docs/PARITY.md).
 
 # Dutch Bookkeeping for Odoo Community (`pan_l10n_nl_books`)
 
 Keep the books of a Dutch company in Odoo 19 Community instead of Exact:
 the VAT return (btw-aangifte, rubrieken 1a to 5g), the ICP declaration
 (opgaaf intracommunautaire prestaties) and the XAF audit file, plus a general
-ledger and a trial balance. Everything sits under Reporting > Netherlands.
+ledger and a trial balance. The returns and the audit file are in Reporting > Taxes & Fiscal, the
+ledgers in Reporting > Ledgers, or Reporting > OCA accounting reports without `pan_accounting`.
 
 > **To be checked by an accountant.** Nothing in this repository has been
 > reviewed by an accountant yet. Do not file a return with it until one has
@@ -173,7 +465,16 @@ ledger and a trial balance. Everything sits under Reporting > Netherlands.
   and VAT, from the Dutch tax tags Odoo's own `l10n_nl` chart puts on each
   journal item. Next to the exact amounts, the amounts to type into Mijn
   Belastingdienst Zakelijk, in whole euros. Post locks the entries in the
-  period; Reset to draft unlocks them.
+  period; Reset to draft unlocks them. Press Finalize when it is filed.
+- **Periods.** New proposes the period after the last return. A period that is not over
+  cannot be posted, and no day can be on two posted returns.
+- **Corrections.** A posted return: Reset to Draft, Update, Post. After Finalize what changed
+  goes on the next return, with Include Undeclared Invoices. A separate correction return
+  (suppletie) is not made here: do that in Mijn Belastingdienst Zakelijk.
+- **Branches.** A branch without a VAT number, or with that of the company above it, is on the
+  return and the ICP of that company. A branch with its own number files itself, so
+  fill that number in before the first Update. Whoever makes the return needs access to those
+  branches; one that is missing is named.
 - **ICP declaration.** A tab on the same return: per EU customer the VAT
   number and the goods, services and simplified ABC supplies of the period,
   with the date the declaration is due.
@@ -213,17 +514,54 @@ ledger and a trial balance. Everything sits under Reporting > Netherlands.
 
 | Piece | Source | Notes |
 |---|---|---|
-| VAT return screen, rubrieken 1a to 5g, posting and locking | OCA `l10n_nl_tax_statement` 19.0 (AGPL-3) | Dependency, unchanged |
+| VAT return screen, rubrieken 1a to 5g, posting and locking | OCA `l10n_nl_tax_statement` 19.0 (AGPL-3) | Dependency, with the fixes below |
 | General ledger, trial balance, aged balance | OCA `account_financial_report` 19.0 (AGPL-3) | Dependency, unchanged; needs `date_range` (OCA/server-ux) and `report_xlsx` (OCA/reporting-engine) |
-| XAF audit file | OCA `l10n_nl_xaf_auditfile_export` 18.0 (AGPL-3) | **No 19.0 port upstream.** Ported here in `l10n_nl_xaf_auditfile_export/`, OCA licence and authors kept. Changed for 19.0: the QWeb streaming renderer (`_render_iterall`), `PREFETCH_MAX` from `odoo.tools.constants`, and subsections of an invoice, new in 19.0, are left out as sections are. Fixed: archived accounts, taxes and contacts with entries are on the lists, and a branch exports the accounts, codes, taxes and journals of its parent. The OCA tests pass, test_09 with another expectation: an opening balance has to balance. Version 4.0 is new here, from the [specification](https://odb.belastingdienst.nl/documentatie/xml-auditfile-financieel-xaf-4-0-3/). Also fixed: the opening balance left out the result of earlier years. Meant to go back upstream as the 19.0 migration |
+| XAF audit file | OCA `l10n_nl_xaf_auditfile_export` 18.0 (AGPL-3) | **No 19.0 port upstream.** Ported here in `l10n_nl_xaf_auditfile_export/`, OCA licence and authors kept, meant to go back upstream. Fixed: archived accounts, taxes and contacts with entries are on the lists, a branch exports the lists of its parent, and the opening balance has the result of earlier years. The OCA tests pass, one with another expectation: an opening balance has to balance. Version 4.0 is new here, from the [specification](https://odb.belastingdienst.nl/documentatie/xml-auditfile-financieel-xaf-4-0-3/) |
 | ICP declaration | OCA `l10n_nl_tax_statement_icp` 18.0 has one, **no 19.0 port** | Built here instead (LGPL-3). OCA's splits goods from services by product type and tax name; Odoo 19's `l10n_nl` already tags rubriek 3b as `3bg` goods, `3bs` services and `3bt` ABC, so this one reads those tags |
 | Whole euros, ICP deadline, checks before filing, menu | Not in the OCA | Built here (LGPL-3) |
+| Fix: several companies on one return | Bug in OCA `l10n_nl_tax_statement` | It read only the companies that the user had selected, and named nothing |
 | Fix: Reset to draft left entries linked | Bug in OCA `l10n_nl_tax_statement` 19.0.1.1.0 | Its `reset()` clears the link on journal items with SQL but not on the entries, so the next Update found nothing. Worked around in `pan_l10n_nl_books`; to report upstream |
 | Fix: the sign of turnover | Bug in OCA `l10n_nl_tax_statement` | Turnover got the sign of its VAT, so a correction of the VAT, or credit notes in a rubriek without VAT, could turn it around. Now as in Odoo's own report |
 
 Not here and not in the OCA for 19.0: filing straight to the Belastingdienst
-(SBR/Digipoort), the KOR, OSS returns, the RGS chart mapping, and
-`l10n_nl_tax_statement_date_range`.
+(SBR/Digipoort), the RGS chart mapping, and `l10n_nl_tax_statement_date_range`.
+
+## Dutch modules you install apart
+
+**Closing entry** (`pan_l10n_nl_tax_closing`, by itself where `pan_accounting_tax_closing` is)
+
+- Post moves the VAT of the return to 1590, in whole euros as filed, and the cents to 4950 or 4960 or
+  the account in the settings. The tax lock date goes to the end of the period.
+- Reset to Draft takes the entry back, unless a payment is matched with it.
+- A return from before this module gets nothing by itself. The button Closing Entry makes it: do not press
+  it when you booked the VAT to 1590 by hand.
+- When the VAT accounts and the return differ, there is no entry and the return says why.
+
+**VAT group** (`pan_l10n_nl_vat_group`, fiscale eenheid)
+
+- An administrator makes it once in Reporting > Taxes & Fiscal > VAT Groups: the main company, the number for
+  the return, and the members with the day they joined.
+- Invoices between members have no VAT, by the date of the invoice. A fiscal position you chose on the
+  contact goes first.
+- The ICP is per company, each with its own VAT number.
+- Who joins or leaves on the way makes its own return for the days outside the group.
+- Whoever makes the return needs access to all members.
+
+**Small businesses scheme** (`pan_l10n_nl_kor`, KOR)
+
+- Fill in the first day in Configuration > Settings, Taxes. From that day sales have 0% KOR with the note for
+  article 25, and VAT on bills is cost. Prices do not change, so check a price list with VAT included.
+- The day of the invoice decides. An invoice with VAT, or a line without any tax, is stopped at posting:
+  press Update KOR Taxes. An exempt sale keeps the tax 0% Exempt; tick Counts for the KOR on that tax when it
+  counts for the limit.
+- VAT that is reverse-charged to you (2a, 4a, 4b) is still to be paid. The return says when to ask for an
+  "incidentele btw-aangifte", and when there is nothing to file.
+- From 16,000 euros a year there is a to-do. The invoice that goes over 20,000 is refused: it has VAT itself.
+  Then fill in the day before as last day.
+- In the Point of Sale choose the fiscal position Small Businesses Scheme (KOR) yourself.
+- By hand: signing up and off, the adjustment of VAT on goods in use (herziening), the margin scheme.
+- Ask a tax adviser: we keep services to businesses in other EU countries on 3b and the ICP. No page of the
+  Belastingdienst says so for the KOR.
 
 ## Where each rule comes from
 
@@ -270,7 +608,7 @@ The rules are in `pan_l10n_nl_books/models/filing.py`, each with its quote:
 | Goods from outside the EU, with the permit | 21% or 9% EX O EU | 4a, 5b | the same |
 | Service from outside the EU | 21% or 9% EX O EU S | 4a, 5b | the same rubrieken |
 
-**Article 23 Permit** is a setting of the company (Settings > Invoicing > Taxes), off for a
+**Article 23 Permit** is a setting of the company (Configuration > Settings, Taxes), off for a
 new company. Customs VAT: enter the amount of the VAT as the price of the line; the whole
 line is VAT.
 
@@ -280,11 +618,8 @@ This goes for invoices, bills, sales orders and purchase orders. Delivery and di
 sales order follow the goods. At home nothing changes, a tax chosen by hand on the line
 stays, and a product of another type keeps what its own tax says. A line without a product
 has the tax of its account, or none. So choose the tax for a service there: the return
-warns about 0% Import without a product as long as there is no Customs VAT in the period. Point of Sale and blanket orders do not look at the type.
-
-**Small businesses scheme (KOR)**: no module support. With 0% Exempt on the products the
-turnover is on no rubriek, but its legal note names article 11. Change that on the tax to
-"Vrijgesteld van btw, artikel 25 Wet OB".
+warns about 0% Import without a product as long as there is no Customs VAT in the period. Point of
+Sale and blanket orders do not look at the type.
 
 **E-invoice**: a service outside the EU has category G there, as Odoo gives it, and not O
 ("outside scope"): an invoice with O can have no other category beside it, nor the VAT
@@ -361,8 +696,9 @@ the register open: the invoice stays in draft with its to-do.
 
 ## Licence
 
-`pan_accounting` and `pan_l10n_nl_books` are LGPL-3. They depend on AGPL-3 OCA modules, and
-`l10n_nl_xaf_auditfile_export/` here is AGPL-3 (OCA's). A database running
+The `pan_` modules are LGPL-3. They depend on AGPL-3 OCA modules, and
+`l10n_nl_xaf_auditfile_export/`, `l10n_be_vat_reports/` and `account_statement_import_coda/`
+here are AGPL-3 (OCA's). The last one uses `pycoda`, GPL-3 or later. A database running
 them together runs AGPL code; whether the store may offer the bundle as is
 is a question for whoever decides licensing. Odoo Enterprise's code was not
 used.
@@ -375,21 +711,11 @@ ODOO_SRC=~/odoo ODOO_PYTHON=~/venv/bin/python OCA_DIR=~/oca19 tools/ci_test.sh  
 ruff check . && ruff format --check .
 ```
 
-`pan_accounting`'s tests walk a month as a user with the right Bookkeeper: a CAMT, an
-OFX and a CSV file in and matched, reminders, a SEPA file, an asset from its bill to its
-posted depreciation, a budget and the lock dates. `test_reports.py` compares the balance
-sheet with sums from SQL: a fiscal year from July, results of earlier years with and
-without an allocation, two companies and a branch. `test_camt.py`, `test_paid_once.py`,
-`test_fiscal_years.py` and `test_depreciation.py` cover the bank files, double payments
-and reminders, long and short years, and locked periods and rights.
-
-`pan_l10n_nl_books`'s test books a quarter on Odoo's real Dutch chart (sales at 21% and 9%, a
-credit note, goods and services to EU customers, a Dutch bill and an intra-EU
-purchase, and one invoice outside the period) and checks every rubriek, the
-whole-euro amounts, the ICP lines, the checks and an XAF export of the same
-entries. `tests/test_compare.py` books a period (21%, 9%, a credit note, EU
-goods and services, a reverse-charge and a non-EU purchase) and checks that
-Compare with Odoo finds every rubriek equal, that it shows 5d, 5e and 5g apart
-once they carry an amount, and that it writes no journal entry. The OCA commits CI installs are pinned in `tools/oca.txt`.
+The tests of `pan_accounting` walk a month as a Bookkeeper: bank files in and matched, reminders,
+a SEPA file, an asset, a budget and the lock dates. Those of the reports compare with sums from SQL. The
+tests of `pan_l10n_nl_books` book a quarter on Odoo's real Dutch chart and check every rubriek, the
+whole-euro amounts, the ICP lines and an XAF export; `tests/test_compare.py` checks that Compare with Odoo
+finds every rubriek equal. Each small module has its own. What covers what, and what was only tried by hand:
+[docs/SCENARIOS.md](docs/SCENARIOS.md). The OCA commits CI installs are pinned in `tools/oca.txt`.
 
 Written by Rutger's AI agent (Pantalytics), not reviewed by a human.

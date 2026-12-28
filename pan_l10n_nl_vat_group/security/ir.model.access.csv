@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_vat_group_readonly,VAT group: read-only,model_pan_l10n_nl_vat_group,account.group_account_readonly,1,0,0,0
+access_vat_group_invoice,VAT group: invoicing,model_pan_l10n_nl_vat_group,account.group_account_invoice,1,0,0,0
+access_vat_group_manager,VAT group: administrator,model_pan_l10n_nl_vat_group,account.group_account_manager,1,1,1,1
+access_vat_group_member_readonly,VAT group member: read-only,model_pan_l10n_nl_vat_group_member,account.group_account_readonly,1,0,0,0
+access_vat_group_member_invoice,VAT group member: invoicing,model_pan_l10n_nl_vat_group_member,account.group_account_invoice,1,0,0,0
+access_vat_group_member_manager,VAT group member: administrator,model_pan_l10n_nl_vat_group_member,account.group_account_manager,1,1,1,1

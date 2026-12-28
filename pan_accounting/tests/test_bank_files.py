@@ -137,6 +137,8 @@ class TestBankFiles(AccountTestInvoicingCommon):
         self.assertEqual(made.balance_end, sum(range(1, 10)) + 4.5)
 
     def load(self, text, name="statement.csv", mapping=None, **context):
+        """From the card of the bank journal, unless the context says otherwise"""
+        context = {"journal_id": self.bank.id, **context}
         wizard = (
             self.env["account.statement.import"]
             .with_user(self.bookkeeper)
@@ -159,11 +161,11 @@ class TestBankFiles(AccountTestInvoicingCommon):
             {"acc_number": "123456789", "partner_id": self.company.partner_id.id}
         )
         text = OFX % self.company.currency_id.name
-        statement = self.load(text, "statement.ofx")
+        statement = self.load(text, "statement.ofx", journal_id=False)
         self.assertEqual(sorted(statement.line_ids.mapped("amount")), [-12.95, 250.1])
         self.assertEqual(statement.journal_id, self.bank)
         with self.assertRaises(UserError):
-            self.load(text, "statement.ofx")
+            self.load(text, "statement.ofx", journal_id=False)
 
     def test_csv_newest_first(self):
         self.assertEqual(self.mapping.timestamp_format, "%d-%m-%Y")
@@ -209,6 +211,7 @@ class TestBankFiles(AccountTestInvoicingCommon):
 
     def told(self, text, name, **context):
         """The number of transactions booked, and the notifications"""
+        context = {"journal_id": self.bank.id, **context}
         wizard = (
             self.env["account.statement.import"]
             .with_user(self.bookkeeper)
@@ -249,7 +252,7 @@ class TestBankFiles(AccountTestInvoicingCommon):
         count, told = self.told(self.month("Kind"), "2.csv")
         self.assertEqual(count, 14)
         self.assertEqual(len(told), 1)
-        self.assertIn("2024-09-03 3.5 Kind 3", told[0])
+        self.assertRegex(told[0], "09/03/2024 .*3.50.* Kind 3")
         self.assertNotIn("Kind 4", told[0])
 
     def test_csv_ordinary_files(self):
@@ -309,6 +312,7 @@ class TestBankFiles(AccountTestInvoicingCommon):
             self.env["account.statement.import"]
             .with_user(self.bookkeeper)
             .with_company(self.company)
+            .with_context(journal_id=self.bank.id)
             .create(
                 {
                     "statement_file": base64.b64encode(NEWEST_FIRST.encode()),
@@ -324,9 +328,12 @@ class TestBankFiles(AccountTestInvoicingCommon):
         with self.assertRaisesRegex(UserError, "Choose the mapping"):
             self.load(NEWEST_FIRST)
 
-    def test_csv_and_two_banks(self):
+    def test_csv_from_the_menu(self):
+        """A sheet does not say which bank account it is of, also when there is one"""
+        with self.assertRaisesRegex(UserError, "which bank account"):
+            self.load(NEWEST_FIRST, mapping=self.mapping, journal_id=False)
         second = self.bank.copy({"name": "Second bank"})
         with self.assertRaisesRegex(UserError, "which bank account"):
-            self.load(NEWEST_FIRST, mapping=self.mapping)
+            self.load(NEWEST_FIRST, mapping=self.mapping, journal_id=False)
         statement = self.load(NEWEST_FIRST, mapping=self.mapping, journal_id=second.id)
         self.assertEqual(statement.journal_id, second)

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <data noupdate="1">
+        <record id="menu_partner_ledger" model="ir.ui.menu" forcecreate="0">
+            <field name="name">Partner Ledger</field>
+            <field name="parent_id" ref="account.account_reports_partners_reports_menu" />
+            <field name="action" ref="partner_ledger" />
+            <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]" />
+            <field name="sequence">1</field>
+        </record>
+        <record id="menu_statement" model="ir.ui.menu" forcecreate="0">
+            <field name="name">Customer Statements</field>
+            <field name="parent_id" ref="account.menu_finance_receivables" />
+            <field name="action" ref="outstanding" />
+            <field name="group_ids" eval="[Command.link(ref('partner_statement.group_outstanding_statement'))]" />
+            <field name="sequence">25</field>
+        </record>
+    </data>
+</odoo>

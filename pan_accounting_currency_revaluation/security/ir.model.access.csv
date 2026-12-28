@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pan_revaluation,Currency revaluation,model_pan_revaluation,account.group_account_readonly,1,1,1,0
+access_pan_revaluation_rate,Currency revaluation rate,model_pan_revaluation_rate,account.group_account_readonly,1,1,1,1
+access_pan_revaluation_line,Currency revaluation line,model_pan_revaluation_line,account.group_account_readonly,1,1,1,1

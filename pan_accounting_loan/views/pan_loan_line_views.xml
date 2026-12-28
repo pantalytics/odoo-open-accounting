@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="pan_loan_line_view_pivot" model="ir.ui.view">
+        <field name="name">pan.loan.line.pivot</field>
+        <field name="model">pan.loan.line</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="loan_id" type="row" />
+                <field name="date" interval="year" type="col" />
+                <field name="principal" type="measure" />
+                <field name="interest" type="measure" />
+            </pivot>
+        </field>
+    </record>
+    <record id="pan_loan_line_view_list" model="ir.ui.view">
+        <field name="name">pan.loan.line.list</field>
+        <field name="model">pan.loan.line</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date" />
+                <field name="loan_id" />
+                <field name="partner_id" optional="show" />
+                <field name="company_id" groups="base.group_multi_company" optional="hide" />
+                <field name="currency_id" column_invisible="1" />
+                <field name="principal" sum="Total" />
+                <field name="interest" sum="Total" />
+                <field name="payment" sum="Total" />
+                <field name="move_state" string="Entry" />
+            </list>
+        </field>
+    </record>
+    <record id="pan_loan_line_view_search" model="ir.ui.view">
+        <field name="name">pan.loan.line.search</field>
+        <field name="model">pan.loan.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="loan_id" />
+                <field name="partner_id" />
+                <filter name="running" string="Running" domain="[('loan_state', '=', 'running')]" />
+                <filter name="ahead" string="To Pay" domain="[('date', '&gt;=', 'today')]" />
+                <separator />
+                <filter name="date" date="date" />
+                <group>
+                    <filter name="group_loan" string="Loan" context="{'group_by': 'loan_id'}" />
+                    <filter name="group_partner" string="Lender" context="{'group_by': 'partner_id'}" />
+                    <filter name="group_date" string="Date" context="{'group_by': 'date'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="pan_loan_line_action" model="ir.actions.act_window">
+        <field name="name">Loans Analysis</field>
+        <field name="res_model">pan.loan.line</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="domain">[('loan_state', 'in', ('running', 'closed'))]</field>
+    </record>
+</odoo>

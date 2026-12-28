@@ -1,0 +1,143 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_statement_import_coda
+#
+# Translators:
+# OCA Transbot <transbot@odoo-community.org>, 2016
+# Hosni Hadj Taher <hajhasni@hotmail.com>, 2017
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid ""
+"Account number %(number)s is that of: %(journals)s. Go to the dashboard and "
+"click Import Statement on the right bank journal."
+msgstr ""
+"Le numéro de compte %(number)s est celui de : %(journals)s. Allez au tableau"
+" de bord et cliquez sur Importer un relevé dans le bon journal de banque."
+
+#. module: account_statement_import_coda
+#: model_terms:ir.ui.view,arch_db:account_statement_import_coda.account_statement_import_form
+msgid "Coded statement of account (.coda or .CD2)"
+msgstr "Relevé de compte codifié, CODA (.coda ou .CD2)"
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid "Communication"
+msgstr "Communication"
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid "Counter Party"
+msgstr "Contrepartie"
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid "Counter Party Account"
+msgstr "Compte de la contrepartie"
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid "Counter Party Address"
+msgstr "Adresse de la contrepartie"
+
+#. module: account_statement_import_coda
+#: model:ir.model.fields,field_description:account_statement_import_coda.field_account_journal__display_name
+#: model:ir.model.fields,field_description:account_statement_import_coda.field_account_statement_import__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: account_statement_import_coda
+#: model:ir.model.fields,field_description:account_statement_import_coda.field_account_journal__id
+#: model:ir.model.fields,field_description:account_statement_import_coda.field_account_statement_import__id
+msgid "ID"
+msgstr "ID"
+
+#. module: account_statement_import_coda
+#: model:ir.model,name:account_statement_import_coda.model_account_statement_import
+msgid "Import Bank Statement Files"
+msgstr "Importer des relevés bancaires"
+
+#. module: account_statement_import_coda
+#: model:ir.model,name:account_statement_import_coda.model_account_journal
+msgid "Journal"
+msgstr "Journal"
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid ""
+"Nothing was imported: a statement in this file has no account number, and "
+"the others have one: %s. Download it separately, and import it from the "
+"right bank journal on the dashboard."
+msgstr ""
+"Rien n'a été importé : un relevé de ce fichier n'a pas de numéro de compte, "
+"et les autres en ont un : %s. Téléchargez-le séparément et importez-le "
+"depuis le bon journal de banque du tableau de bord."
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid ""
+"The following problem occurred during import. The file might not be "
+"valid.\n"
+"\n"
+" %s"
+msgstr ""
+"Le problème suivant est survenu pendant l'importation. Le fichier n'est "
+"peut-être pas valide.\n"
+"\n"
+" %s"
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid ""
+"There is no bank journal with account number %(number)s in %(company)s. Fill"
+" it in on the right bank journal, or make one."
+msgstr ""
+"Il n'y a pas de journal de banque avec le numéro de compte %(number)s dans "
+"%(company)s. Indiquez-le dans le bon journal de banque, ou créez-en un."
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid ""
+"This file has no bank account number. Go to the dashboard and click Import "
+"Statement on the right bank journal."
+msgstr ""
+"Ce fichier ne contient pas de numéro de compte bancaire. Allez au tableau de"
+" bord et cliquez sur Importer un relevé dans le bon journal de banque."
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid "This file is damaged or incomplete. Download it again from your bank."
+msgstr ""
+"Ce fichier est endommagé ou incomplet. Téléchargez-le à nouveau auprès de "
+"votre banque."
+
+#. module: account_statement_import_coda
+#. odoo-python
+#: code:addons/account_statement_import_coda/wizard/account_statement_import_coda.py:0
+msgid ""
+"This statement is in %(currency)s, and that is not the currency of the "
+"journal: %(journals)s."
+msgstr ""
+"Ce relevé est en %(currency)s, et ce n'est pas la devise du journal : "
+"%(journals)s."

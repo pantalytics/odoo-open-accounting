@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_vat_return_manager,vat return manager,model_pan_l10n_be_vat_return,account.group_account_manager,1,1,1,1
+access_vat_return_user,vat return bookkeeper,model_pan_l10n_be_vat_return,account.group_account_user,1,1,1,1
+access_vat_return_readonly,vat return auditor,model_pan_l10n_be_vat_return,account.group_account_readonly,1,0,0,0
+access_vat_return_line_readonly,vat return line auditor,model_pan_l10n_be_vat_return_line,account.group_account_readonly,1,0,0,0
+access_vat_return_line_manager,vat return line manager,model_pan_l10n_be_vat_return_line,account.group_account_manager,1,0,0,0
+access_vat_confirm_manager,vat confirm manager,model_pan_l10n_be_vat_confirm,account.group_account_manager,1,0,1,0
+access_vat_confirm_user,vat confirm bookkeeper,model_pan_l10n_be_vat_confirm,account.group_account_user,1,0,1,0

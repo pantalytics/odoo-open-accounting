@@ -1,0 +1,70 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_l10n_be_coda
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: pan_l10n_be_coda
+#. odoo-python
+#: code:addons/pan_l10n_be_coda/wizards/account_statement_import.py:0
+msgid "%(date)s %(amount)s (%(count)s payments)"
+msgstr "%(date)s %(amount)s (%(count)s betalingen)"
+
+#. module: pan_l10n_be_coda
+#: model:ir.model.fields,field_description:pan_l10n_be_coda.field_account_statement_import__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_l10n_be_coda
+#: model:ir.model.fields,field_description:pan_l10n_be_coda.field_account_statement_import__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_l10n_be_coda
+#: model:ir.model,name:pan_l10n_be_coda.model_account_statement_import
+msgid "Import Bank Statement Files"
+msgstr "Bankafschriften importeren"
+
+#. module: pan_l10n_be_coda
+#. odoo-python
+#: code:addons/pan_l10n_be_coda/wizards/account_statement_import.py:0
+msgid "No bank journal with this account, so skipped: %s"
+msgstr "Geen bankdagboek met deze rekening, dus overgeslagen: %s"
+
+#. module: pan_l10n_be_coda
+#. odoo-python
+#: code:addons/pan_l10n_be_coda/wizards/account_statement_import.py:0
+msgid ""
+"Statement %(name)s does not add up, so nothing was imported: it opens at "
+"%(start)s, its transactions add up to %(moved)s and it closes at %(end)s. "
+"Download it again from your bank."
+msgstr ""
+"Afschrift %(name)s klopt niet, dus er is niets geïmporteerd: het begint met "
+"%(start)s, de transacties zijn samen %(moved)s en het eindigt met %(end)s. "
+"Download het opnieuw bij je bank."
+
+#. module: pan_l10n_be_coda
+#. odoo-python
+#: code:addons/pan_l10n_be_coda/wizards/account_statement_import.py:0
+msgid "There are no transactions in this file."
+msgstr "Er staan geen transacties in dit bestand."
+
+#. module: pan_l10n_be_coda
+#. odoo-python
+#: code:addons/pan_l10n_be_coda/wizards/account_statement_import.py:0
+msgid ""
+"This file says that more statements follow, and they are not in it. Compare "
+"the last balance with your bank."
+msgstr ""
+"Volgens dit bestand volgen er nog uittreksels, en die staan er niet in. "
+"Vergelijk het laatste saldo met je bank."

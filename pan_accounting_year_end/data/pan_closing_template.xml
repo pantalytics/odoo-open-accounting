@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <data noupdate="1">
+        <record id="check_draft" model="pan.closing.template">
+            <field name="code">draft</field>
+            <field name="name">Draft entries posted or deleted</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="check_sequence" model="pan.closing.template">
+            <field name="code">sequence</field>
+            <field name="name">No missing numbers in the journals</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="check_bank_unmatched" model="pan.closing.template">
+            <field name="code">bank_unmatched</field>
+            <field name="name">Bank transactions matched</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="check_bank_balance" model="pan.closing.template">
+            <field name="code">bank_balance</field>
+            <field name="name">Bank balance equal to the last statement</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="check_outstanding" model="pan.closing.template">
+            <field name="code">outstanding</field>
+            <field name="name">Outstanding payments matched with the bank</field>
+            <field name="sequence">50</field>
+        </record>
+        <record id="check_suspense" model="pan.closing.template">
+            <field name="code">suspense</field>
+            <field name="name">Suspense and transfer accounts at zero</field>
+            <field name="sequence">60</field>
+        </record>
+        <record id="check_receivable_ledger" model="pan.closing.template">
+            <field name="code">receivable_ledger</field>
+            <field name="name">Receivables per contact equal to the accounts</field>
+            <field name="sequence">70</field>
+        </record>
+        <record id="check_payable_ledger" model="pan.closing.template">
+            <field name="code">payable_ledger</field>
+            <field name="name">Payables per contact equal to the accounts</field>
+            <field name="sequence">80</field>
+        </record>
+        <record id="check_no_partner" model="pan.closing.template">
+            <field name="code">no_partner</field>
+            <field name="name">Receivables and payables have a contact</field>
+            <field name="sequence">90</field>
+        </record>
+        <record id="check_negative_receivable" model="pan.closing.template">
+            <field name="code">negative_receivable</field>
+            <field name="name">No negative receivables</field>
+            <field name="sequence">100</field>
+        </record>
+        <record id="check_negative_payable" model="pan.closing.template">
+            <field name="code">negative_payable</field>
+            <field name="name">No negative payables</field>
+            <field name="sequence">110</field>
+        </record>
+        <record id="check_overdue_receivable" model="pan.closing.template">
+            <field name="code">overdue_receivable</field>
+            <field name="name">Receivables more than 60 days overdue</field>
+            <field name="sequence">120</field>
+        </record>
+        <record id="check_overdue_payable" model="pan.closing.template">
+            <field name="code">overdue_payable</field>
+            <field name="name">Payables more than 60 days overdue</field>
+            <field name="sequence">130</field>
+        </record>
+        <record id="check_asset_draft" model="pan.closing.template">
+            <field name="code">asset_draft</field>
+            <field name="name">Draft assets confirmed</field>
+            <field name="sequence">140</field>
+        </record>
+        <record id="check_depreciation" model="pan.closing.template">
+            <field name="code">depreciation</field>
+            <field name="name">Depreciation posted</field>
+            <field name="sequence">150</field>
+        </record>
+        <record id="check_deferral" model="pan.closing.template">
+            <field name="code">deferral</field>
+            <field name="name">Deferrals posted</field>
+            <field name="sequence">160</field>
+        </record>
+        <record id="check_loan" model="pan.closing.template">
+            <field name="code">loan</field>
+            <field name="name">Loan payments posted</field>
+            <field name="sequence">170</field>
+        </record>
+        <record id="check_currency" model="pan.closing.template">
+            <field name="code">currency</field>
+            <field name="name">Unrealized currency gains and losses booked</field>
+            <field name="sequence">180</field>
+        </record>
+        <record id="check_allocation" model="pan.closing.template">
+            <field name="code">allocation</field>
+            <field name="name">Result of earlier years allocated</field>
+            <field name="sequence">190</field>
+            <field name="for_month" eval="False" />
+            <field name="for_quarter" eval="False" />
+        </record>
+        <record id="check_returns" model="pan.closing.template">
+            <field name="code">returns</field>
+            <field name="name">Tax returns of the period filed</field>
+            <field name="sequence">200</field>
+        </record>
+        <record id="check_left_out" model="pan.closing.template">
+            <field name="code">left_out</field>
+            <field name="name">All entries with VAT on a return</field>
+            <field name="sequence">210</field>
+        </record>
+        <record id="check_tax_lock" model="pan.closing.template">
+            <field name="code">tax_lock</field>
+            <field name="name">Tax return lock date set</field>
+            <field name="sequence">220</field>
+        </record>
+        <record id="check_lock" model="pan.closing.template">
+            <field name="code">lock</field>
+            <field name="name">Lock date set</field>
+            <field name="sequence">230</field>
+        </record>
+    </data>
+</odoo>
