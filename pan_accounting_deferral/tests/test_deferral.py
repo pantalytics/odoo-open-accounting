@@ -877,7 +877,7 @@ class TestDeferral(AccountTestInvoicingCommon):
         self.env.cr.execute("DELETE FROM pan_deferral_line")
         self.env.invalidate_all()
         second.button_draft()  # nobody takes its entries back now
-        hooks.post_init_hook(self.env)
+        hooks.post_init_hook(self.env(su=True))  # as an installation is
         self.assertEqual(self.company.pan_deferral_generate, "manual")
         self.assertEqual(self.company.pan_deferral_method, "day")
         self.assertEqual(self.company.pan_deferred_expense_account_id, own)

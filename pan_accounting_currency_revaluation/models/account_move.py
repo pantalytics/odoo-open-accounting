@@ -65,7 +65,7 @@ class AccountMove(models.Model):
         """Each item with its own reversal. All of an account at once would match one
         partner with another, on the day of the closing."""
         others, others_back = self.browse(), self.browse()
-        for move, back in zip(self, reverse_moves, strict=True):
+        for move, back in zip(self, reverse_moves):
             if not back.pan_revaluation:
                 others, others_back = others + move, others_back + back
                 continue

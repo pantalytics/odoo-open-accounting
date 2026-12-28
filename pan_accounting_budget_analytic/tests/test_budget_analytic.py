@@ -564,6 +564,18 @@ class TestBudgetAnalytic(BudgetCommon):
         with self.assertRaises(UserError):
             split(date_from="1000-01-01", date_to="2024-12-31")
 
+    def test_no_analytic_accounts_for_every_employee(self):
+        """With them go the hours of all colleagues."""
+        analytic = "analytic.group_analytic_accounting"
+        for group, given in (
+            ("base.group_user", False),
+            ("account.group_account_invoice", True),
+            ("account.group_account_readonly", True),
+        ):
+            with self.subTest(group):
+                implied = self.env.ref(group).all_implied_ids
+                self.assertEqual(self.env.ref(analytic) in implied, given)
+
     def test_roles(self):
         budget = self.budget([({self.col_p: self.a.id}, 1000)], state="draft")
         self.entry(300, {self.key(self.a): 100})

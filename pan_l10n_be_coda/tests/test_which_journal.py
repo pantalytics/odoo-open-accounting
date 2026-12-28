@@ -94,11 +94,13 @@ class TestWhichJournalCoda(AccountField, MixedFiles, WhichJournalCommon):
         twin = self.journal("Twin", self.company, FIRST)
         three = (3, sum(map(Decimal, AMOUNTS)))
         data = one(FIRST) + one(SECOND, ident="X")
+        before = self.books()[0]  # demo data has statements
         for card in (twin, self.right):
             with self.subTest(card=card.name), self.cr.savepoint() as savepoint:
                 self.load(data, card)
                 self.assertEqual(
-                    self.books()[0], {card.id: three, self.other.id: three}
+                    self.books()[0],
+                    before | {card.id: three, self.other.id: three},
                 )
                 savepoint.rollback()
 

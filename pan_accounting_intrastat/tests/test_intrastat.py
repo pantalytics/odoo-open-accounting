@@ -536,10 +536,13 @@ class TestIntrastat(IntrastatCommon):
         self._invoice("out_invoice", self.german, [(self.lamp, 1, 60)])
 
         def queries():
-            self.env.flush_all()
-            self.env.invalidate_all()
-            before = self.env.cr.sql_log_count
-            self.assertEqual(len(list(Move._pan_intrastat_collect(*year))), 1)
+            # The second time: another app may empty the caches of rights and settings when
+            # an invoice is made.
+            for _time in range(2):
+                self.env.flush_all()
+                self.env.invalidate_all()
+                before = self.env.cr.sql_log_count
+                self.assertEqual(len(list(Move._pan_intrastat_collect(*year))), 1)
             return self.env.cr.sql_log_count - before
 
         before = queries()

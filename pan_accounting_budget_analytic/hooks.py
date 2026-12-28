@@ -27,8 +27,14 @@ def post_init_hook(env):
             )
         )
     env[LINES].invalidate_model()
-    # A budget per analytic account needs analytic accounts: the same as the setting.
-    env.ref("base.group_user").implied_ids = [
+    give_analytic_accounts(env, "account.group_account_invoice")
+    give_analytic_accounts(env, "account.group_account_readonly")
+
+
+def give_analytic_accounts(env, group):
+    """A budget per analytic account needs analytic accounts. The setting of Odoo gives them
+    to every employee, and with them the hours of all colleagues, to read and to change."""
+    env.ref(group).implied_ids = [
         Command.link(env.ref("analytic.group_analytic_accounting").id)
     ]
 

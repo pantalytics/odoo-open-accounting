@@ -695,6 +695,22 @@ class TestRevaluation(AccountTestInvoicingCommon):
         self.assertEqual(report.income_account_id, gain)
         self.assertEqual(report.expense_account_id, self.loss)
 
+    def test_two_credit_notes_of_one_invoice(self):
+        """Posted together. Odoo gives the invoice once and the credit notes both."""
+        invoice = self.invoice("2025-06-05", 1000)
+        reversal = {"journal_id": invoice.journal_id.id, "reason": "Too much"}
+        notes = self.env["account.move"]
+        for _number in range(2):
+            wizard = (
+                self.env["account.move.reversal"]
+                .with_context(active_model="account.move", active_ids=invoice.ids)
+                .create(reversal)
+            )
+            wizard.refund_moves()
+            notes |= wizard.new_move_ids
+        notes.action_post()
+        self.assertEqual(set(notes.mapped("state")), {"posted"})
+
     def test_items_of_another_company(self):
         """A line can be made for any company, so the button looks again"""
         user = new_test_user(

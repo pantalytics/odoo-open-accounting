@@ -441,6 +441,7 @@ class TestBudgetPurchase(BudgetCommon):
             company_id=self.company.id,
             company_ids=[Command.set(self.company.ids)],
         )
+        self.assertTrue(buyer.has_group("analytic.group_analytic_accounting"))
         self.env.invalidate_all()
         line = order.with_user(buyer).order_line
         self.assertTrue(line.pan_over_budget)
