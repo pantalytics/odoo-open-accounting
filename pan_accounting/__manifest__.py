@@ -7,6 +7,17 @@
     "category": "Accounting/Accounting",
     "author": "Pantalytics",
     "website": "https://github.com/pantalytics/odoo-open-accounting",
+    "description": """
+<h3>Open source and community</h3>
+<p>Open Accounting is open source (LGPL-3). Discuss, report issues and contribute on GitHub:</p>
+<ul>
+<li><a href="https://github.com/pantalytics/odoo-open-accounting" target="_blank">Repository</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-accounting/issues" target="_blank">Issues</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-accounting/discussions" target="_blank">Discussions</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-accounting/pulls" target="_blank">Pull requests</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-accounting/blob/19.0/CONTRIBUTING.md" target="_blank">CONTRIBUTING.md</a></li>
+</ul>
+""",
     "license": "LGPL-3",
     "depends": [
         "account",
