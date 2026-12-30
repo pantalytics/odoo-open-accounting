@@ -1,0 +1,8 @@
+SPDX-License-Identifier: LGPL-3.0-or-later
+
+pan_l10n_nl_books is licensed under the GNU Lesser General Public License,
+version 3 or later: https://www.gnu.org/licenses/lgpl-3.0.txt
+
+The folder l10n_nl_xaf_auditfile_export/ is a port of an OCA module and keeps
+its own licence, the GNU Affero General Public License, version 3 or later
+(see l10n_nl_xaf_auditfile_export/LICENSE).

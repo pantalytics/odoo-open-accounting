@@ -1,0 +1,28 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * pan_accounting
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_bank_statement_line.py:0
+msgid "Choose an invoice or an account first."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_bank_statement_line.py:0
+msgid "This transaction is reconciled. Unreconcile it first."
+msgstr ""
+
+#. module: pan_accounting
+#. odoo-python
+#: code:addons/pan_accounting/models/account_bank_statement_line.py:0
+msgid "%s has no such account."
+msgstr ""

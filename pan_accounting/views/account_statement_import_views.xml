@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <!-- OCA means the ledger's debit, money in. A bank prints Debit for money out, and the
+         amounts then come in with the wrong sign. Say which column is which. -->
+    <record id="sheet_mapping_form" model="ir.ui.view">
+        <field name="name">account.statement.import.sheet.mapping.form.labels</field>
+        <field name="model">account.statement.import.sheet.mapping</field>
+        <field name="inherit_id" ref="account_statement_import_sheet_file.account_statement_import_sheet_mapping_form" />
+        <field name="arch" type="xml">
+            <field name="timestamp_format" position="attributes">
+                <attribute name="string">Date Format</attribute>
+                <attribute name="placeholder">DD-MM-YYYY</attribute>
+            </field>
+            <field name="timestamp_column" position="attributes">
+                <attribute name="string">Date Column</attribute>
+            </field>
+            <field name="amount_debit_column" position="attributes">
+                <attribute name="string">Money in column</attribute>
+            </field>
+            <field name="amount_credit_column" position="attributes">
+                <attribute name="string">Money out column</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>

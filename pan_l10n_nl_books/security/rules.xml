@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <!-- The return has a company rule from the OCA. Its lines and the audit file had none. -->
+    <record id="rule_icp_line_company" model="ir.rule">
+        <field name="name">ICP line: own companies</field>
+        <field name="model_id" ref="model_pan_l10n_nl_icp_line" />
+        <field
+            name="domain_force"
+        >[('statement_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_compare_line_company" model="ir.rule">
+        <field name="name">Compare line: own companies</field>
+        <field name="model_id" ref="model_pan_l10n_nl_compare_line" />
+        <field
+            name="domain_force"
+        >[('statement_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_audit_file_company" model="ir.rule">
+        <field name="name">XAF audit file: own companies</field>
+        <field
+            name="model_id"
+            ref="l10n_nl_xaf_auditfile_export.model_xaf_auditfile_export"
+        />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

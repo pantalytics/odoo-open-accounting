@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sheet_mapping_bookkeeper,Sheet mapping: bookkeeper,account_statement_import_sheet_file.model_account_statement_import_sheet_mapping,account.group_account_user,1,1,1,1
+account_budget_oca.access_budget,Budget line: read-only accounting,account_budget_oca.model_crossovered_budget_lines,account.group_account_readonly,1,0,0,0
+account_asset_management.access_account_asset_invoice,Asset: invoicing,account_asset_management.model_account_asset,account.group_account_invoice,1,0,0,0
+account_asset_management.access_account_asset_line_invoice,Asset line: invoicing,account_asset_management.model_account_asset_line,account.group_account_invoice,1,0,0,0

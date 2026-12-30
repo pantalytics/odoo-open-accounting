@@ -1,0 +1,6 @@
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+This addon is a port to Odoo 19.0 of l10n_nl_xaf_auditfile_export from
+https://github.com/OCA/l10n-netherlands (branch 18.0), by Therp BV and the
+Odoo Community Association (OCA). It is licensed under the GNU Affero General
+Public License, version 3 or later: https://www.gnu.org/licenses/agpl-3.0.txt

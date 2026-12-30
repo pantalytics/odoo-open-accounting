@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="validate_account_move_view" model="ir.ui.view">
+        <field name="name">validate.account.move.form.pan.l10n.nl</field>
+        <field name="model">validate.account.move</field>
+        <field name="inherit_id" ref="account.validate_account_move_view" />
+        <field name="arch" type="xml">
+            <footer position="before">
+                <group invisible="not pan_no_vat_partner_ids">
+                    <div colspan="2">
+                        VAT number missing:
+                        <field
+                            name="pan_no_vat_partner_ids"
+                            widget="many2many_tags"
+                            class="oe_inline"
+                        />
+                    </div>
+                </group>
+            </footer>
+        </field>
+    </record>
+</odoo>

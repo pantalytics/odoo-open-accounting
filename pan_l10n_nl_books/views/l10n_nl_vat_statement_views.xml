@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="view_l10n_nl_vat_statement_form" model="ir.ui.view">
+        <field name="model">l10n.nl.vat.statement</field>
+        <field
+            name="inherit_id"
+            ref="l10n_nl_tax_statement.view_l10n_nl_vat_report_form"
+        />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//field[@name='line_ids']/list/button[@name='view_tax_lines']"
+                position="after"
+            >
+                <field
+                    name="pan_filing_omzet"
+                    string="Turnover to file"
+                    width="115px"
+                    invisible="not format_omzet"
+                />
+                <field
+                    name="pan_filing_btw"
+                    string="VAT to file"
+                    width="85px"
+                    invisible="not format_btw"
+                />
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='is_group']"
+                position="attributes"
+            >
+                <attribute name="invisible" />
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='is_total']"
+                position="attributes"
+            >
+                <attribute name="invisible" />
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='is_readonly']"
+                position="attributes"
+            >
+                <attribute name="invisible" />
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='format_omzet']"
+                position="attributes"
+            >
+                <attribute name="invisible" />
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='format_btw']"
+                position="attributes"
+            >
+                <attribute name="invisible" />
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='code']"
+                position="attributes"
+            >
+                <attribute name="width">50px</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='omzet']"
+                position="attributes"
+            >
+                <attribute name="width">85px</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='btw']"
+                position="attributes"
+            >
+                <attribute name="width">85px</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='name']"
+                position="attributes"
+            >
+                <attribute name="width">285px</attribute>
+            </xpath>
+            <!-- Two buttons side by side are one column, so there is room for the names -->
+            <xpath
+                expr="//field[@name='line_ids']/list/button[@name='view_tax_lines']"
+                position="before"
+            >
+                <xpath
+                    expr="//field[@name='line_ids']/list/button[@name='view_base_lines']"
+                    position="move"
+                />
+            </xpath>
+            <!-- Something open: the same button, that asks first -->
+            <xpath expr="//button[@name='post']" position="attributes">
+                <attribute
+                    name="invisible"
+                >state != 'draft' or not pan_ready</attribute>
+            </xpath>
+            <xpath expr="//button[@name='post']" position="after">
+                <button
+                    name="pan_confirm_post"
+                    string="Post"
+                    invisible="state != 'draft' or pan_ready"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-arrow-right text-success"
+                />
+            </xpath>
+            <xpath expr="//button[@name='finalize']" position="attributes">
+                <attribute
+                    name="invisible"
+                >state != 'posted' or not pan_ready</attribute>
+            </xpath>
+            <xpath expr="//button[@name='finalize']" position="after">
+                <button
+                    name="pan_confirm_finalize"
+                    string="Finalize"
+                    invisible="state != 'posted' or pan_ready"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-stop-circle-o text-success"
+                />
+            </xpath>
+            <xpath expr="//field[@name='btw_total']" position="after">
+                <field name="pan_filing_total" />
+            </xpath>
+            <xpath expr="//notebook" position="before">
+                <div
+                    class="alert alert-warning"
+                    role="alert"
+                    invisible="pan_ready or parent_id"
+                >
+                    <strong>Before you file</strong>
+                    <field name="pan_check_messages" nolabel="1" />
+                </div>
+                <field name="pan_ready" invisible="1" />
+            </xpath>
+            <xpath expr="//page[@name='statement']" position="after">
+                <page name="pan_icp" string="ICP declaration" invisible="parent_id">
+                    <group>
+                        <group>
+                            <field name="pan_icp_deadline" />
+                        </group>
+                        <group>
+                            <field name="pan_icp_total" />
+                        </group>
+                    </group>
+                    <button
+                        name="pan_icp_update"
+                        string="Update ICP"
+                        type="object"
+                        invisible="state == 'final'"
+                    />
+                    <field name="pan_icp_line_ids">
+                        <list create="false" delete="false">
+                            <field name="partner_id" />
+                            <field name="country_code" />
+                            <field name="vat" />
+                            <field name="currency_id" column_invisible="1" />
+                            <field name="amount_goods" sum="Total" />
+                            <field name="amount_services" sum="Total" />
+                            <field name="amount_abc" sum="Total" />
+                            <field name="amount_total" sum="Total" />
+                        </list>
+                    </field>
+                </page>
+                <page
+                    name="pan_compare"
+                    string="Compare with Odoo"
+                    invisible="parent_id"
+                >
+                    <div
+                        class="alert alert-success"
+                        role="status"
+                        invisible="not pan_compare_equal"
+                    >
+                        <field name="pan_compare_verdict" nolabel="1" />
+                    </div>
+                    <div
+                        class="alert alert-warning"
+                        role="status"
+                        invisible="pan_compare_equal"
+                    >
+                        <field name="pan_compare_verdict" nolabel="1" />
+                    </div>
+                    <field name="pan_compare_equal" invisible="1" />
+                    <group>
+                        <group>
+                            <field name="pan_compare_source" />
+                        </group>
+                        <group>
+                            <field name="pan_compare_date" />
+                        </group>
+                    </group>
+                    <button
+                        name="pan_compare_update"
+                        string="Compare with Odoo"
+                        type="object"
+                        invisible="state == 'final'"
+                    />
+                    <field name="pan_compare_line_ids">
+                        <list
+                            create="false"
+                            delete="false"
+                            decoration-danger="differs"
+                            decoration-bf="differs"
+                        >
+                            <field name="code" />
+                            <field name="column" />
+                            <field name="currency_id" column_invisible="1" />
+                            <field name="amount_ours" />
+                            <field name="amount_odoo" />
+                            <field name="difference" />
+                            <field name="differs" column_invisible="1" />
+                            <field name="note" />
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
